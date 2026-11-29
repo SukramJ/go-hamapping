@@ -25,7 +25,7 @@ in-process controller (`fabrictest`).
 The Home Assistant vocabulary the table reads: `model.Device`,
 `model.Entity`, `model.State`, `model.Command`.
 
-- Source: <https://github.com/SukramJ/go-hamqtt>, pinned `v0.38.0`.
+- Source: <https://github.com/SukramJ/go-hamqtt>, pinned `v0.41.0`.
 - Copyright (c) 2026 SukramJ. MIT License.
 - Decision: concept v8 decision 0.4, brief H1 — the input is go-hamqtt's
   vocabulary.
