@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-11-29
+
+### Changed
+
+- go-fabric `v0.30.0` (was `v0.28.0`). Its one incompatible change since
+  `v0.28.0`, the value of `schema.SchemaSnapshotSHA256` (`v0.29.0`), is
+  not read here; no row declares MatterScheduleConfiguration or names the
+  extension `BD-chip-Thermostat-Schedules`, which `v0.29.0` retires. The
+  rows and the API are unchanged. A host building with this release takes
+  go-fabric `v0.30.0` at least, with that release's behavioural changes
+  (go-fabric's changelog, `[0.29.0]` and `[0.30.0]`).
+
 ## [0.10.0] - 2026-11-27
 
 ### Added

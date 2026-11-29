@@ -1,7 +1,7 @@
 # go-hamapping — make targets. `make help` lists them.
 GO ?= go
 GOFUMPT_VERSION ?= v0.12.0
-GOLANGCI_LINT_VERSION ?= v2.14.0
+GOLANGCI_LINT_VERSION ?= v2.15.0
 
 .DEFAULT_GOAL := help
 
