@@ -57,15 +57,15 @@ func unservedVerdict(b *binding) Verdict {
 // WebRTCSessionBounds is an optional interface of the consumer's host
 // object ([Options.Ports]) for a camera: the session bounds of its
 // WebRtcTransportProvider (go-fabric
-// cluster/spec/webrtctransportprovider/server_gen.go:316-341 at v0.28.0).
+// cluster/spec/webrtctransportprovider/server_gen.go:316-341 at v0.30.0).
 // total bounds every session of the camera, perFabric the sessions of one
 // fabric; 0 is no bound. They are copied unchanged into the declaration,
 // and only together with the host's ProviderPort: a bound without the port
 // fails the build (device/options.go:288-315 counts a non-zero bound as a
-// port, device/device.go:492-496 refuses it, at v0.28.0). A negative bound
+// port, device/device.go:492-496 refuses it, at v0.30.0). A negative bound
 // fails [Plan.Build] with a [*BuildError] wrapping go-fabric's
 // camera.ErrNegativeMaxSessions (device/defaults_camera.go:149-153 at
-// v0.28.0); no relation between the two is checked, as go-fabric checks
+// v0.30.0); no relation between the two is checked, as go-fabric checks
 // none.
 type WebRTCSessionBounds interface {
 	WebRTCSessionBounds() (total, perFabric int)
@@ -74,18 +74,18 @@ type WebRTCSessionBounds interface {
 // WebRTCSessionEviction is an optional interface of the consumer's host
 // object ([Options.Ports]) for a camera, beside [WebRTCSessionBounds]: the
 // eviction at the session bounds of its WebRtcTransportProvider (go-fabric
-// cluster/spec/webrtctransportprovider/server_gen.go:342-366 at v0.28.0).
+// cluster/spec/webrtctransportprovider/server_gen.go:342-366 at v0.30.0).
 // idle is Declare.EvictIdle, acrossFabrics Declare.EvictAcrossFabrics;
 // a zero idle evicts nothing, and acrossFabrics only extends a positive
 // idle. Both are copied unchanged into the
 // declaration, and only together with the host's ProviderPort, as the
 // bounds are. No relation to the bounds is checked, as go-fabric checks
 // none: idle without a bound, and acrossFabrics without idle and a total
-// bound, are inert in the kit (cluster/camera/provider_cap.go:53-55,
-// cluster/camera/provider.go:142 at v0.28.0). A negative idle fails
+// bound, are inert in the kit (cluster/camera/provider_cap.go:54-56,
+// cluster/camera/provider.go:142 at v0.30.0). A negative idle fails
 // [Plan.Build] with a [*BuildError] wrapping go-fabric's
 // camera.ErrNegativeEvictIdle (device/defaults_camera.go:154-156 at
-// v0.28.0). Which idle time and whether fabrics cross is the host's.
+// v0.30.0). Which idle time and whether fabrics cross is the host's.
 type WebRTCSessionEviction interface {
 	WebRTCSessionEviction() (idle time.Duration, acrossFabrics bool)
 }
@@ -94,7 +94,7 @@ type WebRTCSessionEviction interface {
 // the host, its session bounds when the host also implements
 // [WebRTCSessionBounds] and its eviction when it implements
 // [WebRTCSessionEviction]; the kit's server needs the port (go-fabric
-// device/defaults_camera.go:149-168 at v0.28.0).
+// device/defaults_camera.go:149-168 at v0.30.0).
 func (b *binding) portsWebRTCProvider(d *webrtctransportproviderdef.Declare) bool {
 	h := b.host()
 	p, ok := h.(webrtctransportproviderdef.ProviderPort)
