@@ -15,7 +15,7 @@ is generated from it (`make generate`) and never hand-edited.
 ```sh
 make ci        # build vet test lint — what the pipeline runs
 make generate  # rows/*.yaml -> rows_gen.go and the table of docs/rows.md
-make cover-check fuzz-smoke   # the coverage floors and the row loader's fuzz target
+make cover-check fuzz-smoke   # the coverage floors and every fuzz target
 make race      # go test -race (CGO_ENABLED=1 for this run only)
 make fmt       # gofumpt -w .
 ```

@@ -67,9 +67,23 @@ cover: ## coverage profile of every package, as the floors count it
 cover-check: cover ## fail when a package is below its floor (script/coverfloor/floors.txt)
 	$(GO) run ./script/coverfloor coverage.out
 
+# FUZZTIME is a duration (10s) or an execution count (20000x, as CI sets
+# it); FUZZPROCS bounds the workers of one target. A package that does not
+# compile fails the target, and so does a tree without any target.
 FUZZTIME ?= 10s
-fuzz-smoke: ## the fuzz target of the row loader, $(FUZZTIME)
-	$(GO) test -run '^$$' -fuzz '^FuzzParse$$' -fuzztime $(FUZZTIME) ./internal/rowfile/
+FUZZPROCS ?= 2
+fuzz-smoke: ## every Fuzz target of every package, $(FUZZTIME) each
+	@set -e; total=0; \
+	for pkg in $$($(GO) list ./...); do \
+	  listed=$$($(GO) test -list '^Fuzz' "$$pkg"); \
+	  for t in $$(printf '%s\n' "$$listed" | grep '^Fuzz' || true); do \
+	    echo "== $$pkg $$t ($(FUZZTIME))"; \
+	    GOMAXPROCS=$(FUZZPROCS) $(GO) test -run '^$$' -fuzz "^$$t\$$" -fuzztime $(FUZZTIME) -parallel $(FUZZPROCS) "$$pkg"; \
+	    total=$$((total + 1)); \
+	  done; \
+	done; \
+	if [ "$$total" -eq 0 ]; then echo "fuzz-smoke: no Fuzz targets found"; exit 1; fi; \
+	echo "fuzz-smoke: $$total targets ok"
 
 ci: build vet test lint deprecated-check ## everything the pipeline runs
 

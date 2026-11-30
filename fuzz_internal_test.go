@@ -1,0 +1,709 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 SukramJ.
+
+package hamapping
+
+import (
+	"context"
+	"encoding/binary"
+	"encoding/json"
+	"errors"
+	"maps"
+	"math"
+	"reflect"
+	"slices"
+	"strings"
+	"sync"
+	"testing"
+
+	hacatalog "sukramj.dev/go-ha-catalog"
+	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/eligibility"
+)
+
+// The standing fuzz targets of the state and command paths. Every input
+// is peer data: an entity's state, attributes and description, and the
+// values a controller writes or sends. The properties state what the
+// code must do with any of it.
+
+// fzSrc turns fuzz bytes into values: every read past the end is zero.
+type fzSrc struct{ b []byte }
+
+func (s *fzSrc) byte() byte {
+	if len(s.b) == 0 {
+		return 0
+	}
+	c := s.b[0]
+	s.b = s.b[1:]
+	return c
+}
+
+func (s *fzSrc) u64() uint64 {
+	var buf [8]byte
+	n := copy(buf[:], s.b)
+	s.b = s.b[n:]
+	return binary.LittleEndian.Uint64(buf[:])
+}
+
+// fzSpecial are the floats at the edges: not finite, past the integer
+// ranges, at the 53-bit mantissa, halves.
+var fzSpecial = []float64{
+	math.NaN(), math.Inf(1), math.Inf(-1), 0, math.Copysign(0, -1), 0.5, -0.5, 1.5, -1,
+	1e300, -1e300, math.MaxFloat64, -math.MaxFloat64, math.SmallestNonzeroFloat64,
+	math.MaxInt64, math.MinInt64, math.MaxUint64, 1 << 53, 1<<53 + 1, 1 << 63,
+	math.MaxInt32 + 1, math.MinInt32 - 1, 65535.5, 255.5, -128.5, 127.5,
+}
+
+// fzSpecialText are numeric spellings strconv and json.Number accept or
+// refuse at the edges.
+var fzSpecialText = []string{
+	"NaN", "nan", "Inf", "+Inf", "-Inf", "infinity", "-Infinity", "1e400", "-1e400",
+	"1e300", "9223372036854775808", "-9223372036854775809", "18446744073709551616",
+	"0x10", "0x1p4", " 42 ", "1_000", "", " ", "on", "off", "true", "false",
+	"unknown", "unavailable", "-0", "4.9e-324",
+}
+
+func (s *fzSrc) str(dict []string) string {
+	switch c := s.byte(); c % 4 {
+	case 0, 1:
+		if len(dict) > 0 {
+			return dict[int(s.byte())%len(dict)]
+		}
+		fallthrough
+	case 2:
+		return fzSpecialText[int(s.byte())%len(fzSpecialText)]
+	default:
+		n := int(s.byte() % 48)
+		if n > len(s.b) {
+			n = len(s.b)
+		}
+		out := string(s.b[:n])
+		s.b = s.b[n:]
+		return out
+	}
+}
+
+func (s *fzSrc) float() float64 {
+	if s.byte()%2 == 0 {
+		return fzSpecial[int(s.byte())%len(fzSpecial)]
+	}
+	return math.Float64frombits(s.u64())
+}
+
+// value is an arbitrary value of the shapes a decoded state or a
+// controller's field takes, and a few it should not: nested maps and
+// slices, every integer and float kind, json.Number, pointers.
+func (s *fzSrc) value(dict []string, depth int) any {
+	kind := s.byte() % 18
+	if depth <= 0 && (kind == 9 || kind == 10) {
+		kind = 2
+	}
+	switch kind {
+	case 0:
+		return nil
+	case 1:
+		return s.byte()%2 == 1
+	case 2:
+		return s.str(dict)
+	case 3:
+		return int64(s.u64())
+	case 4:
+		return int8(s.byte())
+	case 5:
+		return s.u64()
+	case 6, 7:
+		return s.float()
+	case 8:
+		return json.Number(s.str(nil))
+	case 9:
+		n := int(s.byte() % 6)
+		m := make(map[string]any, n)
+		for range n {
+			m[s.str(dict)] = s.value(dict, depth-1)
+		}
+		return m
+	case 10:
+		n := int(s.byte() % 6)
+		l := make([]any, 0, n)
+		for range n {
+			l = append(l, s.value(dict, depth-1))
+		}
+		return l
+	case 11:
+		return []string{s.str(dict), s.str(dict)}
+	case 12:
+		if s.byte()%2 == 0 {
+			return (*float64)(nil)
+		}
+		f := s.float()
+		return &f
+	case 13:
+		return float32(s.float())
+	case 14:
+		return s.str(fzSpecialText)
+	case 15:
+		return uint8(s.byte())
+	case 16:
+		return int(int64(s.u64()))
+	default:
+		return uint32(s.u64())
+	}
+}
+
+// fzDict is every key, state, unit and option a row reads: the dotted
+// parts of its sources, its StateIn, enum names, When lists and units.
+var fzDict = sync.OnceValue(func() []string {
+	seen := map[string]bool{"state": true, "on": true, "off": true}
+	add := func(s string) {
+		if s != "" {
+			seen[s] = true
+		}
+	}
+	addFrom := func(from string) {
+		for p := range strings.SplitSeq(from, ".") {
+			add(p)
+		}
+	}
+	var addWhen func(w *When)
+	addWhen = func(w *When) {
+		if w == nil {
+			return
+		}
+		for _, l := range [][]string{w.DeviceClass, w.Unit, w.StateClass} {
+			for _, x := range l {
+				add(x)
+			}
+		}
+		for k, set := range w.Extra {
+			add(k)
+			for _, x := range slices.Concat(set.All, set.Any, set.None) {
+				add(x)
+			}
+		}
+	}
+	addValue := func(v *Value) {
+		addFrom(v.From)
+		add(v.Field)
+		add(v.DefaultUnit)
+		for u := range v.Units {
+			add(u)
+		}
+		for _, n := range v.Enum {
+			add(n)
+		}
+	}
+	for i := range rows {
+		r := &rows[i]
+		addWhen(&r.When)
+		cs := slices.Clone(r.Clusters)
+		for _, p := range r.Parts {
+			cs = append(cs, p.Clusters...)
+		}
+		for _, c := range cs {
+			for _, a := range slices.Concat(c.Attributes, c.Initial) {
+				addValue(&a.Value)
+				addWhen(a.When)
+				for _, x := range a.StateIn {
+					add(x)
+				}
+			}
+			for _, cmd := range c.Commands {
+				if cmd.Raw != nil {
+					addValue(cmd.Raw)
+				}
+				for _, fld := range cmd.JSON {
+					addValue(&fld.Value)
+				}
+			}
+			for _, ev := range c.Events {
+				addFrom(ev.On)
+			}
+			if o := c.Options; o != nil {
+				addFrom(o.List)
+				addFrom(o.Current)
+			}
+		}
+	}
+	return slices.Sorted(maps.Keys(seen))
+})
+
+// fzState is an arbitrary state: a scalar or a map value, and Extra.
+func fzState(s *fzSrc) model.State {
+	dict := fzDict()
+	st := model.State{Available: s.byte()%8 != 0}
+	if s.byte()%2 == 0 {
+		m := map[string]any{}
+		for range int(s.byte() % 8) {
+			m[s.str(dict)] = s.value(dict, 3)
+		}
+		st.Value = m
+	} else {
+		st.Value = s.value(dict, 3)
+	}
+	if s.byte()%2 == 0 {
+		st.Extra = map[string]any{}
+		for range int(s.byte() % 6) {
+			st.Extra[s.str(dict)] = s.value(dict, 3)
+		}
+	}
+	return st
+}
+
+// fzEntity is an entity that meets row r's predicate where it can: the
+// first device class, unit and state class, options, the feature flags
+// and the Extra keys the predicate asks for.
+func fzEntity(r *Row) model.Entity {
+	w := &r.When
+	d := model.Description{Name: model.L("Fuzz " + r.ID), Extra: map[string]any{}}
+	if len(w.DeviceClass) > 0 {
+		d.DeviceClass = model.DeviceClass(w.DeviceClass[0])
+	}
+	if len(w.Unit) > 0 {
+		d.Unit = model.Unit(w.Unit[0])
+	}
+	if d.Unit == "" {
+		for _, c := range r.Clusters {
+			for _, a := range c.Attributes {
+				if a.Value.Units != nil && a.Value.DefaultUnit == "" && d.Unit == "" {
+					d.Unit = model.Unit(slices.Sorted(maps.Keys(a.Value.Units))[0])
+				}
+			}
+		}
+	}
+	if len(w.StateClass) > 0 {
+		d.StateClass = hacatalog.StateClass(w.StateClass[0])
+	}
+	if w.Options == nil || *w.Options {
+		d.Options = &model.Enum{Codes: []string{"one", "two", "three"}}
+	}
+	if f := w.Features; f != nil {
+		names := slices.Clone(f.All)
+		if len(f.Any) > 0 {
+			names = append(names, f.Any[0])
+		}
+		d.Extra[keyFeature] = names
+	}
+	for key, set := range w.Extra {
+		if set.Present != nil && !*set.Present {
+			continue
+		}
+		l := slices.Clone(set.All)
+		if len(set.Any) > 0 {
+			l = append(l, set.Any[0])
+		}
+		switch {
+		case set.True != nil:
+			d.Extra[key] = *set.True
+		case len(l) > 0:
+			d.Extra[key] = l
+		default:
+			d.Extra[key] = "x"
+		}
+	}
+	for _, c := range r.Clusters {
+		if o := c.Options; o != nil && o.List != fromOptions {
+			key, _ := strings.CutPrefix(o.List, prefixEx)
+			d.Extra[key] = []string{"one", "two", "three"}
+		}
+	}
+	lo, hi, step := 0.0, 100.0, 1.0
+	d.Min, d.Max, d.Step = &lo, &hi, &step
+	key := strings.ReplaceAll(r.ID, "/", ".")
+	return &model.Basic{
+		EntityKey: key, EntityPlatform: hacatalog.Platform(r.Platform), Description: d,
+		Binds: []model.Binding{
+			{Role: model.RoleState, Mode: model.Read, Slot: model.S("dev1", key, model.BucketValues, "state")},
+			{Role: model.RoleCommand, Mode: model.Write, Slot: model.S("dev1", key, model.BucketValues, "set")},
+		},
+	}
+}
+
+var fzDevice = &model.Device{
+	Identity: model.Identity{IDs: []model.Identifier{{Namespace: "fuzz", Value: "dev1"}}},
+	Name:     model.L("Fuzz device"), Manufacturer: "Acme",
+}
+
+// fzPlans are one built plan per row with a device type that does not
+// ride, each with the entity fzEntity makes, bound to the row directly
+// (not through find, so a row an earlier one shadows is reached too).
+// A row whose entity go-fabric refuses is left out; fzPlansOf reports it.
+var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
+	plans, refused := map[string]*Plan{}, map[string]error{}
+	for i := range rows {
+		r := &rows[i]
+		if r.Type == nil || r.State == eligibility.StateUnmappable || r.Ride != "" {
+			continue
+		}
+		e := fzEntity(r)
+		if v := verdict(e, r); v.State == eligibility.StateUnmappable {
+			refused[r.ID] = errors.New(v.Reason)
+			continue
+		}
+		p := &Plan{Device: fzDevice, bindings: map[string]*binding{}, devices: map[string]*device.Device{}}
+		b := &binding{plan: p, row: r, entity: e, key: e.Key(), stable: stableKey(fzDevice, e, p.opts)}
+		ep := p.endpoint(b)
+		if b.noPorts != "" {
+			continue
+		}
+		p.bindings[b.key] = b
+		p.Endpoints = append(p.Endpoints, ep)
+		if _, err := p.Build(context.Background()); err != nil {
+			refused[r.ID] = err
+			continue
+		}
+		plans[r.ID] = p
+	}
+	return plans, refused
+})
+
+// FuzzLookupState: a state lookup through arbitrary nested maps, slices
+// and scalars never panics, and finds the primary value of a scalar state.
+func FuzzLookupState(f *testing.F) {
+	f.Add([]byte{}, "state")
+	f.Add([]byte{0, 3, 0, 0, 9, 3, 0, 5}, "state.a.b")
+	f.Add([]byte{1, 10, 4}, "state.hs_color.0")
+	f.Add([]byte{0, 1, 0, 0}, "extra.x")
+	f.Fuzz(func(t *testing.T, data []byte, from string) {
+		s := &fzSrc{b: data}
+		st := fzState(s)
+		v, ok := lookupState(st, from)
+		if _, isMap := st.Value.(map[string]any); from == fromState && !isMap {
+			if !fzSame(v, st.Value) || ok != (st.Value != nil || st.Available) {
+				t.Fatalf("lookupState(%#v, state) = %#v, %v", st.Value, v, ok)
+			}
+		}
+		if !ok && v != nil {
+			t.Fatalf("lookupState not found but returned %#v", v)
+		}
+		if m, isMap := st.Value.(map[string]any); isMap {
+			_, _ = path(m, from)
+		}
+		_, _ = path(st.Extra, from)
+		_, _ = path(nil, from)
+	})
+}
+
+// FuzzScalars: toFloat, toInt and toText never panic; a number read as ok
+// is finite; an integer read as ok is the number's integer part, never a
+// value wrapped from outside int64's range; conv rounds into T's range
+// and clamps at its ends.
+func FuzzScalars(f *testing.F) {
+	for i := range fzSpecial {
+		f.Add([]byte{6, 0, byte(i)})
+	}
+	for i := range fzSpecialText {
+		f.Add([]byte{14, 2, byte(i)})
+		f.Add([]byte{8, 2, byte(i)})
+	}
+	f.Add([]byte{5, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		s := &fzSrc{b: data}
+		v := s.value(fzDict(), 3)
+		x, okf := toFloat(v)
+		if okf && (math.IsNaN(x) || math.IsInf(x, 0)) {
+			t.Fatalf("toFloat(%#v) = %v, ok", v, x)
+		}
+		n, oki := toInt(v)
+		if oki && okf {
+			if x < -(1<<63) || x >= 1<<63 {
+				t.Fatalf("toInt(%#v) = %d, ok; %v is outside int64", v, n, x)
+			}
+			if float64(n) != math.Trunc(x) {
+				t.Fatalf("toInt(%#v) = %d, ok; want %v", v, n, math.Trunc(x))
+			}
+		}
+		if txt, okt := toText(v); okt && txt == "" {
+			t.Fatalf("toText(%#v) = empty, ok", v)
+		}
+		for _, y := range []float64{x, s.float()} {
+			if math.IsNaN(y) {
+				continue
+			}
+			fzConv[int8](t, y, math.MinInt8, math.MaxInt8)
+			fzConv[int16](t, y, math.MinInt16, math.MaxInt16)
+			fzConv[int32](t, y, math.MinInt32, math.MaxInt32)
+			fzConv[int64](t, y, math.MinInt64, math.MaxInt64)
+			fzConv[uint8](t, y, 0, math.MaxUint8)
+			fzConv[uint16](t, y, 0, math.MaxUint16)
+			fzConv[uint32](t, y, 0, math.MaxUint32)
+			fzConv[uint64](t, y, 0, math.MaxUint64)
+		}
+	})
+}
+
+// fzConv holds conv[T](y) against the rounded value clamped to [lo, hi].
+func fzConv[T integer](t *testing.T, y, lo, hi float64) {
+	t.Helper()
+	got := float64(conv[T](y))
+	r := math.Round(y)
+	want := min(max(r, lo), hi)
+	if got != want && !(r >= hi && got == hi) && !(r <= lo && got == lo) {
+		t.Fatalf("conv[%T](%v) = %v, want %v", T(0), y, got, want)
+	}
+}
+
+// FuzzConvert: a unit pipeline over a finite number yields a finite
+// number or refuses; Per and Times read the description's bounds.
+func FuzzConvert(f *testing.F) {
+	f.Add(20.0, 0.0, 1.0, 0.0, uint8(0), "", 0.0, 100.0, uint8(0))
+	f.Add(1e300, 0.0, 1e300, 0.0, uint8(2), "°F", 0.0, 0.0, uint8(3))
+	f.Add(-5.0, 5.0, 1.0, 0.0, uint8(1), "", 0.0, 0.0, uint8(1))
+	f.Add(0.0, 0.0, 1.0, 0.0, uint8(3), "", 0.0, 0.0, uint8(2))
+	f.Fuzz(func(t *testing.T, x, offset, scale, add float64, fn uint8, unit string, dmin, dmax float64, ref uint8) {
+		if math.IsNaN(x) || math.IsInf(x, 0) {
+			return
+		}
+		funcs := []string{"", "log10", "pow10", "reciprocal", "unknown"}
+		v := &Value{Linear: Linear{Offset: offset, Scale: scale, Add: add}, Func: funcs[int(fn)%len(funcs)]}
+		refs := []string{"", fromMin, fromMax, fromStep, "extra.x"}
+		switch ref % 4 {
+		case 1:
+			v.Per = refs[int(ref/4)%len(refs)]
+		case 2:
+			v.Times = refs[int(ref/4)%len(refs)]
+		case 3:
+			v.Units = map[string]Linear{"°F": {Offset: -32, Scale: 5.0 / 9}, "": {Scale: 1}}
+		}
+		e := &model.Basic{
+			EntityKey: "sensor.x", EntityPlatform: "sensor",
+			Description: model.Description{Unit: model.Unit(unit), Min: &dmin, Max: &dmax, Step: &dmax, Extra: map[string]any{"x": dmin}},
+		}
+		y, ok := convert(e, v, x)
+		if ok && (math.IsNaN(y) || math.IsInf(y, 0)) {
+			t.Fatalf("convert(%v) = %v, ok", x, y)
+		}
+		y, ok = convertIn(e, v, x, unit)
+		if ok && (math.IsNaN(y) || math.IsInf(y, 0)) {
+			t.Fatalf("convertIn(%v, %q) = %v, ok", x, unit, y)
+		}
+	})
+}
+
+// fzCommands are every command of every row, with the row.
+type fzCommand struct {
+	row *Row
+	cmd *Command
+}
+
+var fzCommands = sync.OnceValue(func() []fzCommand {
+	var out []fzCommand
+	for i := range rows {
+		r := &rows[i]
+		cs := r.Clusters
+		for _, p := range r.Parts {
+			cs = append(slices.Clip(cs), p.Clusters...)
+		}
+		for ci := range cs {
+			for k := range cs[ci].Commands {
+				out = append(out, fzCommand{r, &cs[ci].Commands[k]})
+			}
+		}
+	}
+	return out
+})
+
+// fzKeys are the object keys a command's payload may carry: its fields'
+// dotted keys and their prefixes, and the keys derive adds.
+func fzKeys(cmd *Command) map[string]bool {
+	keys := map[string]bool{}
+	add := func(k string) {
+		parts := strings.Split(k, ".")
+		for i := range parts {
+			keys[strings.Join(parts[:i+1], ".")] = true
+		}
+	}
+	for _, fld := range cmd.JSON {
+		add(fld.Key)
+	}
+	for _, k := range []string{"color.r", "color.g", "color.b", "color.h", "color.s"} {
+		add(k)
+	}
+	return keys
+}
+
+// fzWalk reports the first object key path of v not in keys.
+func fzWalk(v any, prefix string, keys map[string]bool) string {
+	m, ok := v.(map[string]any)
+	if !ok {
+		return ""
+	}
+	for k, x := range m {
+		p := k
+		if prefix != "" {
+			p = prefix + "." + k
+		}
+		if !keys[p] {
+			return p
+		}
+		if bad := fzWalk(x, p, keys); bad != "" {
+			return bad
+		}
+	}
+	return ""
+}
+
+// FuzzRender: a controller's values into any row's command payload give
+// a JSON object with only the row's keys (a value never becomes a key),
+// or a raw payload, or a refusal; never a panic.
+func FuzzRender(f *testing.F) {
+	f.Add(uint16(0), []byte{})
+	f.Add(uint16(1), []byte{6, 0, 0, 6, 0, 0})
+	f.Add(uint16(2), []byte{2, 3, 12, '"', ':', '{', '}', '.', 'a', '"', '\\', 'x', 0xff, 0xfe})
+	f.Fuzz(func(t *testing.T, which uint16, data []byte) {
+		cmds := fzCommands()
+		c := cmds[int(which)%len(cmds)]
+		s := &fzSrc{b: data}
+		dict := fzDict()
+		vals := map[string]any{}
+		fields := func(name string) (any, bool) {
+			v, ok := vals[name]
+			if !ok {
+				if s.byte()%8 == 0 {
+					vals[name] = nil
+					return nil, false
+				}
+				v = s.value(dict, 2)
+				vals[name] = v
+			}
+			return v, true
+		}
+		b := &binding{row: c.row, entity: fzEntity(c.row), key: "fuzz"}
+		payload, ok := b.render(c.cmd, fields)
+		if !ok {
+			return
+		}
+		if c.cmd.Raw != nil {
+			return
+		}
+		var obj any
+		if err := json.Unmarshal(payload, &obj); err != nil {
+			t.Fatalf("%s %v: payload %q is not JSON: %v", c.row.ID, c.cmd.On, payload, err)
+		}
+		if bad := fzWalk(obj, "", fzKeys(c.cmd)); bad != "" {
+			t.Fatalf("%s %v: payload %s carries key %q", c.row.ID, c.cmd.On, payload, bad)
+		}
+	})
+}
+
+// FuzzApply: any state on any row's built device never panics, and every
+// patch is set or names a documented error (the event of a device not yet
+// numbered).
+func FuzzApply(f *testing.F) {
+	f.Add(uint16(0), []byte{})
+	f.Add(uint16(3), []byte{1, 1, 6, 0, 0})
+	f.Add(uint16(7), []byte{1, 0, 3, 0, 2, 0, 0, 6, 0, 1})
+	f.Fuzz(func(t *testing.T, which uint16, data []byte) {
+		plans, _ := fzPlans()
+		ids := slices.Sorted(maps.Keys(plans))
+		id := ids[int(which)%len(ids)]
+		p := plans[id]
+		key := p.Endpoints[0].Key
+		s := &fzSrc{b: data}
+		for range 1 + int(s.byte()%3) {
+			st := fzState(s)
+			for _, patch := range p.Apply(context.Background(), key, st) {
+				if patch.Err != nil && !errors.Is(patch.Err, errNoEndpoint) {
+					t.Fatalf("%s: Apply(%#v): %s: %v", id, st, patch.Cluster, patch.Err)
+				}
+			}
+		}
+	})
+}
+
+// TestFuzzPlansCoverTheRows: the Apply target reaches every row with an
+// endpoint of its own, so a refused synthetic entity cannot hide a row.
+func TestFuzzPlansCoverTheRows(t *testing.T) {
+	plans, refused := fzPlans()
+	for id, err := range refused {
+		t.Errorf("%s: the fuzz entity does not build: %v", id, err)
+	}
+	if len(plans) == 0 {
+		t.Fatal("no plan built")
+	}
+	t.Logf("%d rows built", len(plans))
+}
+
+// FuzzMap: any set of described entities gets one verdict per entity,
+// in order, keyed by the entity, and a plan that builds or refuses with a
+// *BuildError; never a panic.
+func FuzzMap(f *testing.F) {
+	f.Add([]byte{})
+	f.Add([]byte{3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
+	f.Add([]byte{1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	f.Fuzz(func(t *testing.T, data []byte) {
+		s := &fzSrc{b: data}
+		dict := fzDict()
+		platforms := hacatalog.Platforms()
+		var entities []model.Entity
+		n := int(s.byte() % 6)
+		for i := range n {
+			var d model.Description
+			d.Name = model.L(s.str(dict))
+			d.DeviceClass = model.DeviceClass(s.str(dict))
+			d.Unit = model.Unit(s.str(dict))
+			d.StateClass = hacatalog.StateClass(s.str(dict))
+			if s.byte()%2 == 0 {
+				d.Options = &model.Enum{}
+				for range int(s.byte()) % 300 {
+					d.Options.Codes = append(d.Options.Codes, s.str(dict))
+				}
+			}
+			if s.byte()%2 == 0 {
+				x := s.float()
+				d.Min = &x
+			}
+			if s.byte()%2 == 0 {
+				x := s.float()
+				d.Max = &x
+			}
+			if s.byte()%2 == 0 {
+				x := s.float()
+				d.Step = &x
+			}
+			if s.byte()%2 == 0 {
+				d.Extra = map[string]any{keyFeature: s.value(dict, 2)}
+				for range int(s.byte() % 6) {
+					d.Extra[s.str(dict)] = s.value(dict, 2)
+				}
+			}
+			p := platforms[int(s.byte())%len(platforms)]
+			key := string(p) + "." + string(rune('a'+i)) + s.str(nil)
+			entities = append(entities, &model.Basic{EntityKey: key, EntityPlatform: p, Description: d})
+		}
+		dev := fzDevice
+		if s.byte()%2 == 0 {
+			dev = &model.Device{
+				Identity:     model.Identity{IDs: []model.Identifier{{Namespace: "fuzz", Value: s.str(nil)}}},
+				Name:         model.L(s.str(nil)),
+				Manufacturer: s.str(nil), SerialNumber: s.str(nil),
+			}
+		}
+		plan, verdicts := Map(dev, entities)
+		if len(verdicts) != len(entities) {
+			t.Fatalf("%d verdicts for %d entities", len(verdicts), len(entities))
+		}
+		for i, v := range verdicts {
+			if v.Key != entities[i].Key() {
+				t.Fatalf("verdict %d is %q, entity %q", i, v.Key, entities[i].Key())
+			}
+		}
+		if _, err := plan.Build(context.Background()); err != nil {
+			if be := (*BuildError)(nil); !errors.As(err, &be) {
+				t.Fatalf("Build: %v is not a *BuildError", err)
+			}
+		}
+	})
+}
+
+// fzSame is identity of two values, NaN equal to itself.
+func fzSame(a, b any) bool {
+	if reflect.DeepEqual(a, b) {
+		return true
+	}
+	isNaN := func(v any) bool {
+		rv := reflect.ValueOf(v)
+		return rv.IsValid() && rv.CanFloat() && math.IsNaN(rv.Float())
+	}
+	return isNaN(a) && isNaN(b) && reflect.TypeOf(a) == reflect.TypeOf(b)
+}
