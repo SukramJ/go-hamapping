@@ -121,3 +121,22 @@ Owner decisions on the plan's open questions 1–6 (two wizards,
 | 89 | The reference pins (open question 4) | **One pin per reference**: Home Assistant core 2026.11.3, fetched in phase 0 with its SHA-256; go-fabric at `go.mod`'s version, with a guard as go-ha2fabric's `script/cite` that turns red when `go.mod` moves; go-ha-catalog citations name their version; matter.js `@862ad75f` and home-assistant-matter-hub `@664575a` stay at their commits. Phase 3 cite re-reads every citation at its pin; a changed line is a finding |
 | 90 | A commissioned Matter controller (open question 5) | **A peer, its values untrusted**: go-fabric authenticates the controller and enforces the cluster constraints; what a controller writes or sends beyond that, into `render` and Home Assistant service payloads, is peer data in the threat model and phase 2 X2 (decision 6 names the peer by where the data comes from) |
 | 91 | `notes/` in the module zip (open question 6, go-hamqtt decision 81's family pattern) | **A nested `notes/go.mod` in phase 3 of this review**: `notes/` leaves the module zip, repository browsing unchanged; `docs/reports/` is not under `notes/` and is read in phase 3 docs |
+
+## 2026-11-30, phase 0
+
+Two wizards after the phase-0 verification (six questions); the owner took
+the recommendation in all six. Some rows they answer are held
+(`held/phase-0-verify.md`) and are named here by ID only.
+
+| # | Subject | Decision |
+| --- | --- | --- |
+| 92 | Scope of the phase-0 fix wave | **Everything in phase 0** (as decision 16, go-hamqtt decision 60): every confirmed low and actionable note, HM-P0-gen-50 with a `GOARCH=386` CI step; notes without an action accepted with a reason. HM-P0-state-05, -06 and -bound-07 land in the same pull request as the fuzz targets whose seeds they turn green |
+| 93 | The description at `Map` (HM-P0-bound-20, -state-21) | **Snapshot at `Map`**: description-only `when` conditions evaluated once, attribute lists bounded at `Map` with a verdict; `Apply` reads the snapshot |
+| 94 | A value outside the attribute's range (HM-P0-bound-07) | **Clamp to the attribute's constraint** from go-fabric's schema, never to the null sentinel |
+| 95 | A command the row cannot deliver (HM-P0-cmd-20) | **Refuse with a status**; the lock invoke port returns an error; a behaviour change with a `changelog.md` line |
+| 96 | Repository settings (HM-P0-sup-20, -22, -24) | **One full `PUT …/branches/main/protection`** (the nine required checks with app 15368, strict; a pull request with 0 approvals and stale dismissal, as go-hamqtt) **and the `selected-actions` PUT without `softprops`**, run after the phase-0 pull request merges, the exact calls shown to the owner first |
+| 97 | Locks without a code (HM-P0-cmd-21) | **Documented** in `README.md` and `docs/by_design.md`; the bridge's access control is the control |
+
+Correction to "Lessons carried in": the failed `test (windows-latest)`
+run 40155027229 failed on CRLF line endings (`TestRun`,
+`internal/gen/cmd`), not on a racing goroutine (HM-P0-test-01).
