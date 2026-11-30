@@ -6,7 +6,7 @@
 # media_play, media_pause, media_stop and key (a CEC key code).
 platform: media_player
 cites:
-  - go-ha-catalog data/features.json:61-83 (media_player feature flags)
+  - go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)
   - home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)
 rows:
   - id: video_player

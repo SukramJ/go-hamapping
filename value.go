@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unsafe"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
@@ -81,25 +82,53 @@ func extra(e model.Entity, key string) (any, bool) {
 }
 
 // catalogDefault is the default the catalog states for a platform key.
+// A list default is returned as a copy, so a caller cannot change the
+// table every later call reads.
 func catalogDefault(platform, key string) (any, bool) {
-	mqtt, err := hacatalog.LoadMQTT()
-	if err != nil {
-		return nil, false
+	v, ok := catalogTables().defaults[platform][key]
+	if l, isList := v.([]any); isList {
+		return slices.Clone(l), ok
 	}
-	schema, ok := mqtt.Platforms[platform]
-	if !ok {
-		return nil, false
-	}
-	if k, ok := schema.Keys[key]; ok && k.Default != nil {
-		return k.Default, true
-	}
-	for _, name := range slices.Sorted(maps.Keys(schema.Variants)) {
-		if k, ok := schema.Variants[name].Keys[key]; ok && k.Default != nil {
-			return k.Default, true
+	return v, ok
+}
+
+// tables is what the runtime reads of go-ha-catalog: each platform key's
+// default (its own, else the first variant's in name order) and the
+// feature flags per platform.
+type tables struct {
+	defaults map[string]map[string]any
+	features map[string]map[string]int
+}
+
+// catalogTables decodes the catalog once per process. go-ha-catalog's
+// Load* functions return a deep copy per call (v0.5.0), which Apply and
+// every command would otherwise pay through extra and features. A table
+// that fails to load leaves its part empty, as a failed load did before.
+var catalogTables = sync.OnceValue(func() tables {
+	t := tables{defaults: map[string]map[string]any{}}
+	if mqtt, err := hacatalog.LoadMQTT(); err == nil {
+		for platform, schema := range mqtt.Platforms {
+			d := map[string]any{}
+			for _, name := range slices.Sorted(maps.Keys(schema.Variants)) {
+				for key, k := range schema.Variants[name].Keys {
+					if _, seen := d[key]; !seen && k.Default != nil {
+						d[key] = k.Default
+					}
+				}
+			}
+			for key, k := range schema.Keys {
+				if k.Default != nil {
+					d[key] = k.Default
+				}
+			}
+			t.defaults[platform] = d
 		}
 	}
-	return nil, false
-}
+	if flags, err := hacatalog.LoadFeatures(); err == nil {
+		t.features = flags
+	}
+	return t
+})
 
 // describe returns a value of the entity's description.
 func describe(e model.Entity, from string) (any, bool) {

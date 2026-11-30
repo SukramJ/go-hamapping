@@ -1,9 +1,9 @@
 # Home Assistant's lock.
 platform: lock
 cites:
-  - go-ha-catalog data/mqtt.json:4445-4649 (lock schema; payload_lock at 4558, payload_unlock at 4578, state_locked/unlocked/jammed at 4593-4627)
-  - go-ha-catalog data/features.json:58-60 (lock feature OPEN)
-  - go-ha-catalog gen_vocab.go:1005-1015 (LockState vocabulary)
+  - go-ha-catalog data/mqtt.json:4647-4853 @v0.5.0 (lock schema; payload_lock at 4762, payload_unlock at 4782, state_locked/unlocked/jammed at 4797-4831)
+  - go-ha-catalog data/features.json:58-60 @v0.5.0 (lock feature OPEN)
+  - go-ha-catalog gen_vocab.go:1010-1020 @v0.5.0 (LockState vocabulary)
 rows:
   - id: door_lock
     when: {}

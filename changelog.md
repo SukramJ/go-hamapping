@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- go-fabric `v0.31.0` (was `v0.30.0`), go-hamqtt `v0.42.0` (was
+  `v0.41.0`) and go-ha-catalog `v0.5.0` (was `v0.4.0`). No mapping
+  changes: the generated table is the same apart from its citations.
+- go-ha-catalog's tables are decoded once per process. Since `v0.5.0`
+  each of its `Load*` calls returns a deep copy, which `Plan.Apply` and
+  every command would otherwise pay for each row condition on a catalog
+  default or the feature flags.
+- The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
+  point at that version's lines.
+
 ## [0.10.1] - 2026-11-29
 
 ### Changed

@@ -55,7 +55,7 @@ decision of 2026-10-31.
 ## A moisture sensor is a SoilSensor
 
 A Home Assistant `sensor` of device class `moisture` (unit `%`,
-go-ha-catalog `data/sensor.json:521-523`) becomes a SoilSensor with
+go-ha-catalog `data/sensor.json:521-523` @v0.5.0) becomes a SoilSensor with
 SoilMeasurement's `SoilMoistureMeasuredValue` in percent (matter.js
 `packages/model/src/standard/elements/soil-sensor.element.ts:20`,
 `packages/model/src/standard/resources/soil-measurement.resource.ts:36-37`

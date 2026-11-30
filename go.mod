@@ -4,9 +4,9 @@ go 1.27.4
 
 require (
 	gopkg.in/yaml.v3 v3.0.1
-	sukramj.dev/go-ha-catalog v0.4.0
-	sukramj.dev/go-hamqtt v0.41.0
-	thingfabric.dev/go-fabric v0.30.0
+	sukramj.dev/go-ha-catalog v0.5.0
+	sukramj.dev/go-hamqtt v0.42.0
+	thingfabric.dev/go-fabric v0.31.0
 )
 
 require (

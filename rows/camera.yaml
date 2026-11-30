@@ -6,7 +6,7 @@
 # implements WebRTCSessionEviction sets the eviction at those bounds.
 platform: camera
 cites:
-  - go-ha-catalog data/features.json:10-13 (camera feature flags ON_OFF 1, STREAM 2)
+  - go-ha-catalog data/features.json:10-13 @v0.5.0 (camera feature flags ON_OFF 1, STREAM 2)
   - home-assistant/core homeassistant/components/camera/const.py:71-75 @2026.10.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)
 rows:
   - id: camera

@@ -2,8 +2,8 @@
 # Close go to the entity's named methods open_valve and close_valve.
 platform: valve
 cites:
-  - go-ha-catalog data/mqtt.json:6480-6679 (valve schema)
-  - go-ha-catalog data/features.json:118-123 (valve feature flags)
+  - go-ha-catalog data/mqtt.json:6717-6918 @v0.5.0 (valve schema)
+  - go-ha-catalog data/features.json:118-123 @v0.5.0 (valve feature flags)
 rows:
   - id: water_valve
     when: {}

@@ -4,8 +4,8 @@
 # of the catalog has no row.
 platform: sensor
 cites:
-  - go-ha-catalog data/mqtt.json:5242-5405 (sensor schema)
-  - go-ha-catalog data/device_classes.json:129-192 (sensor device classes)
+  - go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)
+  - go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)
 rows:
   - id: temperature
     when: {device_class: [temperature]}
@@ -14,7 +14,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/temperature-sensor.element.ts:18 @862ad75f (TemperatureMeasurement mandatory)
       - matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (MeasuredValue is the temperature datatype, int16 in 0.01 degC)
-      - go-ha-catalog data/sensor.json:633-637 (temperature units K, degC, degF)
+      - go-ha-catalog data/sensor.json:633-637 @v0.5.0 (temperature units K, degC, degF)
     clusters:
       - cluster: TemperatureMeasurement
         start_null: [MeasuredValue, MinMeasuredValue, MaxMeasuredValue]
@@ -32,7 +32,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/humidity-sensor.element.ts:19 @862ad75f (RelativeHumidityMeasurement mandatory)
       - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)
-      - go-ha-catalog data/sensor.json:511-513 (humidity unit %)
+      - go-ha-catalog data/sensor.json:511-513 @v0.5.0 (humidity unit %)
     clusters:
       - cluster: RelativeHumidityMeasurement
         start_null: [MeasuredValue, MinMeasuredValue, MaxMeasuredValue]
@@ -49,7 +49,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/pressure-sensor.element.ts:19 @862ad75f (PressureMeasurement mandatory)
       - matter.js packages/model/src/standard/resources/pressure-measurement.resource.ts:24-27 @862ad75f (MeasuredValue = 10 x Pressure [kPa])
-      - go-ha-catalog data/sensor.json:362-375,579-592 (atmospheric_pressure and pressure units)
+      - go-ha-catalog data/sensor.json:362-375,579-592 @v0.5.0 (atmospheric_pressure and pressure units)
     clusters:
       - cluster: PressureMeasurement
         start_null: [MeasuredValue, MinMeasuredValue, MaxMeasuredValue]
@@ -76,7 +76,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/light-sensor.element.ts:19 @862ad75f (IlluminanceMeasurement mandatory)
       - matter.js packages/model/src/standard/resources/illuminance-measurement.resource.ts:19-30 @862ad75f (MeasuredValue = 10,000 x log10(illuminance) + 1, 1 to 0xFFFE; 0 too low to measure)
-      - go-ha-catalog data/sensor.json:514-516 (illuminance unit lx)
+      - go-ha-catalog data/sensor.json:514-516 @v0.5.0 (illuminance unit lx)
     clusters:
       - cluster: IlluminanceMeasurement
         start_null: [MeasuredValue, MinMeasuredValue, MaxMeasuredValue]
@@ -96,7 +96,7 @@ rows:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
-      - go-ha-catalog data/sensor.json:383-385 (carbon_dioxide unit ppm)
+      - go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)
     clusters:
       - &air_quality
         cluster: AirQuality
@@ -120,7 +120,7 @@ rows:
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
       - "home-assistant/core homeassistant/util/unit_conversion.py:243-262 @2026.10.3 (CarbonMonoxideConcentrationConverter: ppm 1e6, ppb 1e9, mg/m³ and μg/m³ through the molar mass, 1e3 apart)"
-      - go-ha-catalog data/sensor.json:386-391 (carbon_monoxide units)
+      - go-ha-catalog data/sensor.json:386-391 @v0.5.0 (carbon_monoxide units)
     clusters:
       - *air_quality
       - cluster: CarbonMonoxideConcentrationMeasurement
@@ -142,7 +142,7 @@ rows:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
-      - go-ha-catalog data/sensor.json:544-546 (pm1 unit μg/m³)
+      - go-ha-catalog data/sensor.json:544-546 @v0.5.0 (pm1 unit μg/m³)
     clusters:
       - *air_quality
       - cluster: Pm1ConcentrationMeasurement
@@ -163,7 +163,7 @@ rows:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
-      - go-ha-catalog data/sensor.json:550-552 (pm25 unit μg/m³)
+      - go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)
     clusters:
       - *air_quality
       - cluster: Pm25ConcentrationMeasurement
@@ -184,7 +184,7 @@ rows:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
-      - go-ha-catalog data/sensor.json:547-549 (pm10 unit μg/m³)
+      - go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)
     clusters:
       - *air_quality
       - cluster: Pm10ConcentrationMeasurement
@@ -206,7 +206,7 @@ rows:
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
       - "home-assistant/core homeassistant/util/unit_conversion.py:495-503 @2026.10.3 (MassVolumeConcentrationConverter: 1000 μg/m³ = 1 mg/m³)"
-      - go-ha-catalog data/sensor.json:643-646 (volatile_organic_compounds units)
+      - go-ha-catalog data/sensor.json:643-646 @v0.5.0 (volatile_organic_compounds units)
     clusters:
       - *air_quality
       - cluster: TotalVolatileOrganicCompoundsConcentrationMeasurement
@@ -228,7 +228,7 @@ rows:
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
       - "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.10.3 (UnitlessRatioConverter: ppm 1e6, ppb 1e9)"
-      - go-ha-catalog data/sensor.json:647-650 (volatile_organic_compounds_parts units)
+      - go-ha-catalog data/sensor.json:647-650 @v0.5.0 (volatile_organic_compounds_parts units)
     clusters:
       - *air_quality
       - cluster: TotalVolatileOrganicCompoundsConcentrationMeasurement
@@ -250,7 +250,7 @@ rows:
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
       - "home-assistant/core homeassistant/util/unit_conversion.py:511-526 @2026.10.3 (NitrogenDioxideConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)"
-      - go-ha-catalog data/sensor.json:524-528 (nitrogen_dioxide units)
+      - go-ha-catalog data/sensor.json:524-528 @v0.5.0 (nitrogen_dioxide units)
     clusters:
       - *air_quality
       - cluster: NitrogenDioxideConcentrationMeasurement
@@ -273,7 +273,7 @@ rows:
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
       - "home-assistant/core homeassistant/util/unit_conversion.py:545-560 @2026.10.3 (OzoneConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)"
-      - go-ha-catalog data/sensor.json:536-540 (ozone units)
+      - go-ha-catalog data/sensor.json:536-540 @v0.5.0 (ozone units)
     clusters:
       - *air_quality
       - cluster: OzoneConcentrationMeasurement
@@ -296,7 +296,7 @@ rows:
       - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
       - go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)
       - "home-assistant/core homeassistant/util/unit_conversion.py:111,623-633 @2026.10.3 (RadiationConcentrationConverter: 1 pCi/L = 37 Bq/m³)"
-      - go-ha-catalog data/sensor.json:593-596 (radon units)
+      - go-ha-catalog data/sensor.json:593-596 @v0.5.0 (radon units)
     clusters:
       - *air_quality
       - cluster: RadonConcentrationMeasurement
@@ -317,7 +317,7 @@ rows:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)
       - matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)
       - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (the ElectricalSensor declaration of the cookbook)
-      - go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 (current, energy, power, voltage units)
+      - go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)
     clusters:
       - &topology
         cluster: PowerTopology
@@ -383,7 +383,7 @@ rows:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
       - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:201-203 @862ad75f (ApparentPower in millivolt-amps, mVA)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:195-209 @2026.10.3 (ApparentPowerConverter: mVA 1000, VA 1, kVA 1/1000)"
-      - "go-ha-catalog data/sensor.json:342-346 (apparent_power units)"
+      - "go-ha-catalog data/sensor.json:342-346 @v0.5.0 (apparent_power units)"
     clusters:
       - *topology
       - cluster: ElectricalPowerMeasurement
@@ -407,7 +407,7 @@ rows:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
       - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:179-181 @862ad75f (ReactivePower in millivolt-amps reactive, mVAR)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:647-661 @2026.10.3 (ReactivePowerConverter: mvar 1000, var 1, kvar 1/1000)"
-      - "go-ha-catalog data/sensor.json:601-605 (reactive_power units)"
+      - "go-ha-catalog data/sensor.json:601-605 @v0.5.0 (reactive_power units)"
     clusters:
       - *topology
       - cluster: ElectricalPowerMeasurement
@@ -432,7 +432,7 @@ rows:
       - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:278 @862ad75f (Frequency in millihertz, mHz)"
       - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:515-521 @v0.15.4 (Frequency 0 to 1000000)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:365-375 @2026.10.3 (FrequencyConverter: mHz 1e3, Hz 1, kHz 1e-3, MHz 1e-6, GHz 1e-9)"
-      - "go-ha-catalog data/sensor.json:497-503 (frequency units)"
+      - "go-ha-catalog data/sensor.json:497-503 @v0.5.0 (frequency units)"
     clusters:
       - *topology
       - cluster: ElectricalPowerMeasurement
@@ -459,7 +459,7 @@ rows:
       - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:328 @862ad75f (PowerFactor in +/- 1/100ths of a percent)"
       - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:542-548 @v0.15.4 (PowerFactor -10000 to 10000)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.10.3 (UnitlessRatioConverter: no unit 1, % 100)"
-      - "go-ha-catalog data/sensor.json:564-567 (power_factor units %, none: the key \"\")"
+      - "go-ha-catalog data/sensor.json:564-567 @v0.5.0 (power_factor units %, none: the key \"\")"
     clusters:
       - *topology
       - cluster: ElectricalPowerMeasurement
@@ -519,7 +519,7 @@ rows:
       - matter.js packages/model/src/standard/resources/flow-measurement.resource.ts:19-24 @862ad75f (MeasuredValue = 10 x Flow in m³/h)
       - go-fabric cluster/measurement/flow.go:34-38 @v0.15.4 (uint16, 0.1 m³/h, clamped to 0..65534)
       - "home-assistant/core homeassistant/util/unit_conversion.py:44-45,66-70,88-92,986-1004 @2026.10.3 (VolumeFlowRateConverter: ratios to m³/h)"
-      - go-ha-catalog data/sensor.json:668-680 (volume_flow_rate units)
+      - go-ha-catalog data/sensor.json:668-680 @v0.5.0 (volume_flow_rate units)
     clusters:
       - cluster: FlowMeasurement
         start_null: [MeasuredValue]
@@ -537,7 +537,7 @@ rows:
       - matter.js packages/model/src/standard/elements/soil-sensor.element.ts:20 @862ad75f (SoilMeasurement mandatory)
       - matter.js packages/model/src/standard/resources/soil-measurement.resource.ts:20-32,36-37 @862ad75f (the limits in percent, one accuracy range with PercentMax at most 10.00 %; the measured value in percent)
       - go-fabric cluster/spec/soilmeasurement/definition_gen.go:40-46,105,133-142 @v0.15.4 (MeasurementAccuracyStruct, MeasurementTypeSoilMoisture, the range's PercentMax in 1/100 %)
-      - go-ha-catalog data/sensor.json:521-523 (moisture unit %)
+      - go-ha-catalog data/sensor.json:521-523 @v0.5.0 (moisture unit %)
     clusters:
       - cluster: SoilMeasurement
         initial:
@@ -566,7 +566,7 @@ rows:
       - matter.js packages/model/src/standard/elements/bridged-node.element.ts:23 @862ad75f (PowerSource under BridgedPowerSourceInfo on a bridged node)
       - matter.js packages/model/src/standard/resources/power-source-cluster.resource.ts:120-125 @862ad75f (BatPercentRemaining in half percent, 0 to 200)
       - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (powersourcedef.Declare on the primary endpoint)
-      - go-ha-catalog data/sensor.json:376-378 (battery unit %)
+      - go-ha-catalog data/sensor.json:376-378 @v0.5.0 (battery unit %)
     clusters:
       - cluster: PowerSource
         features: [Battery]

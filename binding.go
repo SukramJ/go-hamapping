@@ -12,7 +12,6 @@ import (
 	"strings"
 	"sync"
 
-	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
 	"thingfabric.dev/go-fabric/contract"
@@ -132,12 +131,8 @@ func features(e model.Entity) []string {
 	if !ok {
 		return nil
 	}
-	flags, err := hacatalog.LoadFeatures()
-	if err != nil {
-		return nil
-	}
 	var out []string
-	for name, bit := range flags[string(e.Platform())] {
+	for name, bit := range catalogTables().features[string(e.Platform())] {
 		if bit != 0 && mask&int64(bit) == int64(bit) {
 			out = append(out, name)
 		}

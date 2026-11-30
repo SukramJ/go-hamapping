@@ -4,8 +4,8 @@
 # preset_mode, oscillation, direction: the MQTT <name>_command_topic keys).
 platform: fan
 cites:
-  - go-ha-catalog data/mqtt.json:2516-2786 (fan schema; payload_on/off at 2670-2679, payload_oscillation_on/off at 2680-2689, percentage_command_topic at 2705, preset_modes at 2740)
-  - go-ha-catalog data/features.json:36-43 (fan feature flags)
+  - go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off at 2839-2848, payload_oscillation_on/off at 2849-2858, percentage_command_topic at 2874, preset_modes at 2910)
+  - go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)
 rows:
   - id: fan
     when: {}
