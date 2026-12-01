@@ -156,7 +156,9 @@ nor `discard`; usually with an `if`) answers the command with that
 Interaction Model status when its `if` and `when` hold, and hands out
 nothing: the entity has no action for the value it was given (a cover
 without SET_POSITION asked for a position between open and closed). The
-loader knows the statuses (`rowfile.Refusals`: `FAILURE`), and the
+loader knows the statuses (`rowfile.Refusals`: `FAILURE` for a value
+the entity cannot carry out, `INVALID_COMMAND` for a command it cannot
+take at all), and the
 generated row carries go-fabric's `contract.Status*` constant. A
 cluster is either the server's (`change` commands: the kit's server runs
 the controller's commands and the change hook catches them) or the

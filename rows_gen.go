@@ -3774,11 +3774,11 @@ var rows = []Row{
 				},
 				Commands: []Command{
 					{Kind: "handle", On: []string{"Play"}, Method: "media_play", Raw: &Value{Const: "PLAY", HasConst: true}, When: &When{Features: &Set{Any: []string{"PLAY"}}}},
-					{Kind: "handle", On: []string{"Play"}, When: &When{Features: &Set{None: []string{"PLAY"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Play"}, When: &When{Features: &Set{None: []string{"PLAY"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"Pause"}, Method: "media_pause", Raw: &Value{Const: "PAUSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"PAUSE"}}}},
-					{Kind: "handle", On: []string{"Pause"}, When: &When{Features: &Set{None: []string{"PAUSE"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Pause"}, When: &When{Features: &Set{None: []string{"PAUSE"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"Stop"}, Method: "media_stop", Raw: &Value{Const: "STOP", HasConst: true}, When: &When{Features: &Set{Any: []string{"STOP"}}}},
-					{Kind: "handle", On: []string{"Stop"}, When: &When{Features: &Set{None: []string{"STOP"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Stop"}, When: &When{Features: &Set{None: []string{"STOP"}}}, Refuse: contract.StatusInvalidCommand},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d mediaplaybackdef.Declare
@@ -3899,12 +3899,12 @@ var rows = []Row{
 				Name: "KeypadInput", ID: keypadinputdef.ClusterID,
 				Commands: []Command{
 					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_ON"}}}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_OFF"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_ON"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_OFF"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}, Refuse: contract.StatusInvalidCommand},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d keypadinputdef.Declare
@@ -4236,14 +4236,14 @@ var rows = []Row{
 					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []Command{
-					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"Stop"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"MoveToLevelWithOnOff"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"MoveWithOnOff"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"StepWithOnOff"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"StopWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Stop"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"MoveToLevelWithOnOff"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"MoveWithOnOff"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"StepWithOnOff"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"StopWithOnOff"}, Refuse: contract.StatusInvalidCommand},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -4606,14 +4606,14 @@ var rows = []Row{
 					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []Command{
-					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"Stop"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"MoveToLevelWithOnOff"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"MoveWithOnOff"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"StepWithOnOff"}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"StopWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Stop"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"MoveToLevelWithOnOff"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"MoveWithOnOff"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"StepWithOnOff"}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"StopWithOnOff"}, Refuse: contract.StatusInvalidCommand},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare

@@ -279,9 +279,11 @@ type Command struct {
 // Refusals are the statuses a refuse may name, each with the
 // go-fabric contract constant the generated row carries: FAILURE, the
 // answer to a command the device accepts but cannot carry out for the
-// value it was given.
+// value it was given; INVALID_COMMAND, the answer to a command the entity
+// cannot take at all (decision 100).
 var Refusals = map[string]string{
-	"FAILURE": "StatusFailure",
+	"FAILURE":         "StatusFailure",
+	"INVALID_COMMAND": "StatusInvalidCommand",
 }
 
 // Derives are the derived payloads a command may add, with the fields

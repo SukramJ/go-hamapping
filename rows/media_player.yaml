@@ -56,17 +56,17 @@ rows:
             when: {features: {any: [PLAY]}}
             method: media_play
             raw: {const: PLAY}
-          - {handle: Play, when: {features: {none: [PLAY]}}, refuse: FAILURE}
+          - {handle: Play, when: {features: {none: [PLAY]}}, refuse: INVALID_COMMAND}
           - handle: Pause
             when: {features: {any: [PAUSE]}}
             method: media_pause
             raw: {const: PAUSE}
-          - {handle: Pause, when: {features: {none: [PAUSE]}}, refuse: FAILURE}
+          - {handle: Pause, when: {features: {none: [PAUSE]}}, refuse: INVALID_COMMAND}
           - handle: Stop
             when: {features: {any: [STOP]}}
             method: media_stop
             raw: {const: STOP}
-          - {handle: Stop, when: {features: {none: [STOP]}}, refuse: FAILURE}
+          - {handle: Stop, when: {features: {none: [STOP]}}, refuse: INVALID_COMMAND}
       - cluster: KeypadInput
         commands:
           # A key goes to the entity only with the feature its service
@@ -78,20 +78,20 @@ rows:
             method: key
             raw: &key {field: KeyCode}
             otherwise: {Status: StatusUnsupportedKey}
-          - {handle: SendKey, if: *power_key, when: {features: {none: [TURN_ON]}}, refuse: FAILURE}
-          - {handle: SendKey, if: *power_key, when: {features: {none: [TURN_OFF]}}, refuse: FAILURE}
+          - {handle: SendKey, if: *power_key, when: {features: {none: [TURN_ON]}}, refuse: INVALID_COMMAND}
+          - {handle: SendKey, if: *power_key, when: {features: {none: [TURN_OFF]}}, refuse: INVALID_COMMAND}
           - handle: SendKey
             if: &volume_keys {field: KeyCode, in: [CecKeyCodeVolumeUp, CecKeyCodeVolumeDown]}
             when: {features: {any: [VOLUME_SET, VOLUME_STEP]}}
             method: key
             raw: *key
-          - {handle: SendKey, if: *volume_keys, when: {features: {none: [VOLUME_SET, VOLUME_STEP]}}, refuse: FAILURE}
+          - {handle: SendKey, if: *volume_keys, when: {features: {none: [VOLUME_SET, VOLUME_STEP]}}, refuse: INVALID_COMMAND}
           - handle: SendKey
             if: &mute_key {field: KeyCode, in: [CecKeyCodeMute]}
             when: {features: {any: [VOLUME_MUTE]}}
             method: key
             raw: *key
-          - {handle: SendKey, if: *mute_key, when: {features: {none: [VOLUME_MUTE]}}, refuse: FAILURE}
+          - {handle: SendKey, if: *mute_key, when: {features: {none: [VOLUME_MUTE]}}, refuse: INVALID_COMMAND}
   - id: speaker
     when: {features: {all: [TURN_ON, TURN_OFF, VOLUME_SET]}}
     type: Speaker
@@ -145,14 +145,14 @@ rows:
         attributes:
           - *level
         commands:
-          - {handle: MoveToLevel, refuse: FAILURE}
-          - {handle: Move, refuse: FAILURE}
-          - {handle: Step, refuse: FAILURE}
-          - {handle: Stop, refuse: FAILURE}
-          - {handle: MoveToLevelWithOnOff, refuse: FAILURE}
-          - {handle: MoveWithOnOff, refuse: FAILURE}
-          - {handle: StepWithOnOff, refuse: FAILURE}
-          - {handle: StopWithOnOff, refuse: FAILURE}
+          - {handle: MoveToLevel, refuse: INVALID_COMMAND}
+          - {handle: Move, refuse: INVALID_COMMAND}
+          - {handle: Step, refuse: INVALID_COMMAND}
+          - {handle: Stop, refuse: INVALID_COMMAND}
+          - {handle: MoveToLevelWithOnOff, refuse: INVALID_COMMAND}
+          - {handle: MoveWithOnOff, refuse: INVALID_COMMAND}
+          - {handle: StepWithOnOff, refuse: INVALID_COMMAND}
+          - {handle: StopWithOnOff, refuse: INVALID_COMMAND}
   - id: speaker_mute
     when: {features: {all: [VOLUME_MUTE, VOLUME_SET]}}
     type: Speaker

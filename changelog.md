@@ -84,11 +84,11 @@ All notable changes to this project are documented here. The format follows
   preset Home Assistant does not know.
 - A tv's Play, Pause, Stop and its Power, volume and mute keys go to Home
   Assistant only when the entity has the feature the service needs; else
-  the command is refused with `FAILURE` instead of answered with success.
+  the command is refused with `INVALID_COMMAND` instead of answered with success.
 - A speaker without `VOLUME_SET` (rows
   `media_player/speaker_fixed_volume` and
   `media_player/speaker_mute_fixed_volume`) shows its volume and refuses
-  every LevelControl command with `FAILURE`; the level moved and nothing
+  every LevelControl command with `INVALID_COMMAND`; the level moved and nothing
   reached Home Assistant.
 - A lock whose state is `unknown`, `locking`, `unlocking` or `opening`
   has a null `LockState` (not observed); it kept the last state.

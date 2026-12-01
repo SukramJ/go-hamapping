@@ -254,3 +254,11 @@ wording, the cites.
    (Partial), or a sequence OffHigh with High → payload_on (a later wave)?
 4. New row ids `media_player/speaker_fixed_volume` and `speaker_mute_fixed_volume`: a consumer that
    keys on the row id sees them for speakers without VOLUME_SET.
+
+## Coordinator at merge
+
+- The `refuse` lines added for HM-P1-cmd-107/-108 answer `INVALID_COMMAND` (decision 100: a command the entity
+  cannot take), not `FAILURE`: `rowfile.Refusals` gained `INVALID_COMMAND`; `FAILURE` stays for a value the
+  entity cannot carry out (the cover's positions).
+- The select caveat (`when: {}`) became a row comment: a caveat makes every select Partial for a state, not for
+  what the entity is (HM-P1-state-11); the select tests are back to Mappable.

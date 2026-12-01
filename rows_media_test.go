@@ -156,8 +156,8 @@ func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 			{levelcontroldef.CmdMove, levelcontroldef.MoveRequest{MoveMode: levelcontroldef.MoveModeUp, Rate: spec.ValueOf(uint8(50))}},
 		} {
 			_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("spk"), levelcontroldef.ClusterID, c.cmd), c.fields)
-			if statusOf(err) != 0x01 {
-				t.Errorf("%v: LevelControl 0x%02X: %v, want FAILURE", features, c.cmd, err)
+			if statusOf(err) != 0x85 {
+				t.Errorf("%v: LevelControl 0x%02X: %v, want INVALID_COMMAND", features, c.cmd, err)
 			}
 		}
 		if st, _ := levelcontroldef.StateFrom(r.values("spk", levelcontroldef.ClusterID)); st.CurrentLevel == nil || *st.CurrentLevel != 127 {
@@ -170,21 +170,21 @@ func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 // TestMediaPlayerTVWithoutFeatures (HM-P1-cmd-107): a tv's Play, Pause,
 // Stop and keys go to the entity only with the feature their service
 // needs (core media_player/services.py:108-149,183-197 at 2026.11.3);
-// without it the command is refused with FAILURE, never a silent success.
+// without it the command is refused with INVALID_COMMAND, never a silent success.
 func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	r := serve(t, player("tv", "tv", "PLAY"))
 	r.invoke("tv", playbackdef.ClusterID, playbackdef.CmdPlay, nil)
 	expect(t, r.command(), hamapping.MethodMediaPlay, "PLAY")
 	for _, cmd := range []uint32{playbackdef.CmdPause, playbackdef.CmdStop} {
-		if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), playbackdef.ClusterID, cmd), nil); statusOf(err) != 0x01 {
-			t.Errorf("MediaPlayback 0x%02X without its feature: %v, want FAILURE", cmd, err)
+		if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), playbackdef.ClusterID, cmd), nil); statusOf(err) != 0x85 {
+			t.Errorf("MediaPlayback 0x%02X without its feature: %v, want INVALID_COMMAND", cmd, err)
 		}
 	}
 	for _, key := range []keypaddef.CecKeyCodeEnum{keypaddef.CecKeyCodePower, keypaddef.CecKeyCodeVolumeUp, keypaddef.CecKeyCodeVolumeDown, keypaddef.CecKeyCodeMute} {
 		_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
 			keypaddef.SendKeyRequest{KeyCode: key})
-		if statusOf(err) != 0x01 {
-			t.Errorf("SendKey %v without its feature: %v, want FAILURE", key, err)
+		if statusOf(err) != 0x85 {
+			t.Errorf("SendKey %v without its feature: %v, want INVALID_COMMAND", key, err)
 		}
 	}
 	r.noMore()
@@ -200,8 +200,8 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 		r.command()
 	}
 	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodePower}); statusOf(err) != 0x01 {
-		t.Errorf("SendKey Power without TURN_OFF: %v, want FAILURE", err)
+		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodePower}); statusOf(err) != 0x85 {
+		t.Errorf("SendKey Power without TURN_OFF: %v, want INVALID_COMMAND", err)
 	}
 	res, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
 		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeSelect})
