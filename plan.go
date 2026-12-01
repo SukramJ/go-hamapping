@@ -473,7 +473,7 @@ func (p *Plan) options(e model.Entity) device.Options {
 		name = device.ComposeNodeLabel(devName, name)
 	}
 	return device.Options{
-		StableKey: device.StringKey(stable), Name: device.ComposeNodeLabel(name, ""),
+		StableKey: device.StringKey(stable), Name: device.ComposeNodeLabel(clean(name), ""),
 		Vendor: cut(vendor, maxVendor), DeviceAddress: uid, ChannelAddress: key,
 	}
 }

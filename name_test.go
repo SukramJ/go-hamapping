@@ -78,3 +78,21 @@ func TestNameDefaultUnchanged(t *testing.T) {
 		}
 	}
 }
+
+// TestNameIsCleaned: the label is peer text cleaned as every other label:
+// ill-formed UTF-8 becomes U+FFFD and C0/C1 controls are dropped before the
+// 32-byte cut (HM-P1-data-04).
+func TestNameIsCleaned(t *testing.T) {
+	for _, c := range []struct{ in, want string }{
+		{"Lamp\xff\xfe", "Lamp�"},
+		{"Lamp\nForged line\a", "LampForged line"},
+		{"Lamp\u0085x", "Lampx"},
+		{strings.Repeat("\xff", 20), strings.Repeat("�", 1)},
+	} {
+		p, _ := hamapping.Map(testDevice, []model.Entity{renamedEntity(c.in)}, hamapping.Options{Name: userName})
+		got := p.Endpoints[0].Options.Name
+		if !utf8.ValidString(got) || len(got) > 32 || !strings.HasPrefix(got, c.want) {
+			t.Errorf("%q: label %q (%d bytes); want valid UTF-8 of at most 32 bytes starting %q", c.in, got, len(got), c.want)
+		}
+	}
+}

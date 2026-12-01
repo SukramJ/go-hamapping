@@ -56,9 +56,10 @@ func (b *binding) optionCurrent(st *model.State, o *OptionList) (string, bool) {
 	return s, ok && isString
 }
 
-// send delivers a choice to the entity's method.
-func (b *binding) send(method, payload string) {
-	_ = b.plan.deliver(model.Command{Entity: b.orig, Method: method, Payload: []byte(payload)})
+// send delivers a choice to the entity's method and reports whether it
+// reached the consumer.
+func (b *binding) send(method, payload string) bool {
+	return b.plan.deliver(model.Command{Entity: b.orig, Method: method, Payload: []byte(payload)})
 }
 
 // cut shortens s to at most n bytes, between two characters: go-fabric
@@ -68,12 +69,7 @@ func (b *binding) send(method, payload string) {
 // control character is dropped first, so a label is valid UTF-8 and
 // prints as one line. n is not negative.
 func cut(s string, n int) string {
-	s = strings.Map(func(r rune) rune {
-		if r < 0x20 || r >= 0x7f && r <= 0x9f {
-			return -1
-		}
-		return r
-	}, strings.ToValidUTF8(s, "\uFFFD"))
+	s = clean(s)
 	if len(s) <= n {
 		return s
 	}
@@ -81,6 +77,17 @@ func cut(s string, n int) string {
 		n--
 	}
 	return s[:n]
+}
+
+// clean is peer text as a label carries it: an invalid UTF-8 sequence
+// becomes U+FFFD and a C0 or C1 control character is dropped.
+func clean(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r >= 0x7f && r <= 0x9f {
+			return -1
+		}
+		return r
+	}, strings.ToValidUTF8(s, "\uFFFD"))
 }
 
 // The limits a list must fit: SupportedModes holds at most 255 entries
@@ -231,7 +238,9 @@ func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
 		if int(req.NewMode) >= len(l) {
 			return struct{}{}, contract.StatusError{Status: statusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}
 		}
-		b.send(o.Method, l[req.NewMode])
+		if !b.send(o.Method, l[req.NewMode]) {
+			return struct{}{}, b.undelivered(ci, statusInvalidCommand, "ChangeToMode")
+		}
 		return struct{}{}, nil
 	}
 }
