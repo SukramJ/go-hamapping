@@ -373,6 +373,9 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 			if !ok {
 				return fmt.Errorf("part %q: go-fabric's device package has none", p.Type)
 			}
+			if err := partConstant(p); err != nil {
+				return fmt.Errorf("part %s: %w", p.Type, err)
+			}
 			fmt.Fprintf(w, "{Type: device.%sType(),\n", pt.Name)
 			if err := g.clusters(w, pt, p.Clusters); err != nil {
 				return fmt.Errorf("part %s: %w", p.Type, err)
@@ -382,6 +385,24 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 		w.WriteString("},\n")
 	}
 	w.WriteString("},\n")
+	return nil
+}
+
+// partConstant refuses a part's cluster that maps the entity: a part is
+// declared once, from constants, and Plan.Apply serves no part (the
+// loader refuses the same; this guards a File that did not pass it).
+func partConstant(p rowfile.Part) error {
+	for i := range p.Clusters {
+		c := &p.Clusters[i]
+		if len(c.Attributes) > 0 || len(c.Commands) > 0 || len(c.Events) > 0 || c.Options != nil || c.Ports != "" {
+			return fmt.Errorf("cluster %s: a part declares no attributes, commands, events, options or ports", c.Cluster)
+		}
+		for j := range c.Initial {
+			if a := &c.Initial[j]; a.Const == nil && a.Literal == nil {
+				return fmt.Errorf("cluster %s: initial %s: a part's initial values are constants", c.Cluster, a.Attribute)
+			}
+		}
+	}
 	return nil
 }
 

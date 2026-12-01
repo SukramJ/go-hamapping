@@ -389,3 +389,28 @@ func TestMethodConst(t *testing.T) {
 		t.Error("a page without the key markers spliced")
 	}
 }
+
+// TestGeneratePartConstant: the generator refuses a part's cluster that
+// maps the entity, also in a File the loader did not check.
+func TestGeneratePartConstant(t *testing.T) {
+	src := strings.Replace(base, "    clusters:\n      - cluster: DoorLock",
+		"    parts: [{type: PowerSource, clusters: [{cluster: PowerSource, features: [Battery], initial: [{attribute: Order, const: 0}]}]}]\n    clusters:\n      - cluster: DoorLock", 1)
+	if err := generate(t, src); err != nil {
+		t.Fatalf("a constant part: %v", err)
+	}
+	for name, edit := range map[string]func(c *rowfile.Cluster){
+		"initial from": func(c *rowfile.Cluster) {
+			c.Initial[0] = rowfile.Attr{Attribute: "Order", Value: rowfile.Value{From: "extra.order"}}
+		},
+		"attribute": func(c *rowfile.Cluster) {
+			c.Attributes = []rowfile.Attr{{Attribute: "Order", Value: rowfile.Value{From: "state"}}}
+		},
+		"command": func(c *rowfile.Cluster) { c.Commands = []rowfile.Command{{Write: []string{"Order"}}} },
+	} {
+		f := parse(t, src)
+		edit(&f.Rows[0].Parts[0].Clusters[0])
+		if _, err := GenerateFiles([]rowfile.File{f}); err == nil || !strings.Contains(err.Error(), "part PowerSource") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
