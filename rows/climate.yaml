@@ -55,6 +55,8 @@ rows:
       - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)"
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)
+      - "go-fabric device/defaults_ports.go:59-87 @v0.31.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
+      - "go-fabric cluster/fan/fancontrol_server.go:649-682,744-760 @v0.31.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)"
       - go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)
       - home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
       - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)
@@ -217,6 +219,7 @@ rows:
             doc: "is a climate's setpoint change in heat_cool (SystemMode Auto): a JSON object with target_temp_low and target_temp_high, the heating and cooling setpoints the thermostat holds after its deadband adjustment, for one climate.set_temperature with both. It follows every admitted write that moved a setpoint (a setpoint limit write included) and every SetpointRaiseLower, so a write request with both setpoints yields two, the last carrying both written values: go-fabric has no hook per write request."
             json: {target_temp_low: *setpoint, target_temp_high: *coolpoint}
       - cluster: FanControl
+        ports: row
         features:
           - {name: Auto, when: &autofan {extra: {fan_modes: {any: [auto]}}}}
         initial:

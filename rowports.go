@@ -9,6 +9,8 @@ import (
 	"sync"
 
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
+	fancontroldef "thingfabric.dev/go-fabric/cluster/spec/fancontrol"
+	"thingfabric.dev/go-fabric/contract"
 )
 
 // The row ports of a row's `ports: row` clusters: the kit's server runs on
@@ -110,4 +112,163 @@ func (s *lockSource) LockInvoke(_ context.Context, cmdID uint32) error {
 		}
 	}
 	return fmt.Errorf("hamapping: %s: the row has no %s", quoted(s.b.key), name)
+}
+
+// fanSource is FanControl's row port, fancontroldef.Declare.StateSource
+// (go-fabric cluster/spec/fancontrol/server_gen.go:257-270,307-308 @v0.31.0),
+// on which the kit hands the cluster to its fan server
+// (go-fabric device/defaults_ports.go:59-87 @v0.31.0): the server reads
+// every attribute but its configuration from FanState at every read and
+// stores none (go-fabric cluster/fan/fancontrol_server.go:415-459 @v0.31.0).
+// A controller's write is resolved by the server first — the deprecated
+// FanMode On to High, Smart to Auto or High, a mode the sequence does not
+// offer and a RockSetting outside RockSupport refused — then put to the
+// row's write veto (Declare.OnWrite), which emits the command, and only
+// then handed to ApplyFanSettings, the rock, wind and airflow settings
+// too (go-fabric cluster/fan/fancontrol_server.go:649-682,744-786,1045-1051 @v0.31.0;
+// go-fabric cluster/fan/port.go:52-86 @v0.31.0). The port holds what it
+// is handed until Home Assistant's next state, which then wins
+// (decision L0-1). A state Home Assistant reports reaches the bridge
+// through OnMatterValueChanged, which the server forwards
+// (go-fabric cluster/fan/fancontrol_server.go:1064-1079 @v0.31.0).
+type fanSource struct {
+	b  *binding
+	ci int
+
+	mu    sync.Mutex
+	state fancontroldef.State
+	subs  map[int]func()
+	next  int
+}
+
+var (
+	_ fancontroldef.StateSource = (*fanSource)(nil)
+	_ contract.ChangeNotifier   = (*fanSource)(nil)
+)
+
+// rowPortsFanControl sets FanControl's StateSource to the row's fan port,
+// starting with the row's initial state.
+func (b *binding) rowPortsFanControl(d *fancontroldef.Declare, ci int, start fancontroldef.Patch) {
+	if b.ports == nil {
+		b.ports = map[int]any{}
+	}
+	src := &fanSource{b: b, ci: ci}
+	src.merge(start)
+	b.ports[ci] = src
+	d.StateSource = src
+}
+
+// rowPortsFanControlApply takes the patch of an applied state into the
+// port and, where it moved the state, reports the change to the
+// subscribers: the attributes are served from the port, so no Set sees
+// them move.
+func (b *binding) rowPortsFanControlApply(ci int, p fancontroldef.Patch) error {
+	src, _ := b.ports[ci].(*fanSource)
+	if src == nil {
+		return fmt.Errorf("hamapping: %s: FanControl has no row port", quoted(b.key))
+	}
+	src.mu.Lock()
+	before := src.state.Clone()
+	src.merge(p)
+	moved := !sameFan(before, src.state)
+	subs := make([]func(), 0, len(src.subs))
+	for _, cb := range src.subs {
+		subs = append(subs, cb)
+	}
+	src.mu.Unlock()
+	if moved {
+		for _, cb := range subs {
+			cb()
+		}
+	}
+	return nil
+}
+
+// merge takes the patch's values into the state: a nil field is
+// unchanged, an attribute in Null null. The configuration
+// (FanModeSequence, SpeedMax, RockSupport, WindSupport) is the server's
+// and not read from the port.
+func (s *fanSource) merge(p fancontroldef.Patch) {
+	st := &s.state
+	if p.FanMode != nil {
+		st.FanMode = *p.FanMode
+	}
+	if p.PercentSetting != nil {
+		st.PercentSetting = new(*p.PercentSetting)
+	}
+	if p.PercentCurrent != nil {
+		st.PercentCurrent = *p.PercentCurrent
+	}
+	if p.SpeedSetting != nil {
+		st.SpeedSetting = new(*p.SpeedSetting)
+	}
+	if p.SpeedCurrent != nil {
+		st.SpeedCurrent = *p.SpeedCurrent
+	}
+	if p.RockSetting != nil {
+		st.RockSetting = *p.RockSetting
+	}
+	if p.WindSetting != nil {
+		st.WindSetting = *p.WindSetting
+	}
+	if p.AirflowDirection != nil {
+		st.AirflowDirection = *p.AirflowDirection
+	}
+	for _, id := range p.Null {
+		switch id {
+		case fancontroldef.AttrPercentSetting:
+			st.PercentSetting = nil
+		case fancontroldef.AttrSpeedSetting:
+			st.SpeedSetting = nil
+		}
+	}
+}
+
+// sameFan reports whether two port states serve the same attributes.
+func sameFan(a, b fancontroldef.State) bool {
+	eq := func(x, y *uint8) bool { return x == nil && y == nil || x != nil && y != nil && *x == *y }
+	return a.FanMode == b.FanMode && eq(a.PercentSetting, b.PercentSetting) && a.PercentCurrent == b.PercentCurrent &&
+		eq(a.SpeedSetting, b.SpeedSetting) && a.SpeedCurrent == b.SpeedCurrent && a.RockSetting == b.RockSetting &&
+		a.WindSetting == b.WindSetting && a.AirflowDirection == b.AirflowDirection
+}
+
+// FanState implements fancontroldef.StateSource: the state Home Assistant
+// last reported, with the settings accepted since.
+func (s *fanSource) FanState() fancontroldef.State {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.state.Clone()
+}
+
+// ApplyFanSettings implements fancontroldef.StateSource: the settings a
+// controller's write resolved to, held until Home Assistant's next state
+// (decision L0-1). It emits nothing: the row's write veto has emitted the
+// command before the server calls it, and the server reports the change
+// itself.
+func (s *fanSource) ApplyFanSettings(_ context.Context, p fancontroldef.Patch) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.merge(p)
+	return nil
+}
+
+// OnMatterValueChanged implements contract.ChangeNotifier: cb runs after
+// an applied state moved the port's state.
+func (s *fanSource) OnMatterValueChanged(cb func()) (unsubscribe func()) {
+	if cb == nil {
+		return func() {}
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.subs == nil {
+		s.subs = map[int]func(){}
+	}
+	id := s.next
+	s.next++
+	s.subs[id] = cb
+	return func() {
+		s.mu.Lock()
+		defer s.mu.Unlock()
+		delete(s.subs, id)
+	}
 }

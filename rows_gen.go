@@ -783,7 +783,7 @@ var rows = []rowSpec{
 		ID: "climate/air_conditioner", Platform: "climate",
 		When:  whenSpec{Features: &setSpec{All: []string{"FAN_MODE", "TURN_ON", "TURN_OFF"}}, Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "cool", "heat_cool"}}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)", "go-fabric cluster/thermo/presets.go:238-249 @v0.31.0 (every preset needs the setpoints of the selected Heating and Cooling features)", "go-fabric device/room_air_conditioner_gen.go:40-87 @v0.31.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)", "go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)", "home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)", "home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)", "go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes :1540 with its default, mode_command_topic :1525, temperature_command_topic :1729, temperature_high_command_topic :1739, temperature_low_command_topic :1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1166-1185,1738-1753 @v0.31.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.31.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
+		Cites: []string{"home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)", "go-fabric cluster/thermo/presets.go:238-249 @v0.31.0 (every preset needs the setpoints of the selected Heating and Cooling features)", "go-fabric device/room_air_conditioner_gen.go:40-87 @v0.31.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)", "go-fabric device/defaults_ports.go:59-87 @v0.31.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)", "go-fabric cluster/fan/fancontrol_server.go:649-682,744-760 @v0.31.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)", "go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)", "home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)", "home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)", "go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes :1540 with its default, mode_command_topic :1525, temperature_command_topic :1729, temperature_high_command_topic :1739, temperature_low_command_topic :1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1166-1185,1738-1753 @v0.31.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.31.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
 		Type:  device.RoomAirConditionerType(),
 		Caveats: []caveatSpec{
 			{When: whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"auto"}}}}, Reason: "the hvac mode auto (the device's own schedule) has no SystemMode: it is not mapped"},
@@ -1168,6 +1168,7 @@ var rows = []rowSpec{
 			},
 			{
 				Name: "FanControl", ID: fancontroldef.ClusterID,
+				Ports:    "row",
 				Features: []featureSpec{{Name: "Auto", When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"auto"}}}}}},
 				Attributes: []attrSpec{
 					{Name: "FanMode", Value: valueSpec{From: "state.fan_mode"}},
@@ -1192,13 +1193,15 @@ var rows = []rowSpec{
 					if b.match(when8) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
-					d.Initial.FanMode = new(fancontroldef.FanModeOff)
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
 					if b.match(when8) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
 					}
-					d.Initial.PercentCurrent = new(uint8(0))
-					d.Initial.Null = append(d.Initial.Null, fancontroldef.AttrPercentSetting)
+					var start fancontroldef.Patch
+					start.FanMode = new(fancontroldef.FanModeOff)
+					start.PercentCurrent = new(uint8(0))
+					start.Null = append(start.Null, fancontroldef.AttrPercentSetting)
+					b.rowPortsFanControl(&d, ci, start)
 					d.OnWrite = func(_ context.Context, next fancontroldef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {
 							switch name {
@@ -1308,7 +1311,7 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, fancontroldef.Wrap(b.server(fancontroldef.ClusterID)).Set(p)
+					return p, b.rowPortsFanControlApply(ci, p)
 				},
 			},
 			{
@@ -2194,7 +2197,7 @@ var rows = []rowSpec{
 		ID: "fan/fan", Platform: "fan",
 		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)", "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)", "go-fabric device/defaults_ports.go:64-68 @v0.31.0 (a FanControl without a StateSource is served by the generated server, which runs none of the kit's write rules: the rows carry them)", "go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off :2839-2848, payload_oscillation_on/off :2849-2858, percentage_command_topic :2874, preset_modes :2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)", "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)", "go-fabric device/defaults_ports.go:59-87 @v0.31.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)", "go-fabric cluster/fan/fancontrol_server.go:415-459,744-760,1045-1051 @v0.31.0 (the kit's fan server reads FanMode and the settings from the port at every read; a FanMode write is resolved first, a write of the mode FanState reads reaches no veto, the row's write veto runs before the port is handed the settings, so the port's state has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off :2839-2848, payload_oscillation_on/off :2849-2858, percentage_command_topic :2874, preset_modes :2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
 		Type:  device.FanType(),
 		Caveats: []caveatSpec{
 			{When: whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Present: new(true)}}}, Reason: "only the preset modes named low, medium, high or auto map to FanMode; the others are not mapped"},
@@ -2202,6 +2205,7 @@ var rows = []rowSpec{
 		Clusters: []clusterSpec{
 			{
 				Name: "FanControl", ID: fancontroldef.ClusterID,
+				Ports:    "row",
 				Features: []featureSpec{{Name: "Rocking", When: &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}}, {Name: "AirflowDirection", When: &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}}, {Name: "Auto", When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}}},
 				Attributes: []attrSpec{
 					{Name: "PercentCurrent", Value: valueSpec{From: "state.percentage", Min: new(float64(0)), Max: new(float64(100))}},
@@ -2240,12 +2244,8 @@ var rows = []rowSpec{
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"high"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium", "high"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Const: "auto", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Const: "high", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"high"}, None: []string{"auto"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"high", "auto"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium", "high", "auto"}}}}},
 					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &valueSpec{From: "extra.payload_oscillation_off", Catalog: true}},
 					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &valueSpec{From: "extra.payload_oscillation_on", Catalog: true}},
-					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &valueSpec{Field: "RockSetting", Enum: map[int64]string{int64(fancontroldef.RockRockLeftRight): "oscillate_on"}}},
 					{Kind: "write", On: []string{"AirflowDirection"}, Method: "direction", Raw: &valueSpec{Field: "AirflowDirection", Enum: map[int64]string{int64(fancontroldef.AirflowDirectionForward): "forward", int64(fancontroldef.AirflowDirectionReverse): "reverse"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
@@ -2259,7 +2259,6 @@ var rows = []rowSpec{
 					if b.match(when24) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
-					d.Initial.FanMode = new(fancontroldef.FanModeOff)
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
 					if b.match(when24) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
@@ -2270,17 +2269,20 @@ var rows = []rowSpec{
 					if b.match(when26) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHighAuto)
 					}
-					d.Initial.PercentCurrent = new(uint8(0))
 					if b.match(when22) {
 						d.Initial.RockSupport = new(fancontroldef.RockRockLeftRight)
 					}
+					var start fancontroldef.Patch
+					start.FanMode = new(fancontroldef.FanModeOff)
+					start.PercentCurrent = new(uint8(0))
 					if b.match(when22) {
-						d.Initial.RockSetting = new(fancontroldef.RockBitmap(0))
+						start.RockSetting = new(fancontroldef.RockBitmap(0))
 					}
 					if b.match(when23) {
-						d.Initial.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
+						start.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
 					}
-					d.Initial.Null = append(d.Initial.Null, fancontroldef.AttrPercentSetting)
+					start.Null = append(start.Null, fancontroldef.AttrPercentSetting)
+					b.rowPortsFanControl(&d, ci, start)
 					d.OnWrite = func(_ context.Context, next fancontroldef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {
 							switch name {
@@ -2290,8 +2292,6 @@ var rows = []rowSpec{
 								return next.FanMode, true
 							case "PercentSetting":
 								return next.PercentSetting, true
-							case "RockSetting":
-								return next.RockSetting, true
 							}
 							return nil, false
 						}
@@ -2352,78 +2352,50 @@ var rows = []rowSpec{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
 							if b.emit(ci, 8, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
 							if b.emit(ci, 9, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
 							if b.emit(ci, 10, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto, fancontroldef.FanModeSmart}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
 							if b.emit(ci, 11, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
 							if b.emit(ci, 12, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
 							if b.emit(ci, 13, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
-							if b.emit(ci, 14, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
-							if b.emit(ci, 15, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
-							if b.emit(ci, 16, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0), fancontroldef.RockBitmap(1)}, next.RockSetting) {
-							if b.emit(ci, 17, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
 						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
-							if b.emit(ci, 18, f) {
+							if b.emit(ci, 14, f) {
 								sent = true
 							} else {
 								failed = true
@@ -2816,7 +2788,7 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, fancontroldef.Wrap(b.server(fancontroldef.ClusterID)).Set(p)
+					return p, b.rowPortsFanControlApply(ci, p)
 				},
 			},
 		},
