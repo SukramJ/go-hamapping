@@ -962,3 +962,37 @@ func TestFanPercentHeld(t *testing.T) {
 	}
 	r.noMore()
 }
+
+// TestFanPortNotifies (lift L0): on the row port an applied state that
+// moves FanControl reaches a subscriber of the server and moves its data
+// version — the attributes are read from the port, so no Set reports them
+// — and a state that moves nothing reaches none.
+func TestFanPortNotifies(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED"},
+	}}))
+	srv := r.plan.DeviceFor("fan").Server(fancontroldef.ClusterID)
+	n, ok := srv.(contract.ChangeNotifier)
+	dv, dvOK := srv.(contract.ClusterDataVersion)
+	if !ok || !dvOK {
+		t.Fatalf("FanControl's server %T is no ChangeNotifier with a data version", srv)
+	}
+	got := 0
+	unsubscribe := n.OnMatterValueChanged(func() { got++ })
+	defer unsubscribe()
+	v0 := dv.MatterDataVersion()
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+	if got != 1 || dv.MatterDataVersion() == v0 {
+		t.Fatalf("a moving state: %d notifications, data version %d from %d; want 1 and a new one", got, dv.MatterDataVersion(), v0)
+	}
+	v1 := dv.MatterDataVersion()
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+	if got != 1 || dv.MatterDataVersion() != v1 {
+		t.Fatalf("the same state again: %d notifications, data version %d from %d; want 1 and the same", got, dv.MatterDataVersion(), v1)
+	}
+	if st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID)); st.PercentSetting == nil || *st.PercentSetting != 50 ||
+		st.FanMode != fancontroldef.FanModeMedium {
+		t.Fatalf("PercentSetting %v, FanMode %v; want 50, Medium", st.PercentSetting, st.FanMode)
+	}
+	r.noMore()
+}
