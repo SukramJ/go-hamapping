@@ -83,8 +83,12 @@ func Table(files []rowfile.File) string {
 			if r.Ride != "" && typ != "" {
 				typ += " (rides on the primary)"
 			}
-			fmt.Fprintf(&b, "| `%s/%s` | %s | %s | %s | %s | %s |\n", f.Platform, r.ID, cell(describeWhen(&r.When)), cell(typ),
-				cell(strings.Join(cs, "; ")), cell(r.Verdict), cell(strings.Join(r.Cites, "; ")))
+			verdict := r.Verdict
+			for _, c := range r.Caveats {
+				verdict += "; partial where " + describeWhen(&c.When) + ": " + c.Reason
+			}
+			fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %s | %s |\n", cell(f.Platform+"/"+r.ID), cell(describeWhen(&r.When)), cell(typ),
+				cell(strings.Join(cs, "; ")), cell(verdict), cell(strings.Join(r.Cites, "; ")))
 		}
 	}
 	return b.String()
@@ -107,6 +111,9 @@ func describeWhen(w *rowfile.When) string {
 	for _, k := range slices.Sorted(mapKeys(w.Extra)) {
 		s := w.Extra[k]
 		parts = append(parts, k+" "+describeSet(&s))
+	}
+	if w.Options != nil {
+		parts = append(parts, fmt.Sprintf("options %v", *w.Options))
 	}
 	if len(parts) == 0 {
 		return "any"

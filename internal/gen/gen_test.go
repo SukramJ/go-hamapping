@@ -355,6 +355,17 @@ func TestTableAndSplice(t *testing.T) {
 	if !strings.Contains(table, "`light/extended_color`") || !strings.Contains(table, "rides as the battery measurement") {
 		t.Fatalf("table:\n%s", table)
 	}
+	// A when's options and a caveat are described; the id cell is escaped.
+	yes := true
+	one := Table([]rowfile.File{{Platform: "a|b", Rows: []rowfile.Row{{
+		ID: "r", When: rowfile.When{Options: &yes}, Verdict: "mappable",
+		Caveats: []rowfile.Caveat{{When: rowfile.When{DeviceClass: []string{"x"}}, Reason: "why"}},
+	}}}})
+	for _, want := range []string{"| `a\\|b/r` | options true |", "| mappable; partial where device_class x: why |"} {
+		if !strings.Contains(one, want) {
+			t.Errorf("no %q in\n%s", want, one)
+		}
+	}
 	page := []byte("a\n" + TableBegin + "\nold\n" + TableEnd + "\nb\n")
 	out, err := Splice(page, "new\n")
 	if err != nil || !strings.Contains(string(out), "new") || strings.Contains(string(out), "old") {
