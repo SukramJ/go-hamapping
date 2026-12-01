@@ -505,7 +505,8 @@ var fzCommands = sync.OnceValue(func() []fzCommand {
 })
 
 // fzKeys are the object keys a command's payload may carry: its fields'
-// dotted keys and their prefixes, and the keys derive adds.
+// dotted keys and their prefixes, and the keys derive adds when the
+// command derives (a command without Derive carries no color key).
 func fzKeys(cmd *commandSpec) map[string]bool {
 	keys := map[string]bool{}
 	add := func(k string) {
@@ -517,8 +518,10 @@ func fzKeys(cmd *commandSpec) map[string]bool {
 	for i := range cmd.JSON {
 		add(cmd.JSON[i].Key)
 	}
-	for _, k := range []string{"color.r", "color.g", "color.b", "color.h", "color.s"} {
-		add(k)
+	if cmd.Derive != "" {
+		for _, k := range []string{"color.r", "color.g", "color.b", "color.h", "color.s"} {
+			add(k)
+		}
 	}
 	return keys
 }
@@ -719,6 +722,7 @@ func FuzzCut(f *testing.F) {
 	f.Add("\xff\xfe\xc3", uint8(2))
 	f.Add("äöü€𝄞", uint8(5))
 	f.Add("eco\u202etxt\u2028\u200b\ufeff\u200d", uint8(64))
+	f.Add("\U0001F469\u200d\U0001F4BB \U0001F3F4\U000E0067\U000E0062\U000E007F", uint8(64))
 	f.Fuzz(func(t *testing.T, s string, n uint8) {
 		got := cut(s, int(n))
 		if !utf8.ValidString(got) || len(got) > int(n) {
@@ -728,6 +732,21 @@ func FuzzCut(f *testing.F) {
 			if !keep(r) && unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
 				t.Fatalf("cut(%q, %d) = %q carries %U", s, n, got, r)
 			}
+		}
+		// Every kept rune of the input that fits in n bytes is in the
+		// output: got is the longest run of the kept runes within n.
+		var want strings.Builder
+		for _, r := range strings.ToValidUTF8(s, "\uFFFD") {
+			if !keep(r) && unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
+				continue
+			}
+			if want.Len()+utf8.RuneLen(r) > int(n) {
+				break
+			}
+			want.WriteRune(r)
+		}
+		if got != want.String() {
+			t.Fatalf("cut(%q, %d) = %q, want %q", s, n, got, want.String())
 		}
 	})
 }

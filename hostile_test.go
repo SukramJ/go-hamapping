@@ -5,6 +5,7 @@ package hamapping_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 
@@ -71,6 +72,8 @@ func TestCrossedColorTemperatureLimits(t *testing.T) {
 		{"min_kelvin above default", map[string]any{"supported_color_modes": []string{"color_temp"}, "color_temp_kelvin": true, "min_kelvin": 7000}, 4000},
 		{"max_kelvin below default", map[string]any{"supported_color_modes": []string{"color_temp"}, "color_temp_kelvin": true, "max_kelvin": 1500}, 4000},
 		{"min_mireds above default", map[string]any{"supported_color_modes": []string{"color_temp"}, "min_mireds": 600}, 300},
+		// crossed with a high of 0: Min's constraint starts at 1
+		{"max_mireds 0", map[string]any{"supported_color_modes": []string{"color_temp"}, "min_mireds": 500, "max_mireds": 0}, 300},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := serve(t, entity("l", hacatalog.PlatformLight, model.Description{Extra: tc.ex}))
@@ -88,6 +91,9 @@ func TestCrossedColorTemperatureLimits(t *testing.T) {
 			}
 			if want := uint16(250); tc.name == "kelvin" && cc.ColorTemperatureMireds != want {
 				t.Errorf("ColorTemperatureMireds %d, want %d", cc.ColorTemperatureMireds, want)
+			}
+			if tc.name == "max_mireds 0" && (cc.ColorTempPhysicalMinMireds != 1 || cc.ColorTempPhysicalMaxMireds != 500) {
+				t.Errorf("physical range %d..%d, want 1..500", cc.ColorTempPhysicalMinMireds, cc.ColorTempPhysicalMaxMireds)
 			}
 		})
 	}
@@ -116,6 +122,34 @@ func TestFormatCharactersCut(t *testing.T) {
 	}
 }
 
+// HM-P2-pre-162: the format characters text and emoji need survive
+// byte-identical — a zero width joiner sequence, a zero width non-joiner
+// word and a subdivision flag of TAG characters.
+func TestFormatCharactersKept(t *testing.T) {
+	kept := []string{
+		"👩‍💻",      // woman technologist (ZWJ)
+		"می‌خواهم", // a Persian word with ZWNJ
+		"🏴󠁧󠁢󠁳󠁣󠁴󠁿",  // the flag of Scotland (TAG)
+	}
+	r := serve(t, entity("sel", hacatalog.PlatformSelect, model.Description{
+		Name:    model.L(kept[0]),
+		Options: &model.Enum{Codes: kept},
+	}))
+	st, _ := modeselectdef.StateFrom(r.values("sel", modeselectdef.ClusterID))
+	if len(st.SupportedModes) != len(kept) {
+		t.Fatalf("%d modes, want %d", len(st.SupportedModes), len(kept))
+	}
+	for i, m := range st.SupportedModes {
+		if m.Label != kept[i] {
+			t.Errorf("label %d %q, want %q", i, m.Label, kept[i])
+		}
+	}
+	b, _ := bdbidef.StateFrom(r.values("sel", bdbidef.ClusterID))
+	if !strings.Contains(b.NodeLabel, kept[0]) {
+		t.Errorf("NodeLabel %q, want it to carry %q", b.NodeLabel, kept[0])
+	}
+}
+
 // HM-P2-conc-05: a replayed older event timestamp is no press.
 func TestEventReplayIsNoPress(t *testing.T) {
 	r := serve(t, entity("ev", hacatalog.PlatformEvent, model.Description{Name: model.L("Doorbell")}))
@@ -126,6 +160,15 @@ func TestEventReplayIsNoPress(t *testing.T) {
 	r.apply("ev", value("2026-10-31T10:00:02.000+00:00")) // and the newer
 	if got := len(r.switchEvents("ev")); got != n {
 		t.Fatalf("%d events after replaying two known timestamps, want %d", got, n)
+	}
+	// The baseline instant again in another RFC 3339 spelling: the same
+	// instant, not later, so no press (events.go notLater compares times,
+	// not text).
+	for _, same := range []string{"2026-10-31T10:00:02Z", "2026-10-31T12:00:02+02:00", "2026-10-31T10:00:02.000000Z"} {
+		r.apply("ev", value(same))
+		if got := len(r.switchEvents("ev")); got != n {
+			t.Fatalf("%d events after %q, the baseline instant respelled, want %d", got, same, n)
+		}
 	}
 	r.apply("ev", value("2026-10-31T10:00:03.000+00:00"))
 	if got := len(r.switchEvents("ev")); got <= n {
@@ -181,5 +224,51 @@ func TestColorTemperatureLimitsAbsent(t *testing.T) {
 		if cc.ColorTemperatureMireds != 300 {
 			t.Errorf("%v: ColorTemperatureMireds %d, want 300", modes, cc.ColorTemperatureMireds)
 		}
+	}
+}
+
+// A repeated battery reading is no change: the second Apply of the same
+// value returns no measurement patch.
+func TestRepeatedBatteryIsNoPatch(t *testing.T) {
+	r := serve(t, sensor("t", "temperature", "°C"), sensor("bat", "battery", "%"))
+	measured := func() int {
+		n := 0
+		for _, p := range r.plan.Apply(r.ctx, "bat", value(80)) {
+			if p.Err != nil {
+				t.Fatalf("apply bat %s: %v", p.Cluster, p.Err)
+			}
+			if p.Value != nil {
+				n++
+			}
+		}
+		return n
+	}
+	if n := measured(); n != 1 {
+		t.Fatalf("first battery reading: %d measurement patches, want 1", n)
+	}
+	if n := measured(); n != 0 {
+		t.Fatalf("repeated battery reading: %d measurement patches, want 0", n)
+	}
+}
+
+// An entity stating exactly maxListEntries (1 024) options is within the
+// snapshot's bound and maps: a switch, whose row reads no options, so
+// only the bound could refuse it.
+func TestOptionsAtTheBound(t *testing.T) {
+	codes := make([]string, 1024)
+	for i := range codes {
+		codes[i] = fmt.Sprintf("o%d", i)
+	}
+	plug := func(n int) model.Entity {
+		return entity("switch.plug", hacatalog.PlatformSwitch, model.Description{
+			Name: model.L("Plug"), Options: &model.Enum{Codes: codes[:n]},
+		})
+	}
+	if _, vs := hamapping.Map(testDevice, []model.Entity{plug(1024)}); vs[0].State != eligibility.StateMappable {
+		t.Fatalf("1 024 options: %+v; want mappable", vs[0])
+	}
+	codes = append(codes, "o1024")
+	if _, vs := hamapping.Map(testDevice, []model.Entity{plug(1025)}); vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
+		t.Fatalf("1 025 options: %+v; want unmappable for the length", vs[0])
 	}
 }
