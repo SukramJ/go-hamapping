@@ -323,7 +323,7 @@ is the catalog's flag bits or names. The table is generated from the rows.
 | `climate` | `extra.min_temp` | `climate/air_conditioner`, `climate/thermostat` | value | no |
 | `climate` | `extra.modes` | `climate/air_conditioner`, `climate/thermostat` | predicate | yes |
 | `climate` | `extra.preset_modes` | `climate/air_conditioner`, `climate/thermostat` | predicate | yes |
-| `climate` | `extra.supported_features` | `climate/air_conditioner` | predicate | no |
+| `climate` | `extra.supported_features` | `climate/air_conditioner`, `climate/thermostat` | predicate | no |
 | `climate` | `extra.swing_modes` | `climate/air_conditioner`, `climate/thermostat` | predicate | yes |
 | `climate` | `state` | `climate/air_conditioner`, `climate/thermostat` | value | — |
 | `climate` | `state.current_humidity` | `climate/air_conditioner` | value | — |
