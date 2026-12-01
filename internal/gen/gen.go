@@ -1108,6 +1108,9 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		w.WriteString("}\n")
 		return nil
 	}
+	if lo, hi, why := d.unheld(a.Attribute, target); lo && a.Min == nil || hi && a.Max == nil {
+		return fmt.Errorf("attribute %s: go-fabric's constraint %q has a bound the generated code does not hold; the row states min and max for it", a.Attribute, why)
+	}
 	var conv string
 	switch {
 	case isInteger(target.Kind()):

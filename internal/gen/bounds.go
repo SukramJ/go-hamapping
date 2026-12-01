@@ -55,12 +55,15 @@ func (d def) intBounds(attr string, t reflect.Type) (lo, hi *big.Int, ok bool) {
 			hi.Sub(hi, one)
 		}
 	}
-	c := el.FieldByName("Constraint")
-	if b, ok := boundValue(c.FieldByName("Min")); ok && b.Cmp(lo) > 0 {
-		lo = b
-	}
-	if b, ok := boundValue(c.FieldByName("Max")); ok && b.Cmp(hi) < 0 {
-		hi = b
+	// go-fabric reads a constraint's parts only (satisfiesInt): a
+	// top-level bound beside them is not the constraint.
+	if c := el.FieldByName("Constraint"); c.FieldByName("Parts").Len() == 0 {
+		if b, ok := boundValue(c.FieldByName("Min")); ok && b.Cmp(lo) > 0 {
+			lo = b
+		}
+		if b, ok := boundValue(c.FieldByName("Max")); ok && b.Cmp(hi) < 0 {
+			hi = b
+		}
 	}
 	goLo, goHi := typeRange(t)
 	if lo.Cmp(hi) > 0 || lo.Cmp(goLo) == 0 && hi.Cmp(goHi) == 0 {
@@ -149,7 +152,10 @@ func evalBound(raw json.RawMessage) (*big.Rat, bool) {
 		}
 		return new(big.Rat).Quo(l, r), true
 	case "^":
-		if !r.IsInt() || r.Sign() < 0 || r.Num().BitLen() > 8 {
+		// Exactly for an integer base and a whole exponent up to 256, as
+		// go-fabric's exactOp (maxExactExponent); it computes any other
+		// power in float64, which is not a bound here.
+		if !l.IsInt() || !r.IsInt() || r.Sign() < 0 || r.Num().Cmp(big.NewInt(maxExactExponent)) > 0 {
 			return nil, false
 		}
 		// A negative base is the negated power of its magnitude: "-2^62"
@@ -167,6 +173,9 @@ func evalBound(raw json.RawMessage) (*big.Rat, bool) {
 	}
 	return nil, false
 }
+
+// maxExactExponent is go-fabric's (cluster/spec/bound_expr.go).
+const maxExactExponent = 256
 
 // refBound is a constraint bound naming another attribute of the cluster:
 // fn is the runtime function that holds a value to it (atLeast, atMost),
@@ -188,6 +197,9 @@ func (d def) refBounds(attr string) []refBound {
 	}
 	var out []refBound
 	c := el.FieldByName("Constraint")
+	if c.FieldByName("Parts").Len() > 0 {
+		return nil
+	}
 	for _, side := range []struct{ field, fn string }{{"Min", "atLeast"}, {"Max", "atMost"}} {
 		p := c.FieldByName(side.field)
 		if p.IsNil() {
@@ -204,4 +216,54 @@ func (d def) refBounds(attr string) []refBound {
 		out = append(out, refBound{fn: side.fn, attr: peer.FieldByName("Name").String()})
 	}
 	return out
+}
+
+// unheld names the sides of attribute attr's constraint (an integer or a
+// float, or a field "A.B") that the generated code does not hold a value
+// to: what intBounds and refBounds cannot express — a bound naming a
+// field or using a reference inside an expression, maxOf or minOf, a
+// non-integer quotient, a constraint of parts or of a single value, and
+// every bound of a float. go-fabric refuses the whole Set for a value
+// outside it, so the row states min or max for that side.
+func (d def) unheld(attr string, t reflect.Type) (lo, hi bool, why string) {
+	if !d.definition.IsValid() {
+		return false, false, ""
+	}
+	top, sub, _ := strings.Cut(attr, ".")
+	attrs := d.definition.Elem().FieldByName("Attributes")
+	el, found := byName(attrs, top)
+	if found && sub != "" {
+		st := el.FieldByName("Type").FieldByName("Struct")
+		if st.IsNil() {
+			return false, false, ""
+		}
+		el, found = byName(st.Elem().FieldByName("Fields"), sub)
+	}
+	if !found {
+		return false, false, ""
+	}
+	c := el.FieldByName("Constraint")
+	text := c.FieldByName("Text").String()
+	if c.FieldByName("Parts").Len() > 0 || !c.FieldByName("Value").IsNil() {
+		return true, true, text
+	}
+	float := t.Kind() == reflect.Float32 || t.Kind() == reflect.Float64
+	held := func(p reflect.Value) bool {
+		if p.IsNil() {
+			return true
+		}
+		if float {
+			return false
+		}
+		if _, ok := boundValue(p); ok {
+			return true
+		}
+		ref := p.Elem().FieldByName("Ref").String()
+		if ref == "" || sub != "" {
+			return false
+		}
+		_, ok := byName(attrs, ref)
+		return ok
+	}
+	return !held(c.FieldByName("Min")), !held(c.FieldByName("Max")), text
 }

@@ -414,3 +414,35 @@ func TestGeneratePartConstant(t *testing.T) {
 		}
 	}
 }
+
+// TestGenerateUnheldBound: a mapped attribute whose constraint the
+// generated code does not hold is refused unless the row states min and
+// max for it (HM-P1-bound-53).
+func TestGenerateUnheldBound(t *testing.T) {
+	const src = `platform: sensor
+rows:
+  - id: co2
+    when: {}
+    type: AirQualitySensor
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: AirQuality
+      - cluster: CarbonDioxideConcentrationMeasurement
+        features: [NumericMeasurement]
+        attributes:
+          - {attribute: MeasuredValue, from: state}
+`
+	if err := generate(t, src); err == nil || !strings.Contains(err.Error(), "minMeasuredValue to maxMeasuredValue") {
+		t.Errorf("no min and max: %v", err)
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0}", 1)); err == nil {
+		t.Error("min only: generated")
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0, max: 1000000}", 1)); err != nil {
+		t.Errorf("min and max: %v", err)
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "const: 400}", 1)); err != nil {
+		t.Errorf("a const: %v", err)
+	}
+}
