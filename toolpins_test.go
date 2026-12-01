@@ -33,7 +33,7 @@ func TestToolPins(t *testing.T) {
 		t.Fatalf("no workflow found (%v)", err)
 	}
 	for _, tool := range tools {
-		pin := regexp.MustCompile(`(?m)^` + tool.variable + ` \?= v[0-9]`)
+		pin := regexp.MustCompile(`(?m)^` + tool.variable + `\s*\?= v[0-9]`)
 		if n := len(pin.FindAll(mk, -1)); n != 1 {
 			t.Errorf("Makefile: %d lines `%s ?= v…`, want 1", n, tool.variable)
 		}

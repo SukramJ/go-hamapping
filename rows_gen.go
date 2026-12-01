@@ -103,24 +103,24 @@ const (
 var methods = []string{MethodCloseTilt, MethodCloseValve, MethodDirection, MethodFanMode, MethodGoHome, MethodKey, MethodMediaPause, MethodMediaPlay, MethodMediaStop, MethodMode, MethodOpenTilt, MethodOpenValve, MethodOperationMode, MethodOscillation, MethodPause, MethodPercentage, MethodPresetMode, MethodPress, MethodResume, MethodRunMode, MethodSelectOption, MethodSetPosition, MethodStopTilt, MethodTemperature, MethodTemperatureRange, MethodTilt, MethodToggle, MethodTrigger, MethodTurnOff, MethodTurnOn, MethodVolumeLevel, MethodVolumeMute}
 
 // rows is the table, in the order [Map] tries it.
-var rows = []Row{
+var rows = []rowSpec{
 	{
 		ID: "automation/plug", Platform: "automation",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/automation/services.yaml:22-30 @2026.11.3 (trigger, skip_condition default true)", "home-assistant/core homeassistant/components/automation/entity.py:320-324 @2026.11.3 (is_on means enabled, not running)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/automation/index.ts:8-14 @664575a (PlugOnOffServer; isOn always false, On is automation.trigger)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:748-767 @v0.18.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/automation/services.yaml:22-30 @2026.11.3 (trigger, skip_condition default true)", "home-assistant/core homeassistant/components/automation/entity.py:320-324 @2026.11.3 (is_on means enabled, not running)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/automation/index.ts:8-14 @664575a (PlugOnOffServer; isOn always false, On is automation.trigger)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:759-775 @v0.31.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
 		Type:  device.OnOffPlugInUnitType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{Const: false, HasConst: true}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{Const: false, HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "trigger", Raw: &Value{Const: "TRIGGER", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "trigger", Raw: &Value{Const: "TRIGGER", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "trigger", Raw: &Value{Const: "TRIGGER", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "trigger", Raw: &Value{Const: "TRIGGER", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "trigger", Raw: &valueSpec{Const: "TRIGGER", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "trigger", Raw: &valueSpec{Const: "TRIGGER", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "trigger", Raw: &valueSpec{Const: "TRIGGER", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "trigger", Raw: &valueSpec{Const: "TRIGGER", HasConst: true}},
 					{Kind: "handle", On: []string{"Off"}, Discard: true},
 					{Kind: "handle", On: []string{"OffWithEffect"}, Discard: true},
 				},
@@ -211,15 +211,15 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/contact", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"door", "window", "opening", "garage_door"}},
+		When:  whenSpec{DeviceClass: []string{"door", "window", "opening", "garage_door"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (Contact Sensor - FALSE=open or no contact, TRUE=closed or contact)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (Contact Sensor - FALSE=open or no contact, TRUE=closed or contact)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.ContactSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
-				Attributes: []Attr{
-					{Name: "StateValue", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "StateValue", Value: valueSpec{From: "state"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d booleanstatedef.Declare
@@ -246,20 +246,20 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/motion", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"motion"}},
+		When:  whenSpec{DeviceClass: []string{"motion"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.OccupancySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OccupancySensing", ID: occupancysensingdef.ClusterID,
-				Features: []Feature{{Name: "PassiveInfrared", When: nil}},
-				Attributes: []Attr{
-					{Name: "Occupancy", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "PassiveInfrared", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "Occupancy", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "OccupancySensorType", Value: Value{Const: "OccupancySensorTypeEnumPir", HasConst: true}},
-					{Name: "OccupancySensorTypeBitmap", Value: Value{Const: "OccupancySensorTypeBitmapPir", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "OccupancySensorType", Value: valueSpec{Const: "OccupancySensorTypeEnumPir", HasConst: true}},
+					{Name: "OccupancySensorTypeBitmap", Value: valueSpec{Const: "OccupancySensorTypeBitmapPir", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d occupancysensingdef.Declare
@@ -289,20 +289,20 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/occupancy", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"occupancy", "presence"}},
+		When:  whenSpec{DeviceClass: []string{"occupancy", "presence"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.OccupancySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OccupancySensing", ID: occupancysensingdef.ClusterID,
-				Features: []Feature{{Name: "Other", When: nil}},
-				Attributes: []Attr{
-					{Name: "Occupancy", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "Other", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "Occupancy", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "OccupancySensorType", Value: Value{Const: "OccupancySensorTypeEnumPir", HasConst: true}},
-					{Name: "OccupancySensorTypeBitmap", Value: Value{Const: float64(0), HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "OccupancySensorType", Value: valueSpec{Const: "OccupancySensorTypeEnumPir", HasConst: true}},
+					{Name: "OccupancySensorTypeBitmap", Value: valueSpec{Const: float64(0), HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d occupancysensingdef.Declare
@@ -332,15 +332,15 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/water_leak", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"moisture"}},
+		When:  whenSpec{DeviceClass: []string{"moisture"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-leak-detector.element.ts:20-22 @862ad75f (BooleanState mandatory, CHGEVENT)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/water-leak-detector.element.ts:20-22 @862ad75f (BooleanState mandatory, CHGEVENT)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.WaterLeakDetectorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
-				Attributes: []Attr{
-					{Name: "StateValue", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "StateValue", Value: valueSpec{From: "state"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d booleanstatedef.Declare
@@ -367,15 +367,15 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/water_freeze", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"cold"}},
+		When:  whenSpec{DeviceClass: []string{"cold"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-freeze-detector.element.ts:19-23 @862ad75f (BooleanState mandatory, CHGEVENT)", "home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.11.3 (cold, on means cold)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/water-freeze-detector.element.ts:19-23 @862ad75f (BooleanState mandatory, CHGEVENT)", "home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.11.3 (cold, on means cold)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.WaterFreezeDetectorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
-				Attributes: []Attr{
-					{Name: "StateValue", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "StateValue", Value: valueSpec{From: "state"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d booleanstatedef.Declare
@@ -402,25 +402,25 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/smoke", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"smoke"}},
+		When:  whenSpec{DeviceClass: []string{"smoke"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "matter.js packages/model/src/standard/resources/smoke-co-alarm-cluster.resource.ts:42 @862ad75f (SmokeState)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "matter.js packages/model/src/standard/resources/smoke-co-alarm-cluster.resource.ts:42 @862ad75f (SmokeState)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.SmokeCoAlarmType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "SmokeCoAlarm", ID: smokecoalarmdef.ClusterID,
-				Features: []Feature{{Name: "SmokeAlarm", When: nil}},
-				Attributes: []Attr{
-					{Name: "SmokeState", Value: Value{From: "state"}},
-					{Name: "ExpressedState", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "SmokeAlarm", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "SmokeState", Value: valueSpec{From: "state"}},
+					{Name: "ExpressedState", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "ExpressedState", Value: Value{Const: "ExpressedStateNormal", HasConst: true}},
-					{Name: "SmokeState", Value: Value{Const: "AlarmStateNormal", HasConst: true}},
-					{Name: "BatteryAlert", Value: Value{Const: "AlarmStateNormal", HasConst: true}},
-					{Name: "TestInProgress", Value: Value{Const: false, HasConst: true}},
-					{Name: "HardwareFaultAlert", Value: Value{Const: false, HasConst: true}},
-					{Name: "EndOfServiceAlert", Value: Value{Const: "EndOfServiceNormal", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "ExpressedState", Value: valueSpec{Const: "ExpressedStateNormal", HasConst: true}},
+					{Name: "SmokeState", Value: valueSpec{Const: "AlarmStateNormal", HasConst: true}},
+					{Name: "BatteryAlert", Value: valueSpec{Const: "AlarmStateNormal", HasConst: true}},
+					{Name: "TestInProgress", Value: valueSpec{Const: false, HasConst: true}},
+					{Name: "HardwareFaultAlert", Value: valueSpec{Const: false, HasConst: true}},
+					{Name: "EndOfServiceAlert", Value: valueSpec{Const: "EndOfServiceNormal", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d smokecoalarmdef.Declare
@@ -459,15 +459,15 @@ var rows = []Row{
 				},
 			},
 		},
-		Parts: []Part{
+		Parts: []partSpec{
 			{Type: device.PowerSourceType(),
-				Clusters: []Cluster{
+				Clusters: []clusterSpec{
 					{
 						Name: "PowerSource", ID: powersourcedef.ClusterID,
-						Features: []Feature{{Name: "Battery", When: nil}},
-						Initial: []Attr{
-							{Name: "Order", Value: Value{Const: float64(0), HasConst: true}},
-							{Name: "BatReplacementNeeded", Value: Value{Const: false, HasConst: true}},
+						Features: []featureSpec{{Name: "Battery", When: nil}},
+						Initial: []attrSpec{
+							{Name: "Order", Value: valueSpec{Const: float64(0), HasConst: true}},
+							{Name: "BatReplacementNeeded", Value: valueSpec{Const: false, HasConst: true}},
 						},
 						declare: func(b *binding, ci int) device.Declaration {
 							var d powersourcedef.Declare
@@ -484,25 +484,25 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/carbon_monoxide", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{"carbon_monoxide"}},
+		When:  whenSpec{DeviceClass: []string{"carbon_monoxide"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.SmokeCoAlarmType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "SmokeCoAlarm", ID: smokecoalarmdef.ClusterID,
-				Features: []Feature{{Name: "CoAlarm", When: nil}},
-				Attributes: []Attr{
-					{Name: "CoState", Value: Value{From: "state"}},
-					{Name: "ExpressedState", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "CoAlarm", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "CoState", Value: valueSpec{From: "state"}},
+					{Name: "ExpressedState", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "ExpressedState", Value: Value{Const: "ExpressedStateNormal", HasConst: true}},
-					{Name: "CoState", Value: Value{Const: "AlarmStateNormal", HasConst: true}},
-					{Name: "BatteryAlert", Value: Value{Const: "AlarmStateNormal", HasConst: true}},
-					{Name: "TestInProgress", Value: Value{Const: false, HasConst: true}},
-					{Name: "HardwareFaultAlert", Value: Value{Const: false, HasConst: true}},
-					{Name: "EndOfServiceAlert", Value: Value{Const: "EndOfServiceNormal", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "ExpressedState", Value: valueSpec{Const: "ExpressedStateNormal", HasConst: true}},
+					{Name: "CoState", Value: valueSpec{Const: "AlarmStateNormal", HasConst: true}},
+					{Name: "BatteryAlert", Value: valueSpec{Const: "AlarmStateNormal", HasConst: true}},
+					{Name: "TestInProgress", Value: valueSpec{Const: false, HasConst: true}},
+					{Name: "HardwareFaultAlert", Value: valueSpec{Const: false, HasConst: true}},
+					{Name: "EndOfServiceAlert", Value: valueSpec{Const: "EndOfServiceNormal", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d smokecoalarmdef.Declare
@@ -541,15 +541,15 @@ var rows = []Row{
 				},
 			},
 		},
-		Parts: []Part{
+		Parts: []partSpec{
 			{Type: device.PowerSourceType(),
-				Clusters: []Cluster{
+				Clusters: []clusterSpec{
 					{
 						Name: "PowerSource", ID: powersourcedef.ClusterID,
-						Features: []Feature{{Name: "Battery", When: nil}},
-						Initial: []Attr{
-							{Name: "Order", Value: Value{Const: float64(0), HasConst: true}},
-							{Name: "BatReplacementNeeded", Value: Value{Const: false, HasConst: true}},
+						Features: []featureSpec{{Name: "Battery", When: nil}},
+						Initial: []attrSpec{
+							{Name: "Order", Value: valueSpec{Const: float64(0), HasConst: true}},
+							{Name: "BatReplacementNeeded", Value: valueSpec{Const: false, HasConst: true}},
 						},
 						declare: func(b *binding, ci int) device.Declaration {
 							var d powersourcedef.Declare
@@ -566,15 +566,15 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/generic", Platform: "binary_sensor",
-		When:  When{DeviceClass: []string{""}},
+		When:  whenSpec{DeviceClass: []string{""}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (Contact Sensor - FALSE=open or no contact, TRUE=closed or contact)", "matter.js packages/model/src/standard/elements/on-off-sensor.element.ts:25 @862ad75f (OnOffSensor's OnOff is a client cluster)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (Contact Sensor - FALSE=open or no contact, TRUE=closed or contact)", "matter.js packages/model/src/standard/elements/on-off-sensor.element.ts:25 @862ad75f (OnOffSensor's OnOff is a client cluster)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 		Type:  device.ContactSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
-				Attributes: []Attr{
-					{Name: "StateValue", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "StateValue", Value: valueSpec{From: "state"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d booleanstatedef.Declare
@@ -601,28 +601,28 @@ var rows = []Row{
 	},
 	{
 		ID: "binary_sensor/no_device_type", Platform: "binary_sensor",
-		When:   When{DeviceClass: []string{"battery", "battery_charging", "connectivity", "gas", "glass_break", "heat", "light", "lock", "moving", "plug", "power", "problem", "running", "safety", "sound", "tamper", "update", "vibration"}},
+		When:   whenSpec{DeviceClass: []string{"battery", "battery_charging", "connectivity", "gas", "glass_break", "heat", "light", "lock", "moving", "plug", "power", "problem", "running", "safety", "sound", "tamper", "update", "vibration"}},
 		State:  eligibility.StateUnmappable,
 		Reason: "no Matter device type for a binary_sensor of device_class {device_class}",
-		Cites:  []string{"go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
+		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.31.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/binary_sensor/const.py:11-99 @2026.11.3 (BinarySensorDeviceClass)", "go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)", "go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)"},
 	},
 	{
 		ID: "button/plug", Platform: "button",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/button/entity.py:53-58 @2026.11.3 (the state is the last press's timestamp)", "home-assistant/core homeassistant/components/button/services.py:11-15 @2026.11.3 (press, no fields)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/button/index.ts:22-49 @664575a (OnOffPlugInUnit; On presses, OnOff returns to off)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:748-767 @v0.18.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/button/entity.py:53-58 @2026.11.3 (the state is the last press's timestamp)", "home-assistant/core homeassistant/components/button/services.py:11-15 @2026.11.3 (press, no fields)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/button/index.ts:22-49 @664575a (OnOffPlugInUnit; On presses, OnOff returns to off)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:759-775 @v0.31.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
 		Type:  device.OnOffPlugInUnitType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{Const: false, HasConst: true}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{Const: false, HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "press", Raw: &Value{Const: "PRESS", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "press", Raw: &Value{Const: "PRESS", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "press", Raw: &Value{Const: "PRESS", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "press", Raw: &Value{Const: "PRESS", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "press", Raw: &valueSpec{Const: "PRESS", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "press", Raw: &valueSpec{Const: "PRESS", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "press", Raw: &valueSpec{Const: "PRESS", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "press", Raw: &valueSpec{Const: "PRESS", HasConst: true}},
 					{Kind: "handle", On: []string{"Off"}, Discard: true},
 					{Kind: "handle", On: []string{"OffWithEffect"}, Discard: true},
 				},
@@ -713,30 +713,30 @@ var rows = []Row{
 	},
 	{
 		ID: "camera/camera", Platform: "camera",
-		When:  When{Features: &Set{Any: []string{"STREAM"}}},
+		When:  whenSpec{Features: &setSpec{Any: []string{"STREAM"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.11.3 (camera_capabilities: the stream types WEB_RTC and HLS under STREAM, and two-way audio over WebRTC; no codec, resolution or frame rate)", "go-fabric device/camera_gen.go:34-71 @v0.15.5 (Camera: CameraAvStreamManagement with VDO, ADO, SNP and WebRtcTransportProvider mandatory; no OnOff)", "go-fabric device/device.go:431-439 @v0.15.5 (a selection that leaves out a mandated feature is ErrConfiguration)", "go-fabric device/defaults_camera.go:110-125,147-157 @v0.15.5 (the kit's AvStream and Provider servers run on the Declare's ports)", "go-fabric cluster/spec/webrtctransportprovider/server_gen.go:316-366 @v0.30.0 (MaxSessions over every session, MaxSessionsPerFabric over one fabric's; 0 is no bound: the optional session bounds of the host's WebRTCSessionBounds; EvictIdle and EvictAcrossFabrics, a zero EvictIdle evicts nothing and EvictAcrossFabrics only extends a positive one: the optional eviction of the host's WebRTCSessionEviction)", "go-fabric cluster/camera/avstream.go:194-198 @v0.15.5 (VDO needs a VideoStreamPort, ADO an AudioStreamPort, SNP a SnapshotStreamPort and a SnapshotCapturePort)", "go-fabric cluster/camera/avstream.go:262-306 @v0.15.5 (chipDefaults: the scalars only; the capability structures and lists start unset)", "go-fabric cluster/spec/cameraavstreammanagement/definition_gen.go:396,545 @v0.15.5 (RequiresHardwareEncoder only with RequiresEncodedPixels; MaxHdrfps only with HDR, which the row does not select)", "connectedhomeip data_model/1.7/clusters/CameraAVStreamManagement.xml:173-185 @1dc3b69ed5e (H264 is the mandatory video codec)", "connectedhomeip examples/camera-app/linux/include/camera-device.h:42-44,48,52-53,58-59,66-67 @1dc3b69ed5e (the camera app's MaxContentBufferSize 4096, MaxNetworkBandwidth 128000000, MaxConcurrentEncoders 1, MaxEncodedPixelRate 248832000, min resolution 640x480, snapshot 30 fps, video 120 fps, sensor 1920x1080)", "connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1515-1520,1557-1568,1596-1603,1652-1657 @1dc3b69ed5e (VideoSensorParams, MinViewport, one H264 RateDistortionTradeOff point, the first JPEG SnapshotCapabilities entry, LiveView among the supported stream usages)", "connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1986-1987 @1dc3b69ed5e (the app's mono LiveView audio stream: Opus, one channel, 48000 Hz, 24 bit; its MicrophoneCapabilities at :1576-1584 offer 8 channels, Opus and AAC-LC)", "go-ha-catalog data/features.json:10-13 @v0.5.0 (camera feature flags ON_OFF 1, STREAM 2)", "home-assistant/core homeassistant/components/camera/const.py:78-82 @2026.11.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)"},
+		Cites: []string{"home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.11.3 (camera_capabilities: the stream types WEB_RTC and HLS under STREAM, and two-way audio over WebRTC; no codec, resolution or frame rate)", "go-fabric device/camera_gen.go:35-72 @v0.31.0 (Camera: CameraAvStreamManagement with VDO, ADO, SNP and WebRtcTransportProvider mandatory; no OnOff)", "go-fabric device/device.go:568-578 @v0.31.0 (a selection that leaves out a mandated feature is ErrConfiguration)", "go-fabric device/defaults_camera.go:108-122,149-168 @v0.31.0 (the kit's AvStream and Provider servers run on the Declare's ports)", "go-fabric cluster/spec/webrtctransportprovider/server_gen.go:316-366 @v0.31.0 (MaxSessions over every session, MaxSessionsPerFabric over one fabric's; 0 is no bound: the optional session bounds of the host's WebRTCSessionBounds; EvictIdle and EvictAcrossFabrics, a zero EvictIdle evicts nothing and EvictAcrossFabrics only extends a positive one: the optional eviction of the host's WebRTCSessionEviction)", "go-fabric cluster/camera/avstream.go:214-218 @v0.31.0 (VDO needs a VideoStreamPort, ADO an AudioStreamPort, SNP a SnapshotStreamPort and a SnapshotCapturePort)", "go-fabric cluster/camera/avstream.go:282-326 @v0.31.0 (chipDefaults: the scalars only; the capability structures and lists start unset)", "go-fabric cluster/spec/cameraavstreammanagement/definition_gen.go:443,617 @v0.31.0 (RequiresHardwareEncoder only with RequiresEncodedPixels; MaxHdrfps only with HDR, which the row does not select)", "connectedhomeip data_model/1.7/clusters/CameraAVStreamManagement.xml:173-185 @6170af84 (H264 is the mandatory video codec)", "connectedhomeip examples/camera-app/linux/include/camera-device.h:41-43,47,51-52,57-58,65-66 @6170af84 (the camera app's MaxContentBufferSize 4096, MaxNetworkBandwidth 128000000, MaxConcurrentEncoders 1, MaxEncodedPixelRate 248832000, min resolution 640x480, snapshot 30 fps, video 120 fps, sensor 1920x1080)", "connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1501-1506,1543-1555,1582-1589,1638-1642 @6170af84 (VideoSensorParams, MinViewport, one H264 RateDistortionTradeOff point, the first JPEG SnapshotCapabilities entry, LiveView among the supported stream usages)", "connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1971-1972 @6170af84 (the app's mono LiveView audio stream: Opus, one channel, 48000 Hz, 24 bit; its MicrophoneCapabilities :1562-1570 offer 8 channels, Opus and AAC-LC)", "go-ha-catalog data/features.json:10-13 @v0.5.0 (camera feature flags ON_OFF 1, STREAM 2)", "home-assistant/core homeassistant/components/camera/const.py:78-82 @2026.11.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)"},
 		Type:  device.CameraType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "the stream declaration is nominal: Home Assistant reports no codec, resolution or frame rate for a camera; the host relays the offer and answer and does not read the stream"},
-			{When: When{Features: &Set{Any: []string{"ON_OFF"}}}, Reason: "turning the camera on or off is not mapped: the Camera device type lists no OnOff"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "the stream declaration is nominal: Home Assistant reports no codec, resolution or frame rate for a camera; the host relays the offer and answer and does not read the stream"},
+			{When: whenSpec{Features: &setSpec{Any: []string{"ON_OFF"}}}, Reason: "turning the camera on or off is not mapped: the Camera device type lists no OnOff"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "CameraAvStreamManagement", ID: cameraavstreammanagementdef.ClusterID,
 				Ports:    "host",
-				Features: []Feature{{Name: "Video", When: nil}, {Name: "Audio", When: nil}, {Name: "Snapshot", When: nil}},
-				Initial: []Attr{
-					{Name: "SupportedStreamUsages", Value: Value{}},
-					{Name: "MaxConcurrentEncoders", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "MaxEncodedPixelRate", Value: Value{Const: float64(248832000), HasConst: true}},
-					{Name: "MaxNetworkBandwidth", Value: Value{Const: float64(128000000), HasConst: true}},
-					{Name: "MaxContentBufferSize", Value: Value{Const: float64(4096), HasConst: true}},
-					{Name: "VideoSensorParams", Value: Value{}},
-					{Name: "MinViewportResolution", Value: Value{}},
-					{Name: "RateDistortionTradeOffPoints", Value: Value{}},
-					{Name: "MicrophoneCapabilities", Value: Value{}},
-					{Name: "SnapshotCapabilities", Value: Value{}},
+				Features: []featureSpec{{Name: "Video", When: nil}, {Name: "Audio", When: nil}, {Name: "Snapshot", When: nil}},
+				Initial: []attrSpec{
+					{Name: "SupportedStreamUsages", Value: valueSpec{}},
+					{Name: "MaxConcurrentEncoders", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "MaxEncodedPixelRate", Value: valueSpec{Const: float64(248832000), HasConst: true}},
+					{Name: "MaxNetworkBandwidth", Value: valueSpec{Const: float64(128000000), HasConst: true}},
+					{Name: "MaxContentBufferSize", Value: valueSpec{Const: float64(4096), HasConst: true}},
+					{Name: "VideoSensorParams", Value: valueSpec{}},
+					{Name: "MinViewportResolution", Value: valueSpec{}},
+					{Name: "RateDistortionTradeOffPoints", Value: valueSpec{}},
+					{Name: "MicrophoneCapabilities", Value: valueSpec{}},
+					{Name: "SnapshotCapabilities", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d cameraavstreammanagementdef.Declare
@@ -774,34 +774,34 @@ var rows = []Row{
 	},
 	{
 		ID: "camera/unmapped", Platform: "camera",
-		When:   When{},
+		When:   whenSpec{},
 		State:  eligibility.StateUnmappable,
 		Reason: "a camera without the STREAM feature has no live stream; a SnapshotCamera row is a later wave",
-		Cites:  []string{"go-ha-catalog data/features.json:10-13 @v0.5.0 (camera feature flags ON_OFF 1, STREAM 2)", "home-assistant/core homeassistant/components/camera/const.py:78-82 @2026.11.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)"},
+		Cites:  []string{"home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.11.3 (camera_capabilities: a stream type only under STREAM)", "go-fabric device/camera_gen.go:35-72 @v0.31.0 (Camera: WebRtcTransportProvider mandatory)", "go-ha-catalog data/features.json:10-13 @v0.5.0 (camera feature flags ON_OFF 1, STREAM 2)", "home-assistant/core homeassistant/components/camera/const.py:78-82 @2026.11.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)"},
 	},
 	{
 		ID: "climate/air_conditioner", Platform: "climate",
-		When:  When{Features: &Set{All: []string{"FAN_MODE", "TURN_ON", "TURN_OFF"}}, Extra: map[string]Set{"modes": Set{Any: []string{"heat", "cool", "heat_cool"}}}},
+		When:  whenSpec{Features: &setSpec{All: []string{"FAN_MODE", "TURN_ON", "TURN_OFF"}}, Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "cool", "heat_cool"}}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)", "go-fabric cluster/thermo/presets.go:246-257 @v0.15.4 (every preset needs the setpoints of the selected Heating and Cooling features)", "go-fabric device/room_air_conditioner_gen.go:39-86 @v0.15.4 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)", "go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)", "home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)", "home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)", "go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes at 1540 with its default, mode_command_topic at 1525, temperature_command_topic at 1729, temperature_low/high_command_topic at 1739/1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1165-1184,1737-1752 @v0.27.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.27.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
+		Cites: []string{"home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)", "go-fabric cluster/thermo/presets.go:238-249 @v0.31.0 (every preset needs the setpoints of the selected Heating and Cooling features)", "go-fabric device/room_air_conditioner_gen.go:40-87 @v0.31.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)", "go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)", "home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)", "home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)", "go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes :1540 with its default, mode_command_topic :1525, temperature_command_topic :1729, temperature_high_command_topic :1739, temperature_low_command_topic :1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1166-1185,1738-1753 @v0.31.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.31.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
 		Type:  device.RoomAirConditionerType(),
-		Caveats: []Caveat{
-			{When: When{Extra: map[string]Set{"modes": Set{Any: []string{"auto"}}}}, Reason: "the hvac mode auto (the device's own schedule) has no SystemMode: it is not mapped"},
-			{When: When{Extra: map[string]Set{"preset_modes": Set{Present: new(true)}}}, Reason: "preset modes are not mapped: go-fabric's Thermostat server requires a heating or cooling setpoint on every preset, and Home Assistant's preset modes carry none"},
-			{When: When{Extra: map[string]Set{"swing_modes": Set{Present: new(true)}}}, Reason: "swing modes are not mapped"},
-			{When: When{}, Reason: "fan modes map to FanMode only where the names are off, low, medium, high or auto"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"auto"}}}}, Reason: "the hvac mode auto (the device's own schedule) has no SystemMode: it is not mapped"},
+			{When: whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Present: new(true)}}}, Reason: "preset modes are not mapped: go-fabric's Thermostat server requires a heating or cooling setpoint on every preset, and Home Assistant's preset modes carry none"},
+			{When: whenSpec{Extra: map[string]setSpec{"swing_modes": setSpec{Present: new(true)}}}, Reason: "swing modes are not mapped"},
+			{When: whenSpec{}, Reason: "fan modes map to FanMode only where the names are off, low, medium, high or auto"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Features: []Feature{{Name: "DeadFrontBehavior", When: nil}},
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "DeadFrontBehavior", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "ON", HasConst: true}},
-					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &Value{Const: "OFF", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &Value{Const: "TOGGLE", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &valueSpec{Const: "ON", HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &valueSpec{Const: "OFF", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &valueSpec{Const: "TOGGLE", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -887,46 +887,46 @@ var rows = []Row{
 			},
 			{
 				Name: "Thermostat", ID: thermostatdef.ClusterID,
-				Features: []Feature{{Name: "Heating", When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}}, {Name: "Cooling", When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}}, {Name: "AutoMode", When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}}},
-				Attributes: []Attr{
-					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool", "off", "dry", "fan_only"}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.target_temp_low", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
-					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
-					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
-					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.target_temp_high", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
-					{Name: "SystemMode", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "Heating", When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}}, {Name: "Cooling", When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}}, {Name: "AutoMode", When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}}},
+				Attributes: []attrSpec{
+					{Name: "LocalTemperature", Value: valueSpec{From: "state.current_temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool", "off", "dry", "fan_only"}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.target_temp_low", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
+					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.target_temp_high", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}},
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationCoolingOnly", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}},
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{All: []string{"heat", "cool"}}}}},
-					{Name: "AbsMinHeatSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "MinHeatSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "AbsMaxHeatSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "MaxHeatSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "AbsMinCoolSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "MinCoolSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "AbsMaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "MaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "MinSetpointDeadBand", Value: Value{Const: float64(0), HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
+				Initial: []attrSpec{
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}},
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationCoolingOnly", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}},
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{All: []string{"heat", "cool"}}}}},
+					{Name: "AbsMinHeatSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "MinHeatSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "AbsMaxHeatSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "MaxHeatSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "AbsMinCoolSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MinCoolSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "AbsMaxCoolSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MaxCoolSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MinSetpointDeadBand", Value: valueSpec{Const: float64(0), HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
 				},
-				Commands: []Command{
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"off"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"dry"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"fan_only"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Features: &Set{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
-					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Features: &Set{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint", "OccupiedCoolingSetpoint"}, Method: "temperature_range", JSON: []Field{{Key: "target_temp_high", Value: Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}, {Key: "target_temp_low", Value: Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}}, When: &When{Features: &Set{Any: []string{"TARGET_TEMPERATURE_RANGE"}}}},
+				Commands: []commandSpec{
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"off"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"dry"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"fan_only"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
+					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
+					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{None: []string{"heat", "heat_cool"}}}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &whenSpec{Features: &setSpec{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
+					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &whenSpec{Features: &setSpec{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint", "OccupiedCoolingSetpoint"}, Method: "temperature_range", JSON: []fieldSpec{{Key: "target_temp_high", Value: valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}, {Key: "target_temp_low", Value: valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}}, When: &whenSpec{Features: &setSpec{Any: []string{"TARGET_TEMPERATURE_RANGE"}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d thermostatdef.Declare
@@ -1168,24 +1168,24 @@ var rows = []Row{
 			},
 			{
 				Name: "FanControl", ID: fancontroldef.ClusterID,
-				Features: []Feature{{Name: "Auto", When: &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}}},
-				Attributes: []Attr{
-					{Name: "FanMode", Value: Value{From: "state.fan_mode"}},
-					{Name: "PercentSetting", Value: Value{From: "state.fan_mode"}},
-					{Name: "PercentCurrent", Value: Value{From: "state.fan_mode"}},
+				Features: []featureSpec{{Name: "Auto", When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"auto"}}}}}},
+				Attributes: []attrSpec{
+					{Name: "FanMode", Value: valueSpec{From: "state.fan_mode"}},
+					{Name: "PercentSetting", Value: valueSpec{From: "state.fan_mode"}},
+					{Name: "PercentCurrent", Value: valueSpec{From: "state.fan_mode"}},
 				},
-				Initial: []Attr{
-					{Name: "FanMode", Value: Value{Const: "FanModeOff", HasConst: true}},
-					{Name: "FanModeSequence", Value: Value{Const: "FanModeSequenceOffLowMedHigh", HasConst: true}},
-					{Name: "FanModeSequence", Value: Value{Const: "FanModeSequenceOffLowMedHighAuto", HasConst: true}, When: &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}},
-					{Name: "PercentCurrent", Value: Value{Const: float64(0), HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "FanMode", Value: valueSpec{Const: "FanModeOff", HasConst: true}},
+					{Name: "FanModeSequence", Value: valueSpec{Const: "FanModeSequenceOffLowMedHigh", HasConst: true}},
+					{Name: "FanModeSequence", Value: valueSpec{Const: "FanModeSequenceOffLowMedHighAuto", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"auto"}}}}},
+					{Name: "PercentCurrent", Value: valueSpec{Const: float64(0), HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium", int64(fancontroldef.FanModeOff): "off"}}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &Value{Const: "off", HasConst: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &Value{Const: "low", HasConst: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &Value{Const: "medium", HasConst: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &Value{Const: "high", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium", int64(fancontroldef.FanModeOff): "off"}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "off", HasConst: true}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "low", HasConst: true}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "medium", HasConst: true}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "high", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
@@ -1313,8 +1313,8 @@ var rows = []Row{
 			},
 			{
 				Name: "RelativeHumidityMeasurement", ID: relativehumiditymeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state.current_humidity", Linear: Linear{Offset: 0, Scale: 100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state.current_humidity", Linear: linearSpec{Offset: 0, Scale: 100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d relativehumiditymeasurementdef.Declare
@@ -1344,59 +1344,59 @@ var rows = []Row{
 	},
 	{
 		ID: "climate/thermostat", Platform: "climate",
-		When:  When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "cool", "heat_cool"}}}},
+		When:  whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "cool", "heat_cool"}}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/thermostat-device.element.ts:25 @862ad75f (Thermostat mandatory)", "matter.js packages/model/src/standard/resources/thermostat-cluster.resource.ts:50,163,322 @862ad75f (LocalTemperature, OccupiedHeatingSetpoint, SystemMode)", "matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (the temperature datatype, int16 in 0.01 degC)", "go-fabric cluster/thermo/presets.go:246-257 @v0.15.4 (every preset needs the setpoints of the selected Heating and Cooling features)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes at 1540 with its default, mode_command_topic at 1525, temperature_command_topic at 1729, temperature_low/high_command_topic at 1739/1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1165-1184,1737-1752 @v0.27.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.27.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/thermostat-device.element.ts:25 @862ad75f (Thermostat mandatory)", "matter.js packages/model/src/standard/resources/thermostat-cluster.resource.ts:50,163,322 @862ad75f (LocalTemperature, OccupiedHeatingSetpoint, SystemMode)", "matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (the temperature datatype, int16 in 0.01 degC)", "go-fabric cluster/thermo/presets.go:238-249 @v0.31.0 (every preset needs the setpoints of the selected Heating and Cooling features)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes :1540 with its default, mode_command_topic :1525, temperature_command_topic :1729, temperature_high_command_topic :1739, temperature_low_command_topic :1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1166-1185,1738-1753 @v0.31.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.31.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
 		Type:  device.ThermostatType(),
-		Caveats: []Caveat{
-			{When: When{Extra: map[string]Set{"modes": Set{Any: []string{"auto"}}}}, Reason: "the hvac mode auto (the device's own schedule) has no SystemMode: it is not mapped"},
-			{When: When{Extra: map[string]Set{"fan_modes": Set{Present: new(true)}}}, Reason: "fan modes are not mapped without the climate's turn_on and turn_off (a RoomAirConditioner needs its OnOff)"},
-			{When: When{Extra: map[string]Set{"preset_modes": Set{Present: new(true)}}}, Reason: "preset modes are not mapped: go-fabric's Thermostat server requires a heating or cooling setpoint on every preset, and Home Assistant's preset modes carry none"},
-			{When: When{Extra: map[string]Set{"swing_modes": Set{Present: new(true)}}}, Reason: "swing modes are not mapped"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"auto"}}}}, Reason: "the hvac mode auto (the device's own schedule) has no SystemMode: it is not mapped"},
+			{When: whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Present: new(true)}}}, Reason: "fan modes are not mapped without the climate's turn_on and turn_off (a RoomAirConditioner needs its OnOff)"},
+			{When: whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Present: new(true)}}}, Reason: "preset modes are not mapped: go-fabric's Thermostat server requires a heating or cooling setpoint on every preset, and Home Assistant's preset modes carry none"},
+			{When: whenSpec{Extra: map[string]setSpec{"swing_modes": setSpec{Present: new(true)}}}, Reason: "swing modes are not mapped"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "Thermostat", ID: thermostatdef.ClusterID,
-				Features: []Feature{{Name: "Heating", When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}}, {Name: "Cooling", When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}}, {Name: "AutoMode", When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}}},
-				Attributes: []Attr{
-					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool", "off", "dry", "fan_only"}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.target_temp_low", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
-					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
-					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
-					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.target_temp_high", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
-					{Name: "SystemMode", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "Heating", When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}}, {Name: "Cooling", When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}}, {Name: "AutoMode", When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}}},
+				Attributes: []attrSpec{
+					{Name: "LocalTemperature", Value: valueSpec{From: "state.current_temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool", "off", "dry", "fan_only"}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.target_temp_low", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
+					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.target_temp_high", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}},
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationCoolingOnly", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}},
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{All: []string{"heat", "cool"}}}}},
-					{Name: "AbsMinHeatSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "MinHeatSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "AbsMaxHeatSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "MaxHeatSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}},
-					{Name: "AbsMinCoolSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "MinCoolSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "AbsMaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "MaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
-					{Name: "MinSetpointDeadBand", Value: Value{Const: float64(0), HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
+				Initial: []attrSpec{
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}},
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationCoolingOnly", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}},
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationCoolingAndHeating", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{All: []string{"heat", "cool"}}}}},
+					{Name: "AbsMinHeatSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "MinHeatSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "AbsMaxHeatSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "MaxHeatSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "AbsMinCoolSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MinCoolSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 7, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "AbsMaxCoolSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MaxCoolSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 35, Unit: "°C"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MinSetpointDeadBand", Value: valueSpec{Const: float64(0), HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
 				},
-				Commands: []Command{
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"off"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"dry"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"fan_only"}}}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Features: &Set{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
-					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Features: &Set{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint", "OccupiedCoolingSetpoint"}, Method: "temperature_range", JSON: []Field{{Key: "target_temp_high", Value: Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}, {Key: "target_temp_low", Value: Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}}, When: &When{Features: &Set{Any: []string{"TARGET_TEMPERATURE_RANGE"}}}},
+				Commands: []commandSpec{
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"off"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"dry"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"fan_only"}}}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
+					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
+					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{None: []string{"heat", "heat_cool"}}}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &whenSpec{Features: &setSpec{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
+					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &whenSpec{Features: &setSpec{None: []string{"TARGET_TEMPERATURE_RANGE"}}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint", "OccupiedCoolingSetpoint"}, Method: "temperature_range", JSON: []fieldSpec{{Key: "target_temp_high", Value: valueSpec{Field: "OccupiedCoolingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}, {Key: "target_temp_low", Value: valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}}}, When: &whenSpec{Features: &setSpec{Any: []string{"TARGET_TEMPERATURE_RANGE"}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d thermostatdef.Declare
@@ -1640,65 +1640,65 @@ var rows = []Row{
 	},
 	{
 		ID: "climate/no_heating_or_cooling", Platform: "climate",
-		When:   When{},
+		When:   whenSpec{},
 		State:  eligibility.StateUnmappable,
 		Reason: "a climate entity without the hvac modes heat, cool or heat_cool has no Thermostat feature (Heating or Cooling)",
-		Cites:  []string{"home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes at 1540 with its default, mode_command_topic at 1525, temperature_command_topic at 1729, temperature_low/high_command_topic at 1739/1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1165-1184,1737-1752 @v0.27.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.27.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
+		Cites:  []string{"go-fabric cluster/spec/thermostat/definition_gen.go:1812-1813 @v0.31.0 (Heating and Cooling are AUTO, O.a+: a Thermostat selects at least one)", "home-assistant/core homeassistant/components/climate/const.py:24-37 @2026.11.3 (HVACMode heat, cool and heat_cool)", "home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes :1540 with its default, mode_command_topic :1525, temperature_command_topic :1729, temperature_high_command_topic :1739, temperature_low_command_topic :1759)", "go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1166-1185,1738-1753 @v0.31.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:180-197 @v0.31.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)", "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
 	},
 	{
 		ID: "cover/window_covering", Platform: "cover",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 100.00%)", "go-fabric cluster/spec/windowcovering/definition_gen.go:104-128,273-283 @v0.25.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)", "go-fabric cluster/cover/windowcovering_server.go:375-378,391-399 @v0.25.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)", "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.11.3 (set_cover_position requires SET_POSITION, stop_cover requires STOP)", "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.11.3 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)", "home-assistant/core homeassistant/components/cover/const.py:44-54 @2026.11.3 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)", "home-assistant/core homeassistant/components/cover/services.py:21-33,58-70,79-88 @2026.11.3 (open_cover requires OPEN, close_cover CLOSE, open_cover_tilt OPEN_TILT, close_cover_tilt CLOSE_TILT, set_cover_tilt_position SET_TILT_POSITION)", "home-assistant/core homeassistant/components/switchbot/cover.py:176-181 @2026.11.3 (a tilt-only cover, device_class blind, features 240)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:67-111,242-258,283-297,385-395 @664575a (Type and EndProductType corrected by tilt; lift commands of a tilt-only cover go to tilt; open/close_cover_tilt without SET_TILT_POSITION)", "home-assistant/core homeassistant/helpers/service.py:776-786 @2026.11.3 (a call on a referenced entity without the feature raises ServiceNotSupported)", "go-fabric cluster/spec/windowcovering/definition_gen.go:96,120,245,253 @v0.27.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)", "go-fabric cluster/spec/windowcovering/definition_gen.go:37,40,51 @v0.27.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)", "go-fabric device/defaults.go:449-458 @v0.27.0 (a position without an initial value reads null)", "home-assistant/core homeassistant/components/cover/entity.py:112-113,134-135 @2026.11.3 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:579-584 @db021da0 (with positionAwareLift the requested LiftPercent100thsValue becomes the target; the row hands out only 0 and 10000 and refuses the rest, docs/by_design.md)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:598-614 @db021da0 (with positionAwareTilt the requested TiltPercent100thsValue becomes the target, :601-606; without it 0 opens, else closes, :607-613 — the rule the row leaves by declaring PositionAwareTilt on every tilting cover)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (without the PositionAware feature a zero tilt percentage is UpOrOpen, a non-zero one DownOrClose)", "go-ha-catalog data/mqtt.json:1805-2071 @v0.5.0 (cover schema; payload_open/close/stop at 1915-1934, set_position_topic at 1975, tilt_command_topic at 2020)", "go-ha-catalog data/features.json:25-35 @v0.5.0 (cover feature flags)", "go-ha-catalog data/device_classes.json:38-49 @v0.5.0 (cover device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 100.00%)", "go-fabric cluster/spec/windowcovering/definition_gen.go:96-120,245-255 @v0.31.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)", "go-fabric cluster/cover/windowcovering_server.go:375-378,393-400 @v0.31.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)", "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.11.3 (set_cover_position requires SET_POSITION, stop_cover requires STOP)", "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.11.3 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)", "home-assistant/core homeassistant/components/cover/const.py:44-54 @2026.11.3 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)", "home-assistant/core homeassistant/components/cover/services.py:21-33,58-70,79-88 @2026.11.3 (open_cover requires OPEN, close_cover CLOSE, open_cover_tilt OPEN_TILT, close_cover_tilt CLOSE_TILT, set_cover_tilt_position SET_TILT_POSITION)", "home-assistant/core homeassistant/components/switchbot/cover.py:176-181 @2026.11.3 (a tilt-only cover, device_class blind, features 240)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:67-111,242-258,283-297,385-395 @664575a (Type and EndProductType corrected by tilt; lift commands of a tilt-only cover go to tilt; open/close_cover_tilt without SET_TILT_POSITION)", "home-assistant/core homeassistant/helpers/service.py:776-786 @2026.11.3 (a call on a referenced entity without the feature raises ServiceNotSupported)", "go-fabric cluster/spec/windowcovering/definition_gen.go:96,120,245,253 @v0.31.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)", "go-fabric cluster/spec/windowcovering/definition_gen.go:37,40,51 @v0.31.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)", "go-fabric device/defaults.go:449-458 @v0.31.0 (a position without an initial value reads null)", "home-assistant/core homeassistant/components/cover/entity.py:112-113,134-135 @2026.11.3 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:579-584 @862ad75f (with positionAwareLift the requested LiftPercent100thsValue becomes the target; the row hands out only 0 and 10000 and refuses the rest, docs/by_design.md)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:598-614 @862ad75f (with positionAwareTilt the requested TiltPercent100thsValue becomes the target, :601-606; without it 0 opens, else closes, :607-613 — the rule the row leaves by declaring PositionAwareTilt on every tilting cover)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (without the PositionAware feature a zero tilt percentage is UpOrOpen, a non-zero one DownOrClose)", "go-ha-catalog data/mqtt.json:1805-2071 @v0.5.0 (cover schema; payload_open/close/stop :1915-1934, set_position_topic :1975, tilt_command_topic :2020)", "go-ha-catalog data/features.json:25-35 @v0.5.0 (cover feature flags)", "go-ha-catalog data/device_classes.json:38-49 @v0.5.0 (cover device classes)"},
 		Type:  device.WindowCoveringType(),
-		Caveats: []Caveat{
-			{When: When{DeviceClass: []string{"garage", "gate", "door", "damper"}}, Reason: "WindowCovering has no type for a {device_class}: Type and EndProductType are Unknown"},
-			{When: When{DeviceClass: []string{"window"}, Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Reason: "a tilting window has no WindowCovering product: EndProductType is Unknown"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{DeviceClass: []string{"garage", "gate", "door", "damper"}}, Reason: "WindowCovering has no type for a {device_class}: Type and EndProductType are Unknown"},
+			{When: whenSpec{DeviceClass: []string{"window"}, Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Reason: "a tilting window has no WindowCovering product: EndProductType is Unknown"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "WindowCovering", ID: windowcoveringdef.ClusterID,
-				Features: []Feature{{Name: "Lift", When: nil}, {Name: "PositionAwareLift", When: nil}, {Name: "Tilt", When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}}, {Name: "PositionAwareTilt", When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}}},
-				Attributes: []Attr{
-					{Name: "CurrentPositionLiftPercent100ths", Value: Value{From: "state"}, When: &When{Features: &Set{None: []string{"SET_POSITION"}}}},
-					{Name: "TargetPositionLiftPercent100ths", Value: Value{From: "state"}, When: &When{Features: &Set{None: []string{"SET_POSITION"}}}},
-					{Name: "CurrentPositionLiftPercent100ths", Value: Value{From: "state.current_position", Linear: Linear{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
-					{Name: "TargetPositionLiftPercent100ths", Value: Value{From: "state.current_position", Linear: Linear{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
-					{Name: "CurrentPositionTiltPercent100ths", Value: Value{From: "state.current_tilt_position", Linear: Linear{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}, When: &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}},
-					{Name: "TargetPositionTiltPercent100ths", Value: Value{From: "state.current_tilt_position", Linear: Linear{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}, When: &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}},
+				Features: []featureSpec{{Name: "Lift", When: nil}, {Name: "PositionAwareLift", When: nil}, {Name: "Tilt", When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}}, {Name: "PositionAwareTilt", When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}}},
+				Attributes: []attrSpec{
+					{Name: "CurrentPositionLiftPercent100ths", Value: valueSpec{From: "state"}, When: &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}},
+					{Name: "TargetPositionLiftPercent100ths", Value: valueSpec{From: "state"}, When: &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}},
+					{Name: "CurrentPositionLiftPercent100ths", Value: valueSpec{From: "state.current_position", Linear: linearSpec{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
+					{Name: "TargetPositionLiftPercent100ths", Value: valueSpec{From: "state.current_position", Linear: linearSpec{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
+					{Name: "CurrentPositionTiltPercent100ths", Value: valueSpec{From: "state.current_tilt_position", Linear: linearSpec{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
+					{Name: "TargetPositionTiltPercent100ths", Value: valueSpec{From: "state.current_tilt_position", Linear: linearSpec{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
 				},
-				Initial: []Attr{
-					{Name: "Type", Value: Value{From: "device_class"}, When: &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Name: "EndProductType", Value: Value{From: "device_class"}, When: &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Name: "Type", Value: Value{From: "device_class"}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Name: "EndProductType", Value: Value{From: "device_class"}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+				Initial: []attrSpec{
+					{Name: "Type", Value: valueSpec{From: "device_class"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Name: "EndProductType", Value: valueSpec{From: "device_class"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Name: "Type", Value: valueSpec{From: "device_class"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Name: "EndProductType", Value: valueSpec{From: "device_class"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &Value{From: "extra.payload_open", Catalog: true}, When: &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &Value{From: "extra.payload_open", Catalog: true}, When: &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "tilt", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "open_tilt", Raw: &Value{Const: "OPEN", HasConst: true}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &Value{From: "extra.payload_close", Catalog: true}, When: &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &Value{From: "extra.payload_close", Catalog: true}, When: &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"DownOrClose"}, Method: "tilt", Raw: &Value{Const: float64(0), HasConst: true}, When: &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"DownOrClose"}, Method: "close_tilt", Raw: &Value{Const: "CLOSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"StopMotion"}, Raw: &Value{From: "extra.payload_stop", Catalog: true}, When: &When{Features: &Set{Any: []string{"STOP"}}}},
-					{Kind: "handle", On: []string{"StopMotion"}, Method: "stop_tilt", Raw: &Value{Const: "STOP", HasConst: true}, When: &When{Features: &Set{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "set_position", Raw: &Value{Field: "LiftPercent100thsValue", Linear: Linear{Offset: 0, Scale: -0.01, Add: 100}}, When: &When{Features: &Set{Any: []string{"SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &Value{From: "extra.payload_open", Catalog: true}, When: &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &Value{From: "extra.payload_close", Catalog: true}, When: &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &Value{From: "extra.payload_open", Catalog: true}, When: &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &Value{From: "extra.payload_close", Catalog: true}, When: &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "tilt", Raw: &Value{Field: "LiftPercent100thsValue", Linear: Linear{Offset: 0, Scale: -0.01, Add: 100}}, When: &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "open_tilt", Raw: &Value{Const: "OPEN", HasConst: true}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "close_tilt", Raw: &Value{Const: "CLOSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"GoToTiltPercentage"}, Method: "tilt", Raw: &Value{Field: "TiltPercent100thsValue", Linear: Linear{Offset: 0, Scale: -0.01, Add: 100}}, When: &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToTiltPercentage"}, Method: "open_tilt", Raw: &Value{Const: "OPEN", HasConst: true}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToTiltPercentage"}, Method: "close_tilt", Raw: &Value{Const: "CLOSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToTiltPercentage"}, When: &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "tilt", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "open_tilt", Raw: &valueSpec{Const: "OPEN", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, Method: "tilt", Raw: &valueSpec{Const: float64(0), HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, Method: "close_tilt", Raw: &valueSpec{Const: "CLOSE", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"StopMotion"}, Raw: &valueSpec{From: "extra.payload_stop", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"STOP"}}}},
+					{Kind: "handle", On: []string{"StopMotion"}, Method: "stop_tilt", Raw: &valueSpec{Const: "STOP", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "set_position", Raw: &valueSpec{Field: "LiftPercent100thsValue", Linear: linearSpec{Offset: 0, Scale: -0.01, Add: 100}}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "tilt", Raw: &valueSpec{Field: "LiftPercent100thsValue", Linear: linearSpec{Offset: 0, Scale: -0.01, Add: 100}}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "open_tilt", Raw: &valueSpec{Const: "OPEN", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "close_tilt", Raw: &valueSpec{Const: "CLOSE", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"GoToTiltPercentage"}, Method: "tilt", Raw: &valueSpec{Field: "TiltPercent100thsValue", Linear: linearSpec{Offset: 0, Scale: -0.01, Add: 100}}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToTiltPercentage"}, Method: "open_tilt", Raw: &valueSpec{Const: "OPEN", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToTiltPercentage"}, Method: "close_tilt", Raw: &valueSpec{Const: "CLOSE", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToTiltPercentage"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d windowcoveringdef.Declare
@@ -2148,20 +2148,20 @@ var rows = []Row{
 	},
 	{
 		ID: "event/generic_switch", Platform: "event",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/generic-switch.element.ts:19 @862ad75f (Switch mandatory)", "go-fabric cluster/spec/switchcluster/definition_gen.go:30-31,38,40,54-55 @v0.15.4 (NumberOfPositions, CurrentPosition; InitialPress (MS), ShortRelease (MSR))", "go-fabric cluster/spec/switchcluster/server_gen.go:181-193,227-239 @v0.27.0 (RecordInitialPress, RecordShortRelease: emitted on the endpoint the server is mounted on)", "home-assistant/core homeassistant/components/event/entity.py:135-142 @2026.11.3 (the state is the last event's timestamp)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/event/index.ts:12-24,191-195 @664575a (GenericSwitch; a short press is InitialPress then ShortRelease at position 1)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/generic-switch.element.ts:19 @862ad75f (Switch mandatory)", "go-fabric cluster/spec/switchcluster/definition_gen.go:30-31,38,40,52-53 @v0.31.0 (NumberOfPositions, CurrentPosition; InitialPress (MS), ShortRelease (MSR))", "go-fabric cluster/spec/switchcluster/server_gen.go:181-193,227-239 @v0.31.0 (RecordInitialPress, RecordShortRelease: emitted on the endpoint the server is mounted on)", "home-assistant/core homeassistant/components/event/entity.py:135-142 @2026.11.3 (the state is the last event's timestamp)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/event/index.ts:12-24 @664575a (GenericSwitch)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/generic-switch-server.ts:191-195 @664575a (a short press is InitialPress then ShortRelease at position 1)"},
 		Type:  device.GenericSwitchType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "every event is a short press (InitialPress, ShortRelease); long and multi presses from the event type are not mapped yet"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "every event is a short press (InitialPress, ShortRelease); long and multi presses from the event type are not mapped yet"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "Switch", ID: switchclusterdef.ClusterID,
-				Features: []Feature{{Name: "MomentarySwitch", When: nil}, {Name: "MomentarySwitchRelease", When: nil}},
-				Initial: []Attr{
-					{Name: "NumberOfPositions", Value: Value{Const: float64(2), HasConst: true}},
-					{Name: "CurrentPosition", Value: Value{Const: float64(0), HasConst: true}},
+				Features: []featureSpec{{Name: "MomentarySwitch", When: nil}, {Name: "MomentarySwitchRelease", When: nil}},
+				Initial: []attrSpec{
+					{Name: "NumberOfPositions", Value: valueSpec{Const: float64(2), HasConst: true}},
+					{Name: "CurrentPosition", Value: valueSpec{Const: float64(0), HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d switchclusterdef.Declare
@@ -2171,7 +2171,7 @@ var rows = []Row{
 					d.Initial.CurrentPosition = new(uint8(0))
 					return d
 				},
-				Events: []Event{
+				Events: []eventSpec{
 					{On: "state", Emit: []string{"InitialPress", "ShortRelease"}},
 				},
 				fire: func(b *binding, ei int) error {
@@ -2192,62 +2192,62 @@ var rows = []Row{
 	},
 	{
 		ID: "fan/fan", Platform: "fan",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)", "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)", "go-fabric device/defaults_ports.go:64-68 @v0.31.0 (a FanControl without a StateSource is served by the generated server, which runs none of the kit's write rules: the rows carry them)", "go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off at 2839-2848, payload_oscillation_on/off at 2849-2858, percentage_command_topic at 2874, preset_modes at 2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)", "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)", "go-fabric device/defaults_ports.go:64-68 @v0.31.0 (a FanControl without a StateSource is served by the generated server, which runs none of the kit's write rules: the rows carry them)", "go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off :2839-2848, payload_oscillation_on/off :2849-2858, percentage_command_topic :2874, preset_modes :2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
 		Type:  device.FanType(),
-		Caveats: []Caveat{
-			{When: When{Extra: map[string]Set{"preset_modes": Set{Present: new(true)}}}, Reason: "only the preset modes named low, medium, high or auto map to FanMode; the others are not mapped"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Present: new(true)}}}, Reason: "only the preset modes named low, medium, high or auto map to FanMode; the others are not mapped"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "FanControl", ID: fancontroldef.ClusterID,
-				Features: []Feature{{Name: "Rocking", When: &When{Features: &Set{Any: []string{"OSCILLATE"}}}}, {Name: "AirflowDirection", When: &When{Features: &Set{Any: []string{"DIRECTION"}}}}, {Name: "Auto", When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}}},
-				Attributes: []Attr{
-					{Name: "PercentCurrent", Value: Value{From: "state.percentage", Min: new(float64(0)), Max: new(float64(100))}},
-					{Name: "PercentSetting", Value: Value{From: "state.percentage", Min: new(float64(0)), Max: new(float64(100))}},
-					{Name: "FanMode", Value: Value{From: "state"}},
-					{Name: "FanMode", Value: Value{From: "state.percentage"}},
-					{Name: "FanMode", Value: Value{From: "state.preset_mode"}},
-					{Name: "PercentSetting", Value: Value{From: "state.preset_mode"}},
-					{Name: "PercentCurrent", Value: Value{From: "state"}},
-					{Name: "PercentSetting", Value: Value{From: "state"}},
-					{Name: "FanMode", Value: Value{From: "state"}},
-					{Name: "RockSetting", Value: Value{From: "state.oscillating"}, When: &When{Features: &Set{Any: []string{"OSCILLATE"}}}},
-					{Name: "AirflowDirection", Value: Value{From: "state.direction"}, When: &When{Features: &Set{Any: []string{"DIRECTION"}}}},
+				Features: []featureSpec{{Name: "Rocking", When: &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}}, {Name: "AirflowDirection", When: &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}}, {Name: "Auto", When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}}},
+				Attributes: []attrSpec{
+					{Name: "PercentCurrent", Value: valueSpec{From: "state.percentage", Min: new(float64(0)), Max: new(float64(100))}},
+					{Name: "PercentSetting", Value: valueSpec{From: "state.percentage", Min: new(float64(0)), Max: new(float64(100))}},
+					{Name: "FanMode", Value: valueSpec{From: "state"}},
+					{Name: "FanMode", Value: valueSpec{From: "state.percentage"}},
+					{Name: "FanMode", Value: valueSpec{From: "state.preset_mode"}},
+					{Name: "PercentSetting", Value: valueSpec{From: "state.preset_mode"}},
+					{Name: "PercentCurrent", Value: valueSpec{From: "state"}},
+					{Name: "PercentSetting", Value: valueSpec{From: "state"}},
+					{Name: "FanMode", Value: valueSpec{From: "state"}},
+					{Name: "RockSetting", Value: valueSpec{From: "state.oscillating"}, When: &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}},
+					{Name: "AirflowDirection", Value: valueSpec{From: "state.direction"}, When: &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}},
 				},
-				Initial: []Attr{
-					{Name: "FanMode", Value: Value{Const: "FanModeOff", HasConst: true}},
-					{Name: "FanModeSequence", Value: Value{Const: "FanModeSequenceOffLowMedHigh", HasConst: true}},
-					{Name: "FanModeSequence", Value: Value{Const: "FanModeSequenceOffLowMedHighAuto", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}},
-					{Name: "FanModeSequence", Value: Value{Const: "FanModeSequenceOffHigh", HasConst: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium"}}}}},
-					{Name: "FanModeSequence", Value: Value{Const: "FanModeSequenceOffHighAuto", HasConst: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}, None: []string{"low", "medium"}}}}},
-					{Name: "PercentCurrent", Value: Value{Const: float64(0), HasConst: true}},
-					{Name: "RockSupport", Value: Value{Const: "RockRockLeftRight", HasConst: true}, When: &When{Features: &Set{Any: []string{"OSCILLATE"}}}},
-					{Name: "RockSetting", Value: Value{Const: float64(0), HasConst: true}, When: &When{Features: &Set{Any: []string{"OSCILLATE"}}}},
-					{Name: "AirflowDirection", Value: Value{Const: "AirflowDirectionForward", HasConst: true}, When: &When{Features: &Set{Any: []string{"DIRECTION"}}}},
+				Initial: []attrSpec{
+					{Name: "FanMode", Value: valueSpec{Const: "FanModeOff", HasConst: true}},
+					{Name: "FanModeSequence", Value: valueSpec{Const: "FanModeSequenceOffLowMedHigh", HasConst: true}},
+					{Name: "FanModeSequence", Value: valueSpec{Const: "FanModeSequenceOffLowMedHighAuto", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}},
+					{Name: "FanModeSequence", Value: valueSpec{Const: "FanModeSequenceOffHigh", HasConst: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium"}}}}},
+					{Name: "FanModeSequence", Value: valueSpec{Const: "FanModeSequenceOffHighAuto", HasConst: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}, None: []string{"low", "medium"}}}}},
+					{Name: "PercentCurrent", Value: valueSpec{Const: float64(0), HasConst: true}},
+					{Name: "RockSupport", Value: valueSpec{Const: "RockRockLeftRight", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}},
+					{Name: "RockSetting", Value: valueSpec{Const: float64(0), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}},
+					{Name: "AirflowDirection", Value: valueSpec{Const: "AirflowDirectionForward", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}},
 				},
-				Commands: []Command{
-					{Kind: "write", On: []string{"PercentSetting"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}}},
-					{Kind: "write", On: []string{"PercentSetting"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}}},
-					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}}},
-					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"low"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(33), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"medium"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(66), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"medium"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "high", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"high"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium", "high"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "auto", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "high", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}, None: []string{"auto"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"high", "auto"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium", "high", "auto"}}}}},
-					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{From: "extra.payload_oscillation_off", Catalog: true}},
-					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{From: "extra.payload_oscillation_on", Catalog: true}},
-					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{Field: "RockSetting", Enum: map[int64]string{int64(fancontroldef.RockRockLeftRight): "oscillate_on"}}},
-					{Kind: "write", On: []string{"AirflowDirection"}, Method: "direction", Raw: &Value{Field: "AirflowDirection", Enum: map[int64]string{int64(fancontroldef.AirflowDirectionForward): "forward", int64(fancontroldef.AirflowDirectionReverse): "reverse"}}},
+				Commands: []commandSpec{
+					{Kind: "write", On: []string{"PercentSetting"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "percentage", Raw: &valueSpec{Field: "PercentSetting"}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}}},
+					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &valueSpec{Field: "PercentSetting"}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}}},
+					{Kind: "write", On: []string{"FanMode"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"low"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(33), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"medium"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(66), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"medium"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Const: "high", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"high"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"high"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium", "high"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Const: "auto", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Const: "high", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"high"}, None: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"high", "auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium", "high", "auto"}}}}},
+					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &valueSpec{From: "extra.payload_oscillation_off", Catalog: true}},
+					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &valueSpec{From: "extra.payload_oscillation_on", Catalog: true}},
+					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &valueSpec{Field: "RockSetting", Enum: map[int64]string{int64(fancontroldef.RockRockLeftRight): "oscillate_on"}}},
+					{Kind: "write", On: []string{"AirflowDirection"}, Method: "direction", Raw: &valueSpec{Field: "AirflowDirection", Enum: map[int64]string{int64(fancontroldef.AirflowDirectionForward): "forward", int64(fancontroldef.AirflowDirectionReverse): "reverse"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
@@ -2839,18 +2839,18 @@ var rows = []Row{
 	},
 	{
 		ID: "light/extended_color", Platform: "light",
-		When:  When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs", "xy"}}}},
+		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs", "xy"}}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)", "go-fabric cluster/spec/levelcontrol/values.go:28-44 @v0.11.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)", "go-fabric cluster/spec/levelcontrol/values.go:28-44 @v0.31.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 :4229, color_temp_kelvin default false :4234, supported_color_modes :4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:  device.ExtendedColorLightType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []Field{{Key: "state", Value: Value{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -2890,11 +2890,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.brightness", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []Field{{Key: "brightness", Value: Value{Field: "CurrentLevel", Linear: Linear{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []fieldSpec{{Key: "brightness", Value: valueSpec{Field: "CurrentLevel", Linear: linearSpec{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -2936,29 +2936,29 @@ var rows = []Row{
 			},
 			{
 				Name: "ColorControl", ID: colorcontroldef.ClusterID,
-				Features: []Feature{{Name: "Xy", When: nil}, {Name: "ColorTemperature", When: nil}, {Name: "HueSaturation", When: &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}}},
-				Attributes: []Attr{
-					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
-					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
-					{Name: "CurrentHue", Value: Value{From: "state.color.h", Linear: Linear{Offset: 0, Scale: 0.7055555555555556, Add: 0}, Max: new(float64(254))}},
-					{Name: "CurrentSaturation", Value: Value{From: "state.color.s", Linear: Linear{Offset: 0, Scale: 2.54, Add: 0}, Max: new(float64(254))}},
-					{Name: "CurrentX", Value: Value{From: "state.color.x", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
-					{Name: "CurrentY", Value: Value{From: "state.color.y", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
-					{Name: "ColorMode", Value: Value{From: "state.color_mode"}},
-					{Name: "EnhancedColorMode", Value: Value{From: "state.color_mode"}},
+				Features: []featureSpec{{Name: "Xy", When: nil}, {Name: "ColorTemperature", When: nil}, {Name: "HueSaturation", When: &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs"}}}}}},
+				Attributes: []attrSpec{
+					{Name: "ColorTemperatureMireds", Value: valueSpec{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}},
+					{Name: "ColorTemperatureMireds", Value: valueSpec{From: "state.color_temp", Linear: linearSpec{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}},
+					{Name: "CurrentHue", Value: valueSpec{From: "state.color.h", Linear: linearSpec{Offset: 0, Scale: 0.7055555555555556, Add: 0}, Max: new(float64(254))}},
+					{Name: "CurrentSaturation", Value: valueSpec{From: "state.color.s", Linear: linearSpec{Offset: 0, Scale: 2.54, Add: 0}, Max: new(float64(254))}},
+					{Name: "CurrentX", Value: valueSpec{From: "state.color.x", Linear: linearSpec{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
+					{Name: "CurrentY", Value: valueSpec{From: "state.color.y", Linear: linearSpec{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
+					{Name: "ColorMode", Value: valueSpec{From: "state.color_mode"}},
+					{Name: "EnhancedColorMode", Value: valueSpec{From: "state.color_mode"}},
 				},
-				Initial: []Attr{
-					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.max_kelvin", Units: map[string]Linear{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &Quantity{Value: 6535, Unit: "K"}}},
-					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.min_kelvin", Units: map[string]Linear{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &Quantity{Value: 2000, Unit: "K"}}},
-					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.min_mireds"}},
-					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.max_mireds"}},
+				Initial: []attrSpec{
+					{Name: "ColorTempPhysicalMinMireds", Value: valueSpec{From: "extra.max_kelvin", Units: map[string]linearSpec{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &quantitySpec{Value: 6535, Unit: "K"}}},
+					{Name: "ColorTempPhysicalMaxMireds", Value: valueSpec{From: "extra.min_kelvin", Units: map[string]linearSpec{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &quantitySpec{Value: 2000, Unit: "K"}}},
+					{Name: "ColorTempPhysicalMinMireds", Value: valueSpec{From: "extra.min_mireds"}},
+					{Name: "ColorTempPhysicalMaxMireds", Value: valueSpec{From: "extra.max_mireds"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
-					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
-					{Kind: "change", On: []string{"CurrentHue", "CurrentSaturation"}, JSON: []Field{{Key: "color.h", Value: Value{Field: "CurrentHue", Linear: Linear{Offset: 0, Scale: 1.4173228346456692, Add: 0}, Digits: 1}}, {Key: "color.s", Value: Value{Field: "CurrentSaturation", Linear: Linear{Offset: 0, Scale: 0.39370078740157477, Add: 0}, Digits: 1}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}},
-					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []Field{{Key: "color.x", Value: Value{Field: "CurrentX", Linear: Linear{Offset: 0, Scale: 1.52587890625e-05, Add: 0}, Digits: 4}}, {Key: "color.y", Value: Value{Field: "CurrentY", Linear: Linear{Offset: 0, Scale: 1.52587890625e-05, Add: 0}, Digits: 4}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"xy"}}}}},
-					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"supported_color_modes": Set{None: []string{"xy"}}}}, Derive: "hs_from_xy"},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []fieldSpec{{Key: "color_temp", Value: valueSpec{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}},
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []fieldSpec{{Key: "color_temp", Value: valueSpec{Field: "ColorTemperatureMireds", Linear: linearSpec{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}},
+					{Kind: "change", On: []string{"CurrentHue", "CurrentSaturation"}, JSON: []fieldSpec{{Key: "color.h", Value: valueSpec{Field: "CurrentHue", Linear: linearSpec{Offset: 0, Scale: 1.4173228346456692, Add: 0}, Digits: 1}}, {Key: "color.s", Value: valueSpec{Field: "CurrentSaturation", Linear: linearSpec{Offset: 0, Scale: 0.39370078740157477, Add: 0}, Digits: 1}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs"}}}}},
+					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []fieldSpec{{Key: "color.x", Value: valueSpec{Field: "CurrentX", Linear: linearSpec{Offset: 0, Scale: 1.52587890625e-05, Add: 0}, Digits: 4}}, {Key: "color.y", Value: valueSpec{Field: "CurrentY", Linear: linearSpec{Offset: 0, Scale: 1.52587890625e-05, Add: 0}, Digits: 4}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"xy"}}}}},
+					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{None: []string{"xy"}}}}, Derive: "hs_from_xy"},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d colorcontroldef.Declare
@@ -3101,19 +3101,19 @@ var rows = []Row{
 	},
 	{
 		ID: "light/rgb", Platform: "light",
-		When:   When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"rgb", "rgbw", "rgbww"}}}},
+		When:   whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"rgb", "rgbw", "rgbww"}}}},
 		State:  eligibility.StatePartial,
 		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven; a colour temperature reaches it as color_temp; through light.turn_on (go-ha2fabric) Home Assistant turns it into a colour where the light has no color_temp mode (rgbww from its white channels, else through hue and saturation), a go-*2mqtt daemon receives color_temp itself",
-		Cites:  []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:108-150 @v0.11.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:239-262,265-286 @2026.11.3 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.11.3 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Cites:  []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:118-160 @v0.31.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:239-262,265-286 @2026.11.3 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.11.3 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 :4229, color_temp_kelvin default false :4234, supported_color_modes :4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:   device.ExtendedColorLightType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []Field{{Key: "state", Value: Value{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -3153,11 +3153,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.brightness", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []Field{{Key: "brightness", Value: Value{Field: "CurrentLevel", Linear: Linear{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []fieldSpec{{Key: "brightness", Value: valueSpec{Field: "CurrentLevel", Linear: linearSpec{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -3199,28 +3199,28 @@ var rows = []Row{
 			},
 			{
 				Name: "ColorControl", ID: colorcontroldef.ClusterID,
-				Features: []Feature{{Name: "Xy", When: nil}, {Name: "ColorTemperature", When: nil}, {Name: "HueSaturation", When: nil}},
-				Attributes: []Attr{
-					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
-					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
-					{Name: "CurrentHue", Value: Value{From: "state.color.h", Linear: Linear{Offset: 0, Scale: 0.7055555555555556, Add: 0}, Max: new(float64(254))}},
-					{Name: "CurrentSaturation", Value: Value{From: "state.color.s", Linear: Linear{Offset: 0, Scale: 2.54, Add: 0}, Max: new(float64(254))}},
-					{Name: "CurrentX", Value: Value{From: "state.color.x", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
-					{Name: "CurrentY", Value: Value{From: "state.color.y", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
-					{Name: "ColorMode", Value: Value{From: "state.color_mode"}},
-					{Name: "EnhancedColorMode", Value: Value{From: "state.color_mode"}},
+				Features: []featureSpec{{Name: "Xy", When: nil}, {Name: "ColorTemperature", When: nil}, {Name: "HueSaturation", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "ColorTemperatureMireds", Value: valueSpec{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}},
+					{Name: "ColorTemperatureMireds", Value: valueSpec{From: "state.color_temp", Linear: linearSpec{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}},
+					{Name: "CurrentHue", Value: valueSpec{From: "state.color.h", Linear: linearSpec{Offset: 0, Scale: 0.7055555555555556, Add: 0}, Max: new(float64(254))}},
+					{Name: "CurrentSaturation", Value: valueSpec{From: "state.color.s", Linear: linearSpec{Offset: 0, Scale: 2.54, Add: 0}, Max: new(float64(254))}},
+					{Name: "CurrentX", Value: valueSpec{From: "state.color.x", Linear: linearSpec{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
+					{Name: "CurrentY", Value: valueSpec{From: "state.color.y", Linear: linearSpec{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
+					{Name: "ColorMode", Value: valueSpec{From: "state.color_mode"}},
+					{Name: "EnhancedColorMode", Value: valueSpec{From: "state.color_mode"}},
 				},
-				Initial: []Attr{
-					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.max_kelvin", Units: map[string]Linear{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &Quantity{Value: 6535, Unit: "K"}}},
-					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.min_kelvin", Units: map[string]Linear{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &Quantity{Value: 2000, Unit: "K"}}},
-					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.min_mireds"}},
-					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.max_mireds"}},
+				Initial: []attrSpec{
+					{Name: "ColorTempPhysicalMinMireds", Value: valueSpec{From: "extra.max_kelvin", Units: map[string]linearSpec{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &quantitySpec{Value: 6535, Unit: "K"}}},
+					{Name: "ColorTempPhysicalMaxMireds", Value: valueSpec{From: "extra.min_kelvin", Units: map[string]linearSpec{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &quantitySpec{Value: 2000, Unit: "K"}}},
+					{Name: "ColorTempPhysicalMinMireds", Value: valueSpec{From: "extra.min_mireds"}},
+					{Name: "ColorTempPhysicalMaxMireds", Value: valueSpec{From: "extra.max_mireds"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
-					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
-					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, Derive: "rgb_from_xy"},
-					{Kind: "change", On: []string{"CurrentHue", "CurrentSaturation"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, Derive: "rgb_from_hs"},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []fieldSpec{{Key: "color_temp", Value: valueSpec{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}},
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []fieldSpec{{Key: "color_temp", Value: valueSpec{Field: "ColorTemperatureMireds", Linear: linearSpec{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}},
+					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, Derive: "rgb_from_xy"},
+					{Kind: "change", On: []string{"CurrentHue", "CurrentSaturation"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, Derive: "rgb_from_hs"},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d colorcontroldef.Declare
@@ -3346,18 +3346,18 @@ var rows = []Row{
 	},
 	{
 		ID: "light/color_temperature", Platform: "light",
-		When:  When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"color_temp"}}}},
+		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"color_temp"}}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 :4229, color_temp_kelvin default false :4234, supported_color_modes :4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:  device.ColorTemperatureLightType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []Field{{Key: "state", Value: Value{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -3397,11 +3397,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.brightness", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []Field{{Key: "brightness", Value: Value{Field: "CurrentLevel", Linear: Linear{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []fieldSpec{{Key: "brightness", Value: valueSpec{Field: "CurrentLevel", Linear: linearSpec{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -3443,20 +3443,20 @@ var rows = []Row{
 			},
 			{
 				Name: "ColorControl", ID: colorcontroldef.ClusterID,
-				Features: []Feature{{Name: "ColorTemperature", When: nil}},
-				Attributes: []Attr{
-					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
-					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
+				Features: []featureSpec{{Name: "ColorTemperature", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "ColorTemperatureMireds", Value: valueSpec{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}},
+					{Name: "ColorTemperatureMireds", Value: valueSpec{From: "state.color_temp", Linear: linearSpec{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}},
 				},
-				Initial: []Attr{
-					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.max_kelvin", Units: map[string]Linear{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &Quantity{Value: 6535, Unit: "K"}}},
-					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.min_kelvin", Units: map[string]Linear{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &Quantity{Value: 2000, Unit: "K"}}},
-					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.min_mireds"}},
-					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.max_mireds"}},
+				Initial: []attrSpec{
+					{Name: "ColorTempPhysicalMinMireds", Value: valueSpec{From: "extra.max_kelvin", Units: map[string]linearSpec{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &quantitySpec{Value: 6535, Unit: "K"}}},
+					{Name: "ColorTempPhysicalMaxMireds", Value: valueSpec{From: "extra.min_kelvin", Units: map[string]linearSpec{"K": {Offset: 0, Scale: 1e+06, Add: 0}}, DefaultUnit: "K", Func: "reciprocal", Absent: &quantitySpec{Value: 2000, Unit: "K"}}},
+					{Name: "ColorTempPhysicalMinMireds", Value: valueSpec{From: "extra.min_mireds"}},
+					{Name: "ColorTempPhysicalMaxMireds", Value: valueSpec{From: "extra.max_mireds"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
-					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []fieldSpec{{Key: "color_temp", Value: valueSpec{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}},
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []fieldSpec{{Key: "color_temp", Value: valueSpec{Field: "ColorTemperatureMireds", Linear: linearSpec{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}, When: &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d colorcontroldef.Declare
@@ -3522,18 +3522,18 @@ var rows = []Row{
 	},
 	{
 		ID: "light/dimmable", Platform: "light",
-		When:  When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"brightness", "white"}}}},
+		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"brightness", "white"}}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)", "go-fabric cluster/spec/levelcontrol/values.go:28-44 @v0.11.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)", "go-fabric cluster/spec/levelcontrol/values.go:28-44 @v0.31.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 :4229, color_temp_kelvin default false :4234, supported_color_modes :4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:  device.DimmableLightType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []Field{{Key: "state", Value: Value{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -3573,11 +3573,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.brightness", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []Field{{Key: "brightness", Value: Value{Field: "CurrentLevel", Linear: Linear{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, JSON: []fieldSpec{{Key: "brightness", Value: valueSpec{Field: "CurrentLevel", Linear: linearSpec{Offset: 0, Scale: 0.003937007874015748, Add: 0}, Times: "extra.brightness_scale"}}, {Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -3621,18 +3621,18 @@ var rows = []Row{
 	},
 	{
 		ID: "light/onoff", Platform: "light",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 :4229, color_temp_kelvin default false :4234, supported_color_modes :4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:  device.OnOffLightType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []Field{{Key: "state", Value: Value{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -3674,24 +3674,24 @@ var rows = []Row{
 	},
 	{
 		ID: "lock/door_lock", Platform: "lock",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/door-lock-device.element.ts:30 @862ad75f (DoorLock mandatory)", "matter.js packages/model/src/standard/resources/door-lock-cluster.resource.ts:151 @862ad75f (LockState)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (UnlockWithTimeout unlocks through Home Assistant and relocks through Home Assistant when the timeout is up)", "go-fabric cluster/lock/doorlock_server.go:131-145,826-849,956-969 @v0.18.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and asks LockInvoke to lock, unlock or unbolt; the relock arrives as LockDoor)", "go-fabric cluster/lock/doorlock_server.go:644-662 @v0.18.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)", "go-fabric cluster/spec/doorlock/server_gen.go:695-712,807-808 @v0.18.0 (Declare.StateSource); device/defaults.go:519-538 @v0.18.0 (the kit hands it to lock.New)", "matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f (unlockWithTimeout schedules the auto-relock with the request's timeout)", "home-assistant/core homeassistant/components/lock/const.py:27-36 @2026.11.3 (LockState: jammed, opening, locking, open, unlocking, locked, unlocked)", "go-fabric cluster/lock/doorlock_server.go:672-692 @v0.31.0 (LockState from the StateSource: NotFullyLocked while jammed, null while not observed)", "go-ha-catalog data/mqtt.json:4647-4853 @v0.5.0 (lock schema; payload_lock at 4762, payload_unlock at 4782, state_locked/unlocked/jammed at 4797-4831)", "go-ha-catalog data/features.json:58-60 @v0.5.0 (lock feature OPEN)", "go-ha-catalog gen_vocab.go:1010-1020 @v0.5.0 (LockState vocabulary)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/door-lock-device.element.ts:30 @862ad75f (DoorLock mandatory)", "matter.js packages/model/src/standard/resources/door-lock-cluster.resource.ts:151 @862ad75f (LockState)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (UnlockWithTimeout unlocks through Home Assistant and relocks through Home Assistant when the timeout is up)", "go-fabric cluster/lock/doorlock_server.go:122-129,856-884,1006-1019 @v0.31.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and asks LockInvoke to lock, unlock or unbolt; the relock arrives as LockDoor)", "go-fabric cluster/lock/doorlock_server.go:672-690 @v0.31.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)", "go-fabric cluster/spec/doorlock/server_gen.go:932-963,1066-1067 @v0.31.0 (Declare.StateSource); device/defaults.go:534-553 @v0.31.0 (the kit hands it to lock.New)", "matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f (unlockWithTimeout schedules the auto-relock with the request's timeout)", "home-assistant/core homeassistant/components/lock/const.py:27-36 @2026.11.3 (LockState: jammed, opening, locking, open, unlocking, locked, unlocked)", "go-fabric cluster/lock/doorlock_server.go:672-692 @v0.31.0 (LockState from the StateSource: NotFullyLocked while jammed, null while not observed)", "go-ha-catalog data/mqtt.json:4647-4853 @v0.5.0 (lock schema; payload_lock :4762, payload_unlock :4782, state_locked/unlocked/jammed :4797-4831)", "go-ha-catalog data/features.json:58-60 @v0.5.0 (lock feature OPEN)", "go-ha-catalog gen_vocab.go:1010-1020 @v0.5.0 (LockState vocabulary)"},
 		Type:  device.DoorLockType(),
-		Caveats: []Caveat{
-			{When: When{Features: &Set{Any: []string{"OPEN"}}}, Reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"},
-			{When: When{Extra: map[string]Set{"payload_open": Set{Present: new(true)}}}, Reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{Features: &setSpec{Any: []string{"OPEN"}}}, Reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"},
+			{When: whenSpec{Extra: map[string]setSpec{"payload_open": setSpec{Present: new(true)}}}, Reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "DoorLock", ID: doorlockdef.ClusterID,
 				Ports: "row",
-				Attributes: []Attr{
-					{Name: "LockState", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "LockState", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"LockDoor"}, Raw: &Value{From: "extra.payload_lock", Catalog: true}},
-					{Kind: "handle", On: []string{"UnlockDoor"}, Raw: &Value{From: "extra.payload_unlock", Catalog: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"LockDoor"}, Raw: &valueSpec{From: "extra.payload_lock", Catalog: true}},
+					{Kind: "handle", On: []string{"UnlockDoor"}, Raw: &valueSpec{From: "extra.payload_unlock", Catalog: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d doorlockdef.Declare
@@ -3741,23 +3741,23 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/video_player", Platform: "media_player",
-		When:  When{DeviceClass: []string{"tv"}},
+		When:  whenSpec{DeviceClass: []string{"tv"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/basic-video-player.element.ts:22,27,30 @862ad75f (OnOff, MediaPlayback and KeypadInput mandatory)", "go-fabric cluster/spec/mediaplayback/definition_gen.go:45-48,169-172,192-197,425-428 @v0.15.4 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)", "go-fabric cluster/spec/keypadinput/definition_gen.go:95-98,238-240,253-255,272-274 @v0.15.4 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)", "go-fabric device/defaults_media.go:63-72 @v0.15.4 (the kit's media servers need their ports; without them the generated servers)", "home-assistant/core homeassistant/components/media_player/services.py:96-149 @2026.11.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-keypad-input-server.ts:42-130 @664575a (keys onto services)", "home-assistant/core homeassistant/components/media_player/services.py:108-149 @2026.11.3 (toggle needs TURN_ON and TURN_OFF, volume_up and volume_down VOLUME_SET or VOLUME_STEP, media_play PLAY, media_pause PAUSE, media_stop STOP)", "home-assistant/core homeassistant/components/media_player/services.py:183-197 @2026.11.3 (volume_mute needs VOLUME_MUTE)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/basic-video-player.element.ts:22,27,30 @862ad75f (OnOff, MediaPlayback and KeypadInput mandatory)", "go-fabric cluster/spec/mediaplayback/definition_gen.go:45-48,159-162,178-183,473-476 @v0.31.0 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)", "go-fabric cluster/spec/keypadinput/definition_gen.go:91-94,230-232,243-245,262-264 @v0.31.0 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)", "go-fabric device/defaults_media.go:63-72 @v0.31.0 (the kit's media servers need their ports; without them the generated servers)", "home-assistant/core homeassistant/components/media_player/services.py:96-149 @2026.11.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-keypad-input-server.ts:42-130 @664575a (keys onto services)", "home-assistant/core homeassistant/components/media_player/services.py:108-149 @2026.11.3 (toggle needs TURN_ON and TURN_OFF, volume_up and volume_down VOLUME_SET or VOLUME_STEP, media_play PLAY, media_pause PAUSE, media_stop STOP)", "home-assistant/core homeassistant/components/media_player/services.py:183-197 @2026.11.3 (volume_mute needs VOLUME_MUTE)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 		Type:  device.BasicVideoPlayerType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "the volume is reached through KeypadInput's VolumeUp, VolumeDown and Mute keys only; sources and tracks are not mapped"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "the volume is reached through KeypadInput's VolumeUp, VolumeDown and Mute keys only; sources and tracks are not mapped"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "ON", HasConst: true}, When: &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}},
-					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &Value{Const: "OFF", HasConst: true}, When: &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &Value{Const: "TOGGLE", HasConst: true}, When: &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &valueSpec{Const: "ON", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}},
+					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &valueSpec{Const: "OFF", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &valueSpec{Const: "TOGGLE", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -3860,19 +3860,19 @@ var rows = []Row{
 			},
 			{
 				Name: "MediaPlayback", ID: mediaplaybackdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentState", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentState", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "CurrentState", Value: Value{Const: "PlaybackStateNotPlaying", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "CurrentState", Value: valueSpec{Const: "PlaybackStateNotPlaying", HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"Play"}, Method: "media_play", Raw: &Value{Const: "PLAY", HasConst: true}, When: &When{Features: &Set{Any: []string{"PLAY"}}}},
-					{Kind: "handle", On: []string{"Play"}, When: &When{Features: &Set{None: []string{"PLAY"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"Pause"}, Method: "media_pause", Raw: &Value{Const: "PAUSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"PAUSE"}}}},
-					{Kind: "handle", On: []string{"Pause"}, When: &When{Features: &Set{None: []string{"PAUSE"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"Stop"}, Method: "media_stop", Raw: &Value{Const: "STOP", HasConst: true}, When: &When{Features: &Set{Any: []string{"STOP"}}}},
-					{Kind: "handle", On: []string{"Stop"}, When: &When{Features: &Set{None: []string{"STOP"}}}, Refuse: contract.StatusInvalidCommand},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"Play"}, Method: "media_play", Raw: &valueSpec{Const: "PLAY", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"PLAY"}}}},
+					{Kind: "handle", On: []string{"Play"}, When: &whenSpec{Features: &setSpec{None: []string{"PLAY"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Pause"}, Method: "media_pause", Raw: &valueSpec{Const: "PAUSE", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"PAUSE"}}}},
+					{Kind: "handle", On: []string{"Pause"}, When: &whenSpec{Features: &setSpec{None: []string{"PAUSE"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"Stop"}, Method: "media_stop", Raw: &valueSpec{Const: "STOP", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"STOP"}}}},
+					{Kind: "handle", On: []string{"Stop"}, When: &whenSpec{Features: &setSpec{None: []string{"STOP"}}}, Refuse: contract.StatusInvalidCommand},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d mediaplaybackdef.Declare
@@ -3991,14 +3991,14 @@ var rows = []Row{
 			},
 			{
 				Name: "KeypadInput", ID: keypadinputdef.ClusterID,
-				Commands: []Command{
-					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_ON"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_OFF"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}},
-					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}, Refuse: contract.StatusInvalidCommand},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &valueSpec{Field: "KeyCode"}, When: &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}},
+					{Kind: "handle", On: []string{"SendKey"}, When: &whenSpec{Features: &setSpec{None: []string{"TURN_ON"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"SendKey"}, When: &whenSpec{Features: &setSpec{None: []string{"TURN_OFF"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &valueSpec{Field: "KeyCode"}, When: &whenSpec{Features: &setSpec{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}},
+					{Kind: "handle", On: []string{"SendKey"}, When: &whenSpec{Features: &setSpec{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &valueSpec{Field: "KeyCode"}, When: &whenSpec{Features: &setSpec{Any: []string{"VOLUME_MUTE"}}}},
+					{Kind: "handle", On: []string{"SendKey"}, When: &whenSpec{Features: &setSpec{None: []string{"VOLUME_MUTE"}}}, Refuse: contract.StatusInvalidCommand},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d keypadinputdef.Declare
@@ -4081,20 +4081,20 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/speaker", Platform: "media_player",
-		When:  When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}}},
+		When:  whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.31.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "ON", HasConst: true}},
-					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &Value{Const: "OFF", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &Value{Const: "TOGGLE", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &valueSpec{Const: "ON", HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &valueSpec{Const: "OFF", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &valueSpec{Const: "TOGGLE", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -4179,11 +4179,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &valueSpec{Field: "CurrentLevel"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -4228,20 +4228,20 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/speaker_fixed_volume", Platform: "media_player",
-		When:  When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}},
+		When:  whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.31.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "ON", HasConst: true}},
-					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &Value{Const: "OFF", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &Value{Const: "TOGGLE", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &valueSpec{Const: "ON", HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &valueSpec{Const: "OFF", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &valueSpec{Const: "TOGGLE", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -4326,10 +4326,10 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
-				Commands: []Command{
+				Commands: []commandSpec{
 					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusInvalidCommand},
@@ -4463,21 +4463,21 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/speaker_mute", Platform: "media_player",
-		When:  When{Features: &Set{All: []string{"VOLUME_MUTE", "VOLUME_SET"}}},
+		When:  whenSpec{Features: &setSpec{All: []string{"VOLUME_MUTE", "VOLUME_SET"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.31.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state.is_volume_muted"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state.is_volume_muted"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "volume_mute", Raw: &Value{Const: false, HasConst: true}},
-					{Kind: "handle", On: []string{"Off"}, Method: "volume_mute", Raw: &Value{Const: true, HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &Value{Const: true, HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &Value{Const: false, HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "volume_mute", Raw: &valueSpec{Const: false, HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "volume_mute", Raw: &valueSpec{Const: true, HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &valueSpec{Const: true, HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &valueSpec{Const: false, HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -4555,11 +4555,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &valueSpec{Field: "CurrentLevel"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -4604,21 +4604,21 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/speaker_mute_fixed_volume", Platform: "media_player",
-		When:  When{Features: &Set{Any: []string{"VOLUME_MUTE"}}},
+		When:  whenSpec{Features: &setSpec{Any: []string{"VOLUME_MUTE"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.31.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state.is_volume_muted"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state.is_volume_muted"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "volume_mute", Raw: &Value{Const: false, HasConst: true}},
-					{Kind: "handle", On: []string{"Off"}, Method: "volume_mute", Raw: &Value{Const: true, HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &Value{Const: true, HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &Value{Const: false, HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "volume_mute", Raw: &valueSpec{Const: false, HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "volume_mute", Raw: &valueSpec{Const: true, HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &valueSpec{Const: true, HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &valueSpec{Const: false, HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -4696,10 +4696,10 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
-				Commands: []Command{
+				Commands: []commandSpec{
 					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusInvalidCommand},
@@ -4833,18 +4833,18 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/speaker_volume", Platform: "media_player",
-		When:  When{Features: &Set{Any: []string{"VOLUME_SET"}}},
+		When:  whenSpec{Features: &setSpec{Any: []string{"VOLUME_SET"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.31.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "without turn_on and turn_off or volume_mute the Speaker's OnOff only shows the state"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "without turn_on and turn_off or volume_mute the Speaker's OnOff only shows the state"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -4884,11 +4884,11 @@ var rows = []Row{
 			},
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &valueSpec{Field: "CurrentLevel"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -4933,34 +4933,35 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/unmapped", Platform: "media_player",
-		When:   When{},
+		When:   whenSpec{},
 		State:  eligibility.StateUnmappable,
 		Reason: "a media player without turn_on and turn_off, volume_mute or volume_set has nothing a Speaker serves",
-		Cites:  []string{"go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
+		Cites:  []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "home-assistant/core homeassistant/components/media_player/services.py:96-106,168-197 @2026.11.3 (turn_on needs TURN_ON, turn_off TURN_OFF, volume_set VOLUME_SET, volume_mute VOLUME_MUTE)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)"},
 	},
 	{
 		ID: "number/unmapped", Platform: "number",
-		When:   When{},
+		When:   whenSpec{},
 		State:  eligibility.StateUnmappable,
 		Reason: "no generic Matter counterpart for a number entity",
+		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.31.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/number/entity.py:78-79 @2026.11.3 (NumberEntity)"},
 	},
 	{
 		ID: "scene/plug", Platform: "scene",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/scene/services.yaml:3-14 @2026.11.3 (turn_on, optional transition)", "home-assistant/core homeassistant/components/scene/entity.py:20-26 @2026.11.3 (the state is the last activation's timestamp or None)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/scene/index.ts:9-19 @664575a (PlugOnOffServer; scenes are momentary, isOn always false, On is scene.turn_on)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:748-767 @v0.18.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/scene/services.yaml:3-14 @2026.11.3 (turn_on, optional transition)", "home-assistant/core homeassistant/components/scene/entity.py:20-26 @2026.11.3 (the state is the last activation's timestamp or None)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/scene/index.ts:9-19 @664575a (PlugOnOffServer; scenes are momentary, isOn always false, On is scene.turn_on)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:759-775 @v0.31.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
 		Type:  device.OnOffPlugInUnitType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{Const: false, HasConst: true}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{Const: false, HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "ACTIVATE", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "turn_on", Raw: &Value{Const: "ACTIVATE", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "turn_on", Raw: &Value{Const: "ACTIVATE", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "turn_on", Raw: &Value{Const: "ACTIVATE", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &valueSpec{Const: "ACTIVATE", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "turn_on", Raw: &valueSpec{Const: "ACTIVATE", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "turn_on", Raw: &valueSpec{Const: "ACTIVATE", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "turn_on", Raw: &valueSpec{Const: "ACTIVATE", HasConst: true}},
 					{Kind: "handle", On: []string{"Off"}, Discard: true},
 					{Kind: "handle", On: []string{"OffWithEffect"}, Discard: true},
 				},
@@ -5051,21 +5052,21 @@ var rows = []Row{
 	},
 	{
 		ID: "script/plug", Platform: "script",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/script/services.yaml:4-8 @2026.11.3 (turn_on, target domain script, no fields)", "home-assistant/core homeassistant/components/script/entity.py:292-296 @2026.11.3 (is_on is script.is_running, on only while it runs)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/script/index.ts:8-14 @664575a (PlugOnOffServer; isOn always false, On is script.turn_on, no Off)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:748-767 @v0.18.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "home-assistant/core homeassistant/components/script/services.yaml:4-8 @2026.11.3 (turn_on, target domain script, no fields)", "home-assistant/core homeassistant/components/script/entity.py:292-296 @2026.11.3 (is_on is script.is_running, on only while it runs)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/script/index.ts:8-14 @664575a (PlugOnOffServer; isOn always false, On is script.turn_on, no Off)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)", "go-fabric cluster/onoff/server.go:759-775 @v0.31.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)"},
 		Type:  device.OnOffPlugInUnitType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{Const: false, HasConst: true}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{Const: false, HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "RUN", HasConst: true}},
-					{Kind: "handle", On: []string{"Toggle"}, Method: "turn_on", Raw: &Value{Const: "RUN", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "turn_on", Raw: &Value{Const: "RUN", HasConst: true}},
-					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "turn_on", Raw: &Value{Const: "RUN", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &valueSpec{Const: "RUN", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "turn_on", Raw: &valueSpec{Const: "RUN", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithTimedOff"}, Method: "turn_on", Raw: &valueSpec{Const: "RUN", HasConst: true}},
+					{Kind: "handle", On: []string{"OnWithRecallGlobalScene"}, Method: "turn_on", Raw: &valueSpec{Const: "RUN", HasConst: true}},
 					{Kind: "handle", On: []string{"Off"}, Discard: true},
 					{Kind: "handle", On: []string{"OffWithEffect"}, Discard: true},
 				},
@@ -5156,11 +5157,11 @@ var rows = []Row{
 	},
 	{
 		ID: "select/mode_select", Platform: "select",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/mode-select-device.element.ts:18 @862ad75f (ModeSelect mandatory)", "go-fabric cluster/spec/modeselect/definition_gen.go:30-40,54-58 @v0.15.4 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)", "home-assistant/core homeassistant/components/select/entity.py:40-54 @2026.11.3 (options capability; state is the current option)", "home-assistant/core homeassistant/components/select/services.py:34-38 @2026.11.3 (select_option with option)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/mode-select-server.ts:10-16 @664575a (the option's 0-based index is the mode)", "home-assistant/core homeassistant/components/select/entity.py:47-54 @2026.11.3 (the state is None when the current option is None or not in options)", "go-fabric cluster/spec/modeselect/definition_gen.go:256-261 @v0.31.0 (CurrentMode: uint8, mandatory, not nullable)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/mode-select-device.element.ts:18 @862ad75f (ModeSelect mandatory)", "go-fabric cluster/spec/modeselect/definition_gen.go:30-40,52-56 @v0.31.0 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)", "home-assistant/core homeassistant/components/select/entity.py:40-54 @2026.11.3 (options capability; state is the current option)", "home-assistant/core homeassistant/components/select/services.py:34-38 @2026.11.3 (select_option with option)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/mode-select-server.ts:10-16 @664575a (the option's 0-based index is the mode)", "home-assistant/core homeassistant/components/select/entity.py:47-54 @2026.11.3 (the state is None when the current option is None or not in options)", "go-fabric cluster/spec/modeselect/definition_gen.go:256-261 @v0.31.0 (CurrentMode: uint8, mandatory, not nullable)"},
 		Type:  device.ModeSelectType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "ModeSelect", ID: modeselectdef.ClusterID,
 				declare: func(b *binding, ci int) device.Declaration {
@@ -5168,7 +5169,7 @@ var rows = []Row{
 					b.optionsModeSelect(&d, ci)
 					return d
 				},
-				Options: &OptionList{List: "desc.options", Current: "state", Method: "select_option"},
+				Options: &optionListSpec{List: "desc.options", Current: "state", Method: "select_option"},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p modeselectdef.Patch
 					n := 0
@@ -5183,15 +5184,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/temperature", Platform: "sensor",
-		When:  When{DeviceClass: []string{"temperature"}},
+		When:  whenSpec{DeviceClass: []string{"temperature"}},
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/temperature-sensor.element.ts:18 @862ad75f (TemperatureMeasurement mandatory)", "matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (MeasuredValue is the temperature datatype, int16 in 0.01 degC)", "go-ha-catalog data/sensor.json:633-637 @v0.5.0 (temperature units K, degC, degF)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.TemperatureSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "TemperatureMeasurement", ID: temperaturemeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"K": {Offset: -273.15, Scale: 100, Add: 0}, "°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"K": {Offset: -273.15, Scale: 100, Add: 0}, "°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d temperaturemeasurementdef.Declare
@@ -5223,15 +5224,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/humidity", Platform: "sensor",
-		When:  When{DeviceClass: []string{"humidity"}},
+		When:  whenSpec{DeviceClass: []string{"humidity"}},
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/humidity-sensor.element.ts:19 @862ad75f (RelativeHumidityMeasurement mandatory)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)", "go-ha-catalog data/sensor.json:511-513 @v0.5.0 (humidity unit %)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.HumiditySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "RelativeHumidityMeasurement", ID: relativehumiditymeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"%": {Offset: 0, Scale: 100, Add: 0}}, Min: new(float64(0)), Max: new(float64(10000))}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"%": {Offset: 0, Scale: 100, Add: 0}}, Min: new(float64(0)), Max: new(float64(10000))}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d relativehumiditymeasurementdef.Declare
@@ -5263,15 +5264,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/pressure", Platform: "sensor",
-		When:  When{DeviceClass: []string{"pressure", "atmospheric_pressure"}},
+		When:  whenSpec{DeviceClass: []string{"pressure", "atmospheric_pressure"}},
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/pressure-sensor.element.ts:19 @862ad75f (PressureMeasurement mandatory)", "matter.js packages/model/src/standard/resources/pressure-measurement.resource.ts:24-27 @862ad75f (MeasuredValue = 10 x Pressure [kPa])", "go-ha-catalog data/sensor.json:362-375,579-592 @v0.5.0 (atmospheric_pressure and pressure units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.PressureSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PressureMeasurement", ID: pressuremeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"Pa": {Offset: 0, Scale: 0.01, Add: 0}, "atm": {Offset: 0, Scale: 1013.25, Add: 0}, "bar": {Offset: 0, Scale: 1000, Add: 0}, "cbar": {Offset: 0, Scale: 10, Add: 0}, "hPa": {Offset: 0, Scale: 1, Add: 0}, "inHg": {Offset: 0, Scale: 33.8639, Add: 0}, "inH₂O": {Offset: 0, Scale: 2.49089, Add: 0}, "kPa": {Offset: 0, Scale: 10, Add: 0}, "mPa": {Offset: 0, Scale: 1e-05, Add: 0}, "mbar": {Offset: 0, Scale: 1, Add: 0}, "mmHg": {Offset: 0, Scale: 1.33322, Add: 0}, "psi": {Offset: 0, Scale: 68.9476, Add: 0}}}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"Pa": {Offset: 0, Scale: 0.01, Add: 0}, "atm": {Offset: 0, Scale: 1013.25, Add: 0}, "bar": {Offset: 0, Scale: 1000, Add: 0}, "cbar": {Offset: 0, Scale: 10, Add: 0}, "hPa": {Offset: 0, Scale: 1, Add: 0}, "inHg": {Offset: 0, Scale: 33.8639, Add: 0}, "inH₂O": {Offset: 0, Scale: 2.49089, Add: 0}, "kPa": {Offset: 0, Scale: 10, Add: 0}, "mPa": {Offset: 0, Scale: 1e-05, Add: 0}, "mbar": {Offset: 0, Scale: 1, Add: 0}, "mmHg": {Offset: 0, Scale: 1.33322, Add: 0}, "psi": {Offset: 0, Scale: 68.9476, Add: 0}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d pressuremeasurementdef.Declare
@@ -5303,15 +5304,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/illuminance", Platform: "sensor",
-		When:  When{DeviceClass: []string{"illuminance"}},
+		When:  whenSpec{DeviceClass: []string{"illuminance"}},
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/light-sensor.element.ts:19 @862ad75f (IlluminanceMeasurement mandatory)", "matter.js packages/model/src/standard/resources/illuminance-measurement.resource.ts:19-30 @862ad75f (MeasuredValue = 10,000 x log10(illuminance) + 1, 1 to 0xFFFE; 0 too low to measure)", "go-ha-catalog data/sensor.json:514-516 @v0.5.0 (illuminance unit lx)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.LightSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "IlluminanceMeasurement", ID: illuminancemeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Linear: Linear{Offset: 0, Scale: 10000, Add: 1}, Func: "log10", Min: new(float64(0)), Max: new(float64(65534))}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Linear: linearSpec{Offset: 0, Scale: 10000, Add: 1}, Func: "log10", Min: new(float64(0)), Max: new(float64(65534))}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d illuminancemeasurementdef.Declare
@@ -5340,15 +5341,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/carbon_dioxide", Platform: "sensor",
-		When:  When{DeviceClass: []string{"carbon_dioxide"}},
+		When:  whenSpec{DeviceClass: []string{"carbon_dioxide"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5358,13 +5359,13 @@ var rows = []Row{
 			},
 			{
 				Name: "CarbonDioxideConcentrationMeasurement", ID: carbondioxideconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"ppm": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"ppm": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitPpm", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitPpm", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d carbondioxideconcentrationmeasurementdef.Declare
@@ -5394,15 +5395,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/carbon_monoxide", Platform: "sensor",
-		When:  When{DeviceClass: []string{"carbon_monoxide"}},
+		When:  whenSpec{DeviceClass: []string{"carbon_monoxide"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:243-262 @2026.11.3 (CarbonMonoxideConcentrationConverter: ppm 1e6, ppb 1e9, mg/m³ and μg/m³ through the molar mass, 1e3 apart)", "go-ha-catalog data/sensor.json:386-391 @v0.5.0 (carbon_monoxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:243-262 @2026.11.3 (CarbonMonoxideConcentrationConverter: ppm 1e6, ppb 1e9, mg/m³ and μg/m³ through the molar mass, 1e3 apart)", "go-ha-catalog data/sensor.json:386-391 @v0.5.0 (carbon_monoxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5412,14 +5413,14 @@ var rows = []Row{
 			},
 			{
 				Name: "CarbonMonoxideConcentrationMeasurement", ID: carbonmonoxideconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"mg/m³": {Offset: 0, Scale: 1000, Add: 0}, "ppb": {Offset: 0, Scale: 0.001, Add: 0}, "ppm": {Offset: 0, Scale: 1, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"mg/m³": {Offset: 0, Scale: 1000, Add: 0}, "ppb": {Offset: 0, Scale: 0.001, Add: 0}, "ppm": {Offset: 0, Scale: 1, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitPpm", HasConst: true}, When: &When{Unit: []string{"ppb", "ppm"}}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}, When: &When{Unit: []string{"mg/m³", "μg/m³"}}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitPpm", HasConst: true}, When: &whenSpec{Unit: []string{"ppb", "ppm"}}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}, When: &whenSpec{Unit: []string{"mg/m³", "μg/m³"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d carbonmonoxideconcentrationmeasurementdef.Declare
@@ -5454,15 +5455,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/pm1", Platform: "sensor",
-		When:  When{DeviceClass: []string{"pm1"}},
+		When:  whenSpec{DeviceClass: []string{"pm1"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:544-546 @v0.5.0 (pm1 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:544-546 @v0.5.0 (pm1 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5472,13 +5473,13 @@ var rows = []Row{
 			},
 			{
 				Name: "Pm1ConcentrationMeasurement", ID: pm1concentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d pm1concentrationmeasurementdef.Declare
@@ -5508,15 +5509,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/pm25", Platform: "sensor",
-		When:  When{DeviceClass: []string{"pm25"}},
+		When:  whenSpec{DeviceClass: []string{"pm25"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5526,13 +5527,13 @@ var rows = []Row{
 			},
 			{
 				Name: "Pm25ConcentrationMeasurement", ID: pm25concentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d pm25concentrationmeasurementdef.Declare
@@ -5562,15 +5563,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/pm10", Platform: "sensor",
-		When:  When{DeviceClass: []string{"pm10"}},
+		When:  whenSpec{DeviceClass: []string{"pm10"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5580,13 +5581,13 @@ var rows = []Row{
 			},
 			{
 				Name: "Pm10ConcentrationMeasurement", ID: pm10concentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d pm10concentrationmeasurementdef.Declare
@@ -5616,15 +5617,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/volatile_organic_compounds", Platform: "sensor",
-		When:  When{DeviceClass: []string{"volatile_organic_compounds"}},
+		When:  whenSpec{DeviceClass: []string{"volatile_organic_compounds"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:495-503 @2026.11.3 (MassVolumeConcentrationConverter: 1000 μg/m³ = 1 mg/m³)", "go-ha-catalog data/sensor.json:643-646 @v0.5.0 (volatile_organic_compounds units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:495-503 @2026.11.3 (MassVolumeConcentrationConverter: 1000 μg/m³ = 1 mg/m³)", "go-ha-catalog data/sensor.json:643-646 @v0.5.0 (volatile_organic_compounds units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5634,13 +5635,13 @@ var rows = []Row{
 			},
 			{
 				Name: "TotalVolatileOrganicCompoundsConcentrationMeasurement", ID: totalvolatileorganiccompoundsconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"mg/m³": {Offset: 0, Scale: 1000, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"mg/m³": {Offset: 0, Scale: 1000, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d totalvolatileorganiccompoundsconcentrationmeasurementdef.Declare
@@ -5670,15 +5671,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/volatile_organic_compounds_parts", Platform: "sensor",
-		When:  When{DeviceClass: []string{"volatile_organic_compounds_parts"}},
+		When:  whenSpec{DeviceClass: []string{"volatile_organic_compounds_parts"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: ppm 1e6, ppb 1e9)", "go-ha-catalog data/sensor.json:647-650 @v0.5.0 (volatile_organic_compounds_parts units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: ppm 1e6, ppb 1e9)", "go-ha-catalog data/sensor.json:647-650 @v0.5.0 (volatile_organic_compounds_parts units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5688,13 +5689,13 @@ var rows = []Row{
 			},
 			{
 				Name: "TotalVolatileOrganicCompoundsConcentrationMeasurement", ID: totalvolatileorganiccompoundsconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"ppb": {Offset: 0, Scale: 1, Add: 0}, "ppm": {Offset: 0, Scale: 1000, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"ppb": {Offset: 0, Scale: 1, Add: 0}, "ppm": {Offset: 0, Scale: 1000, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitPpb", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitPpb", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d totalvolatileorganiccompoundsconcentrationmeasurementdef.Declare
@@ -5724,15 +5725,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/nitrogen_dioxide", Platform: "sensor",
-		When:  When{DeviceClass: []string{"nitrogen_dioxide"}},
+		When:  whenSpec{DeviceClass: []string{"nitrogen_dioxide"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:511-526 @2026.11.3 (NitrogenDioxideConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:524-528 @v0.5.0 (nitrogen_dioxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:511-526 @2026.11.3 (NitrogenDioxideConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:524-528 @v0.5.0 (nitrogen_dioxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5742,14 +5743,14 @@ var rows = []Row{
 			},
 			{
 				Name: "NitrogenDioxideConcentrationMeasurement", ID: nitrogendioxideconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"ppb": {Offset: 0, Scale: 1, Add: 0}, "ppm": {Offset: 0, Scale: 1000, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"ppb": {Offset: 0, Scale: 1, Add: 0}, "ppm": {Offset: 0, Scale: 1000, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitPpb", HasConst: true}, When: &When{Unit: []string{"ppb", "ppm"}}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}, When: &When{Unit: []string{"μg/m³"}}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitPpb", HasConst: true}, When: &whenSpec{Unit: []string{"ppb", "ppm"}}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}, When: &whenSpec{Unit: []string{"μg/m³"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d nitrogendioxideconcentrationmeasurementdef.Declare
@@ -5784,15 +5785,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/ozone", Platform: "sensor",
-		When:  When{DeviceClass: []string{"ozone"}},
+		When:  whenSpec{DeviceClass: []string{"ozone"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:545-560 @2026.11.3 (OzoneConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:536-540 @v0.5.0 (ozone units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:545-560 @2026.11.3 (OzoneConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:536-540 @v0.5.0 (ozone units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5802,14 +5803,14 @@ var rows = []Row{
 			},
 			{
 				Name: "OzoneConcentrationMeasurement", ID: ozoneconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"ppb": {Offset: 0, Scale: 1, Add: 0}, "ppm": {Offset: 0, Scale: 1000, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"ppb": {Offset: 0, Scale: 1, Add: 0}, "ppm": {Offset: 0, Scale: 1000, Add: 0}, "μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitPpb", HasConst: true}, When: &When{Unit: []string{"ppb", "ppm"}}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitUgm3", HasConst: true}, When: &When{Unit: []string{"μg/m³"}}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitPpb", HasConst: true}, When: &whenSpec{Unit: []string{"ppb", "ppm"}}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}, When: &whenSpec{Unit: []string{"μg/m³"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d ozoneconcentrationmeasurementdef.Declare
@@ -5844,15 +5845,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/radon", Platform: "sensor",
-		When:  When{DeviceClass: []string{"radon"}},
+		When:  whenSpec{DeviceClass: []string{"radon"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:47,87-89,108-115 @v0.15.4 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:136-139 @v0.15.4 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:111,623-633 @2026.11.3 (RadiationConcentrationConverter: 1 pCi/L = 37 Bq/m³)", "go-ha-catalog data/sensor.json:593-596 @v0.5.0 (radon units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:111,623-633 @2026.11.3 (RadiationConcentrationConverter: 1 pCi/L = 37 Bq/m³)", "go-ha-catalog data/sensor.json:593-596 @v0.5.0 (radon units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []Attr{
-					{Name: "AirQuality", Value: Value{Const: "AirQualityUnknown", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d airqualitydef.Declare
@@ -5862,13 +5863,13 @@ var rows = []Row{
 			},
 			{
 				Name: "RadonConcentrationMeasurement", ID: radonconcentrationmeasurementdef.ClusterID,
-				Features: []Feature{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"Bq/m³": {Offset: 0, Scale: 1, Add: 0}, "pCi/L": {Offset: 0, Scale: 37, Add: 0}}}},
+				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"Bq/m³": {Offset: 0, Scale: 1, Add: 0}, "pCi/L": {Offset: 0, Scale: 37, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "MeasurementMedium", Value: Value{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: Value{Const: "MeasurementUnitBqm3", HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
+					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitBqm3", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d radonconcentrationmeasurementdef.Declare
@@ -5898,14 +5899,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/power", Platform: "sensor",
-		When:  When{DeviceClass: []string{"power"}},
+		When:  whenSpec{DeviceClass: []string{"power"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.31.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -5914,14 +5915,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "ActivePower", Value: Value{From: "state", Units: map[string]Linear{"GW": {Offset: 0, Scale: 1e+12, Add: 0}, "MW": {Offset: 0, Scale: 1e+09, Add: 0}, "TW": {Offset: 0, Scale: 1e+15, Add: 0}, "W": {Offset: 0, Scale: 1000, Add: 0}, "kW": {Offset: 0, Scale: 1e+06, Add: 0}, "mW": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "ActivePower", Value: valueSpec{From: "state", Units: map[string]linearSpec{"GW": {Offset: 0, Scale: 1e+12, Add: 0}, "MW": {Offset: 0, Scale: 1e+09, Add: 0}, "TW": {Offset: 0, Scale: 1e+15, Add: 0}, "W": {Offset: 0, Scale: 1000, Add: 0}, "kW": {Offset: 0, Scale: 1e+06, Add: 0}, "mW": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -5952,14 +5953,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/voltage", Platform: "sensor",
-		When:  When{DeviceClass: []string{"voltage"}},
+		When:  whenSpec{DeviceClass: []string{"voltage"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.31.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -5968,14 +5969,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "Voltage", Value: Value{From: "state", Units: map[string]Linear{"MV": {Offset: 0, Scale: 1e+09, Add: 0}, "V": {Offset: 0, Scale: 1000, Add: 0}, "kV": {Offset: 0, Scale: 1e+06, Add: 0}, "mV": {Offset: 0, Scale: 1, Add: 0}, "μV": {Offset: 0, Scale: 0.001, Add: 0}}}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "Voltage", Value: valueSpec{From: "state", Units: map[string]linearSpec{"MV": {Offset: 0, Scale: 1e+09, Add: 0}, "V": {Offset: 0, Scale: 1000, Add: 0}, "kV": {Offset: 0, Scale: 1e+06, Add: 0}, "mV": {Offset: 0, Scale: 1, Add: 0}, "μV": {Offset: 0, Scale: 0.001, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -6007,14 +6008,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/current", Platform: "sensor",
-		When:  When{DeviceClass: []string{"current"}},
+		When:  whenSpec{DeviceClass: []string{"current"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.31.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -6023,14 +6024,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "ActiveCurrent", Value: Value{From: "state", Units: map[string]Linear{"A": {Offset: 0, Scale: 1000, Add: 0}, "mA": {Offset: 0, Scale: 1, Add: 0}, "μA": {Offset: 0, Scale: 0.001, Add: 0}}}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "ActiveCurrent", Value: valueSpec{From: "state", Units: map[string]linearSpec{"A": {Offset: 0, Scale: 1000, Add: 0}, "mA": {Offset: 0, Scale: 1, Add: 0}, "μA": {Offset: 0, Scale: 0.001, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -6062,14 +6063,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/apparent_power", Platform: "sensor",
-		When:  When{DeviceClass: []string{"apparent_power"}},
+		When:  whenSpec{DeviceClass: []string{"apparent_power"}},
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:201-203 @862ad75f (ApparentPower in millivolt-amps, mVA)", "home-assistant/core homeassistant/util/unit_conversion.py:195-209 @2026.11.3 (ApparentPowerConverter: mVA 1000, VA 1, kVA 1/1000)", "go-ha-catalog data/sensor.json:342-346 @v0.5.0 (apparent_power units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -6078,14 +6079,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "ApparentPower", Value: Value{From: "state", Units: map[string]Linear{"VA": {Offset: 0, Scale: 1000, Add: 0}, "kVA": {Offset: 0, Scale: 1e+06, Add: 0}, "mVA": {Offset: 0, Scale: 1, Add: 0}}}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "ApparentPower", Value: valueSpec{From: "state", Units: map[string]linearSpec{"VA": {Offset: 0, Scale: 1000, Add: 0}, "kVA": {Offset: 0, Scale: 1e+06, Add: 0}, "mVA": {Offset: 0, Scale: 1, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -6117,14 +6118,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/reactive_power", Platform: "sensor",
-		When:  When{DeviceClass: []string{"reactive_power"}},
+		When:  whenSpec{DeviceClass: []string{"reactive_power"}},
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:179-181 @862ad75f (ReactivePower in millivolt-amps reactive, mVAR)", "home-assistant/core homeassistant/util/unit_conversion.py:647-661 @2026.11.3 (ReactivePowerConverter: mvar 1000, var 1, kvar 1/1000)", "go-ha-catalog data/sensor.json:601-605 @v0.5.0 (reactive_power units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -6133,14 +6134,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "ReactivePower", Value: Value{From: "state", Units: map[string]Linear{"kvar": {Offset: 0, Scale: 1e+06, Add: 0}, "mvar": {Offset: 0, Scale: 1, Add: 0}, "var": {Offset: 0, Scale: 1000, Add: 0}}}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "ReactivePower", Value: valueSpec{From: "state", Units: map[string]linearSpec{"kvar": {Offset: 0, Scale: 1e+06, Add: 0}, "mvar": {Offset: 0, Scale: 1, Add: 0}, "var": {Offset: 0, Scale: 1000, Add: 0}}}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -6172,14 +6173,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/frequency", Platform: "sensor",
-		When:  When{DeviceClass: []string{"frequency"}},
+		When:  whenSpec{DeviceClass: []string{"frequency"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:278 @862ad75f (Frequency in millihertz, mHz)", "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:515-521 @v0.15.4 (Frequency 0 to 1000000)", "home-assistant/core homeassistant/util/unit_conversion.py:365-375 @2026.11.3 (FrequencyConverter: mHz 1e3, Hz 1, kHz 1e-3, MHz 1e-6, GHz 1e-9)", "go-ha-catalog data/sensor.json:497-503 @v0.5.0 (frequency units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:278 @862ad75f (Frequency in millihertz, mHz)", "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:659-666 @v0.31.0 (Frequency 0 to 1000000)", "home-assistant/core homeassistant/util/unit_conversion.py:365-375 @2026.11.3 (FrequencyConverter: mHz 1e3, Hz 1, kHz 1e-3, MHz 1e-6, GHz 1e-9)", "go-ha-catalog data/sensor.json:497-503 @v0.5.0 (frequency units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -6188,14 +6189,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "Frequency", Value: Value{From: "state", Units: map[string]Linear{"GHz": {Offset: 0, Scale: 1e+12, Add: 0}, "Hz": {Offset: 0, Scale: 1000, Add: 0}, "MHz": {Offset: 0, Scale: 1e+09, Add: 0}, "kHz": {Offset: 0, Scale: 1e+06, Add: 0}, "mHz": {Offset: 0, Scale: 1, Add: 0}}, Min: new(float64(0)), Max: new(float64(1e+06))}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "Frequency", Value: valueSpec{From: "state", Units: map[string]linearSpec{"GHz": {Offset: 0, Scale: 1e+12, Add: 0}, "Hz": {Offset: 0, Scale: 1000, Add: 0}, "MHz": {Offset: 0, Scale: 1e+09, Add: 0}, "kHz": {Offset: 0, Scale: 1e+06, Add: 0}, "mHz": {Offset: 0, Scale: 1, Add: 0}}, Min: new(float64(0)), Max: new(float64(1e+06))}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -6227,14 +6228,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/power_factor", Platform: "sensor",
-		When:  When{DeviceClass: []string{"power_factor"}},
+		When:  whenSpec{DeviceClass: []string{"power_factor"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:328 @862ad75f (PowerFactor in +/- 1/100ths of a percent)", "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:542-548 @v0.15.4 (PowerFactor -10000 to 10000)", "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: no unit 1, % 100)", "go-ha-catalog data/sensor.json:564-567 @v0.5.0 (power_factor units %, none: the key \"\")", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:328 @862ad75f (PowerFactor in +/- 1/100ths of a percent)", "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:689-696 @v0.31.0 (PowerFactor -10000 to 10000)", "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: no unit 1, % 100)", "go-ha-catalog data/sensor.json:564-567 @v0.5.0 (power_factor units %, none: the key \"\")", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -6243,14 +6244,14 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalPowerMeasurement", ID: electricalpowermeasurementdef.ClusterID,
-				Features: []Feature{{Name: "AlternatingCurrent", When: nil}},
-				Attributes: []Attr{
-					{Name: "PowerFactor", Value: Value{From: "state", Units: map[string]Linear{"": {Offset: 0, Scale: 10000, Add: 0}, "%": {Offset: 0, Scale: 100, Add: 0}}, Min: new(float64(-10000)), Max: new(float64(10000))}},
+				Features: []featureSpec{{Name: "AlternatingCurrent", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "PowerFactor", Value: valueSpec{From: "state", Units: map[string]linearSpec{"": {Offset: 0, Scale: 10000, Add: 0}, "%": {Offset: 0, Scale: 100, Add: 0}}, Min: new(float64(-10000)), Max: new(float64(10000))}},
 				},
-				Initial: []Attr{
-					{Name: "PowerMode", Value: Value{Const: "PowerModeAc", HasConst: true}},
-					{Name: "NumberOfMeasurementTypes", Value: Value{Const: float64(1), HasConst: true}},
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "PowerMode", Value: valueSpec{Const: "PowerModeAc", HasConst: true}},
+					{Name: "NumberOfMeasurementTypes", Value: valueSpec{Const: float64(1), HasConst: true}},
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalpowermeasurementdef.Declare
@@ -6282,14 +6283,14 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/energy", Platform: "sensor",
-		When:  When{DeviceClass: []string{"energy"}},
+		When:  whenSpec{DeviceClass: []string{"energy"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)", "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.31.0 (the ElectricalSensor declaration of the cookbook)", "go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.ElectricalSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerTopology", ID: powertopologydef.ClusterID,
-				Features: []Feature{{Name: "NodeTopology", When: nil}},
+				Features: []featureSpec{{Name: "NodeTopology", When: nil}},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powertopologydef.Declare
 					d.Features |= powertopologydef.FeatureNodeTopology
@@ -6298,12 +6299,12 @@ var rows = []Row{
 			},
 			{
 				Name: "ElectricalEnergyMeasurement", ID: electricalenergymeasurementdef.ClusterID,
-				Features: []Feature{{Name: "ImportedEnergy", When: nil}, {Name: "CumulativeEnergy", When: nil}},
-				Attributes: []Attr{
-					{Name: "CumulativeEnergyImported.Energy", Value: Value{From: "state", Units: map[string]Linear{"GJ": {Offset: 0, Scale: 2.777777777777778e+08, Add: 0}, "GWh": {Offset: 0, Scale: 1e+12, Add: 0}, "Gcal": {Offset: 0, Scale: 1.162222222222222e+09, Add: 0}, "J": {Offset: 0, Scale: 0.2777777777777778, Add: 0}, "MJ": {Offset: 0, Scale: 277777.7777777778, Add: 0}, "MWh": {Offset: 0, Scale: 1e+09, Add: 0}, "Mcal": {Offset: 0, Scale: 1.1622222222222222e+06, Add: 0}, "TWh": {Offset: 0, Scale: 1e+15, Add: 0}, "Wh": {Offset: 0, Scale: 1000, Add: 0}, "cal": {Offset: 0, Scale: 1.1622222222222223, Add: 0}, "kJ": {Offset: 0, Scale: 277.77777777777777, Add: 0}, "kWh": {Offset: 0, Scale: 1e+06, Add: 0}, "kcal": {Offset: 0, Scale: 1162.2222222222222, Add: 0}, "mWh": {Offset: 0, Scale: 1, Add: 0}, "thm": {Offset: 0, Scale: 2.9307107017222222e+07, Add: 0}}, Min: new(float64(0))}},
+				Features: []featureSpec{{Name: "ImportedEnergy", When: nil}, {Name: "CumulativeEnergy", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "CumulativeEnergyImported.Energy", Value: valueSpec{From: "state", Units: map[string]linearSpec{"GJ": {Offset: 0, Scale: 2.777777777777778e+08, Add: 0}, "GWh": {Offset: 0, Scale: 1e+12, Add: 0}, "Gcal": {Offset: 0, Scale: 1.162222222222222e+09, Add: 0}, "J": {Offset: 0, Scale: 0.2777777777777778, Add: 0}, "MJ": {Offset: 0, Scale: 277777.7777777778, Add: 0}, "MWh": {Offset: 0, Scale: 1e+09, Add: 0}, "Mcal": {Offset: 0, Scale: 1.1622222222222222e+06, Add: 0}, "TWh": {Offset: 0, Scale: 1e+15, Add: 0}, "Wh": {Offset: 0, Scale: 1000, Add: 0}, "cal": {Offset: 0, Scale: 1.1622222222222223, Add: 0}, "kJ": {Offset: 0, Scale: 277.77777777777777, Add: 0}, "kWh": {Offset: 0, Scale: 1e+06, Add: 0}, "kcal": {Offset: 0, Scale: 1162.2222222222222, Add: 0}, "mWh": {Offset: 0, Scale: 1, Add: 0}, "thm": {Offset: 0, Scale: 2.9307107017222222e+07, Add: 0}}, Min: new(float64(0))}},
 				},
-				Initial: []Attr{
-					{Name: "Accuracy", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "Accuracy", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d electricalenergymeasurementdef.Declare
@@ -6333,15 +6334,15 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/volume_flow_rate", Platform: "sensor",
-		When:  When{DeviceClass: []string{"volume_flow_rate"}},
+		When:  whenSpec{DeviceClass: []string{"volume_flow_rate"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/flow-sensor.element.ts:19 @862ad75f (FlowMeasurement mandatory)", "matter.js packages/model/src/standard/resources/flow-measurement.resource.ts:19-24 @862ad75f (MeasuredValue = 10 x Flow in m³/h)", "go-fabric cluster/measurement/flow.go:34-38 @v0.15.4 (uint16, 0.1 m³/h, clamped to 0..65534)", "home-assistant/core homeassistant/util/unit_conversion.py:44-45,66-70,88-92,986-1004 @2026.11.3 (VolumeFlowRateConverter: ratios to m³/h)", "go-ha-catalog data/sensor.json:668-680 @v0.5.0 (volume_flow_rate units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/flow-sensor.element.ts:19 @862ad75f (FlowMeasurement mandatory)", "matter.js packages/model/src/standard/resources/flow-measurement.resource.ts:19-24 @862ad75f (MeasuredValue = 10 x Flow in m³/h)", "go-fabric cluster/measurement/flow.go:34-38 @v0.31.0 (uint16, 0.1 m³/h, clamped to 0..65534)", "home-assistant/core homeassistant/util/unit_conversion.py:44-45,66-70,88-92,986-1004 @2026.11.3 (VolumeFlowRateConverter: ratios to m³/h)", "go-ha-catalog data/sensor.json:668-680 @v0.5.0 (volume_flow_rate units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.FlowSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "FlowMeasurement", ID: flowmeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"L/h": {Offset: 0, Scale: 0.01, Add: 0}, "L/min": {Offset: 0, Scale: 0.6, Add: 0}, "L/s": {Offset: 0, Scale: 36, Add: 0}, "ft³/min": {Offset: 0, Scale: 16.9901079552, Add: 0}, "gal/d": {Offset: 0, Scale: 0.00157725491, Add: 0}, "gal/h": {Offset: 0, Scale: 0.03785411784, Add: 0}, "gal/min": {Offset: 0, Scale: 2.2712470704, Add: 0}, "mL/s": {Offset: 0, Scale: 0.036, Add: 0}, "m³/h": {Offset: 0, Scale: 10, Add: 0}, "m³/min": {Offset: 0, Scale: 600, Add: 0}, "m³/s": {Offset: 0, Scale: 36000, Add: 0}}, Min: new(float64(0)), Max: new(float64(65534))}},
+				Attributes: []attrSpec{
+					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"L/h": {Offset: 0, Scale: 0.01, Add: 0}, "L/min": {Offset: 0, Scale: 0.6, Add: 0}, "L/s": {Offset: 0, Scale: 36, Add: 0}, "ft³/min": {Offset: 0, Scale: 16.9901079552, Add: 0}, "gal/d": {Offset: 0, Scale: 0.00157725491, Add: 0}, "gal/h": {Offset: 0, Scale: 0.03785411784, Add: 0}, "gal/min": {Offset: 0, Scale: 2.2712470704, Add: 0}, "mL/s": {Offset: 0, Scale: 0.036, Add: 0}, "m³/h": {Offset: 0, Scale: 10, Add: 0}, "m³/min": {Offset: 0, Scale: 600, Add: 0}, "m³/s": {Offset: 0, Scale: 36000, Add: 0}}, Min: new(float64(0)), Max: new(float64(65534))}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d flowmeasurementdef.Declare
@@ -6371,18 +6372,18 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/moisture", Platform: "sensor",
-		When:  When{DeviceClass: []string{"moisture"}},
+		When:  whenSpec{DeviceClass: []string{"moisture"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/soil-sensor.element.ts:20 @862ad75f (SoilMeasurement mandatory)", "matter.js packages/model/src/standard/resources/soil-measurement.resource.ts:20-32,36-37 @862ad75f (the limits in percent, one accuracy range with PercentMax at most 10.00 %; the measured value in percent)", "go-fabric cluster/spec/soilmeasurement/definition_gen.go:40-46,105,133-142 @v0.15.4 (MeasurementAccuracyStruct, MeasurementTypeSoilMoisture, the range's PercentMax in 1/100 %)", "go-ha-catalog data/sensor.json:521-523 @v0.5.0 (moisture unit %)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/soil-sensor.element.ts:20 @862ad75f (SoilMeasurement mandatory)", "matter.js packages/model/src/standard/resources/soil-measurement.resource.ts:20-32,36-37 @862ad75f (the limits in percent, one accuracy range with PercentMax at most 10.00 %; the measured value in percent)", "go-fabric cluster/spec/soilmeasurement/definition_gen.go:41-47,120,146-155 @v0.31.0 (MeasurementAccuracyStruct, MeasurementTypeSoilMoisture, the range's PercentMax in 1/100 %)", "go-ha-catalog data/sensor.json:521-523 @v0.5.0 (moisture unit %)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.SoilSensorType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "SoilMeasurement", ID: soilmeasurementdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "SoilMoistureMeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"%": {Offset: 0, Scale: 1, Add: 0}}, Min: new(float64(0)), Max: new(float64(100))}},
+				Attributes: []attrSpec{
+					{Name: "SoilMoistureMeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"%": {Offset: 0, Scale: 1, Add: 0}}, Min: new(float64(0)), Max: new(float64(100))}},
 				},
-				Initial: []Attr{
-					{Name: "SoilMoistureMeasurementLimits", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "SoilMoistureMeasurementLimits", Value: valueSpec{}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d soilmeasurementdef.Declare
@@ -6410,23 +6411,23 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/battery", Platform: "sensor",
-		When:            When{DeviceClass: []string{"battery"}},
+		When:            whenSpec{DeviceClass: []string{"battery"}},
 		State:           eligibility.StatePartial,
 		Reason:          "the battery rides on the device's primary endpoint as go-fabric's battery measurement (PowerSource, BatPercentRemaining), not as a declared PowerSource, until the kit carries PowerSourceConfiguration for a bridged PowerSource",
-		Cites:           []string{"matter.js packages/model/src/standard/elements/power-source-device.element.ts:18 @862ad75f (PowerSource mandatory)", "matter.js packages/model/src/standard/elements/bridged-node.element.ts:23 @862ad75f (PowerSource under BridgedPowerSourceInfo on a bridged node)", "matter.js packages/model/src/standard/resources/power-source-cluster.resource.ts:120-125 @862ad75f (BatPercentRemaining in half percent, 0 to 200)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.11.0 (powersourcedef.Declare on the primary endpoint)", "go-ha-catalog data/sensor.json:376-378 @v0.5.0 (battery unit %)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites:           []string{"matter.js packages/model/src/standard/elements/power-source-device.element.ts:18 @862ad75f (PowerSource mandatory)", "matter.js packages/model/src/standard/elements/bridged-node.element.ts:23 @862ad75f (PowerSource under BridgedPowerSourceInfo on a bridged node)", "matter.js packages/model/src/standard/resources/power-source-cluster.resource.ts:120-125 @862ad75f (BatPercentRemaining in half percent, 0 to 200)", "go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.31.0 (powersourcedef.Declare on the primary endpoint)", "go-ha-catalog data/sensor.json:376-378 @v0.5.0 (battery unit %)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:            device.PowerSourceType(),
 		Ride:            "primary",
-		RideMeasurement: &Measurement{Class: contract.MeasurementBattery, Value: Value{From: "state", Units: map[string]Linear{"%": {Offset: 0, Scale: 1, Add: 0}}, DefaultUnit: "%", Min: new(float64(0)), Max: new(float64(100))}},
-		Clusters: []Cluster{
+		RideMeasurement: &measurementSpec{Class: contract.MeasurementBattery, Value: valueSpec{From: "state", Units: map[string]linearSpec{"%": {Offset: 0, Scale: 1, Add: 0}}, DefaultUnit: "%", Min: new(float64(0)), Max: new(float64(100))}},
+		Clusters: []clusterSpec{
 			{
 				Name: "PowerSource", ID: powersourcedef.ClusterID,
-				Features: []Feature{{Name: "Battery", When: nil}},
-				Attributes: []Attr{
-					{Name: "BatPercentRemaining", Value: Value{From: "state", Units: map[string]Linear{"%": {Offset: 0, Scale: 2, Add: 0}}, DefaultUnit: "%", Min: new(float64(0)), Max: new(float64(200))}},
+				Features: []featureSpec{{Name: "Battery", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "BatPercentRemaining", Value: valueSpec{From: "state", Units: map[string]linearSpec{"%": {Offset: 0, Scale: 2, Add: 0}}, DefaultUnit: "%", Min: new(float64(0)), Max: new(float64(200))}},
 				},
-				Initial: []Attr{
-					{Name: "Order", Value: Value{Const: float64(0), HasConst: true}},
-					{Name: "BatReplacementNeeded", Value: Value{Const: false, HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "Order", Value: valueSpec{Const: float64(0), HasConst: true}},
+					{Name: "BatReplacementNeeded", Value: valueSpec{Const: false, HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d powersourcedef.Declare
@@ -6456,33 +6457,33 @@ var rows = []Row{
 	},
 	{
 		ID: "sensor/no_device_type", Platform: "sensor",
-		When:   When{DeviceClass: []string{"absolute_humidity", "aqi", "area", "blood_glucose_concentration", "conductivity", "data_rate", "data_size", "date", "distance", "duration", "energy_distance", "energy_storage", "enum", "gas", "irradiance", "monetary", "nitrogen_monoxide", "nitrous_oxide", "ph", "pm4", "precipitation", "precipitation_intensity", "reactive_energy", "signal_strength", "sound_pressure", "speed", "sulphur_dioxide", "temperature_delta", "timestamp", "uptime", "volume", "volume_storage", "water", "weight", "wind_direction", "wind_speed"}},
+		When:   whenSpec{DeviceClass: []string{"absolute_humidity", "aqi", "area", "blood_glucose_concentration", "conductivity", "data_rate", "data_size", "date", "distance", "duration", "energy_distance", "energy_storage", "enum", "gas", "irradiance", "monetary", "nitrogen_monoxide", "nitrous_oxide", "ph", "pm4", "precipitation", "precipitation_intensity", "reactive_energy", "signal_strength", "sound_pressure", "speed", "sulphur_dioxide", "temperature_delta", "timestamp", "uptime", "volume", "volume_storage", "water", "weight", "wind_direction", "wind_speed"}},
 		State:  eligibility.StateUnmappable,
 		Reason: "no Matter device type for a sensor of device_class {device_class}",
-		Cites:  []string{"go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.31.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/sensor/const.py:105-558 @2026.11.3 (SensorDeviceClass)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 	},
 	{
 		ID: "sensor/no_device_class", Platform: "sensor",
-		When:   When{DeviceClass: []string{""}},
+		When:   whenSpec{DeviceClass: []string{""}},
 		State:  eligibility.StateUnmappable,
 		Reason: "a sensor without device_class has no Matter device type",
-		Cites:  []string{"go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.31.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/sensor/entity.py:255-261 @2026.11.3 (device_class None when the integration states none)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 	},
 	{
 		ID: "switch/plug", Platform: "switch",
-		When:  When{DeviceClass: []string{"", "outlet", "switch"}},
+		When:  whenSpec{DeviceClass: []string{"", "outlet", "switch"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:5808-5979 @v0.5.0 (switch schema; payload_on/payload_off defaults ON/OFF at 5928-5937)", "go-ha-catalog data/device_classes.json:197-200 @v0.5.0 (switch device classes outlet, switch)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:5808-5979 @v0.5.0 (switch schema; payload_on/payload_off defaults ON/OFF :5928-5937)", "go-ha-catalog data/device_classes.json:197-200 @v0.5.0 (switch device classes outlet, switch)"},
 		Type:  device.OnOffPlugInUnitType(),
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OnOff", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "change", On: []string{"OnOff"}, Raw: &Value{From: "extra.payload_on", Catalog: true}},
-					{Kind: "change", On: []string{"OnOff"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
+				Commands: []commandSpec{
+					{Kind: "change", On: []string{"OnOff"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}},
+					{Kind: "change", On: []string{"OnOff"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
@@ -6521,31 +6522,32 @@ var rows = []Row{
 	},
 	{
 		ID: "text/unmapped", Platform: "text",
-		When:   When{},
+		When:   whenSpec{},
 		State:  eligibility.StateUnmappable,
 		Reason: "no Matter counterpart for a text entity",
+		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.31.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/text/entity.py:34-35 @2026.11.3 (TextEntity)"},
 	},
 	{
 		ID: "vacuum/robotic_vacuum_cleaner", Platform: "vacuum",
-		When:  When{Features: &Set{Any: []string{"START"}}},
+		When:  whenSpec{Features: &setSpec{Any: []string{"START"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/robotic-vacuum-cleaner.element.ts:19-25 @862ad75f (RvcRunMode and RvcOperationalState mandatory)", "go-fabric cluster/spec/rvcrunmode/definition_gen.go:56-71,95-99,129-132,165-177,202,221-224 @v0.15.4 (ModeChangeStatus, ModeOptionStruct, ModeTagStruct, ModeTag Idle and Cleaning, ChangeToMode)", "go-fabric cluster/spec/rvcoperationalstate/definition_gen.go:40-45,66-84,155-165,188-191 @v0.15.4 (Pause, Resume, GoHome; ErrorStateEnum; OperationalStateEnum; OperationalStateStruct)", "go-fabric device/defaults_ports.go:30-33 @v0.15.4 (without its port a cluster keeps the generated server)", "home-assistant/core homeassistant/components/vacuum/const.py:32-40,55-71 @2026.11.3 (activities; PAUSE, RETURN_HOME, START)", "home-assistant/core homeassistant/components/vacuum/services.py:94-111 @2026.11.3 (start, pause, return_to_base)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/rvc-run-mode-server.ts:20-23 @664575a (Idle 0, Cleaning 1)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/vacuum/behaviors/vacuum-rvc-operational-state-server.ts:78-161 @664575a (activities onto operational states; pause, resume as start, go home as return_to_base)", "go-ha-catalog data/mqtt.json:6508-6716 @v0.5.0 (vacuum schema)", "go-ha-catalog data/features.json:102-116 @v0.5.0 (vacuum feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/robotic-vacuum-cleaner.element.ts:19-25 @862ad75f (RvcRunMode and RvcOperationalState mandatory)", "go-fabric cluster/spec/rvcrunmode/definition_gen.go:52-67,89-93,139-142,186-198,221,240-243 @v0.31.0 (ModeChangeStatus, ModeOptionStruct, ModeTagStruct, ModeTag Idle and Cleaning, ChangeToMode)", "go-fabric cluster/spec/rvcoperationalstate/definition_gen.go:42-47,67-85,172-182,203-206 @v0.31.0 (Pause, Resume, GoHome; ErrorStateEnum; OperationalStateEnum; OperationalStateStruct)", "go-fabric device/defaults_ports.go:30-33 @v0.31.0 (without its port a cluster keeps the generated server)", "home-assistant/core homeassistant/components/vacuum/const.py:32-40,55-71 @2026.11.3 (activities; PAUSE, RETURN_HOME, START)", "home-assistant/core homeassistant/components/vacuum/services.py:94-111 @2026.11.3 (start, pause, return_to_base)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/rvc-run-mode-server.ts:20-23 @664575a (Idle 0, Cleaning 1)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/vacuum/behaviors/vacuum-rvc-operational-state-server.ts:78-161 @664575a (activities onto operational states; pause, resume as start, go home as return_to_base)", "go-ha-catalog data/mqtt.json:6508-6716 @v0.5.0 (vacuum schema)", "go-ha-catalog data/features.json:102-116 @v0.5.0 (vacuum feature flags)"},
 		Type:  device.RoboticVacuumCleanerType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "the clean modes (fan speed) and the service areas are not mapped"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "the clean modes (fan speed) and the service areas are not mapped"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "RvcRunMode", ID: rvcrunmodedef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentMode", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentMode", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "SupportedModes", Value: Value{}},
-					{Name: "CurrentMode", Value: Value{Const: float64(0), HasConst: true}},
+				Initial: []attrSpec{
+					{Name: "SupportedModes", Value: valueSpec{}},
+					{Name: "CurrentMode", Value: valueSpec{Const: float64(0), HasConst: true}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"ChangeToMode"}, Method: "run_mode", Raw: &Value{Field: "NewMode"}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"ChangeToMode"}, Method: "run_mode", Raw: &valueSpec{Field: "NewMode"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d rvcrunmodedef.Declare
@@ -6610,18 +6612,18 @@ var rows = []Row{
 			},
 			{
 				Name: "RvcOperationalState", ID: rvcoperationalstatedef.ClusterID,
-				Attributes: []Attr{
-					{Name: "OperationalState", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "OperationalState", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "OperationalStateList", Value: Value{}},
-					{Name: "OperationalState", Value: Value{Const: "OperationalStateStopped", HasConst: true}},
-					{Name: "OperationalError", Value: Value{}},
+				Initial: []attrSpec{
+					{Name: "OperationalStateList", Value: valueSpec{}},
+					{Name: "OperationalState", Value: valueSpec{Const: "OperationalStateStopped", HasConst: true}},
+					{Name: "OperationalError", Value: valueSpec{}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"Pause"}, Method: "pause", Raw: &Value{Const: "PAUSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"PAUSE"}}}},
-					{Kind: "handle", On: []string{"Resume"}, Method: "resume", Raw: &Value{Const: "START", HasConst: true}},
-					{Kind: "handle", On: []string{"GoHome"}, Method: "go_home", Raw: &Value{Const: "RETURN_TO_BASE", HasConst: true}, When: &When{Features: &Set{Any: []string{"RETURN_HOME"}}}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"Pause"}, Method: "pause", Raw: &valueSpec{Const: "PAUSE", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"PAUSE"}}}},
+					{Kind: "handle", On: []string{"Resume"}, Method: "resume", Raw: &valueSpec{Const: "START", HasConst: true}},
+					{Kind: "handle", On: []string{"GoHome"}, Method: "go_home", Raw: &valueSpec{Const: "RETURN_TO_BASE", HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"RETURN_HOME"}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d rvcoperationalstatedef.Declare
@@ -6712,30 +6714,30 @@ var rows = []Row{
 	},
 	{
 		ID: "vacuum/unmapped", Platform: "vacuum",
-		When:   When{},
+		When:   whenSpec{},
 		State:  eligibility.StateUnmappable,
 		Reason: "a vacuum without the START feature cannot be started from a run mode",
-		Cites:  []string{"go-ha-catalog data/mqtt.json:6508-6716 @v0.5.0 (vacuum schema)", "go-ha-catalog data/features.json:102-116 @v0.5.0 (vacuum feature flags)"},
+		Cites:  []string{"home-assistant/core homeassistant/components/vacuum/const.py:55,70 @2026.11.3 (VacuumEntityFeature START)", "home-assistant/core homeassistant/components/vacuum/services.py:94-99 @2026.11.3 (start needs START)", "go-ha-catalog data/mqtt.json:6508-6716 @v0.5.0 (vacuum schema)", "go-ha-catalog data/features.json:102-116 @v0.5.0 (vacuum feature flags)"},
 	},
 	{
 		ID: "valve/water_valve", Platform: "valve",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)", "go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:30-46,117-119 @v0.15.4 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)", "go-fabric device/defaults_declared.go:137-149 @v0.15.4 (the kit's valve server needs a StateSource and serves no feature; without it the generated server)", "home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.11.3 (OPEN, CLOSE, SET_POSITION; the states)", "home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.11.3 (open_valve, close_valve)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:11-31 @664575a (WaterValve; opening and closing are Transitioning)", "go-ha-catalog data/mqtt.json:6717-6918 @v0.5.0 (valve schema)", "go-ha-catalog data/features.json:118-123 @v0.5.0 (valve feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)", "go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:32-48,107-109 @v0.31.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)", "go-fabric device/defaults_declared.go:138-160 @v0.31.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)", "home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.11.3 (OPEN, CLOSE, SET_POSITION; the states)", "home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.11.3 (open_valve, close_valve)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)", "go-ha-catalog data/mqtt.json:6717-6918 @v0.5.0 (valve schema)", "go-ha-catalog data/features.json:118-123 @v0.5.0 (valve feature flags)"},
 		Type:  device.WaterValveType(),
-		Caveats: []Caveat{
-			{When: When{Features: &Set{Any: []string{"SET_POSITION"}}}, Reason: "the valve's position is not mapped: go-fabric's valve server serves no Level feature"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}, Reason: "the valve's position is not mapped: the row serves the generated valve server without the Level feature"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "ValveConfigurationAndControl", ID: valveconfigurationandcontroldef.ClusterID,
-				Attributes: []Attr{
-					{Name: "CurrentState", Value: Value{From: "state"}},
-					{Name: "TargetState", Value: Value{From: "state"}},
+				Attributes: []attrSpec{
+					{Name: "CurrentState", Value: valueSpec{From: "state"}},
+					{Name: "TargetState", Value: valueSpec{From: "state"}},
 				},
-				Commands: []Command{
-					{Kind: "handle", On: []string{"Open"}, Method: "open_valve", Raw: &Value{Const: "OPEN", HasConst: true}},
-					{Kind: "handle", On: []string{"Close"}, Method: "close_valve", Raw: &Value{Const: "CLOSE", HasConst: true}},
+				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"Open"}, Method: "open_valve", Raw: &valueSpec{Const: "OPEN", HasConst: true}},
+					{Kind: "handle", On: []string{"Close"}, Method: "close_valve", Raw: &valueSpec{Const: "CLOSE", HasConst: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d valveconfigurationandcontroldef.Declare
@@ -6816,33 +6818,33 @@ var rows = []Row{
 	},
 	{
 		ID: "water_heater/thermostat", Platform: "water_heater",
-		When:  When{},
+		When:  whenSpec{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/thermostat-device.element.ts:25 @862ad75f (Thermostat mandatory)", "matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (the temperature datatype, int16 in 0.01 degC)", "home-assistant/core homeassistant/components/water_heater/entity.py:87-92,103-124,126-173 @2026.11.3 (the state is the operation mode; min_temp, max_temp; current_temperature, temperature)", "home-assistant/core homeassistant/components/water_heater/entity.py:103-112,355-376 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 110 and 140 °F: the row's absent values)", "home-assistant/core homeassistant/components/water_heater/const.py:16-17 @2026.11.3 (DEFAULT_MIN_TEMP 110, DEFAULT_MAX_TEMP 140)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/water_heater.py:147-148,208-211 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/water_heater/const.py:57-62 @2026.11.3 (the operation states eco, electric, performance, high_demand, heat_pump, gas)", "home-assistant/core homeassistant/const.py:299-300 @2026.11.3 (on, off)", "home-assistant/core homeassistant/components/water_heater/services.py:78-89,96-107 @2026.11.3 (turn_on, turn_off, set_temperature, set_operation_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/water-heater/index.ts:14-20,34-45 @664575a (a heating-only Thermostat with the entity's limits)", "home-assistant/core homeassistant/components/water_heater/entity.py:75,87-92,121-122 @2026.11.3 (the state is the current operation; the operation list is the integration's)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/water-heater/behaviors/water-heater-thermostat-server.ts:46-81 @664575a (off is Off, else Heat; off to set_operation_mode, else turn_on; the setpoint to set_temperature)", "go-ha-catalog data/mqtt.json:6919-7141 @v0.5.0 (water_heater schema; min_temp, max_temp at 7011-7030)", "go-ha-catalog data/features.json:124-129 @v0.5.0 (water_heater feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/thermostat-device.element.ts:25 @862ad75f (Thermostat mandatory)", "matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (the temperature datatype, int16 in 0.01 degC)", "home-assistant/core homeassistant/components/water_heater/entity.py:87-92,103-124,126-173 @2026.11.3 (the state is the operation mode; min_temp, max_temp; current_temperature, temperature)", "home-assistant/core homeassistant/components/water_heater/entity.py:103-112,355-376 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 110 and 140 °F: the row's absent values)", "home-assistant/core homeassistant/components/water_heater/const.py:16-17 @2026.11.3 (DEFAULT_MIN_TEMP 110, DEFAULT_MAX_TEMP 140)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/water_heater.py:147-148,208-211 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/water_heater/const.py:57-62 @2026.11.3 (the operation states eco, electric, performance, high_demand, heat_pump, gas)", "home-assistant/core homeassistant/const.py:299-300 @2026.11.3 (on, off)", "home-assistant/core homeassistant/components/water_heater/services.py:78-89,96-107 @2026.11.3 (turn_on, turn_off, set_temperature, set_operation_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/water-heater/index.ts:14-20,34-45 @664575a (a heating-only Thermostat with the entity's limits)", "home-assistant/core homeassistant/components/water_heater/entity.py:75,87-92,121-122 @2026.11.3 (the state is the current operation; the operation list is the integration's)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/water-heater/behaviors/water-heater-thermostat-server.ts:46-81 @664575a (off is Off, else Heat; off to set_operation_mode, else turn_on; the setpoint to set_temperature)", "go-ha-catalog data/mqtt.json:6919-7163 @v0.5.0 (water_heater schema; min_temp, max_temp :7011-7030)", "go-ha-catalog data/features.json:124-129 @v0.5.0 (water_heater feature flags)"},
 		Type:  device.ThermostatType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "the operation modes on, eco, electric, performance, high_demand, heat_pump and gas are all SystemMode Heat; another operation mode (an integration's own) leaves SystemMode at its last value; the WaterHeater device type (modes, boost) is not mapped yet"},
+		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "the operation modes on, eco, electric, performance, high_demand, heat_pump and gas are all SystemMode Heat; another operation mode (an integration's own) leaves SystemMode at its last value; the WaterHeater device type (modes, boost) is not mapped yet"},
 		},
-		Clusters: []Cluster{
+		Clusters: []clusterSpec{
 			{
 				Name: "Thermostat", ID: thermostatdef.ClusterID,
-				Features: []Feature{{Name: "Heating", When: nil}},
-				Attributes: []Attr{
-					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
-					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
-					{Name: "SystemMode", Value: Value{From: "state"}},
+				Features: []featureSpec{{Name: "Heating", When: nil}},
+				Attributes: []attrSpec{
+					{Name: "LocalTemperature", Value: valueSpec{From: "state.current_temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
+					{Name: "OccupiedHeatingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}},
 				},
-				Initial: []Attr{
-					{Name: "ControlSequenceOfOperation", Value: Value{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}},
-					{Name: "AbsMinHeatSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 110, Unit: "°F"}}},
-					{Name: "MinHeatSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 110, Unit: "°F"}}},
-					{Name: "AbsMaxHeatSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 140, Unit: "°F"}}},
-					{Name: "MaxHeatSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 140, Unit: "°F"}}},
+				Initial: []attrSpec{
+					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}},
+					{Name: "AbsMinHeatSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 110, Unit: "°F"}}},
+					{Name: "MinHeatSetpointLimit", Value: valueSpec{From: "extra.min_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 110, Unit: "°F"}}},
+					{Name: "AbsMaxHeatSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 140, Unit: "°F"}}},
+					{Name: "MaxHeatSetpointLimit", Value: valueSpec{From: "extra.max_temp", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &quantitySpec{Value: 140, Unit: "°F"}}},
 				},
-				Commands: []Command{
-					{Kind: "write", On: []string{"SystemMode"}, Method: "operation_mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeHeat): "on", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "write", On: []string{"SystemMode"}, Method: "operation_mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeHeat): "on", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
+				Commands: []commandSpec{
+					{Kind: "write", On: []string{"SystemMode"}, Method: "operation_mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeHeat): "on", int64(thermostatdef.SystemModeOff): "off"}}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "operation_mode", Raw: &valueSpec{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeHeat): "on", int64(thermostatdef.SystemModeOff): "off"}}},
+					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &valueSpec{Field: "OccupiedHeatingSetpoint", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d thermostatdef.Declare
@@ -6960,50 +6962,50 @@ var rows = []Row{
 
 // The conditions the rows' code tests, one variable each (gen.matchWhen).
 var (
-	when0  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}
-	when1  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}
-	when2  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}
-	when3  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}
-	when4  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}
-	when5  = &When{Extra: map[string]Set{"modes": Set{All: []string{"heat", "cool"}}}}
-	when6  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}
-	when7  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}
-	when8  = &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}
-	when9  = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when10 = &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when11 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when12 = &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when13 = &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when14 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
-	when15 = &When{Features: &Set{Any: []string{"STOP"}}}
-	when16 = &When{Features: &Set{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
-	when17 = &When{Features: &Set{Any: []string{"SET_POSITION"}}}
-	when18 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
-	when19 = &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}
-	when20 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
-	when21 = &When{Features: &Set{None: []string{"SET_POSITION"}}}
-	when22 = &When{Features: &Set{Any: []string{"OSCILLATE"}}}
-	when23 = &When{Features: &Set{Any: []string{"DIRECTION"}}}
-	when24 = &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}
-	when25 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium"}}}}
-	when26 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
-	when27 = &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}
-	when28 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}
-	when29 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}
-	when30 = &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}
-	when31 = &When{Features: &Set{Any: []string{"PLAY"}}}
-	when32 = &When{Features: &Set{None: []string{"PLAY"}}}
-	when33 = &When{Features: &Set{Any: []string{"PAUSE"}}}
-	when34 = &When{Features: &Set{None: []string{"PAUSE"}}}
-	when35 = &When{Features: &Set{None: []string{"STOP"}}}
-	when36 = &When{Features: &Set{None: []string{"TURN_ON"}}}
-	when37 = &When{Features: &Set{None: []string{"TURN_OFF"}}}
-	when38 = &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when39 = &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when40 = &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}
-	when41 = &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}
-	when42 = &When{Unit: []string{"ppb", "ppm"}}
-	when43 = &When{Unit: []string{"mg/m³", "μg/m³"}}
-	when44 = &When{Unit: []string{"μg/m³"}}
-	when45 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
+	when0  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}
+	when1  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}
+	when2  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}
+	when3  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}
+	when4  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}
+	when5  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{All: []string{"heat", "cool"}}}}
+	when6  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}
+	when7  = &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}
+	when8  = &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"auto"}}}}
+	when9  = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when10 = &whenSpec{Features: &setSpec{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when11 = &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when12 = &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when13 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when14 = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
+	when15 = &whenSpec{Features: &setSpec{Any: []string{"STOP"}}}
+	when16 = &whenSpec{Features: &setSpec{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
+	when17 = &whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}
+	when18 = &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
+	when19 = &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}
+	when20 = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
+	when21 = &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}
+	when22 = &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}
+	when23 = &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}
+	when24 = &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}
+	when25 = &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium"}}}}
+	when26 = &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
+	when27 = &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs"}}}}
+	when28 = &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}
+	when29 = &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}
+	when30 = &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}
+	when31 = &whenSpec{Features: &setSpec{Any: []string{"PLAY"}}}
+	when32 = &whenSpec{Features: &setSpec{None: []string{"PLAY"}}}
+	when33 = &whenSpec{Features: &setSpec{Any: []string{"PAUSE"}}}
+	when34 = &whenSpec{Features: &setSpec{None: []string{"PAUSE"}}}
+	when35 = &whenSpec{Features: &setSpec{None: []string{"STOP"}}}
+	when36 = &whenSpec{Features: &setSpec{None: []string{"TURN_ON"}}}
+	when37 = &whenSpec{Features: &setSpec{None: []string{"TURN_OFF"}}}
+	when38 = &whenSpec{Features: &setSpec{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when39 = &whenSpec{Features: &setSpec{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when40 = &whenSpec{Features: &setSpec{Any: []string{"VOLUME_MUTE"}}}
+	when41 = &whenSpec{Features: &setSpec{None: []string{"VOLUME_MUTE"}}}
+	when42 = &whenSpec{Unit: []string{"ppb", "ppm"}}
+	when43 = &whenSpec{Unit: []string{"mg/m³", "μg/m³"}}
+	when44 = &whenSpec{Unit: []string{"μg/m³"}}
+	when45 = &whenSpec{Features: &setSpec{Any: []string{"RETURN_HOME"}}}
 )

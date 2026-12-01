@@ -11,3 +11,4 @@ internal/gen       92
 internal/gen/cmd   59
 internal/rowfile   89
 script/coverfloor  80
+script/cite        80
