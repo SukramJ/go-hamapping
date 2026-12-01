@@ -107,8 +107,9 @@ rules below are what keeps that from doubling.
   left out, questions, `by_design` candidates; a `by_design` entry is one
   paragraph with the citations and one sentence of reasoning; status
   messages to the owner are short, outcome first, in German.
-- **Skip what cannot have changed.** No `make fuzz-smoke` when the row
-  loader's inputs did not move; no `make generate` for a notes-only
+- **Skip what cannot have changed.** No `make fuzz-smoke` when neither
+  the row loader's inputs nor the runtime's (the state and command paths
+  its fuzz targets drive) moved; no `make generate` for a notes-only
   change; no second guard run for a notes-only commit — say what was
   skipped and why.
 - **Edit by script.** Several replacements in several files are one
