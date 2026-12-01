@@ -10,8 +10,11 @@ import (
 	"errors"
 	"maps"
 	"math"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -329,7 +332,9 @@ var fzDevice = &model.Device{
 // fzPlans are one built plan per row with a device type that does not
 // ride, each with the entity fzEntity makes, bound to the row directly
 // (not through find, so a row an earlier one shadows is reached too).
-// A row whose entity go-fabric refuses is left out; fzPlansOf reports it.
+// A row whose entity go-fabric refuses, or whose host ports the fuzz plan
+// cannot serve, is left out and recorded in refused, unless its ID is in
+// fzUnserved.
 var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
 	plans, refused := map[string]*Plan{}, map[string]error{}
 	for i := range rows {
@@ -346,6 +351,9 @@ var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
 		b := &binding{plan: p, row: r, entity: e, orig: e, key: e.Key(), stable: stableKey(fzDevice, e, p.opts)}
 		ep := p.endpoint(b)
 		if b.noPorts != "" {
+			if !fzUnserved[r.ID] {
+				refused[r.ID] = errors.New(b.noPorts)
+			}
 			continue
 		}
 		p.bindings[b.key] = b
@@ -358,6 +366,23 @@ var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
 	}
 	return plans, refused
 })
+
+// fzUnserved are the rows fzPlans leaves out on purpose: their host ports
+// (a camera's media session) are the consumer's, and the fuzz plan has
+// none to give.
+var fzUnserved = map[string]bool{"camera/camera": true}
+
+// fzEligible is the number of rows fzPlans tries: with a device type, not
+// unmappable, not riding.
+func fzEligible() int {
+	n := 0
+	for i := range rows {
+		if r := &rows[i]; r.Type != nil && r.State != eligibility.StateUnmappable && r.Ride == "" {
+			n++
+		}
+	}
+	return n
+}
 
 // FuzzLookupState: a state lookup through arbitrary nested maps, slices
 // and scalars never panics, and finds the primary value of a scalar state.
@@ -549,13 +574,19 @@ func fzWalk(v any, prefix string, keys map[string]bool) string {
 
 // FuzzRender: a controller's values into any row's command payload give
 // a JSON object with only the row's keys (a value never becomes a key),
-// or a raw payload, or a refusal; never a panic.
+// or a raw payload, or a refusal; never a panic. row names the row by ID
+// (which then picks among its commands), so a saved input keeps its row
+// when the table grows; an unknown row picks among all commands.
 func FuzzRender(f *testing.F) {
-	f.Add(uint16(0), []byte{})
-	f.Add(uint16(1), []byte{6, 0, 0, 6, 0, 0})
-	f.Add(uint16(2), []byte{2, 3, 12, '"', ':', '{', '}', '.', 'a', '"', '\\', 'x', 0xff, 0xfe})
-	f.Fuzz(func(t *testing.T, which uint16, data []byte) {
+	f.Add(uint16(0), "", []byte{})
+	f.Add(uint16(1), "", []byte{6, 0, 0, 6, 0, 0})
+	f.Add(uint16(2), "", []byte{2, 3, 12, '"', ':', '{', '}', '.', 'a', '"', '\\', 'x', 0xff, 0xfe})
+	f.Add(uint16(0), "light/extended_color", []byte{1, 0, 0, 6, 0, 0})
+	f.Fuzz(func(t *testing.T, which uint16, row string, data []byte) {
 		cmds := fzCommands()
+		if own := slices.DeleteFunc(slices.Clone(cmds), func(c fzCommand) bool { return c.row.ID != row }); len(own) > 0 {
+			cmds = own
+		}
 		c := cmds[int(which)%len(cmds)]
 		s := &fzSrc{b: data}
 		dict := fzDict()
@@ -590,17 +621,26 @@ func FuzzRender(f *testing.F) {
 	})
 }
 
+// fzPick is the row a fuzz input names: row when ids holds it, otherwise
+// ids[which % len(ids)]. A saved input names its row, so it replays the
+// row it was saved for however the table grows (TestFuzzCorpusNamesItsRow).
+func fzPick(ids []string, which uint16, row string) string {
+	if slices.Contains(ids, row) {
+		return row
+	}
+	return ids[int(which)%len(ids)]
+}
+
 // FuzzApply: any state on any row's built device never panics, and every
 // patch is set or names a documented error (the event of a device not yet
 // numbered).
 func FuzzApply(f *testing.F) {
-	f.Add(uint16(0), []byte{})
-	f.Add(uint16(3), []byte{1, 1, 6, 0, 0})
-	f.Add(uint16(7), []byte{1, 0, 3, 0, 2, 0, 0, 6, 0, 1})
-	f.Fuzz(func(t *testing.T, which uint16, data []byte) {
+	f.Add(uint16(0), "", []byte{})
+	f.Add(uint16(3), "", []byte{1, 1, 6, 0, 0})
+	f.Add(uint16(7), "", []byte{1, 0, 3, 0, 2, 0, 0, 6, 0, 1})
+	f.Fuzz(func(t *testing.T, which uint16, row string, data []byte) {
 		plans, _ := fzPlans()
-		ids := slices.Sorted(maps.Keys(plans))
-		id := ids[int(which)%len(ids)]
+		id := fzPick(slices.Sorted(maps.Keys(plans)), which, row)
 		p := plans[id]
 		key := p.Endpoints[0].Key
 		s := &fzSrc{b: data}
@@ -616,7 +656,9 @@ func FuzzApply(f *testing.F) {
 }
 
 // TestFuzzPlansCoverTheRows: the Apply target reaches every row with an
-// endpoint of its own, so a refused synthetic entity cannot hide a row.
+// endpoint of its own but the ones fzUnserved names, so a refused
+// synthetic entity or an unserved port cannot hide a row; built, refused
+// and named rows add up to the eligible ones.
 func TestFuzzPlansCoverTheRows(t *testing.T) {
 	plans, refused := fzPlans()
 	for id, err := range refused {
@@ -624,6 +666,14 @@ func TestFuzzPlansCoverTheRows(t *testing.T) {
 	}
 	if len(plans) == 0 {
 		t.Fatal("no plan built")
+	}
+	if got, want := len(plans)+len(refused)+len(fzUnserved), fzEligible(); got != want {
+		t.Fatalf("%d built, %d refused, %d unserved by name: %d rows, want %d", len(plans), len(refused), len(fzUnserved), got, want)
+	}
+	for id := range fzUnserved {
+		if _, built := plans[id]; built {
+			t.Errorf("%s is named unserved but builds: drop it from fzUnserved", id)
+		}
 	}
 	t.Logf("%d rows built", len(plans))
 }
@@ -792,18 +842,20 @@ func fzMutated(r *rowSpec, s *fzSrc) model.Entity {
 // arbitrary state returns no Patch.Err but errNoEndpoint (HM-P2-test-07;
 // the class of HM-P2-bound-01 and HM-P2-state-02).
 func FuzzMapBuilds(f *testing.F) {
-	f.Add(uint16(0), []byte{})
-	f.Add(uint16(5), []byte{3, 7, 0, 2, 7, 1, 6, 0})
-	f.Add(uint16(0), []byte{5, 7, 2, 7, 3, 7, 4, 7, 5})
-	f.Add(uint16(9), []byte{4, 0, 9, 7, 1, 1, 7, 5, 5})
-	f.Fuzz(func(t *testing.T, which uint16, data []byte) {
-		var ids []int
+	f.Add(uint16(0), "", []byte{})
+	f.Add(uint16(5), "", []byte{3, 7, 0, 2, 7, 1, 6, 0})
+	f.Add(uint16(0), "", []byte{5, 7, 2, 7, 3, 7, 4, 7, 5})
+	f.Add(uint16(9), "", []byte{4, 0, 9, 7, 1, 1, 7, 5, 5})
+	f.Fuzz(func(t *testing.T, which uint16, row string, data []byte) {
+		var ids []string
+		byID := map[string]*rowSpec{}
 		for i := range rows {
 			if rows[i].Type != nil && rows[i].State != eligibility.StateUnmappable && rows[i].Ride == "" {
-				ids = append(ids, i)
+				ids = append(ids, rows[i].ID)
+				byID[rows[i].ID] = &rows[i]
 			}
 		}
-		r := &rows[ids[int(which)%len(ids)]]
+		r := byID[fzPick(ids, which, row)]
 		s := &fzSrc{b: data}
 		e := fzMutated(r, s)
 		if find(e) != r {
@@ -830,4 +882,43 @@ func FuzzMapBuilds(f *testing.F) {
 // keep is clean's list of kept format characters, restated.
 func keep(r rune) bool {
 	return r == '\u200c' || r == '\u200d' || r >= '\U000E0020' && r <= '\U000E007F'
+}
+
+// TestFuzzCorpusNamesItsRow: every committed input of a fuzz target that
+// picks a row names one the target can pick, so it replays the row it was
+// saved for (fzPick); an input whose row is renamed or gone is red.
+func TestFuzzCorpusNamesItsRow(t *testing.T) {
+	plans, _ := fzPlans()
+	applyIDs := slices.Collect(maps.Keys(plans))
+	var all []string
+	for i := range rows {
+		all = append(all, rows[i].ID)
+	}
+	n := 0
+	for target, ids := range map[string][]string{"FuzzApply": applyIDs, "FuzzRender": all, "FuzzMapBuilds": all} {
+		files, err := filepath.Glob(filepath.Join("testdata", "fuzz", target, "*"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range files {
+			b, err := os.ReadFile(name) //nolint:gosec // the committed corpus
+			if err != nil {
+				t.Fatal(err)
+			}
+			lines := strings.Split(string(b), "\n")
+			var row string
+			if len(lines) > 2 {
+				if q, ok := strings.CutPrefix(lines[2], "string("); ok {
+					row, _ = strconv.Unquote(strings.TrimSuffix(q, ")"))
+				}
+			}
+			if !slices.Contains(ids, row) {
+				t.Errorf("%s: names row %q, which %s cannot pick", name, row, target)
+			}
+			n++
+		}
+	}
+	if n == 0 {
+		t.Fatal("no committed fuzz input")
+	}
 }
