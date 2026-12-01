@@ -141,6 +141,7 @@ func TestParseRefuses(t *testing.T) {
 		"options current":      {"current: state,", "current: device_class,"},
 		"options method":       {"method: select_option", "method: \"\""},
 		"event field":          {"literal: {NewPosition: 1}", "literal: {\"New Position\": 1}"},
+		"feature key":          {"{name: X, when: {options: true}}", "{name: X, whne: {options: true}}"},
 		"ports on a part":      {"    clusters:\n      - cluster: OnOff", "    parts: [{type: X, clusters: [{cluster: OnOff, ports: host}]}]\n    clusters:\n      - cluster: OnOff"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -203,6 +204,28 @@ func TestParseRefuses(t *testing.T) {
 	for _, src := range []string{"", "rows: []", "platform: x", "platform: x\nrows: [{}]", good + "---\n" + good, good + "---\nnonsense: [", good + "---\n"} {
 		if _, err := Parse([]byte(src)); err == nil {
 			t.Errorf("%q parsed", src)
+		}
+	}
+}
+
+// TestParseWideIntegers: a const or enum value beyond 32 bits loads on
+// every architecture (yaml.v3 decodes it as int64 on a 32-bit host, as
+// uint64 above MaxInt64); CI's 386 step runs it there.
+func TestParseWideIntegers(t *testing.T) {
+	for _, edit := range [][2]string{
+		{"{attribute: A, const: 1}", "{attribute: A, const: 5000000000}"},
+		{"{attribute: A, const: 1}", "{attribute: A, const: 18446744073709551615}"},
+		{`enum: {"on": true}`, `enum: {"on": 5000000000}`},
+		{`enum: {"on": true}`, `enum: {"on": 18446744073709551615}`},
+		{"raw: {from: extra.payload_on, catalog: true}", `raw: {from: extra.payload_on, catalog: true, enum: {"true": 5000000000}}`},
+		{"raw: {from: extra.payload_on, catalog: true}", `raw: {from: extra.payload_on, catalog: true, enum: {"true": 18446744073709551615}}`},
+	} {
+		src := strings.Replace(good, edit[0], edit[1], 1)
+		if src == good {
+			t.Fatalf("edit %q does not apply", edit[0])
+		}
+		if _, err := Parse([]byte(src)); err != nil {
+			t.Errorf("%s: %v", edit[1], err)
 		}
 	}
 }

@@ -164,11 +164,20 @@ type Feature struct {
 	When *When  `yaml:"when"`
 }
 
-// UnmarshalYAML takes a plain name as a feature without a condition.
+// UnmarshalYAML takes a plain name as a feature without a condition. A
+// mapping takes name and when only: the node's own Decode does not refuse
+// an unknown key as Parse's decoder does.
 func (f *Feature) UnmarshalYAML(n *yaml.Node) error {
 	if n.Kind == yaml.ScalarNode {
 		f.Name = n.Value
 		return nil
+	}
+	if n.Kind == yaml.MappingNode {
+		for i := 0; i+1 < len(n.Content); i += 2 {
+			if k := n.Content[i].Value; k != "name" && k != "when" {
+				return fmt.Errorf("line %d: feature: unknown key %q", n.Content[i].Line, k)
+			}
+		}
 	}
 	type plain Feature
 	return n.Decode((*plain)(f))
@@ -716,7 +725,7 @@ func (v *Value) check(command bool) error {
 				return fmt.Errorf("enum key %q", k)
 			}
 			switch x.(type) {
-			case string, bool, int:
+			case string, bool, int, int64, uint64:
 			default:
 				return fmt.Errorf("enum value %v of %s", x, k)
 			}
@@ -724,7 +733,7 @@ func (v *Value) check(command bool) error {
 	} else {
 		for _, x := range v.Enum {
 			switch t := x.(type) {
-			case nil, bool, int: // nil: the attribute is set null
+			case nil, bool, int, int64, uint64: // nil: the attribute is set null
 			case string:
 				if !ident(t) {
 					return fmt.Errorf("enum constant %q", t)
@@ -735,7 +744,7 @@ func (v *Value) check(command bool) error {
 		}
 	}
 	switch c := v.Const.(type) {
-	case nil, string, bool, int, float64:
+	case nil, string, bool, int, int64, uint64, float64:
 	default:
 		return fmt.Errorf("const %v (%T)", c, c)
 	}
