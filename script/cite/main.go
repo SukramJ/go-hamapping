@@ -415,9 +415,9 @@ func run(root string, e *env, list bool, w io.Writer) (n, problems int, err erro
 				}
 				switch {
 				case list:
-					fmt.Fprintf(w, "%s:%d: %s %s%s %s: %s\n", c.file, c.line, refName(c), c.path, colonSpans(c.spans), orNone(c.pin), orOK(p))
+					_, _ = fmt.Fprintf(w, "%s:%d: %s %s%s %s: %s\n", c.file, c.line, refName(c), c.path, colonSpans(c.spans), orNone(c.pin), orOK(p))
 				case p != "":
-					fmt.Fprintf(w, "%s:%d: %s %s%s: %s\n", c.file, c.line, refName(c), c.path, colonSpans(c.spans), p)
+					_, _ = fmt.Fprintf(w, "%s:%d: %s %s%s: %s\n", c.file, c.line, refName(c), c.path, colonSpans(c.spans), p)
 				}
 			}
 		}
