@@ -124,7 +124,8 @@ All notable changes to this project are documented here. The format follows
   (MoveToLevelWithOnOff 0, StepWithOnOff or MoveWithOnOff down) now turns
   the light off in Home Assistant too: the switch-off go-fabric makes on
   its own was not handed out, so the light stayed on at the lowest
-  brightness while the controller showed it off.
+  brightness while the controller showed it off. Likewise a "with On/Off"
+  command to the level the light already holds turns it on.
 - A light whose colour-temperature limits cross (`min_kelvin` above
   `max_kelvin`, `min_mireds` above `max_mireds`) gets them in order; before,
   every state update of its colour failed.
@@ -133,11 +134,13 @@ All notable changes to this project are documented here. The format follows
   refused.
 - Labels, the select description and the node label drop format
   characters (bidirectional overrides, zero-width space, byte order mark)
-  and line or paragraph separators; the zero width joiner stays.
+  and line or paragraph separators; the zero width non-joiner and joiner
+  and the TAG characters of flag emoji stay.
 - An event entity's older timestamp delivered again (a resync replay) is no
   longer a press; only a later timestamp is.
-- A command whose field the row cannot render is not delivered in part
-  (a level command without its brightness); it is refused as a whole.
+- A command field that is there but cannot be rendered (an enum value the
+  row does not map) no longer leaves a partial payload: nothing is handed
+  out. A field the request leaves out is still just left out.
 
 - A colour-temperature light that states no limits gets Home Assistant's
   defaults (2000 K to 6535 K); before, it served an empty range and every

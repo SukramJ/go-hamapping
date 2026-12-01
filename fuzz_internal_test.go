@@ -710,7 +710,8 @@ func fzSame(a, b any) bool {
 }
 
 // FuzzCut: cut's result is valid UTF-8, at most n bytes, and carries no
-// control, format or separator character but U+200D, whatever the peer's
+// control, format or separator character but the kept ones (U+200C,
+// U+200D, the TAG characters), whatever the peer's
 // text (HM-P0-data-21, HM-P2-data-04).
 func FuzzCut(f *testing.F) {
 	f.Add("Living room", uint8(64))
@@ -724,7 +725,7 @@ func FuzzCut(f *testing.F) {
 			t.Fatalf("cut(%q, %d) = %q", s, n, got)
 		}
 		for _, r := range got {
-			if r != '\u200d' && unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
+			if !keep(r) && unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
 				t.Fatalf("cut(%q, %d) = %q carries %U", s, n, got, r)
 			}
 		}
@@ -805,4 +806,9 @@ func FuzzMapBuilds(f *testing.F) {
 			}
 		}
 	})
+}
+
+// keep is clean's list of kept format characters, restated.
+func keep(r rune) bool {
+	return r == '\u200c' || r == '\u200d' || r >= '\U000E0020' && r <= '\U000E007F'
 }

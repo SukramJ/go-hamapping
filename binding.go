@@ -315,17 +315,20 @@ func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
 	}
 }
 
-// coupledOff reports whether c is an OnOff switch-off the server made on
-// its own, outside the plan's Apply: go-fabric v0.31.0 labels the switch a
+// coupledOff reports whether c is an OnOff switch the server made on its
+// own, outside the plan's Apply: go-fabric v0.31.0 labels the switch a
 // LevelControl "with On/Off" command makes at the minimum OriginHostSet
 // (device/defaults.go onOffPort.SetOnOff; thingfabric/go-fabric#658),
 // although its contract names what a server does after a command
 // OriginCommand (contract/change.go). Listeners run inside the Set, so the
-// counter is the plan's own Apply when it is raised (HM-P2-cmd-50). A
-// switch-off racing an Apply of the same entity is not seen; the switch-on
-// is the level line's own `state: ON`.
-func (b *binding) coupledOff(c contract.Change, on bool) bool {
-	return c.Origin == contract.OriginHostSet && !on && b.applying.Load() == 0 && touched(c, []uint32{onoffdef.AttrOnOff})
+// counter is the plan's own Apply when it is raised (HM-P2-cmd-50). Both
+// directions: a "with On/Off" command to the level the light already holds
+// switches it on and changes no level, so no level line fires
+// (HM-P2-pre-160); a switch-on with a new level hands out {"state":"ON"}
+// before the level line's command. A switch racing an Apply of the same
+// entity is not seen. The name stays for the arm the go-fabric fix removes.
+func (b *binding) coupledOff(c contract.Change, _ bool) bool {
+	return c.Origin == contract.OriginHostSet && b.applying.Load() == 0 && touched(c, []uint32{onoffdef.AttrOnOff})
 }
 
 func touched(c contract.Change, ids []uint32) bool {

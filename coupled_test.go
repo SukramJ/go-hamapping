@@ -1,6 +1,7 @@
 package hamapping_test
 
 import (
+	"strings"
 	"testing"
 
 	"thingfabric.dev/go-fabric/cluster/spec"
@@ -53,5 +54,26 @@ func (r *rig) handedOut() []string {
 		default:
 			return out
 		}
+	}
+}
+
+// HM-P2-pre-160: a "with On/Off" command to the level the light already
+// holds switches it on without a level change; the switch-on is handed out.
+func TestLevelWithOnOffSameLevelDeliversOn(t *testing.T) {
+	r := serve(t, light("brightness"))
+	r.apply("light", on(map[string]any{"state": "ON", "brightness": 128}))
+	r.apply("light", on(map[string]any{"state": "OFF", "brightness": 128}))
+	if echo := r.handedOut(); len(echo) != 0 {
+		t.Fatalf("Apply echoed %q", echo)
+	}
+	lvl, _ := levelcontroldef.StateFrom(r.values("light", levelcontroldef.ClusterID))
+	if lvl.CurrentLevel == nil {
+		t.Fatal("no CurrentLevel")
+	}
+	r.invoke("light", levelcontroldef.ClusterID, levelcontroldef.CmdMoveToLevelWithOnOff, levelcontroldef.MoveToLevelWithOnOffRequest{Level: *lvl.CurrentLevel, TransitionTime: spec.ValueOf[uint16](0)})
+	_ = r.site.Step(r.ctx, 0)
+	got := r.handedOut()
+	if len(got) == 0 || !strings.Contains(got[len(got)-1], `"state":"ON"`) {
+		t.Fatalf("same-level MoveToLevelWithOnOff handed out %q, want ON", got)
 	}
 }

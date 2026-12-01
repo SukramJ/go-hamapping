@@ -69,7 +69,9 @@ func (b *binding) event(ci, ei int, st *model.State) ([]string, error) {
 // state replayed by a resync or a reconnect is no new press
 // (HM-P2-conc-05). A text that is no timestamp compares by inequality
 // alone, as before. Both are toText's lower-cased form, so the "T" and
-// "Z" of RFC 3339 are upper-cased again.
+// "Z" of RFC 3339 are upper-cased again. A Home Assistant clock that steps
+// back fires no press until its timestamps pass the last one seen, or the
+// entity becomes unavailable (which forgets the baseline; HM-P2-pre-165).
 func notLater(s, prev string) bool {
 	t, err := time.Parse(time.RFC3339Nano, strings.ToUpper(s))
 	if err != nil {

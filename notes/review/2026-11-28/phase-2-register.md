@@ -51,3 +51,15 @@ Closed into others (verifier): HM-P2-conc-100 → cmd-53, HM-P2-data-56 → data
 - After thingfabric/go-fabric#658 is fixed and lifted: drop the `coupledOff` arm (generator) and the `applying` counter; check the extra `{"state":"ON"}` of a coupled switch-on.
 - cmd-55 residual: the kit's fan server through a row port.
 - Open upstream questions (not filed): cmd-51 veto-before-limit (doc or code), cmd-58 SetpointRaiseLower Both order.
+
+## Pre-merge read (`phase-2-premerge.md`, 0 high, 1 medium, 2 low, 4 notes)
+
+| ID | Disposition |
+| --- | --- |
+| HM-P2-pre-160 (medium) | fixed: the coupled arm takes both directions (a "with On/Off" command to the held level switches on without a level change); `TestLevelWithOnOffSameLevelDeliversOn` (red with the off-only arm) |
+| HM-P2-pre-161 (low) | fixed: changelog wording; `TestRenderFieldThatDoesNotRender` (internal) covers the render branch no row reaches today |
+| HM-P2-pre-162 (low) | fixed: `clean` keeps U+200C, U+200D and the TAG characters U+E0020–U+E007F; FuzzCut's property restated |
+| HM-P2-pre-163 (note) | accepted: the arm sits on every OnOff change line (light/onoff, switch/plug too); without LevelControl nothing switches OnOff outside Apply |
+| HM-P2-pre-164 (note) | lift wave: remove the arm and the `applying` counter together when go-fabric#658 is lifted |
+| HM-P2-pre-165 (note) | documented (`notLater`): a clock stepping back fires no press until it passes the last timestamp or the entity becomes unavailable |
+| HM-P2-pre-166 (note) | accepted: the fan RockSetting and water heater SystemMode refusal lines use an enum that never matches their `if`, the pattern of climate's catch-all |

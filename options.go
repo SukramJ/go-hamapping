@@ -84,8 +84,10 @@ func cut(s string, n int) string {
 // becomes U+FFFD, and a C0 or C1 control character (Cc), a format
 // character (Cf: bidirectional overrides and isolates, zero-width space,
 // byte order mark) and the line and paragraph separators (Zl, Zp) are
-// dropped (HM-P2-data-04). The zero width joiner U+200D stays: emoji
-// sequences in a label need it, and it neither reorders nor breaks a line.
+// dropped (HM-P2-data-04). Kept are the format characters text and emoji
+// need and that neither reorder nor break a line: the zero width
+// non-joiner and joiner U+200C, U+200D (Persian, emoji sequences) and the
+// TAG characters U+E0020–U+E007F (subdivision flag emoji; HM-P2-pre-162).
 func clean(s string) string {
 	return strings.Map(func(r rune) rune {
 		if dropped(r) {
@@ -97,14 +99,19 @@ func clean(s string) string {
 
 // dropped reports whether clean drops r.
 func dropped(r rune) bool {
-	if r == zwj {
+	if r == zwnj || r == zwj || r >= tagFirst && r <= tagLast {
 		return false
 	}
 	return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
 }
 
-// zwj is U+200D ZERO WIDTH JOINER.
-const zwj = '\u200d'
+// The format characters clean keeps.
+const (
+	zwnj     = '\u200c'
+	zwj      = '\u200d'
+	tagFirst = '\U000E0020'
+	tagLast  = '\U000E007F'
+)
 
 // The limits a list must fit: SupportedModes holds at most 255 entries
 // (cluster/spec/modeselect/definition_gen.go:262 at v0.25.0, "max 255"),
