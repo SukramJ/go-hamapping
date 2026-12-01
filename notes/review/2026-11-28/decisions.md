@@ -87,7 +87,7 @@ every fix wave here.
 | --- | --- |
 | Python's YAML loader accepts duplicate keys; a workflow edit is linted with yamllint's `key-duplicates` | Every workflow change; also a reason to read what `internal/rowfile` does with a duplicate key in a row file (`yaml.v3` into structs) |
 | Windows checks out text with CRLF; a test that compares committed bytes needs `.gitattributes` or a line-ending-neutral comparison | `.gitattributes` is in place (`* text=auto eol=lf`); a new fuzz corpus or fixture is checked against it |
-| A test helper that reads state after starting the goroutine it races with flakes on Windows | `test (windows-latest)` failed once on `h1/rows` (run 40155027229); phase 0 reads it and sweeps the timing tests for the class |
+| A golden comparison of generated text fails on Windows when the checkout has CRLF line endings; the comparison is line-ending-neutral | `test (windows-latest)` failed once on `h1/rows` (run 40155027229) on CRLF line endings (`TestRun`, `internal/gen/cmd`), not on a racing goroutine (HM-P0-test-01); a new golden or fixture comparison normalises line endings |
 | A goroutine-leak guard counts only the package's own frames, never `runtime.NumGoroutine` (go-hamqtt phase 3) | Any leak guard phase 2 X3 writes around callbacks, `measure` subscriptions and `Close` |
 | `actions/setup-python` needs a minor version the runner image has, not a patch | Only if a cross-check against core's own code is added |
 | A sub-agent must not run the full gate or a repo-wide lint | The coordinator runs `make ci`, `make race`, `make cover-check`, `make vuln licenses`; an agent runs its package's tests with a pinned share |
