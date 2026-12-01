@@ -28,8 +28,8 @@ import (
 const fromOptions = "desc.options"
 
 // statusInvalidCommand is the Interaction Model status INVALID_COMMAND a
-// materializer answers with (contract.StatusError), go-fabric
-// im/status.go:72 at v0.15.4.
+// materializer answers with (contract.StatusError):
+// go-fabric im/status.go:72 @v0.31.0.
 const statusInvalidCommand uint8 = 0x85
 
 // optionList is the list o names for the entity.
@@ -114,9 +114,11 @@ const (
 )
 
 // The limits a list must fit: SupportedModes holds at most 255 entries
-// (cluster/spec/modeselect/definition_gen.go:262 at v0.25.0, "max 255"),
-// so every mode 0..254 is a uint8 (ModeOptionStruct.Mode, :56); a label
-// and the description at most 64 bytes (:55, :245).
+// (go-fabric cluster/spec/modeselect/definition_gen.go:252 @v0.31.0,
+// "max 255"), so every mode 0..254 is a uint8 (ModeOptionStruct.Mode:
+// go-fabric cluster/spec/modeselect/definition_gen.go:54 @v0.31.0); a
+// label and the description at most 64 bytes
+// (go-fabric cluster/spec/modeselect/definition_gen.go:53,235 @v0.31.0).
 const (
 	maxModes     = 255
 	maxLabel     = 64
@@ -148,7 +150,7 @@ func unmaterializable(e model.Entity, row *rowSpec) string {
 // SetpointLimit mappings of cluster ci, a missing min_temp or max_temp
 // read as Home Assistant's default for it (the mapping's Absent), each
 // compared as the int16 go-fabric is given. go-fabric refuses the device
-// (cluster/thermo/setpoints.go:315-350 at v0.31.0) when, on a served
+// (go-fabric cluster/thermo/setpoints.go:315-350 @v0.31.0) when, on a served
 // side, the lower limit is above the upper — the bounds are not swapped,
 // which one is wrong is the source's to say. A row that selects AutoMode
 // declares MinSetpointDeadBand 0 (rows/climate.yaml), so the deadband
@@ -224,7 +226,7 @@ func checkOptions(cluster uint32, l []string) string {
 // mode-select-server.ts:10-16 at 664575a), the label the option; the
 // description the entity's name; ChangeToMode for a known mode delivers
 // the option, for another answers INVALID_COMMAND. The kit's server needs
-// a live ModeSource (device/defaults_declared.go:152-160 at v0.15.4);
+// a live ModeSource (go-fabric device/defaults_declared.go:163-171 @v0.31.0);
 // without one the declaration keeps the generated server, which the
 // handler and the Initial serve.
 func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {

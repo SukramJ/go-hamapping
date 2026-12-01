@@ -615,8 +615,8 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 // TestLockStateNotKnown (HM-P1-state-03): a state that is no lock state —
 // unknown and the transitions locking, unlocking, opening (core
 // lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
-// state: the row port's IsLocked is observed false (go-fabric
-// cluster/lock/doorlock_server.go:672-692 at v0.31.0).
+// state: the row port's IsLocked is observed false
+// (go-fabric cluster/lock/doorlock_server.go:672-692 @v0.31.0).
 func TestLockStateNotKnown(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {
@@ -717,7 +717,7 @@ func TestUnmappablePlatforms(t *testing.T) {
 // silent success. Low, Medium and High go to a preset of the same name
 // where there is one (core fan/entity.py:126-136 at 2026.11.3 refuses
 // another), else with SET_SPEED to the percentage 33, 66 or 100
-// (connectedhomeip FanControlCluster.cpp:84-110 at 6170af84).
+// (connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84).
 func TestFanModeEveryValueAnswered(t *testing.T) {
 	type want struct{ method, payload string } // method "!": refused
 	refused := want{"!", ""}

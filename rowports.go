@@ -19,13 +19,18 @@ import (
 // Declare's port; the generated apply calls b.rowPorts<Cluster>Apply with
 // the patch of a state, which the port answers from.
 
-// lockSource is DoorLock's row port (go-fabric cluster/lock StateSource,
-// doorlockdef.Declare.StateSource at v0.18.0): the server reads LockState
-// from it at every read and stores none (cluster/lock/doorlock_server.go:644-662),
-// and LockInvoke moves the lock — a controller's LockDoor or UnlockDoor
-// once admitted, UnlockWithTimeout as UnlockDoor, and the auto-relock when
-// the timeout is up as LockDoor (:131-132, :826-849, :956-969; matter.js
-// DoorLockServer.ts:203-205,956-974 at 862ad75f). The state is the
+// lockSource is DoorLock's row port, doorlockdef.Declare.StateSource
+// (go-fabric cluster/spec/doorlock/server_gen.go:932-958,1067 @v0.31.0;
+// cluster/lock's StateSource is the same type:
+// go-fabric cluster/lock/doorlock_server.go:122-129 @v0.31.0): the server
+// reads LockState from it at every read and stores none
+// (go-fabric cluster/lock/doorlock_server.go:672-690 @v0.31.0), and
+// LockInvoke moves the lock — a controller's LockDoor or UnlockDoor once
+// admitted, UnlockWithTimeout as UnlockDoor, and the auto-relock when the
+// timeout is up as LockDoor
+// (go-fabric cluster/lock/doorlock_server.go:856-884,1006-1019 @v0.31.0;
+// matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f).
+// The state is the
 // entity's, applied; a command changes nothing until Home Assistant says
 // so.
 type lockSource struct {
