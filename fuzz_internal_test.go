@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"unicode/utf8"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
@@ -341,7 +342,7 @@ var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
 			continue
 		}
 		p := &Plan{Device: fzDevice, bindings: map[string]*binding{}, devices: map[string]*device.Device{}}
-		b := &binding{plan: p, row: r, entity: e, key: e.Key(), stable: stableKey(fzDevice, e, p.opts)}
+		b := &binding{plan: p, row: r, entity: e, orig: e, key: e.Key(), stable: stableKey(fzDevice, e, p.opts)}
 		ep := p.endpoint(b)
 		if b.noPorts != "" {
 			continue
@@ -706,4 +707,24 @@ func fzSame(a, b any) bool {
 		return rv.IsValid() && rv.CanFloat() && math.IsNaN(rv.Float())
 	}
 	return isNaN(a) && isNaN(b) && reflect.TypeOf(a) == reflect.TypeOf(b)
+}
+
+// FuzzCut: cut's result is valid UTF-8, at most n bytes, and carries no
+// C0 or C1 control character, whatever the peer's text (HM-P0-data-21).
+func FuzzCut(f *testing.F) {
+	f.Add("Living room", uint8(64))
+	f.Add("a\x00b\x1b[31mc\u0085d", uint8(4))
+	f.Add("\xff\xfe\xc3", uint8(2))
+	f.Add("äöü€𝄞", uint8(5))
+	f.Fuzz(func(t *testing.T, s string, n uint8) {
+		got := cut(s, int(n))
+		if !utf8.ValidString(got) || len(got) > int(n) {
+			t.Fatalf("cut(%q, %d) = %q", s, n, got)
+		}
+		for _, r := range got {
+			if r < 0x20 || r >= 0x7f && r <= 0x9f {
+				t.Fatalf("cut(%q, %d) = %q carries %U", s, n, got, r)
+			}
+		}
+	})
 }

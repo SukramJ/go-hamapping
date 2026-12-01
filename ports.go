@@ -31,7 +31,7 @@ func (b *binding) host() any {
 	if !b.hostAsked {
 		b.hostAsked = true
 		if f := b.plan.opts.Ports; f != nil {
-			b.hostObj = f(b.entity)
+			b.hostObj = f(b.orig)
 		}
 	}
 	return b.hostObj

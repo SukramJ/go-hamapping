@@ -1333,9 +1333,11 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			fdecl = "f := " + fn + "\n"
 		}
 		fmt.Fprintf(w, "d.Handle%s = func(_ context.Context, req %s) (resp %s, err error) {\n%s%s", h, req, resp, get, fdecl)
+		w.WriteString("failed, sent := false, false\n")
 		if otherwise != "" {
 			w.WriteString("handled := false\n")
 		}
+		g.contract = true
 		for j, i := range byName[h] {
 			mark := ""
 			if otherwise != "" {
@@ -1345,11 +1347,12 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 				fmt.Fprintf(w, "if %s {\nif e := b.refuse(ci, %d); e != nil {\nerr = e\n}%s\n}\n", conds[j], i, mark)
 				continue
 			}
-			fmt.Fprintf(w, "if %s {\nb.emit(ci, %d, f)%s\n}\n", conds[j], i, mark)
+			fmt.Fprintf(w, "if %s {\nif b.emit(ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}%s\n}\n", conds[j], i, mark)
 		}
 		if otherwise != "" {
 			fmt.Fprintf(w, "if !handled {\nresp = %s\n}\n", otherwise)
 		}
+		fmt.Fprintf(w, "if failed && !sent && err == nil {\nerr = b.undelivered(ci, contract.StatusInvalidCommand, %q)\n}\n", h)
 		w.WriteString("return resp, err\n}\n")
 		if guard != "" {
 			w.WriteString("}\n")
@@ -1411,7 +1414,8 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		return err
 	}
 	g.useStd("context")
-	fmt.Fprintf(w, "d.OnWrite = func(_ context.Context, next %s.State, attrID uint32) error {\nf := %s\n", d.alias, fn)
+	g.contract = true
+	fmt.Fprintf(w, "d.OnWrite = func(_ context.Context, next %s.State, attrID uint32) error {\nf := %s\nfailed, sent := false, false\n", d.alias, fn)
 	for j, cmd := range cmds {
 		var ids []string
 		for _, a := range cmd.Write {
@@ -1425,9 +1429,9 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return err
 		}
 		g.useStd("slices")
-		fmt.Fprintf(w, "if slices.Contains([]uint32{%s}, attrID) && %s {\nb.emit(ci, %d, f)\n}\n", strings.Join(ids, ", "), cond, idx[j])
+		fmt.Fprintf(w, "if slices.Contains([]uint32{%s}, attrID) && %s {\nif b.emit(ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
 	}
-	w.WriteString("return nil\n}\n")
+	w.WriteString("if failed && !sent {\nreturn b.undelivered(ci, contract.StatusConstraintError, \"write\")\n}\nreturn nil\n}\n")
 	return nil
 }
 

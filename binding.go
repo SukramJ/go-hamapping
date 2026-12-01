@@ -21,9 +21,12 @@ import (
 // binding is one entity bound to its row: what the generated closures of
 // rows_gen.go read the entity, its state and its device through.
 type binding struct {
-	plan   *Plan
-	row    *Row
+	plan *Plan
+	row  *Row
+	// entity is the snapshot Map took ([snapshot]); orig the consumer's
+	// entity, which the plan hands out (commands, discards, callbacks).
 	entity model.Entity
+	orig   model.Entity
 	key    string
 	// stable is the entity's stable key ([StableKey]), the order of the
 	// plan's endpoints and riders.
@@ -48,13 +51,32 @@ type binding struct {
 	// (rowports.go).
 	ports map[int]any
 
-	// mu guards last: the baseline of each event's value (events.go).
-	mu   sync.Mutex
-	last map[[2]int]string
+	// mu guards last: the baseline of each event's value (events.go),
+	// and whens: each row condition's result on the snapshot, which
+	// cannot change after Map.
+	mu    sync.Mutex
+	last  map[[2]int]string
+	whens map[*When]bool
 }
 
-// match reports whether the entity satisfies w.
-func (b *binding) match(w *When) bool { return matches(b.entity, w) }
+// match reports whether the entity satisfies w. A condition reads only
+// the description, which is the snapshot Map took, so it is decided once.
+func (b *binding) match(w *When) bool {
+	if w == nil {
+		return true
+	}
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	ok, known := b.whens[w]
+	if !known {
+		ok = matches(b.entity, w)
+		if b.whens == nil {
+			b.whens = map[*When]bool{}
+		}
+		b.whens[w] = ok
+	}
+	return ok
+}
 
 func matches(e model.Entity, w *When) bool {
 	if w == nil {
@@ -279,31 +301,44 @@ func touched(c contract.Change, ids []uint32) bool {
 }
 
 // emit delivers command k of cluster ci, its payload rendered from the
-// fields f reads.
-func (b *binding) emit(ci, k int, f func(name string) (any, bool)) {
+// fields f reads. It reports whether the command reached the consumer: it
+// does not when the command does not apply to the entity, a value has no
+// payload (an enum value the row does not map), or no [Plan.OnChange]
+// function is set.
+func (b *binding) emit(ci, k int, f func(name string) (any, bool)) bool {
 	cmd := &b.row.Clusters[ci].Commands[k]
 	if cmd.When != nil && !b.match(cmd.When) {
-		return
+		return false
 	}
 	payload, ok := b.render(cmd, f)
 	if !ok {
-		return
+		return false
 	}
-	mc := model.Command{Entity: b.entity, Method: cmd.Method, Payload: payload}
+	mc := model.Command{Entity: b.orig, Method: cmd.Method, Payload: payload}
 	if cmd.Method == "" {
 		mc.Role = model.RoleCommand
 		if bd, ok := model.Bind(b.entity, model.RoleCommand); ok {
 			mc.Slot = bd.Slot
 		}
 	}
-	b.plan.deliver(mc)
+	return b.plan.deliver(mc)
+}
+
+// undelivered is the answer to a controller's command or write the row
+// could not hand on (emit reported false): the status, never a silent
+// success.
+func (b *binding) undelivered(ci int, status uint8, what string) error {
+	return contract.StatusError{
+		Status:  status,
+		Message: fmt.Sprintf("%s: %s %s: %q cannot take it", b.row.ID, b.row.Clusters[ci].Name, what, b.key),
+	}
 }
 
 // discard reports command k of cluster ci as discarded: answered with the
 // cluster's success, handed to no one but the plan's OnDiscard.
 func (b *binding) discard(ci, k int) {
 	c := &b.row.Clusters[ci]
-	b.plan.deliverDiscard(Discard{Entity: b.entity, Cluster: c.Name, Command: c.Commands[k].On[0]})
+	b.plan.deliverDiscard(Discard{Entity: b.orig, Cluster: c.Name, Command: c.Commands[k].On[0]})
 }
 
 // refuse is the refusal of command k of cluster ci, a
@@ -318,7 +353,7 @@ func (b *binding) refuse(ci, k int) error {
 	}
 	return contract.StatusError{
 		Status:  cmd.Refuse,
-		Message: fmt.Sprintf("%s: %s %s: %s has no action for the value", b.row.ID, c.Name, cmd.On[0], b.key),
+		Message: fmt.Sprintf("%s: %s %s: %q has no action for the value", b.row.ID, c.Name, cmd.On[0], b.key),
 	}
 }
 

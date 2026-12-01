@@ -1,0 +1,135 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 SukramJ.
+
+package hamapping
+
+import (
+	"context"
+	"fmt"
+	"slices"
+	"strings"
+	"testing"
+
+	hacatalog "sukramj.dev/go-ha-catalog"
+	"sukramj.dev/go-hamqtt/model"
+	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
+	"thingfabric.dev/go-fabric/eligibility"
+)
+
+// snLight is a light whose effect list and color modes list have n
+// entries each.
+func snLight(key string, n int) model.Entity {
+	effects := make([]any, n)
+	modes := make([]any, n)
+	for i := range n {
+		effects[i] = fmt.Sprintf("effect %d", i)
+		modes[i] = fmt.Sprintf("mode%d", i)
+	}
+	modes[n-1] = "hs"
+	return &model.Basic{EntityKey: key, EntityPlatform: hacatalog.PlatformLight, Description: model.Description{
+		Name:  model.L("Lamp"),
+		Extra: map[string]any{"supported_color_modes": modes, "effect_list": effects},
+	}}
+}
+
+// snCover is a cover stating n feature flags by name: its rows test the
+// flags on every Apply.
+func snCover(key string, n int) model.Entity {
+	flags := []any{"open", "close", "set_position"}
+	for i := len(flags); i < n; i++ {
+		flags = append(flags, fmt.Sprintf("flag_%d", i))
+	}
+	return &model.Basic{EntityKey: key, EntityPlatform: hacatalog.PlatformCover, Description: model.Description{
+		Name: model.L("Shade"), DeviceClass: "shade",
+		Extra: map[string]any{"supported_features": flags},
+	}}
+}
+
+// TestApplyCostIsIndependentOfListLength: the description's conditions
+// are decided once (HM-P0-bound-20) and its lists are copied at Map, so Apply allocates
+// the same for a short and a long list.
+func TestApplyCostIsIndependentOfListLength(t *testing.T) {
+	bytesPerApply := func(n int) float64 {
+		p, vs := Map(fzDevice, []model.Entity{snCover("l", n)})
+		if len(vs) != 1 || vs[0].State == eligibility.StateUnmappable {
+			t.Fatalf("n=%d: %+v", n, vs)
+		}
+		if _, err := p.Build(context.Background()); err != nil {
+			t.Fatal(err)
+		}
+		defer p.Close()
+		st := model.State{Value: "open", Available: true, Extra: map[string]any{"current_position": 40}}
+		p.Apply(context.Background(), "l", st)
+		res := testing.Benchmark(func(b *testing.B) {
+			b.ReportAllocs()
+			for b.Loop() {
+				p.Apply(context.Background(), "l", st)
+			}
+		})
+		return float64(res.AllocedBytesPerOp())
+	}
+	// Bytes, not allocations: a copied list is one allocation whatever its
+	// length. Not parallel: the measure is process-wide.
+	short, long := bytesPerApply(3), bytesPerApply(maxListEntries)
+	if long > short*1.1 {
+		t.Fatalf("Apply allocates %v bytes for a list of %d, %v for 3", long, maxListEntries, short)
+	}
+}
+
+// TestMapRefuses: a list longer than maxListEntries, a duplicate key, and
+// peer text in a reason is quoted.
+func TestMapRefuses(t *testing.T) {
+	_, vs := Map(fzDevice, []model.Entity{snLight("long", maxListEntries+1)})
+	if vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
+		t.Fatalf("long list: %+v", vs[0])
+	}
+	_, vs = Map(fzDevice, []model.Entity{snLight("a", 2), snLight("a", 2)})
+	if vs[0].State == eligibility.StateUnmappable || vs[1].State != eligibility.StateUnmappable || !strings.Contains(vs[1].Reason, `duplicate key "a"`) {
+		t.Fatalf("duplicate key: %+v", vs)
+	}
+	forged := "x\nERROR forged"
+	_, vs = Map(fzDevice, []model.Entity{
+		&model.Basic{EntityKey: "s", EntityPlatform: hacatalog.PlatformSensor, Description: model.Description{DeviceClass: model.DeviceClass(forged)}},
+		&model.Basic{EntityKey: "b", EntityPlatform: hacatalog.Platform("no\rplatform"), Description: model.Description{}},
+	})
+	for _, v := range vs {
+		if strings.ContainsAny(v.Reason, "\n\r") {
+			t.Errorf("%s: reason carries a raw control character: %q", v.Key, v.Reason)
+		}
+	}
+}
+
+// TestCloseDropsTheCallbacks: after Close, a command reaches no callback
+// (HM-P0-conc-20).
+func TestCloseDropsTheCallbacks(t *testing.T) {
+	p, _ := Map(fzDevice, []model.Entity{snLight("l", 2)})
+	called := 0
+	p.OnChange(func(model.Command) { called++ })
+	p.OnDiscard(func(Discard) { called++ })
+	p.Close()
+	p.deliver(model.Command{})
+	p.deliverDiscard(Discard{})
+	if called != 0 {
+		t.Fatalf("%d callbacks after Close", called)
+	}
+}
+
+// TestLockInvokeReportsAnUndeliveredCommand: LockInvoke answers an error
+// when the command reaches no one, instead of success (HM-P0-cmd-20).
+func TestLockInvokeReportsAnUndeliveredCommand(t *testing.T) {
+	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
+	if vs[0].State == eligibility.StateUnmappable {
+		t.Fatalf("lock: %+v", vs[0])
+	}
+	b := p.bindings["lk"]
+	ci := slices.IndexFunc(b.row.Clusters, func(c Cluster) bool { return c.Name == "DoorLock" })
+	s := &lockSource{b: b, ci: ci}
+	if err := s.LockInvoke(context.Background(), doorlockdef.CmdLockDoor); err == nil {
+		t.Fatal("LockDoor without OnChange: nil, want an error")
+	}
+	got := 0
+	p.OnChange(func(model.Command) { got++ })
+	if err := s.LockInvoke(context.Background(), doorlockdef.CmdLockDoor); err != nil || got != 1 {
+		t.Fatalf("LockDoor: %v, %d commands", err, got)
+	}
+}

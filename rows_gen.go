@@ -128,29 +128,61 @@ var rows = []Row{
 					var d onoffdef.Declare
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
 					d.HandleOnWithTimedOff = func(_ context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
 						}
 						return resp, err
 					}
 					d.HandleOnWithRecallGlobalScene = func(_ context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 						}
 						return resp, err
 					}
@@ -598,29 +630,61 @@ var rows = []Row{
 					var d onoffdef.Declare
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
 					d.HandleOnWithTimedOff = func(_ context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
 						}
 						return resp, err
 					}
 					d.HandleOnWithRecallGlobalScene = func(_ context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 						}
 						return resp, err
 					}
@@ -744,22 +808,46 @@ var rows = []Row{
 					d.Features |= onoffdef.FeatureDeadFrontBehavior
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
@@ -905,14 +993,30 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						if slices.Contains([]uint32{thermostatdef.AttrSystemMode}, attrID) && true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{thermostatdef.AttrOccupiedHeatingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, next.SystemMode) {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{thermostatdef.AttrOccupiedCoolingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, next.SystemMode) {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent {
+							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
 						return nil
 					}
@@ -1042,20 +1146,44 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh, fancontroldef.FanModeAuto}, next.FanMode) {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(1), uint8(2), uint8(3), uint8(4), uint8(5), uint8(6), uint8(7), uint8(8), uint8(9), uint8(10), uint8(11), uint8(12), uint8(13), uint8(14), uint8(15), uint8(16), uint8(17), uint8(18), uint8(19), uint8(20), uint8(21), uint8(22), uint8(23), uint8(24), uint8(25), uint8(26), uint8(27), uint8(28), uint8(29), uint8(30), uint8(31), uint8(32), uint8(33)}, *next.PercentSetting) {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(34), uint8(35), uint8(36), uint8(37), uint8(38), uint8(39), uint8(40), uint8(41), uint8(42), uint8(43), uint8(44), uint8(45), uint8(46), uint8(47), uint8(48), uint8(49), uint8(50), uint8(51), uint8(52), uint8(53), uint8(54), uint8(55), uint8(56), uint8(57), uint8(58), uint8(59), uint8(60), uint8(61), uint8(62), uint8(63), uint8(64), uint8(65), uint8(66)}, *next.PercentSetting) {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(67), uint8(68), uint8(69), uint8(70), uint8(71), uint8(72), uint8(73), uint8(74), uint8(75), uint8(76), uint8(77), uint8(78), uint8(79), uint8(80), uint8(81), uint8(82), uint8(83), uint8(84), uint8(85), uint8(86), uint8(87), uint8(88), uint8(89), uint8(90), uint8(91), uint8(92), uint8(93), uint8(94), uint8(95), uint8(96), uint8(97), uint8(98), uint8(99), uint8(100)}, *next.PercentSetting) {
-							b.emit(ci, 4, f)
+							if b.emit(ci, 4, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent {
+							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
 						return nil
 					}
@@ -1271,14 +1399,30 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						if slices.Contains([]uint32{thermostatdef.AttrSystemMode}, attrID) && true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{thermostatdef.AttrOccupiedHeatingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, next.SystemMode) {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{thermostatdef.AttrOccupiedCoolingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, next.SystemMode) {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent {
+							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
 						return nil
 					}
@@ -1548,17 +1692,37 @@ var rows = []Row{
 					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
 						d.HandleUpOrOpen = func(_ context.Context, req windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 0, f)
+								if b.emit(ci, 0, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 1, f)
+								if b.emit(ci, 1, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 2, f)
+								if b.emit(ci, 2, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 3, f)
+								if b.emit(ci, 3, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "UpOrOpen")
 							}
 							return resp, err
 						}
@@ -1566,17 +1730,37 @@ var rows = []Row{
 					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
 						d.HandleDownOrClose = func(_ context.Context, req windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 4, f)
+								if b.emit(ci, 4, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 5, f)
+								if b.emit(ci, 5, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 6, f)
+								if b.emit(ci, 6, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 7, f)
+								if b.emit(ci, 7, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
 							}
 							return resp, err
 						}
@@ -1584,11 +1768,23 @@ var rows = []Row{
 					if b.match(when13) || b.match(when14) {
 						d.HandleStopMotion = func(_ context.Context, req windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 8, f)
+								if b.emit(ci, 8, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if true {
-								b.emit(ci, 9, f)
+								if b.emit(ci, 9, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "StopMotion")
 							}
 							return resp, err
 						}
@@ -1602,14 +1798,27 @@ var rows = []Row{
 								}
 								return nil, false
 							}
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 10, f)
+								if b.emit(ci, 10, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								b.emit(ci, 11, f)
+								if b.emit(ci, 11, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								b.emit(ci, 12, f)
+								if b.emit(ci, 12, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
 								if e := b.refuse(ci, 13); e != nil {
@@ -1617,10 +1826,18 @@ var rows = []Row{
 								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								b.emit(ci, 14, f)
+								if b.emit(ci, 14, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								b.emit(ci, 15, f)
+								if b.emit(ci, 15, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
 								if e := b.refuse(ci, 16); e != nil {
@@ -1628,18 +1845,33 @@ var rows = []Row{
 								}
 							}
 							if true {
-								b.emit(ci, 17, f)
+								if b.emit(ci, 17, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								b.emit(ci, 18, f)
+								if b.emit(ci, 18, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								b.emit(ci, 19, f)
+								if b.emit(ci, 19, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
 								if e := b.refuse(ci, 20); e != nil {
 									err = e
 								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
 							}
 							return resp, err
 						}
@@ -1653,19 +1885,35 @@ var rows = []Row{
 								}
 								return nil, false
 							}
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 21, f)
+								if b.emit(ci, 21, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								b.emit(ci, 22, f)
+								if b.emit(ci, 22, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								b.emit(ci, 23, f)
+								if b.emit(ci, 23, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
 								if e := b.refuse(ci, 24); e != nil {
 									err = e
 								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoToTiltPercentage")
 							}
 							return resp, err
 						}
@@ -1882,29 +2130,65 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && !slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOn}, next.FanMode) {
-							b.emit(ci, 4, f)
+							if b.emit(ci, 4, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh, fancontroldef.FanModeAuto}, next.FanMode) {
-							b.emit(ci, 5, f)
+							if b.emit(ci, 5, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
-							b.emit(ci, 6, f)
+							if b.emit(ci, 6, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
-							b.emit(ci, 7, f)
+							if b.emit(ci, 7, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
-							b.emit(ci, 8, f)
+							if b.emit(ci, 8, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent {
+							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
 						return nil
 					}
@@ -3155,8 +3439,16 @@ var rows = []Row{
 					if b.match(when26) {
 						d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 0, f)
+								if b.emit(ci, 0, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 							}
 							return resp, err
 						}
@@ -3164,8 +3456,16 @@ var rows = []Row{
 					if b.match(when26) {
 						d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 1, f)
+								if b.emit(ci, 1, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 							}
 							return resp, err
 						}
@@ -3173,8 +3473,16 @@ var rows = []Row{
 					if b.match(when26) {
 						d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 2, f)
+								if b.emit(ci, 2, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 							}
 							return resp, err
 						}
@@ -3231,22 +3539,46 @@ var rows = []Row{
 					d.Initial.CurrentState = new(mediaplaybackdef.PlaybackStateNotPlaying)
 					d.HandlePlay = func(_ context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Play")
 						}
 						return resp, err
 					}
 					d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
 						}
 						return resp, err
 					}
 					d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
 						}
 						return resp, err
 					}
@@ -3299,13 +3631,21 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						handled := false
 						if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower, keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown, keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 							handled = true
 						}
 						if !handled {
 							resp = keypadinputdef.SendKeyResponse{Status: keypadinputdef.StatusUnsupportedKey}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "SendKey")
 						}
 						return resp, err
 					}
@@ -3335,22 +3675,46 @@ var rows = []Row{
 					var d onoffdef.Declare
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
@@ -3456,26 +3820,54 @@ var rows = []Row{
 					var d onoffdef.Declare
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if slices.Contains([]bool{true}, st.OnOff) {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]bool{false}, st.OnOff) {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
@@ -3678,29 +4070,61 @@ var rows = []Row{
 					var d onoffdef.Declare
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
 					d.HandleOnWithTimedOff = func(_ context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
 						}
 						return resp, err
 					}
 					d.HandleOnWithRecallGlobalScene = func(_ context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 						}
 						return resp, err
 					}
@@ -3751,29 +4175,61 @@ var rows = []Row{
 					var d onoffdef.Declare
 					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 						return resp, err
 					}
 					d.HandleOnWithTimedOff = func(_ context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 2, f)
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
 						}
 						return resp, err
 					}
 					d.HandleOnWithRecallGlobalScene = func(_ context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 3, f)
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 						}
 						return resp, err
 					}
@@ -5193,13 +5649,21 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						handled := false
 						if slices.Contains([]uint8{uint8(0), uint8(1)}, req.NewMode) {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 							handled = true
 						}
 						if !handled {
 							resp = rvcrunmodedef.ChangeToModeResponse{Status: rvcrunmodedef.ModeChangeStatusUnsupportedMode}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "ChangeToMode")
 						}
 						return resp, err
 					}
@@ -5257,24 +5721,48 @@ var rows = []Row{
 					if b.match(when30) {
 						d.HandlePause = func(_ context.Context, req rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 0, f)
+								if b.emit(ci, 0, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
 							}
 							return resp, err
 						}
 					}
 					d.HandleResume = func(_ context.Context, req rvcoperationalstatedef.ResumeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Resume")
 						}
 						return resp, err
 					}
 					if b.match(when31) {
 						d.HandleGoHome = func(_ context.Context, req rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
 							if true {
-								b.emit(ci, 2, f)
+								if b.emit(ci, 2, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoHome")
 							}
 							return resp, err
 						}
@@ -5347,15 +5835,31 @@ var rows = []Row{
 					d.Initial.Null = append(d.Initial.Null, valveconfigurationandcontroldef.AttrTargetState)
 					d.HandleOpen = func(_ context.Context, req valveconfigurationandcontroldef.OpenRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Open")
 						}
 						return resp, err
 					}
 					d.HandleClose = func(_ context.Context, req valveconfigurationandcontroldef.CloseRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
 						if true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Close")
 						}
 						return resp, err
 					}
@@ -5456,11 +5960,23 @@ var rows = []Row{
 							}
 							return nil, false
 						}
+						failed, sent := false, false
 						if slices.Contains([]uint32{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat}, next.SystemMode) {
-							b.emit(ci, 0, f)
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
 						}
 						if slices.Contains([]uint32{thermostatdef.AttrOccupiedHeatingSetpoint}, attrID) && true {
-							b.emit(ci, 1, f)
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent {
+							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
 						return nil
 					}

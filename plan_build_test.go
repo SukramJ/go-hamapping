@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -31,14 +32,14 @@ func TestBuildError(t *testing.T) {
 	if be.Key != "t" || be.Row != ep.Row || be.Part != "" || !slices.Equal(be.Riders, []string{"bat"}) || be.Err == nil {
 		t.Fatalf("BuildError %+v", be)
 	}
-	if want := "hamapping: entity t (row " + ep.Row + "): " + be.Err.Error(); err.Error() != want {
+	if want := "hamapping: entity \"t\" (row " + ep.Row + "): " + be.Err.Error(); err.Error() != want {
 		t.Fatalf("Error() %q, want %q", err.Error(), want)
 	}
 	if !errors.Is(err, be.Err) {
 		t.Fatal("errors.Is does not reach the cause")
 	}
 	be.Part = "Some Part"
-	if want := "hamapping: entity t (row " + ep.Row + "): part Some Part: " + be.Err.Error(); be.Error() != want {
+	if want := "hamapping: entity \"t\" (row " + ep.Row + "): part Some Part: " + be.Err.Error(); be.Error() != want {
 		t.Fatalf("Error() with a part %q, want %q", be.Error(), want)
 	}
 }
@@ -56,7 +57,7 @@ func TestBuildErrorOwner(t *testing.T) {
 		if !errors.As(err, &be) {
 			t.Fatalf("Build: %v (%T), want a *BuildError", err, err)
 		}
-		if want := "hamapping: entity " + be.Key + " (row " + be.Row + "): " + be.Err.Error(); err.Error() != want {
+		if want := "hamapping: entity " + strconv.Quote(be.Key) + " (row " + be.Row + "): " + be.Err.Error(); err.Error() != want {
 			t.Errorf("Error() %q, want %q", err.Error(), want)
 		}
 		return be
