@@ -13,6 +13,9 @@ rows:
     type: ExtendedColorLight
     verdict: mappable
     cites:
+      - "home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)"
+      - "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)"
+      - "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)"
       - matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)
       - matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)
       - go-fabric cluster/spec/levelcontrol/values.go:28-44 @v0.11.0 (LevelFromUnit, UnitFromLevel)
@@ -38,13 +41,15 @@ rows:
           - ColorTemperature
           - {name: HueSaturation, when: {extra: {supported_color_modes: {any: [hs]}}}}
         initial: &light_ct_initial
-          - {attribute: ColorTempPhysicalMinMireds, from: extra.max_kelvin, func: reciprocal, scale: 1000000}
-          - {attribute: ColorTempPhysicalMaxMireds, from: extra.min_kelvin, func: reciprocal, scale: 1000000}
+          # Without a stated limit, Home Assistant's defaults (2000 K, 6535 K);
+          # a stated mireds limit (the next lines) wins, as in core.
+          - {attribute: ColorTempPhysicalMinMireds, from: extra.max_kelvin, func: reciprocal, absent: {value: 6535, unit: "K"}, default_unit: "K", units: &kelvin {"K": {scale: 1000000}}}
+          - {attribute: ColorTempPhysicalMaxMireds, from: extra.min_kelvin, func: reciprocal, absent: {value: 2000, unit: "K"}, default_unit: "K", units: *kelvin}
           - {attribute: ColorTempPhysicalMinMireds, from: extra.min_mireds}
           - {attribute: ColorTempPhysicalMaxMireds, from: extra.max_mireds}
         attributes:
-          - {attribute: ColorTemperatureMireds, from: state.color_temp, min: 1, max: 65279, when: {extra: {color_temp_kelvin: {true: false}}}}
-          - {attribute: ColorTemperatureMireds, from: state.color_temp, func: reciprocal, scale: 1000000, min: 1, max: 65279, when: {extra: {color_temp_kelvin: {true: true}}}}
+          - &light_ct_mireds {attribute: ColorTemperatureMireds, from: state.color_temp, min: 1, max: 65279, when: {extra: {color_temp_kelvin: {true: false}}}}
+          - &light_ct_kelvin {attribute: ColorTemperatureMireds, from: state.color_temp, func: reciprocal, scale: 1000000, min: 1, max: 65279, when: {extra: {color_temp_kelvin: {true: true}}}}
           - {attribute: CurrentHue, from: state.color.h, scale: 0.7055555555555556, max: 254}
           - {attribute: CurrentSaturation, from: state.color.s, scale: 2.54, max: 254}
           - {attribute: CurrentX, from: state.color.x, scale: 65536, min: 0, max: 65279}
@@ -60,14 +65,16 @@ rows:
         # new mode (the change that carries ColorMode); that change is the
         # kit's, not the controller's target, and is not handed out.
         commands:
-          - change: [ColorTemperatureMireds]
+          - &light_ct_cmd_mireds
+            change: [ColorTemperatureMireds]
             if: {field: ColorMode, in: [ColorModeColorTemperatureMireds]}
             unless: [ColorMode]
             when: {extra: {color_temp_kelvin: {true: false}}}
             json:
               state: {const: "ON"}
               color_temp: {field: ColorTemperatureMireds}
-          - change: [ColorTemperatureMireds]
+          - &light_ct_cmd_kelvin
+            change: [ColorTemperatureMireds]
             if: {field: ColorMode, in: [ColorModeColorTemperatureMireds]}
             unless: [ColorMode]
             when: {extra: {color_temp_kelvin: {true: true}}}
@@ -101,10 +108,17 @@ rows:
       extra:
         supported_color_modes: {any: [rgb, rgbw, rgbww]}
     type: ExtendedColorLight
-    verdict: "partial: an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven"
+    verdict: "partial: an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven; a colour temperature reaches it as color_temp; through light.turn_on (go-ha2fabric) Home Assistant turns it into a colour where the light has no color_temp mode (rgbww from its white channels, else through hue and saturation), a go-*2mqtt daemon receives color_temp itself"
     cites:
+      - "home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)"
+      - "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)"
+      - "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)"
       - matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)
       - go-fabric cluster/spec/colorcontrol/colorconversion.go:108-150 @v0.11.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)
+      - "home-assistant/core homeassistant/components/light/helper.py:239-262,265-286 @2026.11.3 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)"
+      - home-assistant/core homeassistant/components/light/services.py:49 @2026.11.3 (the turn_on service runs process_turn_on_params)
+      - "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)"
+      - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)
     clusters:
       - cluster: OnOff
         attributes: *light_onoff_attrs
@@ -116,14 +130,24 @@ rows:
         features: [Xy, ColorTemperature, HueSaturation]
         initial: *light_ct_initial
         attributes:
+          - *light_ct_mireds
+          - *light_ct_kelvin
           - {attribute: CurrentHue, from: state.color.h, scale: 0.7055555555555556, max: 254}
           - {attribute: CurrentSaturation, from: state.color.s, scale: 2.54, max: 254}
           - {attribute: CurrentX, from: state.color.x, scale: 65536, min: 0, max: 65279}
           - {attribute: CurrentY, from: state.color.y, scale: 65536, min: 0, max: 65279}
           - attribute: ColorMode
             from: state.color_mode
-            enum: {rgb: ColorModeCurrentXAndCurrentY, rgbw: ColorModeCurrentXAndCurrentY, rgbww: ColorModeCurrentXAndCurrentY}
+            enum: {color_temp: ColorModeColorTemperatureMireds, rgb: ColorModeCurrentXAndCurrentY, rgbw: ColorModeCurrentXAndCurrentY, rgbww: ColorModeCurrentXAndCurrentY}
+          - attribute: EnhancedColorMode
+            from: state.color_mode
+            enum: {color_temp: EnhancedColorModeColorTemperatureMireds, rgb: EnhancedColorModeCurrentXAndCurrentY, rgbw: EnhancedColorModeCurrentXAndCurrentY, rgbww: EnhancedColorModeCurrentXAndCurrentY}
+        # A colour temperature goes out as color_temp, as on a
+        # colour-temperature light: Home Assistant emulates it on a light
+        # without color_temp (HM-P2-cmd-52).
         commands:
+          - *light_ct_cmd_mireds
+          - *light_ct_cmd_kelvin
           - change: [CurrentX, CurrentY]
             if: {field: ColorMode, in: [ColorModeCurrentXAndCurrentY]}
             unless: [ColorMode]
@@ -141,6 +165,9 @@ rows:
     type: ColorTemperatureLight
     verdict: mappable
     cites:
+      - "home-assistant/core homeassistant/components/light/const.py:98-99 @2026.11.3 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)"
+      - "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:163-171 @2026.11.3 (a limit from mireds, else kelvin, else the default)"
+      - "home-assistant/core homeassistant/components/light/entity.py:87-88,199-207 @2026.11.3 (the class defaults; the limits stated only with color_temp)"
       - matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)
       - matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)
     clusters:

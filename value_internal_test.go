@@ -61,7 +61,7 @@ func TestToFloatAndText(t *testing.T) {
 			t.Errorf("toFloat(%v) ok", v)
 		}
 	}
-	for v, want := range map[any]string{"ON": "on", "true": "on", "False": "off", true: "on", false: "off", 2.5: "2.5"} {
+	for v, want := range map[any]string{"ON": "on", "true": "on", "False": "off", true: "on", false: "off", 2.5: "3", 12.4: "12", -0.4: "0", 7: "7"} {
 		if got, _ := toText(v); got != want {
 			t.Errorf("toText(%v) = %q", v, got)
 		}

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"unicode"
 	"unicode/utf8"
 
 	"sukramj.dev/go-hamqtt/model"
@@ -65,9 +66,9 @@ func (b *binding) send(method, payload string) bool {
 // cut shortens s to at most n bytes, between two characters: go-fabric
 // bounds a string by its UTF-8 bytes since v0.24.0, as matter.js does
 // since #4995 (spec.StringLength; go-fabric CHANGELOG [0.24.0]). s is
-// peer text: an invalid UTF-8 sequence becomes U+FFFD and a C0 or C1
-// control character is dropped first, so a label is valid UTF-8 and
-// prints as one line. n is not negative.
+// peer text: an invalid UTF-8 sequence becomes U+FFFD and a control,
+// format or separator character is dropped first ([clean]), so a label is
+// valid UTF-8 and prints as one line. n is not negative.
 func cut(s string, n int) string {
 	s = clean(s)
 	if len(s) <= n {
@@ -80,15 +81,37 @@ func cut(s string, n int) string {
 }
 
 // clean is peer text as a label carries it: an invalid UTF-8 sequence
-// becomes U+FFFD and a C0 or C1 control character is dropped.
+// becomes U+FFFD, and a C0 or C1 control character (Cc), a format
+// character (Cf: bidirectional overrides and isolates, zero-width space,
+// byte order mark) and the line and paragraph separators (Zl, Zp) are
+// dropped (HM-P2-data-04). Kept are the format characters text and emoji
+// need and that neither reorder nor break a line: the zero width
+// non-joiner and joiner U+200C, U+200D (Persian, emoji sequences) and the
+// TAG characters U+E0020–U+E007F (subdivision flag emoji; HM-P2-pre-162).
 func clean(s string) string {
 	return strings.Map(func(r rune) rune {
-		if r < 0x20 || r >= 0x7f && r <= 0x9f {
+		if dropped(r) {
 			return -1
 		}
 		return r
 	}, strings.ToValidUTF8(s, "\uFFFD"))
 }
+
+// dropped reports whether clean drops r.
+func dropped(r rune) bool {
+	if r == zwnj || r == zwj || r >= tagFirst && r <= tagLast {
+		return false
+	}
+	return unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp)
+}
+
+// The format characters clean keeps.
+const (
+	zwnj     = '\u200c'
+	zwj      = '\u200d'
+	tagFirst = '\U000E0020'
+	tagLast  = '\U000E007F'
+)
 
 // The limits a list must fit: SupportedModes holds at most 255 entries
 // (cluster/spec/modeselect/definition_gen.go:262 at v0.25.0, "max 255"),
@@ -166,6 +189,9 @@ func (b *binding) limit(c *Cluster, attr string) (boundValue, bool) {
 			return boundValue{}, false
 		}
 		raw, stated := b.attr(nil, a)
+		if _, num := toFloat(raw); !num {
+			stated = false
+		}
 		text := fmt.Sprint(raw)
 		if _, isText := raw.(string); isText {
 			text = quoted(text) // peer text: quoted as every reason quotes it

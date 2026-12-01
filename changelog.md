@@ -14,6 +14,24 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- An RGB light (rgb, rgbw or rgbww without hs or xy) takes a controller's
+  colour temperature: it goes out as `color_temp`, which Home Assistant
+  turns into a colour; before, it was answered with success and reached
+  no one. A light with `color_temp` and rgb serves its colour temperature
+  and colour mode.
+- A thermostat setpoint write outside the setpoint limits is refused and
+  hands nothing out; before, the climate and water heater rows sent the
+  out-of-range temperature to Home Assistant and then refused the write.
+- A heat-only or cool-only climate's setpoint follows `temperature` in
+  every mode, Off included; before, it kept the value of its own mode.
+- A water heater refuses a SystemMode other than Off and Heat
+  (CONSTRAINT_ERROR); before, it was answered with success and stored.
+- A fan takes the deprecated FanMode On as High and Smart as Auto (with
+  the preset `auto`) or High, and refuses a RockSetting other than
+  LeftRight; before, Smart was stored and reached no one, On only turned
+  the fan on, and any rock direction was sent as oscillation on.
+- A fan's FanMode follows a fractional percentage (12.5 as 13, as
+  PercentSetting); before, it kept the old speed.
 - The row loader refuses a row file with a second YAML document and a
   `.yml` file in the rows directory; both were skipped without a word.
 - A reading beyond what go-fabric accepts for an integer attribute is set
@@ -102,6 +120,34 @@ All notable changes to this project are documented here. The format follows
 - A lock whose state is `unknown`, `locking`, `unlocking` or `opening`
   has a null `LockState` (not observed); it kept the last state.
 
+- A level command "with On/Off" that ends at the minimum
+  (MoveToLevelWithOnOff 0, StepWithOnOff or MoveWithOnOff down) now turns
+  the light off in Home Assistant too: the switch-off go-fabric makes on
+  its own was not handed out, so the light stayed on at the lowest
+  brightness while the controller showed it off. Likewise a "with On/Off"
+  command to the level the light already holds turns it on.
+- A light whose colour-temperature limits cross (`min_kelvin` above
+  `max_kelvin`, `min_mireds` above `max_mireds`) gets them in order; before,
+  every state update of its colour failed.
+- A `min_temp` or `max_temp` that is not a number counts as missing (Home
+  Assistant's default); before, the entity was mappable and its device was
+  refused.
+- Labels, the select description and the node label drop format
+  characters (bidirectional overrides, zero-width space, byte order mark)
+  and line or paragraph separators; the zero width non-joiner and joiner
+  and the TAG characters of flag emoji stay.
+- An event entity's older timestamp delivered again (a resync replay) is no
+  longer a press; only a later timestamp is.
+- A command field that is there but cannot be rendered (an enum value the
+  row does not map) no longer leaves a partial payload: nothing is handed
+  out. A field the request leaves out is still just left out.
+
+- A colour-temperature light that states no limits gets Home Assistant's
+  defaults (2000 K to 6535 K); before, it served an empty range and every
+  colour temperature read as 0.
+- A climate entity with heating and cooling, in off, dry or fan_only, reads
+  its heating setpoint from `temperature`, where a heating write goes.
+
 ### Changed
 
 - `Map` reads each entity's description once, into a copy: a change to
@@ -136,6 +182,13 @@ All notable changes to this project are documented here. The format follows
   row states `min` and `max`; a reference hold now reads a peer the same
   patch sets later. The row table names a `when`'s `options` and the
   caveats.
+
+- `Build` after `Close` returns an error; `Close` is final.
+- Documented: set `OnChange` before the devices are served (the README
+  example does so now); a command a row delivers through a change line is
+  answered success and reaches no one without `OnChange` or after `Close`;
+  a callback may run once after `Close` returns; `Apply` is safe for
+  concurrent use, its order per key is the caller's.
 
 ## [0.10.1] - 2026-11-29
 

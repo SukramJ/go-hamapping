@@ -11,9 +11,11 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"sukramj.dev/go-hamqtt/model"
 	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
+	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
 )
@@ -21,8 +23,12 @@ import (
 // binding is one entity bound to its row: what the generated closures of
 // rows_gen.go read the entity, its state and its device through.
 type binding struct {
-	plan *Plan
-	row  *Row
+	// applying counts the plan's own Apply calls running on this binding:
+	// the cluster Sets they make are the host's, never a controller's
+	// (coupledOff).
+	applying atomic.Int32
+	plan     *Plan
+	row      *Row
 	// entity is the snapshot Map took ([snapshot]); orig the consumer's
 	// entity, which the plan hands out (commands, discards, callbacks).
 	entity model.Entity
@@ -219,18 +225,17 @@ func (b *binding) number(st *model.State, ci, ai int) (float64, bool) {
 }
 
 // attrNumber is the converted value of attribute mapping a; an
-// extra.<key> the entity does not state reads the mapping's Absent value,
-// converted from its own unit.
+// extra.<key> the entity does not state as a number (missing, or a text, a
+// list, null) reads the mapping's Absent value, converted from its own
+// unit (HM-P2-state-02: a limit that is no number is Home Assistant's
+// default, the same in the Map check and in the device).
 func (b *binding) attrNumber(st *model.State, a *Attr) (float64, bool) {
 	raw, ok := b.attr(st, a)
-	if !ok {
+	x, num := toFloat(raw)
+	if !ok || !num {
 		if q := a.Value.Absent; q != nil && b.applies(st, a) {
 			return convertIn(b.entity, &a.Value, q.Value, q.Unit)
 		}
-		return 0, false
-	}
-	x, ok := toFloat(raw)
-	if !ok {
 		return 0, false
 	}
 	return convert(b.entity, &a.Value, x)
@@ -296,6 +301,36 @@ func changedOrWritten(c contract.Change, ids ...uint32) bool {
 	return touched(c, ids)
 }
 
+// colorTempLimitsInOrder swaps a crossed ColorTempPhysicalMin/MaxMireds
+// pair (HM-P2-bound-01, decision 107): Home Assistant passes the limits as
+// the integration states them, unordered, and a limit the entity states
+// may cross the other's default (light/const.py DEFAULT_MIN_KELVIN,
+// DEFAULT_MAX_KELVIN @2026.11.3); go-fabric refuses every colour
+// temperature against a crossed physical range.
+// home-assistant-matter-hub orders them the same way (docs/by_design.md).
+func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
+	lo, hi := d.Initial.ColorTempPhysicalMinMireds, d.Initial.ColorTempPhysicalMaxMireds
+	if lo != nil && hi != nil && *lo > *hi {
+		*lo, *hi = max(*hi, 1), *lo // Min's constraint starts at 1
+	}
+}
+
+// coupledOff reports whether c is an OnOff switch the server made on its
+// own, outside the plan's Apply: go-fabric v0.31.0 labels the switch a
+// LevelControl "with On/Off" command makes at the minimum OriginHostSet
+// (device/defaults.go onOffPort.SetOnOff; thingfabric/go-fabric#658),
+// although its contract names what a server does after a command
+// OriginCommand (contract/change.go). Listeners run inside the Set, so the
+// counter is the plan's own Apply when it is raised (HM-P2-cmd-50). Both
+// directions: a "with On/Off" command to the level the light already holds
+// switches it on and changes no level, so no level line fires
+// (HM-P2-pre-160); a switch-on with a new level hands out {"state":"ON"}
+// before the level line's command. A switch racing an Apply of the same
+// entity is not seen. The name stays for the arm the go-fabric fix removes.
+func (b *binding) coupledOff(c contract.Change, _ bool) bool {
+	return c.Origin == contract.OriginHostSet && b.applying.Load() == 0 && touched(c, []uint32{onoffdef.AttrOnOff})
+}
+
 func touched(c contract.Change, ids []uint32) bool {
 	return slices.ContainsFunc(ids, func(id uint32) bool { return slices.Contains(c.Attributes, id) })
 }
@@ -357,7 +392,11 @@ func (b *binding) refuse(ci, k int) error {
 	}
 }
 
-// render is a command's payload: one value, or a JSON object.
+// render is a command's payload: one value, or a JSON object. A JSON
+// field whose value is absent (a command field the request leaves out, an
+// entity key the entity does not state) is left out of the object; a
+// command field that is there but does not render fails the whole
+// payload, so the command is not delivered in part (HM-P2-cmd-57).
 func (b *binding) render(cmd *Command, f func(string) (any, bool)) ([]byte, bool) {
 	if cmd.Raw != nil {
 		v, ok := b.out(cmd.Raw, f)
@@ -371,6 +410,11 @@ func (b *binding) render(cmd *Command, f func(string) (any, bool)) ([]byte, bool
 		fld := &cmd.JSON[i]
 		v, ok := b.out(&fld.Value, f)
 		if !ok {
+			if fld.Value.Field != "" {
+				if raw, there := f(fld.Value.Field); there && !isNil(raw) {
+					return nil, false
+				}
+			}
 			continue
 		}
 		setPath(obj, fld.Key, v)

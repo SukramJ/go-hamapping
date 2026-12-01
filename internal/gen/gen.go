@@ -673,6 +673,14 @@ var patchFixers = map[string]string{
 	"Thermostat": "setpointsWithinLimits",
 }
 
+// declFixers are the runtime functions a cluster's declaration passes
+// before it is returned: the row's initial lines read limits from several
+// keys and defaults, and the fixer orders a pair go-fabric would refuse
+// every value against (HM-P2-bound-01, decision 107).
+var declFixers = map[string]string{
+	"ColorControl": "colorTempLimitsInOrder",
+}
+
 // --- the typed half ----------------------------------------------------
 
 // typeExpr is t as Go source, a def package's type by its alias.
@@ -1264,6 +1272,9 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		}
 		fmt.Fprintf(&body, "if !b.ports%s(&d) {\nb.unserved(ci)\n}\n", m)
 	}
+	if fix, ok := declFixers[d.name]; ok {
+		fmt.Fprintf(&body, "%s(&d)\n", fix)
+	}
 	fmt.Fprintf(w, "declare: func(b *binding, ci int) device.Declaration {\nvar d %s.Declare\n%sreturn d\n},\n", alias, body.String())
 	return nil
 }
@@ -1615,7 +1626,16 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		if cmd.Writes {
 			hook = "changedOrWritten"
 		}
-		fmt.Fprintf(&body, "if %s(c, %s) && %s {\nb.emit(ci, %d, f)\n}\n", hook, strings.Join(ids, ", "), cond, idx[j])
+		test := fmt.Sprintf("%s(c, %s)", hook, strings.Join(ids, ", "))
+		if d.name == "OnOff" && !cmd.Writes && slices.Contains(cmd.Change, "OnOff") {
+			// HM-P2-cmd-50 (decision 104): go-fabric v0.31.0 reports the
+			// OnOff switch a LevelControl "with On/Off" command makes as
+			// OriginHostSet (thingfabric/go-fabric#658); a switch-off the
+			// plan's own Apply did not make is delivered too. Drop this
+			// arm when the go-fabric fix is lifted.
+			test = fmt.Sprintf("(%s || b.coupledOff(c, st.OnOff))", test)
+		}
+		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ci, %d, f)\n}\n", test, cond, idx[j])
 	}
 	get := ""
 	if strings.Contains(fn, "st.") || strings.Contains(body.String(), "st.") {
