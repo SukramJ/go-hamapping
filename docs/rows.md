@@ -227,7 +227,7 @@ builds no endpoint and the verdict is Unmappable with the reason
 `<row>: the consumer serves no host ports for <cluster>` — go-fabric fails
 a declaration that carries some port but lacks a needed one, and keeps the
 generated server, whose commands are unimplemented, for one without any
-(`device/device.go:396-410` at `v0.15.5`). Two materializers in this wave:
+(`device/device.go:492-506` at `v0.31.0`). Two materializers in this wave:
 **WebRtcTransportProvider** (`ProviderPort`; a host that also implements
 the optional `WebRTCSessionBounds` sets `MaxSessions` and
 `MaxSessionsPerFabric`, one that implements the optional
@@ -259,7 +259,7 @@ an attribute the row never gives a value (no `attributes` mapping, no
 `initial`; unset or `start_null`) holds vacuously and needs neither:
 go-fabric cannot evaluate a bound whose peer is unresolved, null or no
 number (`cluster/spec/write.go:657-685` at `v0.31.0`, `boundExact`), and
-a bound it cannot evaluate holds (`write.go:604-609`). A numeric bound is
+a bound it cannot evaluate holds (`write.go:604-609` at `v0.31.0`). A numeric bound is
 held by the clamp, a bound naming another attribute of the cluster by a
 hold the generated code applies after every assignment of the patch, so
 a peer the same patch sets counts.

@@ -13,7 +13,7 @@ rows:
     # Partial for a state, not for what the entity is (HM-P1-state-11).
     cites:
       - matter.js packages/model/src/standard/elements/mode-select-device.element.ts:18 @862ad75f (ModeSelect mandatory)
-      - go-fabric cluster/spec/modeselect/definition_gen.go:30-40,54-58 @v0.15.4 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)
+      - go-fabric cluster/spec/modeselect/definition_gen.go:30-40,52-56 @v0.31.0 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)
       - home-assistant/core homeassistant/components/select/entity.py:40-54 @2026.11.3 (options capability; state is the current option)
       - home-assistant/core homeassistant/components/select/services.py:34-38 @2026.11.3 (select_option with option)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/mode-select-server.ts:10-16 @664575a (the option's 0-based index is the mode)
