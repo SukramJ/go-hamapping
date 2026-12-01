@@ -891,8 +891,10 @@ var rows = []Row{
 				Attributes: []Attr{
 					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool"}},
+					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.target_temp_low", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.target_temp_high", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "SystemMode", Value: Value{From: "state"}},
 				},
@@ -1073,15 +1075,15 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when0) {
+					if b.match(when6) {
 						if v, ok := b.number(&st, ci, 2); ok {
 							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
-					if b.match(when1) {
+					if b.match(when0) {
 						if v, ok := b.number(&st, ci, 3); ok {
-							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
@@ -1091,7 +1093,19 @@ var rows = []Row{
 							n++
 						}
 					}
-					switch b.text(&st, ci, 5) {
+					if b.match(when7) {
+						if v, ok := b.number(&st, ci, 5); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					if b.match(when1) {
+						if v, ok := b.number(&st, ci, 6); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					switch b.text(&st, ci, 7) {
 					case "cool":
 						p.SystemMode = new(thermostatdef.SystemModeCool)
 						n++
@@ -1175,12 +1189,12 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
-					if b.match(when6) {
+					if b.match(when8) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
 					d.Initial.FanMode = new(fancontroldef.FanModeOff)
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
-					if b.match(when6) {
+					if b.match(when8) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
 					}
 					d.Initial.PercentCurrent = new(uint8(0))
@@ -1347,8 +1361,10 @@ var rows = []Row{
 				Attributes: []Attr{
 					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool"}},
+					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.target_temp_low", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.target_temp_high", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "SystemMode", Value: Value{From: "state"}},
 				},
@@ -1529,15 +1545,15 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when0) {
+					if b.match(when6) {
 						if v, ok := b.number(&st, ci, 2); ok {
 							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
-					if b.match(when1) {
+					if b.match(when0) {
 						if v, ok := b.number(&st, ci, 3); ok {
-							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
@@ -1547,7 +1563,19 @@ var rows = []Row{
 							n++
 						}
 					}
-					switch b.text(&st, ci, 5) {
+					if b.match(when7) {
+						if v, ok := b.number(&st, ci, 5); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					if b.match(when1) {
+						if v, ok := b.number(&st, ci, 6); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					switch b.text(&st, ci, 7) {
 					case "cool":
 						p.SystemMode = new(thermostatdef.SystemModeCool)
 						n++
@@ -1676,13 +1704,13 @@ var rows = []Row{
 					var d windowcoveringdef.Declare
 					d.Features |= windowcoveringdef.FeatureLift
 					d.Features |= windowcoveringdef.FeaturePositionAwareLift
-					if b.match(when7) {
+					if b.match(when9) {
 						d.Features |= windowcoveringdef.FeatureTilt
 					}
-					if b.match(when7) {
+					if b.match(when9) {
 						d.Features |= windowcoveringdef.FeaturePositionAwareTilt
 					}
-					if b.match(when8) {
+					if b.match(when10) {
 						switch b.text(nil, ci, 0) {
 						case "":
 							d.Initial.Type = new(windowcoveringdef.TypeRollershade)
@@ -1708,7 +1736,7 @@ var rows = []Row{
 							d.Initial.Type = new(windowcoveringdef.TypeRollershade)
 						}
 					}
-					if b.match(when8) {
+					if b.match(when10) {
 						switch b.text(nil, ci, 1) {
 						case "":
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeRollerShade)
@@ -1734,7 +1762,7 @@ var rows = []Row{
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeRollerShade)
 						}
 					}
-					if b.match(when7) {
+					if b.match(when9) {
 						switch b.text(nil, ci, 2) {
 						case "":
 							d.Initial.Type = new(windowcoveringdef.TypeTiltBlindLift)
@@ -1760,7 +1788,7 @@ var rows = []Row{
 							d.Initial.Type = new(windowcoveringdef.TypeTiltBlindLift)
 						}
 					}
-					if b.match(when7) {
+					if b.match(when9) {
 						switch b.text(nil, ci, 3) {
 						case "":
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeInteriorBlind)
@@ -1786,7 +1814,7 @@ var rows = []Row{
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeUnknown)
 						}
 					}
-					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
+					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) {
 						d.HandleUpOrOpen = func(_ context.Context, req windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1828,7 +1856,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "UpOrOpen")
 						}
 					}
-					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
+					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) {
 						d.HandleDownOrClose = func(_ context.Context, req windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1870,7 +1898,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
 						}
 					}
-					if b.match(when13) || b.match(when14) {
+					if b.match(when15) || b.match(when16) {
 						d.HandleStopMotion = func(_ context.Context, req windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1898,7 +1926,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "StopMotion")
 						}
 					}
-					if b.match(when15) || b.match(when16) || b.match(when10) || b.match(when11) || b.match(when12) {
+					if b.match(when17) || b.match(when18) || b.match(when12) || b.match(when13) || b.match(when14) {
 						d.HandleGoToLiftPercentage = func(_ context.Context, req windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -1989,7 +2017,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
 						}
 					}
-					if b.match(when17) || b.match(when18) {
+					if b.match(when19) || b.match(when20) {
 						d.HandleGoToTiltPercentage = func(_ context.Context, req windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -2040,7 +2068,7 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p windowcoveringdef.Patch
 					n := 0
-					if b.match(when19) {
+					if b.match(when21) {
 						switch b.text(&st, ci, 0) {
 						case "closed":
 							p.CurrentPositionLiftPercent100ths = new(uint16(10000))
@@ -2058,7 +2086,7 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when19) {
+					if b.match(when21) {
 						switch b.text(&st, ci, 1) {
 						case "closed":
 							p.TargetPositionLiftPercent100ths = new(uint16(10000))
@@ -2092,7 +2120,7 @@ var rows = []Row{
 						p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
 						n++
 					}
-					if b.match(when17) {
+					if b.match(when19) {
 						if v, ok := b.number(&st, ci, 4); ok {
 							p.CurrentPositionTiltPercent100ths = new(clamp[uint16](v, 0, 10000))
 							n++
@@ -2101,7 +2129,7 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when17) {
+					if b.match(when19) {
 						if v, ok := b.number(&st, ci, 5); ok {
 							p.TargetPositionTiltPercent100ths = new(clamp[uint16](v, 0, 10000))
 							n++
@@ -2220,34 +2248,34 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
-					if b.match(when20) {
+					if b.match(when22) {
 						d.Features |= fancontroldef.FeatureRocking
 					}
-					if b.match(when21) {
+					if b.match(when23) {
 						d.Features |= fancontroldef.FeatureAirflowDirection
 					}
-					if b.match(when22) {
+					if b.match(when24) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
 					d.Initial.FanMode = new(fancontroldef.FanModeOff)
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
-					if b.match(when22) {
+					if b.match(when24) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
 					}
-					if b.match(when23) {
+					if b.match(when25) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHigh)
 					}
-					if b.match(when24) {
+					if b.match(when26) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHighAuto)
 					}
 					d.Initial.PercentCurrent = new(uint8(0))
-					if b.match(when20) {
+					if b.match(when22) {
 						d.Initial.RockSupport = new(fancontroldef.RockRockLeftRight)
 					}
-					if b.match(when20) {
+					if b.match(when22) {
 						d.Initial.RockSetting = new(fancontroldef.RockBitmap(0))
 					}
-					if b.match(when21) {
+					if b.match(when23) {
 						d.Initial.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
 					}
 					d.Initial.Null = append(d.Initial.Null, fancontroldef.AttrPercentSetting)
@@ -2740,7 +2768,7 @@ var rows = []Row{
 						p.FanMode = new(fancontroldef.FanModeOff)
 						n++
 					}
-					if b.match(when20) {
+					if b.match(when22) {
 						switch b.text(&st, ci, 9) {
 						case "off":
 							p.RockSetting = new(fancontroldef.RockBitmap(0))
@@ -2750,7 +2778,7 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when21) {
+					if b.match(when23) {
 						switch b.text(&st, ci, 10) {
 						case "forward":
 							p.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
@@ -2910,7 +2938,7 @@ var rows = []Row{
 					var d colorcontroldef.Declare
 					d.Features |= colorcontroldef.FeatureXy
 					d.Features |= colorcontroldef.FeatureColorTemperature
-					if b.match(when25) {
+					if b.match(when27) {
 						d.Features |= colorcontroldef.FeatureHueSaturation
 					}
 					if v, ok := b.number(nil, ci, 0); ok {
@@ -2930,13 +2958,13 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when26) {
+					if b.match(when28) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when27) {
+					if b.match(when29) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3377,13 +3405,13 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when26) {
+					if b.match(when28) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when27) {
+					if b.match(when29) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3659,7 +3687,7 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
-					if b.match(when28) {
+					if b.match(when30) {
 						d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3680,7 +3708,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 					}
-					if b.match(when28) {
+					if b.match(when30) {
 						d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3701,7 +3729,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 						}
 					}
-					if b.match(when28) {
+					if b.match(when30) {
 						d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3775,7 +3803,7 @@ var rows = []Row{
 				declare: func(b *binding, ci int) device.Declaration {
 					var d mediaplaybackdef.Declare
 					d.Initial.CurrentState = new(mediaplaybackdef.PlaybackStateNotPlaying)
-					if b.match(when29) || b.match(when30) {
+					if b.match(when31) || b.match(when32) {
 						d.HandlePlay = func(_ context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3801,7 +3829,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Play")
 						}
 					}
-					if b.match(when31) || b.match(when32) {
+					if b.match(when33) || b.match(when34) {
 						d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3827,7 +3855,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
 						}
 					}
-					if b.match(when13) || b.match(when33) {
+					if b.match(when15) || b.match(when35) {
 						d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3900,7 +3928,7 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d keypadinputdef.Declare
-					if b.match(when28) || b.match(when34) || b.match(when35) || b.match(when36) || b.match(when37) || b.match(when38) || b.match(when39) {
+					if b.match(when30) || b.match(when36) || b.match(when37) || b.match(when38) || b.match(when39) || b.match(when40) || b.match(when41) {
 						d.HandleSendKey = func(_ context.Context, req keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -5323,10 +5351,10 @@ var rows = []Row{
 					var d carbonmonoxideconcentrationmeasurementdef.Declare
 					d.Features |= carbonmonoxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(carbonmonoxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when40) {
+					if b.match(when42) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitPpm)
 					}
-					if b.match(when41) {
+					if b.match(when43) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, carbonmonoxideconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5653,10 +5681,10 @@ var rows = []Row{
 					var d nitrogendioxideconcentrationmeasurementdef.Declare
 					d.Features |= nitrogendioxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(nitrogendioxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when40) {
+					if b.match(when42) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when42) {
+					if b.match(when44) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, nitrogendioxideconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5713,10 +5741,10 @@ var rows = []Row{
 					var d ozoneconcentrationmeasurementdef.Declare
 					d.Features |= ozoneconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(ozoneconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when40) {
+					if b.match(when42) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when42) {
+					if b.match(when44) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, ozoneconcentrationmeasurementdef.AttrMeasuredValue)
@@ -6526,7 +6554,7 @@ var rows = []Row{
 					d.Initial.OperationalStateList = new([]rvcoperationalstatedef.OperationalStateStruct{rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateStopped}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateRunning}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStatePaused}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateError}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateSeekingCharger}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateCharging}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateDocked}})
 					d.Initial.OperationalState = new(rvcoperationalstatedef.OperationalStateStopped)
 					d.Initial.OperationalError = &rvcoperationalstatedef.ErrorStateStruct{ErrorStateId: rvcoperationalstatedef.ErrorStateNoError}
-					if b.match(when31) {
+					if b.match(when33) {
 						d.HandlePause = func(_ context.Context, req rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -6558,7 +6586,7 @@ var rows = []Row{
 						}
 						return resp, err
 					}
-					if b.match(when43) {
+					if b.match(when45) {
 						d.HandleGoHome = func(_ context.Context, req rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -6864,42 +6892,44 @@ var (
 	when3  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}
 	when4  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}
 	when5  = &When{Extra: map[string]Set{"modes": Set{All: []string{"heat", "cool"}}}}
-	when6  = &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}
-	when7  = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when8  = &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when9  = &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when10 = &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when11 = &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when12 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
-	when13 = &When{Features: &Set{Any: []string{"STOP"}}}
-	when14 = &When{Features: &Set{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
-	when15 = &When{Features: &Set{Any: []string{"SET_POSITION"}}}
-	when16 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
-	when17 = &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}
-	when18 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
-	when19 = &When{Features: &Set{None: []string{"SET_POSITION"}}}
-	when20 = &When{Features: &Set{Any: []string{"OSCILLATE"}}}
-	when21 = &When{Features: &Set{Any: []string{"DIRECTION"}}}
-	when22 = &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}
-	when23 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium"}}}}
-	when24 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
-	when25 = &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}
-	when26 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}
-	when27 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}
-	when28 = &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}
-	when29 = &When{Features: &Set{Any: []string{"PLAY"}}}
-	when30 = &When{Features: &Set{None: []string{"PLAY"}}}
-	when31 = &When{Features: &Set{Any: []string{"PAUSE"}}}
-	when32 = &When{Features: &Set{None: []string{"PAUSE"}}}
-	when33 = &When{Features: &Set{None: []string{"STOP"}}}
-	when34 = &When{Features: &Set{None: []string{"TURN_ON"}}}
-	when35 = &When{Features: &Set{None: []string{"TURN_OFF"}}}
-	when36 = &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when37 = &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when38 = &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}
-	when39 = &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}
-	when40 = &When{Unit: []string{"ppb", "ppm"}}
-	when41 = &When{Unit: []string{"mg/m³", "μg/m³"}}
-	when42 = &When{Unit: []string{"μg/m³"}}
-	when43 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
+	when6  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}
+	when7  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}
+	when8  = &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}
+	when9  = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when10 = &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when11 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when12 = &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when13 = &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when14 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
+	when15 = &When{Features: &Set{Any: []string{"STOP"}}}
+	when16 = &When{Features: &Set{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
+	when17 = &When{Features: &Set{Any: []string{"SET_POSITION"}}}
+	when18 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
+	when19 = &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}
+	when20 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
+	when21 = &When{Features: &Set{None: []string{"SET_POSITION"}}}
+	when22 = &When{Features: &Set{Any: []string{"OSCILLATE"}}}
+	when23 = &When{Features: &Set{Any: []string{"DIRECTION"}}}
+	when24 = &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}
+	when25 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium"}}}}
+	when26 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
+	when27 = &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}
+	when28 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}
+	when29 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}
+	when30 = &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}
+	when31 = &When{Features: &Set{Any: []string{"PLAY"}}}
+	when32 = &When{Features: &Set{None: []string{"PLAY"}}}
+	when33 = &When{Features: &Set{Any: []string{"PAUSE"}}}
+	when34 = &When{Features: &Set{None: []string{"PAUSE"}}}
+	when35 = &When{Features: &Set{None: []string{"STOP"}}}
+	when36 = &When{Features: &Set{None: []string{"TURN_ON"}}}
+	when37 = &When{Features: &Set{None: []string{"TURN_OFF"}}}
+	when38 = &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when39 = &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when40 = &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}
+	when41 = &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}
+	when42 = &When{Unit: []string{"ppb", "ppm"}}
+	when43 = &When{Unit: []string{"mg/m³", "μg/m³"}}
+	when44 = &When{Unit: []string{"μg/m³"}}
+	when45 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
 )

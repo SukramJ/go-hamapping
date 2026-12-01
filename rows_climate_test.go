@@ -539,3 +539,35 @@ func TestClimateDualOtherSetpointHeld(t *testing.T) {
 		r.noMore()
 	}
 }
+
+// TestClimateOneFamilySetpointOutsideMode: a heat-only or cool-only
+// thermostat has one setpoint, and Home Assistant states temperature in
+// every mode (core climate/entity.py:219-239 at 2026.11.3), so the
+// setpoint follows it outside the thermostat's own mode too
+// (HM-P2-state-03).
+func TestClimateOneFamilySetpointOutsideMode(t *testing.T) {
+	for _, c := range []struct {
+		family string
+		modes  []string
+	}{
+		{"cool", []string{"off", "cool", "dry", "fan_only"}},
+		{"heat", []string{"off", "heat"}},
+	} {
+		t.Run(c.family, func(t *testing.T) {
+			r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+				"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+				"modes":              c.modes, "min_temp": 16, "max_temp": 30,
+			}}))
+			r.apply("ac", on(map[string]any{"state": c.family, "current_temperature": 26, "temperature": 24}))
+			r.apply("ac", on(map[string]any{"state": "off", "current_temperature": 26, "temperature": 20}))
+			th, _ := thermostatdef.StateFrom(r.values("ac", thermostatdef.ClusterID))
+			got := th.OccupiedCoolingSetpoint
+			if c.family == "heat" {
+				got = th.OccupiedHeatingSetpoint
+			}
+			if got != 2000 {
+				t.Fatalf("off, temperature 20: %s setpoint %d, want 2000", c.family, got)
+			}
+		})
+	}
+}
