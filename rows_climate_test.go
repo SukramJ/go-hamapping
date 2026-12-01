@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"strings"
 	"testing"
@@ -589,6 +590,42 @@ func TestClimateBothFamiliesHeatingSetpointOutsideMode(t *testing.T) {
 			if th.OccupiedHeatingSetpoint != 1900 || th.OccupiedCoolingSetpoint != 2400 {
 				t.Fatalf("%s, temperature 19: heating %d cooling %d, want 1900 and 2400 held", mode, th.OccupiedHeatingSetpoint, th.OccupiedCoolingSetpoint)
 			}
+		})
+	}
+}
+
+// TestClimateFanModeOnSmart (lift L0, decision L0-2): the air
+// conditioner's FanControl answers the deprecated FanMode On and Smart as
+// the fan row does — On High, Smart Auto where fan_modes offer auto, else
+// High — with the command, and reads back the resolved mode until Home
+// Assistant's next state.
+func TestClimateFanModeOnSmart(t *testing.T) {
+	for _, c := range []struct {
+		name     string
+		fanModes []string
+		smart    fancontroldef.FanModeEnum
+		smartCmd string
+	}{
+		{"with auto", []string{"auto", "low", "medium", "high"}, fancontroldef.FanModeAuto, "auto"},
+		{"without auto", []string{"low", "medium", "high"}, fancontroldef.FanModeHigh, "high"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+				"supported_features": []string{"TARGET_TEMPERATURE", "FAN_MODE", "TURN_ON", "TURN_OFF"},
+				"modes":              []string{"off", "cool"}, "fan_modes": c.fanModes,
+			}}))
+			for _, w := range []struct {
+				mode, want fancontroldef.FanModeEnum
+				cmd        string
+			}{{fancontroldef.FanModeOn, fancontroldef.FanModeHigh, "high"}, {fancontroldef.FanModeSmart, c.smart, c.smartCmd}} {
+				r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24, "fan_mode": "low"}))
+				r.write("ac", fancontroldef.ClusterID, fancontroldef.AttrFanMode, spec.Uint8(uint8(w.mode)))
+				r.commandNow(fmt.Sprintf("FanMode %v", w.mode), hamapping.MethodFanMode, w.cmd)
+				if st, _ := fancontroldef.StateFrom(r.values("ac", fancontroldef.ClusterID)); st.FanMode != w.want {
+					t.Errorf("FanMode %v reads back %v, want %v", w.mode, st.FanMode, w.want)
+				}
+			}
+			r.noMore()
 		})
 	}
 }
