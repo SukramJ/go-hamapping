@@ -36,7 +36,7 @@ func TestSelect(t *testing.T) {
 		Name: model.L("Program"), Options: &model.Enum{Codes: []string{"eco", "normal", "intensive"}},
 	})
 	r := serve(t, e)
-	wantType(t, r, "sel", device.ModeSelectType(), eligibility.StateMappable)
+	wantType(t, r, "sel", device.ModeSelectType(), eligibility.StatePartial)
 	r.apply("sel", value("normal"))
 	st, _ := modeselectdef.StateFrom(r.values("sel", modeselectdef.ClusterID))
 	if st.CurrentMode != 1 || len(st.SupportedModes) != 3 || st.SupportedModes[2].Label != "intensive" ||
@@ -82,7 +82,7 @@ func TestSelectModeLimit(t *testing.T) {
 		_, err := p.Build(context.Background())
 		p.Close()
 		switch {
-		case n == 255 && (v[0].State != eligibility.StateMappable || err != nil):
+		case n == 255 && (v[0].State != eligibility.StatePartial || err != nil):
 			t.Errorf("255 options: %+v, build %v", v[0], err)
 		case n == 256 && (v[0].State != eligibility.StateUnmappable || v[0].Reason != "a select with 256 options has more than ModeSelect's 255 modes"):
 			t.Errorf("256 options: %+v (build %v), want unmappable", v[0], err)

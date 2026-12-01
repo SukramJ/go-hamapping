@@ -14,7 +14,7 @@ rows:
     verdict: mappable
     caveats:
       - when: {}
-        reason: "operation modes other than off are all SystemMode Heat; the WaterHeater device type (modes, boost) is not mapped yet"
+        reason: "the operation modes on, eco, electric, performance, high_demand, heat_pump and gas are all SystemMode Heat; another operation mode (an integration's own) leaves SystemMode at its last value; the WaterHeater device type (modes, boost) is not mapped yet"
     cites:
       - matter.js packages/model/src/standard/elements/thermostat-device.element.ts:25 @862ad75f (Thermostat mandatory)
       - matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (the temperature datatype, int16 in 0.01 degC)
@@ -25,6 +25,7 @@ rows:
       - home-assistant/core homeassistant/const.py:299-300 @2026.10.3 (on, off)
       - home-assistant/core homeassistant/components/water_heater/services.py:78-100 @2026.10.3 (turn_on, turn_off, set_temperature, set_operation_mode)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/water-heater/index.ts:14-20,34-45 @664575a (a heating-only Thermostat with the entity's limits)
+      - "home-assistant/core homeassistant/components/water_heater/entity.py:75,87-92,121-122 @2026.11.3 (the state is the current operation; the operation list is the integration's)"
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/water-heater/behaviors/water-heater-thermostat-server.ts:46-81 @664575a (off is Off, else Heat; off to set_operation_mode, else turn_on; the setpoint to set_temperature)
     clusters:
       - cluster: Thermostat
