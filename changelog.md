@@ -261,6 +261,11 @@ All notable changes to this project are documented here. The format follows
   already has, or whose description carries a list or a map of more than
   1024 entries.
 - Do not `Build` after `Close`: it returns an error.
+- Map again after a failed `Build`: the plan is spent, and a second
+  `Build` returns an error (api-142).
+- Map again after an entity's description changes: `Map` keeps a
+  snapshot of each description, and a later change to the entity's
+  description has no effect on the plan (api-141).
 - Serve `color_temp` on the RGB light rows (rgb, rgbw or rgbww without hs
   or xy): a controller's colour temperature goes out as the light's JSON
   command with `color_temp`, which Home Assistant turns into a colour.
