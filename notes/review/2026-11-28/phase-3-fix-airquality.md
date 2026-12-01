@@ -120,3 +120,25 @@ Bite proofs (mutation → red, then restored):
    is facade.
 3. The coordinator's gate should run `make cover-check fuzz-smoke`. The apply and declaration paths moved; the
    coverage floors may need regenerating.
+
+## Second-read fixes (phase-3-second-read-airquality.md)
+
+Base: ff to review/p3 `4739638`.
+
+- SRA-09/10: `checkMeasurement` now requires exactly two clusters, `AirQuality` and the class's concentration
+  cluster with one feature. The feature loop already limits that feature to `NumericMeasurement`.
+  - Four refusal cases were added to `TestMeasurementRow`: wrong, missing and extra cluster, and a concentration
+    cluster without features. The second read asked for these in `TestMeasurementRow`, not in `TestParseRefuses`.
+  - Bite proof: disabling the check turns all four cases red.
+  - The rule is now in the `docs/rows.md` prose.
+- SRA-02: the unit cites now cover 1604-1616 / 1618-1630 / 1632-1644. I read each range: the doc comment gives the
+  model unit, and the constructor uses the matching unit constant.
+- SRA-06: the changelog now says CO2 reads Good, Poor or Very poor, and PM2.5 and PM10 also Fair, Moderate and
+  Extremely poor. This matches `concentration_selection.go:193-211`.
+- SRA-07/08: two bullets added under `[Unreleased]` "What a host must do", checked against the code:
+  - `Patch` now carries the kind name and a float64 (`plan.go` Apply; `contract/matter.go:660-662`).
+  - `Endpoint.Declarations` carries `device.Measurement`.
+  - `Server` and the typed accessors answer nil (`device/measurement.go:31-39`).
+  - The FeatureMap changes from 0 to 0x4 (CO2) and to 0xF (PM2.5 and PM10).
+- Guards: `make generate` and `make cite` (528) pass, `go test ./...` passes, golangci-lint reports 0 issues,
+  gofumpt is clean.
