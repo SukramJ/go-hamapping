@@ -1076,6 +1076,9 @@ var rows = []Row{
 						p.SystemMode = new(thermostatdef.SystemModeOff)
 						n++
 					}
+					if n > 0 {
+						b.setpointsWithinLimits(&p)
+					}
 					if n == 0 {
 						return nil, nil
 					}
@@ -1264,7 +1267,7 @@ var rows = []Row{
 					var p relativehumiditymeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(atMost(b, atLeast(b, clamp[uint16](v, 0, 65534), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, relativehumiditymeasurementdef.AttrMeasuredValue)
@@ -1481,6 +1484,9 @@ var rows = []Row{
 					case "off":
 						p.SystemMode = new(thermostatdef.SystemModeOff)
 						n++
+					}
+					if n > 0 {
+						b.setpointsWithinLimits(&p)
 					}
 					if n == 0 {
 						return nil, nil
@@ -2661,7 +2667,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -2740,13 +2746,13 @@ var rows = []Row{
 					n := 0
 					if b.match(when24) {
 						if v, ok := b.number(&st, ci, 0); ok {
-							p.ColorTemperatureMireds = new(conv[uint16](v))
+							p.ColorTemperatureMireds = new(atMost(b, atLeast(b, conv[uint16](v), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMinMireds, p.ColorTempPhysicalMinMireds), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMaxMireds, p.ColorTempPhysicalMaxMireds))
 							n++
 						}
 					}
 					if b.match(when25) {
 						if v, ok := b.number(&st, ci, 1); ok {
-							p.ColorTemperatureMireds = new(conv[uint16](v))
+							p.ColorTemperatureMireds = new(atMost(b, atLeast(b, conv[uint16](v), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMinMireds, p.ColorTempPhysicalMinMireds), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMaxMireds, p.ColorTempPhysicalMaxMireds))
 							n++
 						}
 					}
@@ -2917,7 +2923,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -3112,7 +3118,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -3178,13 +3184,13 @@ var rows = []Row{
 					n := 0
 					if b.match(when24) {
 						if v, ok := b.number(&st, ci, 0); ok {
-							p.ColorTemperatureMireds = new(conv[uint16](v))
+							p.ColorTemperatureMireds = new(atMost(b, atLeast(b, conv[uint16](v), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMinMireds, p.ColorTempPhysicalMinMireds), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMaxMireds, p.ColorTempPhysicalMaxMireds))
 							n++
 						}
 					}
 					if b.match(when25) {
 						if v, ok := b.number(&st, ci, 1); ok {
-							p.ColorTemperatureMireds = new(conv[uint16](v))
+							p.ColorTemperatureMireds = new(atMost(b, atLeast(b, conv[uint16](v), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMinMireds, p.ColorTempPhysicalMinMireds), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMaxMireds, p.ColorTempPhysicalMaxMireds))
 							n++
 						}
 					}
@@ -3281,7 +3287,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -3769,7 +3775,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -3907,7 +3913,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -4004,7 +4010,7 @@ var rows = []Row{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
@@ -4306,7 +4312,7 @@ var rows = []Row{
 					var p temperaturemeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[int16](v, -32767, 32767))
+						p.MeasuredValue = new(atMost(b, atLeast(b, clamp[int16](v, -32767, 32767), temperaturemeasurementdef.ClusterID, temperaturemeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), temperaturemeasurementdef.ClusterID, temperaturemeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, temperaturemeasurementdef.AttrMeasuredValue)
@@ -4343,7 +4349,7 @@ var rows = []Row{
 					var p relativehumiditymeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(atMost(b, atLeast(b, clamp[uint16](v, 0, 65534), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, relativehumiditymeasurementdef.AttrMeasuredValue)
@@ -4380,7 +4386,7 @@ var rows = []Row{
 					var p pressuremeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[int16](v, -32767, 32767))
+						p.MeasuredValue = new(atMost(b, atLeast(b, clamp[int16](v, -32767, 32767), pressuremeasurementdef.ClusterID, pressuremeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), pressuremeasurementdef.ClusterID, pressuremeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, pressuremeasurementdef.AttrMeasuredValue)
@@ -5445,7 +5451,7 @@ var rows = []Row{
 					var p flowmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(atMost(b, atLeast(b, clamp[uint16](v, 0, 65534), flowmeasurementdef.ClusterID, flowmeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), flowmeasurementdef.ClusterID, flowmeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
 						n++
 					} else if b.null(&st, ci, 0) {
 						p.Null = append(p.Null, flowmeasurementdef.AttrMeasuredValue)
@@ -6021,6 +6027,9 @@ var rows = []Row{
 					case "performance":
 						p.SystemMode = new(thermostatdef.SystemModeHeat)
 						n++
+					}
+					if n > 0 {
+						b.setpointsWithinLimits(&p)
 					}
 					if n == 0 {
 						return nil, nil

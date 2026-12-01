@@ -66,3 +66,23 @@ func TestApplyClampsToTheConstraint(t *testing.T) {
 		}
 	}
 }
+
+// TestApplyKeepsSetpointsWithinTheirLimits: a setpoint beyond the
+// thermostat's limits (a target above Home Assistant's own max_temp) is set
+// at the limit instead of being refused by go-fabric (the fuzz-smoke
+// crasher of the phase-0 pull request; decision 94).
+func TestApplyKeepsSetpointsWithinTheirLimits(t *testing.T) {
+	plans, refused := fzPlans()
+	p, ok := plans["climate/air_conditioner"]
+	if !ok {
+		t.Fatalf("no plan (%v)", refused["climate/air_conditioner"])
+	}
+	key := p.Endpoints[0].Key
+	for _, v := range []map[string]any{{"target_temp_low": 48}, {"target_temp_high": -40}, {"temperature": 1e6}, {"temperature": -1e6}} {
+		for _, patch := range p.Apply(context.Background(), key, model.State{Value: v, Available: true}) {
+			if patch.Err != nil && !errors.Is(patch.Err, errNoEndpoint) {
+				t.Errorf("%v: %s: %v", v, patch.Cluster, patch.Err)
+			}
+		}
+	}
+}

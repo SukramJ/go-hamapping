@@ -592,6 +592,14 @@ func (g *gen) value(v *rowfile.Value, enumExpr func(string) string) string {
 	return "Value{" + strings.Join(parts, ", ") + "}"
 }
 
+// patchFixers are the runtime functions a cluster's patch passes before
+// Set: go-fabric checks it against state the row's mapping does not see
+// (the thermostat's setpoints against its limits), and the fixer keeps the
+// patch within that state instead of having it refused.
+var patchFixers = map[string]string{
+	"Thermostat": "setpointsWithinLimits",
+}
+
 // --- the typed half ----------------------------------------------------
 
 // typeExpr is t as Go source, a def package's type by its alias.
@@ -1082,6 +1090,13 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		if lo, hi, ok := d.intBounds(a.Attribute, target); ok {
 			conv = "clamp[" + te + "](v, " + lo.String() + ", " + hi.String() + ")"
 		}
+		for _, r := range d.refBounds(a.Attribute) {
+			peer := "(*int64)(nil)"
+			if _, _, _, err := field(d, r.attr); err == nil {
+				peer = dst + "." + r.attr
+			}
+			conv = fmt.Sprintf("%s(b, %s, %s.ClusterID, %s.Attr%s, %s)", r.fn, conv, d.alias, d.alias, r.attr, peer)
+		}
 	case target.Kind() == reflect.Float32 || target.Kind() == reflect.Float64:
 		te, err := g.typeExpr(target)
 		if err != nil {
@@ -1447,6 +1462,9 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	}
 	if c.Options != nil {
 		fmt.Fprintf(&body, "n += b.options%sApply(&p, &st, ci)\n", materializers[d.name])
+	}
+	if fix, ok := patchFixers[d.name]; ok && c.Ports != rowfile.PortsRow {
+		fmt.Fprintf(&body, "if n > 0 {\nb.%s(&p)\n}\n", fix)
 	}
 	set := fmt.Sprintf("%s.Wrap(b.server(%s.ClusterID)).Set(p)", d.alias, d.alias)
 	if c.Ports == rowfile.PortsRow {

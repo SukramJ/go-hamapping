@@ -23,7 +23,7 @@ row says otherwise.
 
 | ID | Disposition | Test or guard |
 | --- | --- | --- |
-| HM-P0-bound-07 (low, + state-20) | fixed `1e99243` (decision 94): the generator reads each integer attribute's width, nullability and numeric constraint from go-fabric's definition (`internal/gen/bounds.go`) and emits `clamp[T](v, lo, hi)`; a bound naming another attribute is left to the width | `FuzzApply` corpus `43ff…`, `bddc…` (red at `931d78c`); `TestApplyClampsToTheConstraint` (−400 °C, 1000 °C, ±1e300, 1e19); `TestIntBounds` |
+| HM-P0-bound-07 (low, + state-20) | fixed `1e99243` (decision 94): the generator reads each integer attribute's width, nullability and numeric constraint from go-fabric's definition (`internal/gen/bounds.go`) and emits `clamp[T](v, lo, hi)`; a bound naming another attribute is read at run time (`atLeast`/`atMost`, the patch's value or the server's), and the thermostat's setpoints are held to their limits before `Set` (`setpointsWithinLimits`) — both added after `fuzz-smoke` on the pull request found a setpoint above `max_temp` and a local run a colour temperature below the lamp's minimum | `FuzzApply` corpus `43ff…`, `bddc…` (red at `931d78c`), `1e2c…` (colour temperature); `TestApplyClampsToTheConstraint` (−400 °C, 1000 °C, ±1e300, 1e19); `TestApplyKeepsSetpointsWithinTheirLimits` (red without the fixer); `TestIntBounds` |
 | HM-P0-state-05 (low, + state-24) | fixed `425ad71`: `toInt` refuses non-finite, non-integral and out-of-int64 values; an exact integer of any width reads as itself | `FuzzScalars` seeds (red at `931d78c`); `TestToIntRefusesWhatItCannotHold`; CI `GOARCH=386` step |
 | HM-P0-gen-50 (low) | fixed `425ad71`: `literal` takes `int64`/`uint64` with range checks; `8d10cea` adds the `GOARCH=386` step | `TestLiteralIntegerWidths` (also under `GOARCH=386`); the CI step |
 | HM-P0-bound-20 (low) | fixed `1d1bcb2` (decision 93): the description is copied at `Map`, a list of more than 1 024 entries makes the entity unmappable, each condition is decided once per binding; `1e99243` hoists the generated conditions into package variables (no literal per call) | `TestApplyCostIsIndependentOfListLength` (bytes per `Apply`, 1 024 vs 3 flags: 108 280 vs 1 304 without the fix); `TestMapRefuses` |
@@ -56,10 +56,6 @@ row says otherwise.
 
 ## Carried
 
-- A constraint bound that names another attribute (`minMeasuredValue to
-  maxMeasuredValue`) is not clamped at run time; the rows start those
-  attributes null, so the width is the bound in practice. Phase 1 R reads
-  whether a row ever sets them.
 - The change hooks (a write delivered after the fact) cannot refuse; a
   failed `emit` there stays silent. Phase 2 X2 with `fabrictest`.
 - test-04, api-08: phase 3.
