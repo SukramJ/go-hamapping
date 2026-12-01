@@ -1,11 +1,13 @@
 # GitHub Actions CI for go-hamapping, the form of the sibling repositories
 # (go-zendure2mqtt and go-fabric): lint (go vet + gofumpt + golangci-lint +
-# go.mod tidiness), security (govulncheck + go-licenses; the secrets scan
-# joins with the first code that handles a credential), test (the OS
-# triplet, race detector on, so CGo for that single step; on ubuntu also
-# GOARCH=386 without the race detector), coverage (the
-# per-package floors of script/coverfloor), fuzz-smoke (the row loader),
-# build (and the generated rows are current).
+# go.mod tidiness), security (govulncheck + go-licenses; the job keeps its
+# required-check name "security (vuln + licenses + secrets)", but no secrets
+# scan runs yet: it joins with the first code that handles a credential,
+# decision 115), test (the OS triplet, race detector on, so CGo for that
+# single step; on ubuntu also `make test-386`), coverage (the per-package
+# floors of script/coverfloor), fuzz-smoke (every Fuzz target of every
+# package; a crasher is kept as an artifact), build (and the generated rows
+# are current). Tool versions live in the Makefile only (`make setup`).
 name: ci
 
 on:
@@ -25,12 +27,6 @@ concurrency:
 
 env:
   CGO_ENABLED: "0"
-  # Pinned, not @latest: a tool release must not turn an unrelated pull
-  # request red. Keep in step with `make setup`.
-  GOFUMPT_VERSION: "v0.12.0"
-  GOLANGCI_LINT_VERSION: "v2.15.0"
-  GOVULNCHECK_VERSION: "v1.8.0"
-  GOLICENSES_VERSION: "v1.6.0"
 
 jobs:
   lint:
@@ -47,13 +43,13 @@ jobs:
           cache: true
       - name: go vet
         run: go vet ./...
+      # The pinned tools (one pin each, in the Makefile).
+      - name: tools
+        run: make setup
       - name: gofumpt
-        run: |
-          go install mvdan.cc/gofumpt@${{ env.GOFUMPT_VERSION }}
-          make fmt-check
+        run: make fmt-check
       - name: golangci-lint
         run: |
-          go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${{ env.GOLANGCI_LINT_VERSION }}
           golangci-lint config verify
           golangci-lint run --timeout=5m ./...
       - name: deprecated identifiers (SA1019, generated code and tests included)
@@ -74,16 +70,15 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - name: tools
+        run: make setup
       - name: govulncheck
-        run: |
-          go install golang.org/x/vuln/cmd/govulncheck@${{ env.GOVULNCHECK_VERSION }}
-          make vuln
-      - name: go-licenses
-        run: |
-          go install github.com/google/go-licenses@${{ env.GOLICENSES_VERSION }}
-          make licenses
-      # The gitleaks history scan of the sibling repositories joins with
-      # the first code that handles a credential (a Home Assistant token).
+        run: make vuln
+      - name: go-licenses (allow-list)
+        run: make licenses
+      # No secrets scan yet (decision 115): the gitleaks history scan of the
+      # sibling repositories joins with the first code that handles a
+      # credential (a Home Assistant token).
 
   test:
     name: test (${{ matrix.os }})
@@ -109,10 +104,7 @@ jobs:
       # that only fits 64 bits shows here. No race detector, no CGo.
       - name: go test (GOARCH=386)
         if: matrix.os == 'ubuntu-latest'
-        env:
-          CGO_ENABLED: "0"
-          GOARCH: "386"
-        run: go test -count=1 -timeout=300s ./...
+        run: make test-386
 
   coverage:
     name: coverage
@@ -143,6 +135,17 @@ jobs:
           cache: true
       - name: fuzz-smoke
         run: make fuzz-smoke FUZZTIME=20000x
+      # A crasher is written to the runner's testdata/fuzz/<Target>/ and
+      # would be lost with it (HM-P3-sup-58); keep it to commit as a
+      # regression seed with the fix.
+      - name: keep the fuzz crashers
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crashers
+          path: '**/testdata/fuzz/**'
+          if-no-files-found: ignore
+          retention-days: 30
 
   build:
     name: build

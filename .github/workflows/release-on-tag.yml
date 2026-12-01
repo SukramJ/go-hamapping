@@ -51,6 +51,23 @@ jobs:
             exit 1
           fi
 
+      # A release section that names a break or a newly refused input must
+      # tell the host what to do (HM-P3-doc-50): the same extraction as the
+      # release job below, then a heading check.
+      - name: Require "What a host must do" with a break
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          awk -v hdr="## [${VERSION}]" '
+            index($0, hdr) == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' changelog.md > section.md
+          if grep -Eqi 'breaking|refused|^### Removed' section.md &&
+            ! grep -q '^### What a host must do' section.md; then
+            echo "::error::changelog.md [${VERSION}] names a break but has no '### What a host must do'"
+            exit 1
+          fi
+
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
