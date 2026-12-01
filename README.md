@@ -98,13 +98,13 @@ devices, err := plan.Build(ctx)
 if err != nil {
 	return err
 }
+plan.OnChange(func(c model.Command) { commands <- c }) // to the daemon's model.Commander, before the devices are served
 for _, d := range devices {
 	if err := n.Aggregator().Add(ctx, d); err != nil { // n: the daemon's *node.Node
 		return err
 	}
 }
-plan.OnChange(func(c model.Command) { commands <- c }) // to the daemon's model.Commander
-plan.Apply(ctx, lamp.Key(), state)                    // each state the daemon reads
+plan.Apply(ctx, lamp.Key(), state) // each state the daemon reads
 ```
 
 `verdicts` says for each entity what Matter makes of it, with a reason an

@@ -102,6 +102,25 @@ All notable changes to this project are documented here. The format follows
 - A lock whose state is `unknown`, `locking`, `unlocking` or `opening`
   has a null `LockState` (not observed); it kept the last state.
 
+- A level command "with On/Off" that ends at the minimum
+  (MoveToLevelWithOnOff 0, StepWithOnOff or MoveWithOnOff down) now turns
+  the light off in Home Assistant too: the switch-off go-fabric makes on
+  its own was not handed out, so the light stayed on at the lowest
+  brightness while the controller showed it off.
+- A light whose colour-temperature limits cross (`min_kelvin` above
+  `max_kelvin`, `min_mireds` above `max_mireds`) gets them in order; before,
+  every state update of its colour failed.
+- A `min_temp` or `max_temp` that is not a number counts as missing (Home
+  Assistant's default); before, the entity was mappable and its device was
+  refused.
+- Labels, the select description and the node label drop format
+  characters (bidirectional overrides, zero-width space, byte order mark)
+  and line or paragraph separators; the zero width joiner stays.
+- An event entity's older timestamp delivered again (a resync replay) is no
+  longer a press; only a later timestamp is.
+- A command whose field the row cannot render is not delivered in part
+  (a level command without its brightness); it is refused as a whole.
+
 ### Changed
 
 - `Map` reads each entity's description once, into a copy: a change to
@@ -136,6 +155,13 @@ All notable changes to this project are documented here. The format follows
   row states `min` and `max`; a reference hold now reads a peer the same
   patch sets later. The row table names a `when`'s `options` and the
   caveats.
+
+- `Build` after `Close` returns an error; `Close` is final.
+- Documented: set `OnChange` before the devices are served (the README
+  example does so now); a command a row delivers through a change line is
+  answered success and reaches no one without `OnChange` or after `Close`;
+  a callback may run once after `Close` returns; `Apply` is safe for
+  concurrent use, its order per key is the caller's.
 
 ## [0.10.1] - 2026-11-29
 

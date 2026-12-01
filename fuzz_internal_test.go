@@ -15,6 +15,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
@@ -709,20 +710,98 @@ func fzSame(a, b any) bool {
 }
 
 // FuzzCut: cut's result is valid UTF-8, at most n bytes, and carries no
-// C0 or C1 control character, whatever the peer's text (HM-P0-data-21).
+// control, format or separator character but U+200D, whatever the peer's
+// text (HM-P0-data-21, HM-P2-data-04).
 func FuzzCut(f *testing.F) {
 	f.Add("Living room", uint8(64))
 	f.Add("a\x00b\x1b[31mc\u0085d", uint8(4))
 	f.Add("\xff\xfe\xc3", uint8(2))
 	f.Add("äöü€𝄞", uint8(5))
+	f.Add("eco\u202etxt\u2028\u200b\ufeff\u200d", uint8(64))
 	f.Fuzz(func(t *testing.T, s string, n uint8) {
 		got := cut(s, int(n))
 		if !utf8.ValidString(got) || len(got) > int(n) {
 			t.Fatalf("cut(%q, %d) = %q", s, n, got)
 		}
 		for _, r := range got {
-			if r < 0x20 || r >= 0x7f && r <= 0x9f {
+			if r != '\u200d' && unicode.In(r, unicode.Cc, unicode.Cf, unicode.Zl, unicode.Zp) {
 				t.Fatalf("cut(%q, %d) = %q carries %U", s, n, got, r)
+			}
+		}
+	})
+}
+
+// fzMutated is fzEntity(row) with its description mutated by s: the
+// limit keys, units, options and the name a hostile integration states.
+func fzMutated(r *Row, s *fzSrc) model.Entity {
+	e := fzEntity(r).(*model.Basic)
+	d := e.Description.Clone()
+	dict := fzDict()
+	for range int(s.byte() % 6) {
+		switch s.byte() % 8 {
+		case 0:
+			d.Extra[s.str(dict)] = s.value(dict, 2)
+		case 1:
+			x := s.float()
+			d.Min = &x
+		case 2:
+			x := s.float()
+			d.Max = &x
+		case 3:
+			x := s.float()
+			d.Step = &x
+		case 4:
+			d.Unit = model.Unit(s.str(dict))
+		case 5:
+			if d.Options != nil {
+				d.Options.Codes = append(d.Options.Codes, s.str(dict))
+			}
+		case 6:
+			d.Name = model.L(s.str(nil))
+		default:
+			key := []string{"min_temp", "max_temp", "min_mireds", "max_mireds", "min_kelvin", "max_kelvin", "min_humidity", "max_humidity", "supported_features"}[int(s.byte())%9]
+			d.Extra[key] = s.value(dict, 1)
+		}
+	}
+	e.Description = *d
+	return e
+}
+
+// FuzzMapBuilds: an entity with a mutated description that Map does not
+// refuse builds (the verdict is what the consumer acts on), and Apply of an
+// arbitrary state returns no Patch.Err but errNoEndpoint (HM-P2-test-07;
+// the class of HM-P2-bound-01 and HM-P2-state-02).
+func FuzzMapBuilds(f *testing.F) {
+	f.Add(uint16(0), []byte{})
+	f.Add(uint16(5), []byte{3, 7, 0, 2, 7, 1, 6, 0})
+	f.Add(uint16(0), []byte{5, 7, 2, 7, 3, 7, 4, 7, 5})
+	f.Add(uint16(9), []byte{4, 0, 9, 7, 1, 1, 7, 5, 5})
+	f.Fuzz(func(t *testing.T, which uint16, data []byte) {
+		var ids []int
+		for i := range rows {
+			if rows[i].Type != nil && rows[i].State != eligibility.StateUnmappable && rows[i].Ride == "" {
+				ids = append(ids, i)
+			}
+		}
+		r := &rows[ids[int(which)%len(ids)]]
+		s := &fzSrc{b: data}
+		e := fzMutated(r, s)
+		if find(e) != r {
+			return
+		}
+		p, v := Map(fzDevice, []model.Entity{e})
+		if v[0].State == eligibility.StateUnmappable {
+			return
+		}
+		if _, err := p.Build(context.Background()); err != nil {
+			t.Fatalf("%s mappable (%s) but Build: %v\nextra %v min %v max %v unit %q", r.ID, v[0].Reason, err, e.Desc().Extra, e.Desc().Min, e.Desc().Max, e.Desc().Unit)
+		}
+		for range 1 + int(s.byte()%3) {
+			st := fzState(s)
+			for _, patch := range p.Apply(context.Background(), e.Key(), st) {
+				if patch.Err != nil && !errors.Is(patch.Err, errNoEndpoint) {
+					t.Fatalf("%s: Apply(%#v): %s: %v", r.ID, st, patch.Cluster, patch.Err)
+				}
 			}
 		}
 	})

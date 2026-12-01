@@ -6,6 +6,7 @@ package hamapping
 import (
 	"errors"
 	"strings"
+	"time"
 
 	"sukramj.dev/go-hamqtt/model"
 )
@@ -41,9 +42,12 @@ func (b *binding) event(ci, ei int, st *model.State) ([]string, error) {
 	slot := [2]int{ci, ei}
 	b.mu.Lock()
 	prev, had := b.last[slot]
+	older := had && known && notLater(s, prev)
 	switch {
 	case !known:
 		delete(b.last, slot)
+	case older:
+		// a replayed older state keeps the later baseline
 	default:
 		if b.last == nil {
 			b.last = map[[2]int]string{}
@@ -51,13 +55,28 @@ func (b *binding) event(ci, ei int, st *model.State) ([]string, error) {
 		b.last[slot] = s
 	}
 	b.mu.Unlock()
-	if !known || !had || prev == s {
+	if !known || !had || prev == s || older {
 		return nil, nil
 	}
 	if _, numbered := b.target.EndpointNumber(); !numbered {
 		return ev.Emit, errNoEndpoint
 	}
 	return ev.Emit, c.fire(b, ei)
+}
+
+// notLater reports whether s and prev are both RFC 3339 timestamps (an
+// event entity's state, core event/entity.py) and s is not after prev: a
+// state replayed by a resync or a reconnect is no new press
+// (HM-P2-conc-05). A text that is no timestamp compares by inequality
+// alone, as before. Both are toText's lower-cased form, so the "T" and
+// "Z" of RFC 3339 are upper-cased again.
+func notLater(s, prev string) bool {
+	t, err := time.Parse(time.RFC3339Nano, strings.ToUpper(s))
+	if err != nil {
+		return false
+	}
+	p, err := time.Parse(time.RFC3339Nano, strings.ToUpper(prev))
+	return err == nil && !t.After(p)
 }
 
 // forget clears every event's baseline: the entity became unavailable.

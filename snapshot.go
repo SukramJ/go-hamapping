@@ -54,7 +54,27 @@ func snap(e model.Entity) (s *snapshot, why string) {
 			why = fmt.Sprintf("attribute %q holds %d entries, more than %d", k, n, maxListEntries)
 		}
 	}
+	orderPairs(d.Extra)
 	return &snapshot{Entity: e, orig: e, desc: d}, why
+}
+
+// crossedPairs are the Extra limits that bound one range: min first.
+var crossedPairs = [][2]string{{"min_kelvin", "max_kelvin"}, {"min_mireds", "max_mireds"}}
+
+// orderPairs swaps a pair of crossedPairs whose minimum is above its
+// maximum, both numbers (HM-P2-bound-01, decision 107): Home Assistant
+// passes the limits as the integration states them, unordered, and
+// go-fabric refuses every colour temperature outside a crossed physical
+// range; home-assistant-matter-hub orders them the same way
+// (docs/by_design.md).
+func orderPairs(x map[string]any) {
+	for _, p := range crossedPairs {
+		lo, okLo := toFloat(x[p[0]])
+		hi, okHi := toFloat(x[p[1]])
+		if okLo && okHi && lo > hi {
+			x[p[0]], x[p[1]] = x[p[1]], x[p[0]]
+		}
+	}
 }
 
 // deepCopy copies a JSON-shaped value; n is the length of the longest
