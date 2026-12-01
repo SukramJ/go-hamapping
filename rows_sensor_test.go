@@ -14,6 +14,8 @@ import (
 	epmdef "thingfabric.dev/go-fabric/cluster/spec/electricalpowermeasurement"
 	flowdef "thingfabric.dev/go-fabric/cluster/spec/flowmeasurement"
 	no2def "thingfabric.dev/go-fabric/cluster/spec/nitrogendioxideconcentrationmeasurement"
+	pm10def "thingfabric.dev/go-fabric/cluster/spec/pm10concentrationmeasurement"
+	pm25def "thingfabric.dev/go-fabric/cluster/spec/pm25concentrationmeasurement"
 	radondef "thingfabric.dev/go-fabric/cluster/spec/radonconcentrationmeasurement"
 	soildef "thingfabric.dev/go-fabric/cluster/spec/soilmeasurement"
 	tvocdef "thingfabric.dev/go-fabric/cluster/spec/totalvolatileorganiccompoundsconcentrationmeasurement"
@@ -35,8 +37,132 @@ func TestSensorCarbonDioxide(t *testing.T) {
 	if st.MeasuredValue == nil || *st.MeasuredValue != 612 {
 		t.Fatalf("MeasuredValue %v, want 612", st.MeasuredValue)
 	}
-	if aq, _ := airqualitydef.StateFrom(r.values("co2", airqualitydef.ClusterID)); aq.AirQuality != airqualitydef.AirQualityUnknown {
-		t.Fatalf("AirQuality %v, want Unknown", aq.AirQuality)
+	if aq, _ := airqualitydef.StateFrom(r.values("co2", airqualitydef.ClusterID)); aq.AirQuality != airqualitydef.AirQualityGood {
+		t.Fatalf("AirQuality %v, want Good", aq.AirQuality)
+	}
+}
+
+// TestSensorAirQualityGraded (decision 117): the carbon_dioxide, pm25 and
+// pm10 rows serve the AirQuality go-fabric grades from the concentration
+// on its pollutant bands (CO2 in ppm: Good to 1000, Poor to 2000,
+// VeryPoor above; PM2.5 and PM10 in µg/m³ on the WHO 2021 24-hour
+// guideline and interim targets), in the grades the row selects: a
+// reading in each band reads its grade, a band edge the lower grade, and
+// a state without a reading Unknown with a null MeasuredValue.
+func TestSensorAirQualityGraded(t *testing.T) {
+	type band struct {
+		v    float64
+		want airqualitydef.AirQualityEnum
+	}
+	for _, c := range []struct {
+		key, class, unit string
+		cluster          uint32
+		features         airqualitydef.Feature
+		bands            []band
+	}{
+		{"co2", "carbon_dioxide", "ppm", co2def.ClusterID, airqualitydef.FeatureVeryPoor, []band{
+			{0, airqualitydef.AirQualityGood},
+			{1000, airqualitydef.AirQualityGood},
+			{1001, airqualitydef.AirQualityPoor},
+			{2000, airqualitydef.AirQualityPoor},
+			{2500, airqualitydef.AirQualityVeryPoor},
+		}},
+		{"pm25", "pm25", "μg/m³", pm25def.ClusterID, allGrades, []band{
+			{8, airqualitydef.AirQualityGood},
+			{15, airqualitydef.AirQualityGood},
+			{20, airqualitydef.AirQualityFair},
+			{30, airqualitydef.AirQualityModerate},
+			{45, airqualitydef.AirQualityPoor},
+			{60, airqualitydef.AirQualityVeryPoor},
+			{75, airqualitydef.AirQualityVeryPoor},
+			{80, airqualitydef.AirQualityExtremelyPoor},
+		}},
+		{"pm10", "pm10", "μg/m³", pm10def.ClusterID, allGrades, []band{
+			{30, airqualitydef.AirQualityGood},
+			{45, airqualitydef.AirQualityGood},
+			{48, airqualitydef.AirQualityFair},
+			{60, airqualitydef.AirQualityModerate},
+			{90, airqualitydef.AirQualityPoor},
+			{120, airqualitydef.AirQualityVeryPoor},
+			{200, airqualitydef.AirQualityExtremelyPoor},
+		}},
+	} {
+		t.Run(c.key, func(t *testing.T) {
+			r := serve(t, sensor(c.key, c.class, c.unit))
+			wantType(t, r, c.key, device.AirQualitySensorType(), eligibility.StateMappable)
+			if got := airqualitydef.Feature(r.values(c.key, airqualitydef.ClusterID)[0xFFFC].El.Uint); got != c.features {
+				t.Fatalf("AirQuality FeatureMap %#x, want %#x", got, c.features)
+			}
+			readAQ := func() airqualitydef.AirQualityEnum {
+				aq, _ := airqualitydef.StateFrom(r.values(c.key, airqualitydef.ClusterID))
+				return aq.AirQuality
+			}
+			if got := readAQ(); got != airqualitydef.AirQualityUnknown {
+				t.Fatalf("before a state: AirQuality %v, want Unknown", got)
+			}
+			for _, b := range c.bands {
+				r.apply(c.key, value(b.v))
+				if got := readAQ(); got != b.want {
+					t.Errorf("%v %s: AirQuality %v, want %v", b.v, c.unit, got, b.want)
+				}
+				if mv := measuredValue(t, r, c.key, c.cluster); mv == nil || float64(*mv) != b.v {
+					t.Errorf("%v %s: MeasuredValue %v", b.v, c.unit, mv)
+				}
+			}
+			r.apply(c.key, model.State{Available: false})
+			if r.reachable(c.key) {
+				t.Fatal("reachable while unavailable")
+			}
+			r.apply(c.key, value("unknown"))
+			if got := readAQ(); got != airqualitydef.AirQualityUnknown {
+				t.Fatalf("unknown state: AirQuality %v, want Unknown", got)
+			}
+			if mv := measuredValue(t, r, c.key, c.cluster); mv != nil {
+				t.Fatalf("unknown state: MeasuredValue %v, want null", *mv)
+			}
+		})
+	}
+}
+
+// allGrades are the four optional AirQuality grades.
+const allGrades = airqualitydef.FeatureFair | airqualitydef.FeatureModerate | airqualitydef.FeatureVeryPoor | airqualitydef.FeatureExtremelyPoor
+
+// measuredValue is the MeasuredValue of a concentration cluster; the ten
+// share the base cluster's layout.
+func measuredValue(t *testing.T, r *rig, key string, cluster uint32) *float32 {
+	t.Helper()
+	st, _ := co2def.StateFrom(r.values(key, cluster))
+	return st.MeasuredValue
+}
+
+// TestSensorAirQualityUnknown (decision 117): the seven further
+// concentration kinds have no guideline in go-fabric's bands, so their
+// AirQuality reads Unknown whatever the reading.
+func TestSensorAirQualityUnknown(t *testing.T) {
+	sensors := map[string][2]string{
+		"co": {"carbon_monoxide", "ppm"}, "pm1": {"pm1", "μg/m³"}, "voc": {"volatile_organic_compounds", "μg/m³"},
+		"vocp": {"volatile_organic_compounds_parts", "ppm"}, "no2": {"nitrogen_dioxide", "ppm"},
+		"o3": {"ozone", "μg/m³"}, "radon": {"radon", "Bq/m³"},
+	}
+	es := make([]model.Entity, 0, len(sensors))
+	for k, s := range sensors {
+		es = append(es, sensor(k, s[0], s[1]))
+	}
+	r := serve(t, es...)
+	for k := range sensors {
+		r.apply(k, value(5000.0))
+		if aq, _ := airqualitydef.StateFrom(r.values(k, airqualitydef.ClusterID)); aq.AirQuality != airqualitydef.AirQualityUnknown {
+			t.Errorf("%s: AirQuality %v, want Unknown", k, aq.AirQuality)
+		}
+	}
+}
+
+// TestSensorAirQualityUnit: a graded row takes the unit go-fabric's bands
+// are in; another unit of the class is not converted and not mapped.
+func TestSensorAirQualityUnit(t *testing.T) {
+	_, v := hamapping.Map(testDevice, []model.Entity{sensor("co2", "carbon_dioxide", "ppb")})
+	if len(v) != 1 || v[0].State != eligibility.StateUnmappable || v[0].Reason != `unit "ppb" of device_class "carbon_dioxide" has no conversion in row sensor/carbon_dioxide` {
+		t.Fatalf("verdicts %+v", v)
 	}
 }
 
