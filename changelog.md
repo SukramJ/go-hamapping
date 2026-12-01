@@ -14,6 +14,24 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- An RGB light (rgb, rgbw or rgbww without hs or xy) takes a controller's
+  colour temperature: it goes out as `color_temp`, which Home Assistant
+  turns into a colour; before, it was answered with success and reached
+  no one. A light with `color_temp` and rgb serves its colour temperature
+  and colour mode.
+- A thermostat setpoint write outside the setpoint limits is refused and
+  hands nothing out; before, the climate and water heater rows sent the
+  out-of-range temperature to Home Assistant and then refused the write.
+- A heat-only or cool-only climate's setpoint follows `temperature` in
+  every mode, Off included; before, it kept the value of its own mode.
+- A water heater refuses a SystemMode other than Off and Heat
+  (CONSTRAINT_ERROR); before, it was answered with success and stored.
+- A fan takes the deprecated FanMode On as High and Smart as Auto (with
+  the preset `auto`) or High, and refuses a RockSetting other than
+  LeftRight; before, Smart was stored and reached no one, On only turned
+  the fan on, and any rock direction was sent as oscillation on.
+- A fan's FanMode follows a fractional percentage (12.5 as 13, as
+  PercentSetting); before, it kept the old speed.
 - The row loader refuses a row file with a second YAML document and a
   `.yml` file in the rows directory; both were skipped without a word.
 - A reading beyond what go-fabric accepts for an integer attribute is set
