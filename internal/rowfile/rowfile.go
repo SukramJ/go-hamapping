@@ -78,6 +78,13 @@ var MeasurementClasses = map[string]string{"battery": "MeasurementBattery"}
 // the classes whose go-fabric servers grade AirQuality from the reading.
 var ConcentrationClasses = map[string]string{"co2": "MeasurementCO2", "pm25": "MeasurementPM25", "pm10": "MeasurementPM10"}
 
+// concentrationClusters are the concentration cluster go-fabric's
+// materialiser serves beside AirQuality for each ConcentrationClasses
+// class.
+var concentrationClusters = map[string]string{
+	"co2": "CarbonDioxideConcentrationMeasurement", "pm25": "Pm25ConcentrationMeasurement", "pm10": "Pm10ConcentrationMeasurement",
+}
+
 // AirQualityGrades are the AirQuality features a Measurement row selects,
 // by go-fabric contract constant (contract.AirQualityLevels).
 var AirQualityGrades = map[string]string{
@@ -549,6 +556,13 @@ func (r *Row) checkMeasurement() error {
 	}
 	if err := m.check(false); err != nil {
 		return fmt.Errorf("measurement: %w", err)
+	}
+	// go-fabric's materialiser serves exactly AirQuality and the class's
+	// concentration cluster, the latter with NumericMeasurement.
+	conc := concentrationClusters[m.Class]
+	if len(r.Clusters) != 2 || !slices.ContainsFunc(r.Clusters, func(c Cluster) bool { return c.Cluster == "AirQuality" }) ||
+		!slices.ContainsFunc(r.Clusters, func(c Cluster) bool { return c.Cluster == conc && len(c.Features) == 1 }) {
+		return fmt.Errorf("measurement: class %s serves exactly AirQuality and %s with features [NumericMeasurement]", m.Class, conc)
 	}
 	for i := range r.Clusters {
 		c := &r.Clusters[i]

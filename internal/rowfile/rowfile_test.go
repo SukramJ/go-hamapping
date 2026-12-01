@@ -357,6 +357,10 @@ func TestMeasurementRow(t *testing.T) {
 		"grade with when":   {"features: [VeryPoor]", "features: [{name: VeryPoor, when: {options: true}}]"},
 		"concentration LEV": {"features: [NumericMeasurement]", "features: [NumericMeasurement, LevelIndication]"},
 		"unmappable":        {"verdict: mappable", "verdict: \"unmappable: no\""},
+		"wrong cluster":     {"cluster: CarbonDioxideConcentrationMeasurement", "cluster: Pm25ConcentrationMeasurement"},
+		"missing cluster":   {"      - cluster: AirQuality\n        features: [VeryPoor]\n", ""},
+		"extra cluster":     {"        features: [NumericMeasurement]\n", "        features: [NumericMeasurement]\n      - cluster: OnOff\n"},
+		"no features":       {"        features: [NumericMeasurement]\n", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			src := strings.Replace(measured, edit[0], edit[1], 1)
