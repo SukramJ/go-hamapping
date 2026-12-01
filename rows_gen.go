@@ -2868,7 +2868,7 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, onoffdef.AttrOnOff) && true {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && true {
 							b.emit(ci, 0, f)
 						}
 					})
@@ -3130,7 +3130,7 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, onoffdef.AttrOnOff) && true {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && true {
 							b.emit(ci, 0, f)
 						}
 					})
@@ -3328,7 +3328,7 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, onoffdef.AttrOnOff) && true {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && true {
 							b.emit(ci, 0, f)
 						}
 					})
@@ -3503,7 +3503,7 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, onoffdef.AttrOnOff) && true {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && true {
 							b.emit(ci, 0, f)
 						}
 					})
@@ -3602,7 +3602,7 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, onoffdef.AttrOnOff) && true {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && true {
 							b.emit(ci, 0, f)
 						}
 					})
@@ -6446,10 +6446,10 @@ var rows = []Row{
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
 						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
 						f := func(string) (any, bool) { return nil, false }
-						if changed(c, onoffdef.AttrOnOff) && slices.Contains([]bool{true}, st.OnOff) {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && slices.Contains([]bool{true}, st.OnOff) {
 							b.emit(ci, 0, f)
 						}
-						if changed(c, onoffdef.AttrOnOff) && slices.Contains([]bool{false}, st.OnOff) {
+						if (changed(c, onoffdef.AttrOnOff) || b.coupledOff(c, st.OnOff)) && slices.Contains([]bool{false}, st.OnOff) {
 							b.emit(ci, 1, f)
 						}
 					})

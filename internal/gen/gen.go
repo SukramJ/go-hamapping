@@ -1615,7 +1615,16 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		if cmd.Writes {
 			hook = "changedOrWritten"
 		}
-		fmt.Fprintf(&body, "if %s(c, %s) && %s {\nb.emit(ci, %d, f)\n}\n", hook, strings.Join(ids, ", "), cond, idx[j])
+		test := fmt.Sprintf("%s(c, %s)", hook, strings.Join(ids, ", "))
+		if d.name == "OnOff" && !cmd.Writes && slices.Contains(cmd.Change, "OnOff") {
+			// HM-P2-cmd-50 (decision 104): go-fabric v0.31.0 reports the
+			// OnOff switch a LevelControl "with On/Off" command makes as
+			// OriginHostSet (thingfabric/go-fabric#658); a switch-off the
+			// plan's own Apply did not make is delivered too. Drop this
+			// arm when the go-fabric fix is lifted.
+			test = fmt.Sprintf("(%s || b.coupledOff(c, st.OnOff))", test)
+		}
+		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ci, %d, f)\n}\n", test, cond, idx[j])
 	}
 	get := ""
 	if strings.Contains(fn, "st.") || strings.Contains(body.String(), "st.") {
