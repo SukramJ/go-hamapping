@@ -21,7 +21,7 @@ without its fix (bite proof), unless the row says otherwise.
 | HM-P2-cmd-52 (high) | fixed `b5bcad0` (decision 105): the rgb row delivers `color_temp` (mireds/kelvin); verdict names core's emulation through `light.turn_on` (second read: wording, `e29dc12`) | `TestLightRGBColorTemperature` |
 | HM-P2-cmd-150 (high) | fixed `b5bcad0` (decision 105): the rgb row reads ColorTemperatureMireds and `color_temp` in ColorMode/EnhancedColorMode | `TestLightRGBReadsColorTemperature` |
 | HM-P2-cmd-51 (medium, held) | fixed `c02462a` (decision 106): setpoint `write:` lines → `change:` lines `writes: true` (climate, water_heater); the lost refusal without `OnChange`/after `Close` documented (`558b09c`) | `TestRefusedSetpointWriteIsNotDelivered` over six thermostat entities |
-| HM-P2-bound-01 (medium) | fixed `9354eb2` (decision 107): a crossed `min/max_kelvin` or `min/max_mireds` pair is ordered in Map's snapshot; `docs/by_design.md` `07dc21c`. The defensive `atLeast`/`atMost` skip of crossed holds is left out: with the pair ordered no crossed hold remains (FuzzMapBuilds 60 s green) | `TestCrossedColorTemperatureLimits`, `FuzzMapBuilds` |
+| HM-P2-bound-01 (medium) | fixed (decision 107): first `9354eb2` ordered a crossed pair in Map's snapshot; after B1 a single stated limit could cross the other's default, so the final fix orders the declared ColorTempPhysicalMin/MaxMireds (generator `declFixers`, `colorTempLimitsInOrder`), which covers both; `docs/by_design.md` `07dc21c` + this commit. The `atLeast`/`atMost` skip is left out: with the declaration ordered no crossed hold remains | `TestCrossedColorTemperatureLimits`, `FuzzMapBuilds` |
 | HM-P2-state-02 (low) | fixed `9354eb2`: a stated non-number reads as the mapping's `absent` value in `attrNumber` and in the Map check | `TestLimitNotANumberBuilds` |
 | HM-P2-state-03 (low) | fixed `a00d13f`: one-family read lines (`modes any/none`) | `TestClimateOneFamilySetpointOutsideMode` |
 | HM-P2-data-04 (low) | fixed `9354eb2`: `clean` drops Cc, Cf, Zl, Zp; U+200D (ZWJ) stays for emoji labels | `TestFormatCharactersCut`, `FuzzCut` property |
@@ -51,4 +51,3 @@ Closed into others (verifier): HM-P2-conc-100 → cmd-53, HM-P2-data-56 → data
 - After thingfabric/go-fabric#658 is fixed and lifted: drop the `coupledOff` arm (generator) and the `applying` counter; check the extra `{"state":"ON"}` of a coupled switch-on.
 - cmd-55 residual: the kit's fan server through a row port.
 - Open upstream questions (not filed): cmd-51 veto-before-limit (doc or code), cmd-58 SetpointRaiseLower Both order.
-- Edge (second read): with B1, a single stated limit that crosses the other limit's default stays crossed, as in Home Assistant; `orderPairs` orders only a pair both stated.

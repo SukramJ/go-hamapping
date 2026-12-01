@@ -299,7 +299,11 @@ turns it on (owner decisions 102 and 103, 2026-12-01).
 A light whose stated colour-temperature limits cross (`min_kelvin` above
 `max_kelvin`, or `min_mireds` above `max_mireds`) is served with the pair
 in order: `Map` takes the lower as ColorTempPhysicalMinMireds and the
-higher as ColorTempPhysicalMaxMireds. Home Assistant does not order them:
+higher as ColorTempPhysicalMaxMireds. The same holds for one stated limit
+that crosses the other's default (core's `DEFAULT_MIN_KELVIN` 2000 and
+`DEFAULT_MAX_KELVIN` 6535, `homeassistant/components/light/const.py:98-99`
+at 2026.11.3), which the light keeps crossed in Home Assistant. Home
+Assistant does not order them:
 MQTT validates each limit as `positive_int` on its own
 (`homeassistant/components/mqtt/light/schema_json.py:113-114,163-171` at
 2026.11.3) and the light reports them as the integration states them

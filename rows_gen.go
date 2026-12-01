@@ -2979,6 +2979,7 @@ var rows = []Row{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					colorTempLimitsInOrder(&d)
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
@@ -3238,6 +3239,7 @@ var rows = []Row{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					colorTempLimitsInOrder(&d)
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
@@ -3471,6 +3473,7 @@ var rows = []Row{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					colorTempLimitsInOrder(&d)
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {

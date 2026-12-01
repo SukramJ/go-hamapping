@@ -673,6 +673,14 @@ var patchFixers = map[string]string{
 	"Thermostat": "setpointsWithinLimits",
 }
 
+// declFixers are the runtime functions a cluster's declaration passes
+// before it is returned: the row's initial lines read limits from several
+// keys and defaults, and the fixer orders a pair go-fabric would refuse
+// every value against (HM-P2-bound-01, decision 107).
+var declFixers = map[string]string{
+	"ColorControl": "colorTempLimitsInOrder",
+}
+
 // --- the typed half ----------------------------------------------------
 
 // typeExpr is t as Go source, a def package's type by its alias.
@@ -1263,6 +1271,9 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return fmt.Errorf("ports: %s has no port materializer", d.name)
 		}
 		fmt.Fprintf(&body, "if !b.ports%s(&d) {\nb.unserved(ci)\n}\n", m)
+	}
+	if fix, ok := declFixers[d.name]; ok {
+		fmt.Fprintf(&body, "%s(&d)\n", fix)
 	}
 	fmt.Fprintf(w, "declare: func(b *binding, ci int) device.Declaration {\nvar d %s.Declare\n%sreturn d\n},\n", alias, body.String())
 	return nil

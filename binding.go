@@ -301,6 +301,20 @@ func changedOrWritten(c contract.Change, ids ...uint32) bool {
 	return touched(c, ids)
 }
 
+// colorTempLimitsInOrder swaps a crossed ColorTempPhysicalMin/MaxMireds
+// pair (HM-P2-bound-01, decision 107): Home Assistant passes the limits as
+// the integration states them, unordered, and a limit the entity states
+// may cross the other's default (light/const.py DEFAULT_MIN_KELVIN,
+// DEFAULT_MAX_KELVIN @2026.11.3); go-fabric refuses every colour
+// temperature against a crossed physical range.
+// home-assistant-matter-hub orders them the same way (docs/by_design.md).
+func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
+	lo, hi := d.Initial.ColorTempPhysicalMinMireds, d.Initial.ColorTempPhysicalMaxMireds
+	if lo != nil && hi != nil && *lo > *hi {
+		*lo, *hi = max(*hi, 1), *lo // Min's constraint starts at 1
+	}
+}
+
 // coupledOff reports whether c is an OnOff switch-off the server made on
 // its own, outside the plan's Apply: go-fabric v0.31.0 labels the switch a
 // LevelControl "with On/Off" command makes at the minimum OriginHostSet

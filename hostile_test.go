@@ -67,6 +67,10 @@ func TestCrossedColorTemperatureLimits(t *testing.T) {
 	}{
 		{"mireds", map[string]any{"supported_color_modes": []string{"color_temp"}, "min_mireds": 500, "max_mireds": 153}, 300},
 		{"kelvin", map[string]any{"supported_color_modes": []string{"color_temp"}, "color_temp_kelvin": true, "min_kelvin": 6500, "max_kelvin": 2000}, 4000},
+		// one stated limit beyond the other's default (2000 K, 6535 K)
+		{"min_kelvin above default", map[string]any{"supported_color_modes": []string{"color_temp"}, "color_temp_kelvin": true, "min_kelvin": 7000}, 4000},
+		{"max_kelvin below default", map[string]any{"supported_color_modes": []string{"color_temp"}, "color_temp_kelvin": true, "max_kelvin": 1500}, 4000},
+		{"min_mireds above default", map[string]any{"supported_color_modes": []string{"color_temp"}, "min_mireds": 600}, 300},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			r := serve(t, entity("l", hacatalog.PlatformLight, model.Description{Extra: tc.ex}))
