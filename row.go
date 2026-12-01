@@ -125,7 +125,10 @@ type optionListSpec struct {
 // changes from a known value to another non-empty one. The first value —
 // after the plan is built, or after the entity was unavailable or its
 // value unknown — only sets the baseline: a value that was there before
-// is no event.
+// is no event. Where the value and the baseline are both RFC 3339
+// timestamps (an event entity's state), a value that is not later than
+// the baseline — the same instant in another spelling, or an older one
+// replayed — is no event either, and the later baseline stays.
 type eventSpec struct {
 	// On is the value: "state", "state.<key>" or "extra.<key>".
 	On string

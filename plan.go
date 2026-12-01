@@ -619,7 +619,7 @@ func (p *Plan) DeviceFor(key string) *device.Device {
 // device's reachability from State.Available. It returns what it set; an
 // unknown key sets nothing. Apply is safe for concurrent use; the calls
 // for one key are ordered by the caller, the last one's state is what the
-// device serves (HM-P2-doc-106). A riding entity's availability does not move
+// device serves. A riding entity's availability does not move
 // its primary's reachability.
 func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 	p.mu.Lock()
@@ -687,14 +687,17 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // the command role and slot (or the named method) and the payload in the
 // entity's command form. fn runs inline, in the controller's request (the
 // command handler, the write veto, the change a command made), so it must
-// not block: hand the command to the daemon's own queue. nil drops the
-// commands. After [Plan.Close] it sets nothing.
+// not block: hand the command to the daemon's own queue. After
+// [Plan.Close] it sets nothing.
 //
-// Set it before the devices are served (before the node adds them): a
-// command a row delivers through a change line (a light's OnOff and
-// level, a thermostat's setpoints) is answered success by the server and
-// reaches no one while no function is set, and the device keeps the
-// controller's value until the next Apply (HM-P2-cmd-53, -doc-103).
+// While no function is set (before OnChange, after OnChange(nil) or after
+// Close), a command or write a row handles (a handle or write line) is
+// refused with an error status, never answered success. A command a row
+// delivers through a change line (a light's OnOff and level, a
+// thermostat's setpoints) cannot be refused — the server has already run
+// it — so it is answered success, reaches no one, and the device keeps
+// the controller's value until the next Apply. Set it before the devices
+// are served (before the node adds them).
 func (p *Plan) OnChange(fn func(model.Command)) {
 	p.mu.Lock()
 	if !p.closed {
@@ -741,12 +744,11 @@ func (p *Plan) deliverDiscard(d Discard) {
 // (Build returns an error). A command a row handles (a handle or write
 // line) is refused after Close; one a row delivers through a change line
 // cannot be refused — the server has already run it — so it is answered
-// success and the device keeps the controller's value (HM-P2-cmd-53,
-// decision 106).
+// success and the device keeps the controller's value.
 //
 // Close does not wait for a callback: one already running, or one whose
 // request began before Close, may run once after Close returns, so the
-// consumer keeps its callback safe to call after Close (HM-P2-conc-102). A
+// consumer keeps its callback safe to call after Close. A
 // waiting Close would deadlock the Close a callback makes itself.
 func (p *Plan) Close() {
 	p.mu.Lock()
