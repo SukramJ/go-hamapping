@@ -151,7 +151,9 @@ rows:
           # A setpoint write outside Auto goes to temperature in its own
           # mode only (heating in Heat, Dry, FanOnly and Off, cooling in
           # Cool, as the change lines below); the other mode's setpoint is
-          # held by the server.
+          # held by the server. A thermostat without heat or heat_cool has
+          # no heating setpoint: its cooling setpoint goes to temperature in
+          # every mode.
           - write: [OccupiedHeatingSetpoint]
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
             method: temperature
@@ -160,12 +162,22 @@ rows:
             if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: &coolpoint {field: OccupiedCoolingSetpoint, digits: 1, default_unit: "°C", units: *decenti}
+          - write: [OccupiedCoolingSetpoint]
+            if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeHeat, SystemModeCool]}
+            when: &coolonly {extra: {modes: {none: [heat, heat_cool]}}}
+            method: temperature
+            raw: *coolpoint
           - change: [OccupiedHeatingSetpoint]
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
             method: temperature
             raw: *setpoint
           - change: [OccupiedCoolingSetpoint]
             if: {field: SystemMode, in: [SystemModeCool]}
+            method: temperature
+            raw: *coolpoint
+          - change: [OccupiedCoolingSetpoint]
+            if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeHeat, SystemModeCool]}
+            when: *coolonly
             method: temperature
             raw: *coolpoint
           # In Auto without TARGET_TEMPERATURE_RANGE both setpoints are

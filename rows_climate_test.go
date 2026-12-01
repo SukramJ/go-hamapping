@@ -505,3 +505,21 @@ func TestClimateSystemModeOfTheEntity(t *testing.T) {
 	expect(t, r.command(), hamapping.MethodMode, "heat")
 	r.noMore()
 }
+
+// TestClimateCoolOnlySetpointInEveryMode: a thermostat without heat or
+// heat_cool has only the cooling setpoint; a write of it in Off, Dry or
+// FanOnly goes to temperature, not held silently by the server (second read
+// R10 of the phase-1 fix wave).
+func TestClimateCoolOnlySetpointInEveryMode(t *testing.T) {
+	for _, st := range []string{"off", "dry", "fan_only"} {
+		e := entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+			"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+			"modes":              []string{"off", "cool", "dry", "fan_only"}, "min_temp": 16, "max_temp": 30,
+		}})
+		r := serve(t, e)
+		r.apply("ac", on(map[string]any{"state": st, "current_temperature": 26, "temperature": 24}))
+		r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2200))
+		expect(t, r.command(), "temperature", "22")
+		r.noMore()
+	}
+}

@@ -126,7 +126,8 @@ lock, as matter-hub relocks through Home Assistant
 664575a). LockState is the entity's state, read from the row at every read
 (`:644-662`): a command changes nothing until Home Assistant reports it,
 jammed is NotFullyLocked, an unknown state is null. Toggle on
-`media_player/speaker_mute` is no longer discarded: a handle may branch on
+`media_player/speaker_mute` (and `media_player/speaker_mute_fixed_volume`,
+the same mute OnOff, since the phase-1 review) is no longer discarded: a handle may branch on
 the cluster's current state (`if: {state: OnOff, …}`, #24), so Toggle calls
 `volume_mute` with the inverse of what the controller sees.
 

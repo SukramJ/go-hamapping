@@ -73,7 +73,9 @@ All notable changes to this project are documented here. The format follows
   when the entity also states the range.
 - A write of the other mode's setpoint (the heating setpoint while the
   climate cools, the cooling one while it heats) is kept by the
-  thermostat and no longer sets Home Assistant's `temperature`.
+  thermostat and no longer sets Home Assistant's `temperature`. A
+  climate without `heat` and `heat_cool` has only the cooling setpoint,
+  which goes to `temperature` in every mode.
 - A `SystemMode` write goes to the climate's `mode` only for an hvac mode
   the entity lists; another one is refused with `CONSTRAINT_ERROR`
   instead of sent to Home Assistant, which refuses it.
