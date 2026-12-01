@@ -52,7 +52,7 @@ guard was shown red without its fix (bite proof, in the fix reports), unless the
 | --- | --- |
 | pre-170 (high) | fixed `18fe39a`: the line trace skips `-list` runs; `make fuzz-smoke` green (9 targets, 20000x) |
 | pre-171 (high) | fixed `7cd2bb8`: `make cite` in the `build` job; `TestRepository` fails on any citation that does not hold (bite: a v0.30.0 pin → red) |
-| pre-172 (medium) | decision 117: AirQuality graded as go-fabric (`p3-aq`) |
+| pre-172 (medium) | fixed (decision 117) `5e24e2c` (row key `measurement:` → go-fabric's `device.Measurement`, whose AirQuality server grades by its bands), `561597c` (carbon_dioxide, pm25, pm10 rows; the seven others keep Unknown with go-fabric's reason), second-read fixes `de721d6` (loader ties the clusters to the class), `aa1d1c2` (cites, changelog, host section) | `TestMeasurementRow` (grades per band, unit check, four refusals) |
 | pre-173 (low) | accepted: floor 80 at 81.0 %, a ratchet |
 | pre-174 (low) | fixed `7cd2bb8`: also `no longer`, `returns an error` |
 | pre-175 (low) | decision 118: line removed `2e40456` |
@@ -65,6 +65,8 @@ guard was shown red without its fix (bite proof, in the fix reports), unless the
 
 SR-19, SR-23, SR-43, SR-44 (ranges) fixed `7cd2bb8`; SR-26 (AirQuality reason) → decision 117.
 
+Second read of decision 117 (`phase-3-second-read-airquality.md`, SRA-01…10): citations and units hold; grades as selected (CO2 0x4, PM 0xF: only what go-fabric's bands reach); SRA-02, -06, -07, -08, -09, -10 fixed `de721d6`, `aa1d1c2`.
+
 ## Break ledger v0.10.1 → v0.11.0 (phases 0–3)
 
 | Break | Phase, decision | Changelog | Consumer impact (go-ha2fabric `4144aba`) |
@@ -75,6 +77,7 @@ SR-19, SR-23, SR-43, SR-44 (ranges) fixed `7cd2bb8`; SR-26 (AirQuality reason) �
 | `Build` after `Close` returns an error | p2 (conc-101) | host section | close superseded plans (consumer-105) |
 | New row ids `media_player/speaker_fixed_volume`, `…/speaker_mute_fixed_volume` | p1 | Changed, host section | ids are printed only (`main.go:430-431`) |
 | `color_temp` handed out on the RGB rows | p2 105 | Fixed, host section | method already served |
+| carbon_dioxide, pm25, pm10: `Apply` returns `Patch{Cluster, Value float64}` for the concentration instead of the typed cluster patch; typed accessors nil for these clusters; AirQuality FeatureMap 0 → 0x4 / 0xF; Min/MaxMeasuredValue 0/100000 | p3 117 | Changed, host section | the daemon serves the patch generically (check at the lift) |
 | `Rows`, `RideOnPrimary`, 16 row types unexported | p3 112 | Removed, host section | none (verified, `phase-3-verify.md` §1 task 5) |
 
 ## Carried
