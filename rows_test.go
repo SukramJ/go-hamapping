@@ -213,6 +213,54 @@ func TestLightRGB(t *testing.T) {
 		math.Round(red*255), math.Round(green*255), math.Round(blue*255)))
 }
 
+// TestLightRGBColorTemperature: a colour temperature to an RGB light goes
+// out as color_temp, which Home Assistant's light.turn_on emulates on a
+// light without color_temp (core light/helper.py:239-262 at 2026.11.3),
+// as home-assistant-matter-hub sends it (HM-P2-cmd-52, decision 105).
+func TestLightRGBColorTemperature(t *testing.T) {
+	for _, c := range []struct {
+		modes  []string
+		kelvin bool
+		back   string
+	}{
+		{[]string{"rgb"}, false, `{"state":"ON","color_temp":370}`},
+		{[]string{"rgb"}, true, `{"state":"ON","color_temp":2703}`},
+		{[]string{"rgbww"}, false, `{"state":"ON","color_temp":370}`},
+		{[]string{"color_temp", "rgb"}, false, `{"state":"ON","color_temp":370}`},
+	} {
+		t.Run(fmt.Sprint(c.modes, " kelvin=", c.kelvin), func(t *testing.T) {
+			r := serve(t, entity("light", hacatalog.PlatformLight, model.Description{Extra: map[string]any{
+				"supported_color_modes": c.modes, "color_temp_kelvin": c.kelvin,
+			}}))
+			if v := r.verdict("light"); v.Row != "light/rgb" {
+				t.Fatalf("row %s, want light/rgb", v.Row)
+			}
+			r.apply("light", on(map[string]any{"state": "ON", "color_mode": c.modes[len(c.modes)-1], "color": map[string]any{"x": 0.3, "y": 0.3}}))
+			r.invoke("light", colorcontroldef.ClusterID, colorcontroldef.CmdMoveToColorTemperature,
+				colorcontroldef.MoveToColorTemperatureRequest{ColorTemperatureMireds: 370})
+			expect(t, r.command(), "", c.back)
+			r.noMore()
+		})
+	}
+}
+
+// TestLightRGBReadsColorTemperature: a [color_temp, rgb] light lands on
+// the rgb row and serves its colour temperature (HM-P2-cmd-150). Home
+// Assistant states the limits of a light with color_temp.
+func TestLightRGBReadsColorTemperature(t *testing.T) {
+	r := serve(t, entity("light", hacatalog.PlatformLight, model.Description{Extra: map[string]any{
+		"supported_color_modes": []string{"color_temp", "rgb"}, "min_mireds": 153, "max_mireds": 500,
+	}}))
+	r.apply("light", on(map[string]any{"state": "ON", "color_mode": "rgb", "color": map[string]any{"x": 0.3, "y": 0.3}}))
+	r.apply("light", on(map[string]any{"state": "ON", "color_mode": "color_temp", "color_temp": 300}))
+	cc, _ := colorcontroldef.StateFrom(r.values("light", colorcontroldef.ClusterID))
+	if cc.ColorMode != colorcontroldef.ColorModeColorTemperatureMireds ||
+		cc.EnhancedColorMode != colorcontroldef.EnhancedColorModeColorTemperatureMireds || cc.ColorTemperatureMireds != 300 {
+		t.Fatalf("ColorMode %v, EnhancedColorMode %v, mireds %d (%d..%d); want colour temperature, 300",
+			cc.ColorMode, cc.EnhancedColorMode, cc.ColorTemperatureMireds, cc.ColorTempPhysicalMinMireds, cc.ColorTempPhysicalMaxMireds)
+	}
+}
+
 func sensor(key, class, unit string) model.Entity {
 	return entity(key, hacatalog.PlatformSensor, model.Description{
 		Name: model.L(key), DeviceClass: model.DeviceClass(class), Unit: model.Unit(unit),
@@ -728,7 +776,18 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 				t.Fatalf("FanModeSequence %v serves %v; the case expects %d modes besides Off", st.FanModeSequence, seq, len(c.modes))
 			}
 			c.modes[fancontroldef.FanModeOff] = want{"", "OFF"}
-			for _, m := range seq {
+			// The deprecated On is High, Smart Auto where the sequence
+			// offers it, else High, as go-fabric's fan server resolves them
+			// (HM-P2-cmd-55).
+			high, ok := c.modes[fancontroldef.FanModeHigh]
+			if !ok {
+				high = refused
+			}
+			c.modes[fancontroldef.FanModeOn], c.modes[fancontroldef.FanModeSmart] = high, high
+			if auto, ok := c.modes[fancontroldef.FanModeAuto]; ok {
+				c.modes[fancontroldef.FanModeSmart] = auto
+			}
+			for _, m := range slices.Concat(seq, []fancontroldef.FanModeEnum{fancontroldef.FanModeOn, fancontroldef.FanModeSmart}) {
 				w, ok := c.modes[m]
 				if !ok {
 					t.Fatalf("FanMode %v of the sequence has no expectation", m)
@@ -759,6 +818,36 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 				r.noMore()
 			}
 		})
+	}
+}
+
+// TestFanRockOutsideSupport: RockSupport is LeftRight; another
+// RockSetting is refused, as go-fabric's fan server refuses a bit outside
+// RockSupport (HM-P2-cmd-55).
+func TestFanRockOutsideSupport(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED", "OSCILLATE"},
+	}}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50, "oscillating": false}))
+	for _, rock := range []fancontroldef.RockBitmap{fancontroldef.RockRockUpDown, fancontroldef.RockRockRound, fancontroldef.RockRockLeftRight | fancontroldef.RockRockRound} {
+		r.refusedWrite("fan", fancontroldef.ClusterID, fancontroldef.AttrRockSetting, spec.Uint8(uint8(rock)), 0x87)
+	}
+	r.write("fan", fancontroldef.ClusterID, fancontroldef.AttrRockSetting, spec.Uint8(uint8(fancontroldef.RockRockLeftRight)))
+	expect(t, r.command(), "oscillation", "oscillate_on")
+	r.noMore()
+}
+
+// TestFanModeOfFractionalPercentage: FanMode follows the percentage as
+// PercentSetting does, rounded (HM-P2-state-06).
+func TestFanModeOfFractionalPercentage(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED", "TURN_ON", "TURN_OFF"},
+	}}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 90}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 12.5}))
+	st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
+	if st.FanMode != fancontroldef.FanModeLow || st.PercentSetting == nil || *st.PercentSetting != 13 {
+		t.Fatalf("percentage 12.5: FanMode %v, PercentSetting %v; want Low, 13", st.FanMode, st.PercentSetting)
 	}
 }
 

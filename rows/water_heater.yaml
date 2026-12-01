@@ -50,9 +50,14 @@ rows:
             if: {field: SystemMode, in: [SystemModeOff, SystemModeHeat]}
             method: operation_mode
             raw: {field: SystemMode, enum: {SystemModeOff: "off", SystemModeHeat: "on"}}
-          - write: [OccupiedHeatingSetpoint]
-            method: temperature
-            raw: &setpoint {field: OccupiedHeatingSetpoint, digits: 1, default_unit: "°C", units: {"°C": {scale: 0.01}, "°F": {scale: 0.018, add: 32}}}
+          # A SystemMode the water heater has no operation mode for is
+          # refused: the payload of this line never renders (as climate's
+          # last SystemMode line).
+          - write: [SystemMode]
+            if: {field: SystemMode, not_in: [SystemModeOff, SystemModeHeat]}
+            method: operation_mode
+            raw: {field: SystemMode, enum: {SystemModeOff: "off", SystemModeHeat: "on"}}
           - change: [OccupiedHeatingSetpoint]
+            writes: true
             method: temperature
-            raw: *setpoint
+            raw: {field: OccupiedHeatingSetpoint, digits: 1, default_unit: "°C", units: {"°C": {scale: 0.01}, "°F": {scale: 0.018, add: 32}}}

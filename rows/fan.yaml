@@ -20,7 +20,9 @@ rows:
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)"
       - home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)
-      - go-fabric cluster/fan/fancontrol_server.go:667-668 @v0.25.0 (the deprecated On resolves to High)
+      - "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)"
+      - "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)"
+      - "go-fabric device/defaults_ports.go:64-68 @v0.31.0 (a FanControl without a StateSource is served by the generated server, which runs none of the kit's write rules: the rows carry them)"
       - go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)"
       - "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)"
@@ -83,14 +85,13 @@ rows:
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeOff]}
             raw: {from: extra.payload_off, catalog: true}
-          - write: [FanMode]
-            if: {field: FanMode, in: [FanModeOn]}
-            raw: {from: extra.payload_on, catalog: true}
           # FanMode Low, Medium and High: a preset of the same name wins;
           # else, with SET_SPEED, the percentage of the mode (33, 66, 100);
           # else, on a fan with one speed (OffHigh), High is on; else no
           # line applies and the write is refused. Auto is the preset auto
-          # only.
+          # only. The deprecated On is High, Smart is Auto where the fan
+          # has the preset auto and High otherwise, as go-fabric's fan
+          # server resolves them (HM-P2-cmd-55).
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeLow]}
             when: {extra: {preset_modes: {any: [low]}}}
@@ -112,32 +113,53 @@ rows:
             method: percentage
             raw: {const: 66}
           - write: [FanMode]
-            if: {field: FanMode, in: [FanModeHigh]}
+            if: {field: FanMode, in: [FanModeHigh, FanModeOn]}
             when: {extra: {preset_modes: {any: [high]}}}
             method: preset_mode
-            raw: *preset
+            raw: {const: high}
           - write: [FanMode]
-            if: {field: FanMode, in: [FanModeHigh]}
+            if: {field: FanMode, in: [FanModeHigh, FanModeOn]}
             when: {features: {any: [SET_SPEED]}, extra: {preset_modes: {none: [high]}}}
             method: percentage
             raw: {const: 100}
           - write: [FanMode]
-            if: {field: FanMode, in: [FanModeHigh]}
+            if: {field: FanMode, in: [FanModeHigh, FanModeOn]}
             when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium, high]}}}
             raw: {from: extra.payload_on, catalog: true}
           - write: [FanMode]
-            if: {field: FanMode, in: [FanModeAuto]}
+            if: {field: FanMode, in: [FanModeAuto, FanModeSmart]}
             when: {extra: {preset_modes: {any: [auto]}}}
             method: preset_mode
-            raw: *preset
+            raw: {const: auto}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeSmart]}
+            when: {extra: {preset_modes: {any: [high], none: [auto]}}}
+            method: preset_mode
+            raw: {const: high}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeSmart]}
+            when: {features: {any: [SET_SPEED]}, extra: {preset_modes: {none: [high, auto]}}}
+            method: percentage
+            raw: {const: 100}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeSmart]}
+            when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium, high, auto]}}}
+            raw: {from: extra.payload_on, catalog: true}
+          # RockSupport is LeftRight: another RockSetting is refused (the
+          # last line, whose payload never renders), as go-fabric's fan
+          # server refuses a bit outside RockSupport.
           - write: [RockSetting]
             if: {field: RockSetting, in: ["0"]}
             method: oscillation
             raw: {from: extra.payload_oscillation_off, catalog: true}
           - write: [RockSetting]
-            if: {field: RockSetting, not_in: ["0"]}
+            if: {field: RockSetting, in: ["1"]}
             method: oscillation
             raw: {from: extra.payload_oscillation_on, catalog: true}
+          - write: [RockSetting]
+            if: {field: RockSetting, not_in: ["0", "1"]}
+            method: oscillation
+            raw: {field: RockSetting, enum: {RockRockLeftRight: oscillate_on}}
           - write: [AirflowDirection]
             method: direction
             raw: {field: AirflowDirection, enum: {AirflowDirectionForward: forward, AirflowDirectionReverse: reverse}}

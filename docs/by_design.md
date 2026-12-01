@@ -293,3 +293,21 @@ there and OffHigh here) and uses OffHigh only for a Fan without MultiSpeed
 The row keeps the Fan device type, so a controller shows a fan, and
 advertises only the one speed it can serve; a PercentSetting above 0
 turns it on (owner decisions 102 and 103, 2026-12-01).
+
+## Crossed colour-temperature limits are put in order
+
+A light whose stated colour-temperature limits cross (`min_kelvin` above
+`max_kelvin`, or `min_mireds` above `max_mireds`) is served with the pair
+in order: `Map` takes the lower as ColorTempPhysicalMinMireds and the
+higher as ColorTempPhysicalMaxMireds. Home Assistant does not order them:
+MQTT validates each limit as `positive_int` on its own
+(`homeassistant/components/mqtt/light/schema_json.py:113-114,163-171` at
+2026.11.3) and the light reports them as the integration states them
+(`homeassistant/components/light/entity.py:199-207`).
+home-assistant-matter-hub orders them with `Math.min` and `Math.max`
+(`packages/backend/src/matter/behaviors/color-control-server.ts:167-180`
+at 664575a; it also widens them to the current temperature, which `Map`
+does not). The two values have one meaning whichever way round they
+are stated, so ordering keeps them, where refusing the pair would lose
+the whole light for a misstatement of one feature (HM-P2-bound-01, owner
+decision 107, 2026-12-01).

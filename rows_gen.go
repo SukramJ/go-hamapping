@@ -891,8 +891,10 @@ var rows = []Row{
 				Attributes: []Attr{
 					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool"}},
+					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.target_temp_low", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.target_temp_high", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "SystemMode", Value: Value{From: "state"}},
 				},
@@ -919,8 +921,6 @@ var rows = []Row{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"dry"}}}}},
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"fan_only"}}}}},
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "write", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "write", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
@@ -997,10 +997,6 @@ var rows = []Row{
 					d.OnWrite = func(_ context.Context, next thermostatdef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {
 							switch name {
-							case "OccupiedCoolingSetpoint":
-								return next.OccupiedCoolingSetpoint, true
-							case "OccupiedHeatingSetpoint":
-								return next.OccupiedHeatingSetpoint, true
 							case "SystemMode":
 								return next.SystemMode, true
 							}
@@ -1056,20 +1052,6 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedHeatingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ci, 7, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedCoolingSetpoint}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ci, 8, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
 						if failed && !sent {
 							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
@@ -1093,15 +1075,15 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when0) {
+					if b.match(when6) {
 						if v, ok := b.number(&st, ci, 2); ok {
 							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
-					if b.match(when1) {
+					if b.match(when0) {
 						if v, ok := b.number(&st, ci, 3); ok {
-							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
@@ -1111,7 +1093,19 @@ var rows = []Row{
 							n++
 						}
 					}
-					switch b.text(&st, ci, 5) {
+					if b.match(when7) {
+						if v, ok := b.number(&st, ci, 5); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					if b.match(when1) {
+						if v, ok := b.number(&st, ci, 6); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					switch b.text(&st, ci, 7) {
 					case "cool":
 						p.SystemMode = new(thermostatdef.SystemModeCool)
 						n++
@@ -1151,23 +1145,23 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 9, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.emit(ci, 7, f)
 						}
-						if changed(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 10, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.emit(ci, 8, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 11, f)
+							b.emit(ci, 9, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
-							b.emit(ci, 12, f)
+							b.emit(ci, 10, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 13, f)
+							b.emit(ci, 11, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 14, f)
+							b.emit(ci, 12, f)
 						}
 					})
 				},
@@ -1195,12 +1189,12 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
-					if b.match(when6) {
+					if b.match(when8) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
 					d.Initial.FanMode = new(fancontroldef.FanModeOff)
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
-					if b.match(when6) {
+					if b.match(when8) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
 					}
 					d.Initial.PercentCurrent = new(uint8(0))
@@ -1367,8 +1361,10 @@ var rows = []Row{
 				Attributes: []Attr{
 					{Name: "LocalTemperature", Value: Value{From: "state.current_temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat", "heat_cool"}},
+					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}},
 					{Name: "OccupiedHeatingSetpoint", Value: Value{From: "state.target_temp_low", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"cool", "heat_cool"}},
+					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.temperature", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
 					{Name: "OccupiedCoolingSetpoint", Value: Value{From: "state.target_temp_high", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "SystemMode", Value: Value{From: "state"}},
 				},
@@ -1395,8 +1391,6 @@ var rows = []Row{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"dry"}}}}},
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"fan_only"}}}}},
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "write", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "write", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
@@ -1473,10 +1467,6 @@ var rows = []Row{
 					d.OnWrite = func(_ context.Context, next thermostatdef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {
 							switch name {
-							case "OccupiedCoolingSetpoint":
-								return next.OccupiedCoolingSetpoint, true
-							case "OccupiedHeatingSetpoint":
-								return next.OccupiedHeatingSetpoint, true
 							case "SystemMode":
 								return next.SystemMode, true
 							}
@@ -1532,20 +1522,6 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedHeatingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ci, 7, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedCoolingSetpoint}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ci, 8, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
 						if failed && !sent {
 							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
@@ -1569,15 +1545,15 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when0) {
+					if b.match(when6) {
 						if v, ok := b.number(&st, ci, 2); ok {
 							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
-					if b.match(when1) {
+					if b.match(when0) {
 						if v, ok := b.number(&st, ci, 3); ok {
-							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							p.OccupiedHeatingSetpoint = new(conv[int16](v))
 							n++
 						}
 					}
@@ -1587,7 +1563,19 @@ var rows = []Row{
 							n++
 						}
 					}
-					switch b.text(&st, ci, 5) {
+					if b.match(when7) {
+						if v, ok := b.number(&st, ci, 5); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					if b.match(when1) {
+						if v, ok := b.number(&st, ci, 6); ok {
+							p.OccupiedCoolingSetpoint = new(conv[int16](v))
+							n++
+						}
+					}
+					switch b.text(&st, ci, 7) {
 					case "cool":
 						p.SystemMode = new(thermostatdef.SystemModeCool)
 						n++
@@ -1627,23 +1615,23 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 9, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.emit(ci, 7, f)
 						}
-						if changed(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 10, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.emit(ci, 8, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 11, f)
+							b.emit(ci, 9, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
-							b.emit(ci, 12, f)
+							b.emit(ci, 10, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 13, f)
+							b.emit(ci, 11, f)
 						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 14, f)
+							b.emit(ci, 12, f)
 						}
 					})
 				},
@@ -1716,13 +1704,13 @@ var rows = []Row{
 					var d windowcoveringdef.Declare
 					d.Features |= windowcoveringdef.FeatureLift
 					d.Features |= windowcoveringdef.FeaturePositionAwareLift
-					if b.match(when7) {
+					if b.match(when9) {
 						d.Features |= windowcoveringdef.FeatureTilt
 					}
-					if b.match(when7) {
+					if b.match(when9) {
 						d.Features |= windowcoveringdef.FeaturePositionAwareTilt
 					}
-					if b.match(when8) {
+					if b.match(when10) {
 						switch b.text(nil, ci, 0) {
 						case "":
 							d.Initial.Type = new(windowcoveringdef.TypeRollershade)
@@ -1748,7 +1736,7 @@ var rows = []Row{
 							d.Initial.Type = new(windowcoveringdef.TypeRollershade)
 						}
 					}
-					if b.match(when8) {
+					if b.match(when10) {
 						switch b.text(nil, ci, 1) {
 						case "":
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeRollerShade)
@@ -1774,7 +1762,7 @@ var rows = []Row{
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeRollerShade)
 						}
 					}
-					if b.match(when7) {
+					if b.match(when9) {
 						switch b.text(nil, ci, 2) {
 						case "":
 							d.Initial.Type = new(windowcoveringdef.TypeTiltBlindLift)
@@ -1800,7 +1788,7 @@ var rows = []Row{
 							d.Initial.Type = new(windowcoveringdef.TypeTiltBlindLift)
 						}
 					}
-					if b.match(when7) {
+					if b.match(when9) {
 						switch b.text(nil, ci, 3) {
 						case "":
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeInteriorBlind)
@@ -1826,7 +1814,7 @@ var rows = []Row{
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeUnknown)
 						}
 					}
-					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
+					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) {
 						d.HandleUpOrOpen = func(_ context.Context, req windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1868,7 +1856,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "UpOrOpen")
 						}
 					}
-					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
+					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) {
 						d.HandleDownOrClose = func(_ context.Context, req windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1910,7 +1898,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
 						}
 					}
-					if b.match(when13) || b.match(when14) {
+					if b.match(when15) || b.match(when16) {
 						d.HandleStopMotion = func(_ context.Context, req windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1938,7 +1926,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "StopMotion")
 						}
 					}
-					if b.match(when15) || b.match(when16) || b.match(when10) || b.match(when11) || b.match(when12) {
+					if b.match(when17) || b.match(when18) || b.match(when12) || b.match(when13) || b.match(when14) {
 						d.HandleGoToLiftPercentage = func(_ context.Context, req windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -2029,7 +2017,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
 						}
 					}
-					if b.match(when17) || b.match(when18) {
+					if b.match(when19) || b.match(when20) {
 						d.HandleGoToTiltPercentage = func(_ context.Context, req windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -2080,7 +2068,7 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p windowcoveringdef.Patch
 					n := 0
-					if b.match(when19) {
+					if b.match(when21) {
 						switch b.text(&st, ci, 0) {
 						case "closed":
 							p.CurrentPositionLiftPercent100ths = new(uint16(10000))
@@ -2098,7 +2086,7 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when19) {
+					if b.match(when21) {
 						switch b.text(&st, ci, 1) {
 						case "closed":
 							p.TargetPositionLiftPercent100ths = new(uint16(10000))
@@ -2132,7 +2120,7 @@ var rows = []Row{
 						p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
 						n++
 					}
-					if b.match(when17) {
+					if b.match(when19) {
 						if v, ok := b.number(&st, ci, 4); ok {
 							p.CurrentPositionTiltPercent100ths = new(clamp[uint16](v, 0, 10000))
 							n++
@@ -2141,7 +2129,7 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when17) {
+					if b.match(when19) {
 						if v, ok := b.number(&st, ci, 5); ok {
 							p.TargetPositionTiltPercent100ths = new(clamp[uint16](v, 0, 10000))
 							n++
@@ -2206,7 +2194,7 @@ var rows = []Row{
 		ID: "fan/fan", Platform: "fan",
 		When:  When{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:667-668 @v0.25.0 (the deprecated On resolves to High)", "go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off at 2839-2848, payload_oscillation_on/off at 2849-2858, percentage_command_topic at 2874, preset_modes at 2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)", "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)", "go-fabric device/defaults_ports.go:64-68 @v0.31.0 (a FanControl without a StateSource is served by the generated server, which runs none of the kit's write rules: the rows carry them)", "go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off at 2839-2848, payload_oscillation_on/off at 2849-2858, percentage_command_topic at 2874, preset_modes at 2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
 		Type:  device.FanType(),
 		Caveats: []Caveat{
 			{When: When{Extra: map[string]Set{"preset_modes": Set{Present: new(true)}}}, Reason: "only the preset modes named low, medium, high or auto map to FanMode; the others are not mapped"},
@@ -2245,49 +2233,52 @@ var rows = []Row{
 					{Kind: "write", On: []string{"PercentSetting"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}}},
 					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
-					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"low"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(33), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"medium"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(66), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"medium"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "high", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"high"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium", "high"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "auto", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "high", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}, None: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"high", "auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium", "high", "auto"}}}}},
 					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{From: "extra.payload_oscillation_off", Catalog: true}},
 					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{From: "extra.payload_oscillation_on", Catalog: true}},
+					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{Field: "RockSetting", Enum: map[int64]string{int64(fancontroldef.RockRockLeftRight): "oscillate_on"}}},
 					{Kind: "write", On: []string{"AirflowDirection"}, Method: "direction", Raw: &Value{Field: "AirflowDirection", Enum: map[int64]string{int64(fancontroldef.AirflowDirectionForward): "forward", int64(fancontroldef.AirflowDirectionReverse): "reverse"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
-					if b.match(when20) {
+					if b.match(when22) {
 						d.Features |= fancontroldef.FeatureRocking
 					}
-					if b.match(when21) {
+					if b.match(when23) {
 						d.Features |= fancontroldef.FeatureAirflowDirection
 					}
-					if b.match(when22) {
+					if b.match(when24) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
 					d.Initial.FanMode = new(fancontroldef.FanModeOff)
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
-					if b.match(when22) {
+					if b.match(when24) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
 					}
-					if b.match(when23) {
+					if b.match(when25) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHigh)
 					}
-					if b.match(when24) {
+					if b.match(when26) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHighAuto)
 					}
 					d.Initial.PercentCurrent = new(uint8(0))
-					if b.match(when20) {
+					if b.match(when22) {
 						d.Initial.RockSupport = new(fancontroldef.RockRockLeftRight)
 					}
-					if b.match(when20) {
+					if b.match(when22) {
 						d.Initial.RockSetting = new(fancontroldef.RockBitmap(0))
 					}
-					if b.match(when21) {
+					if b.match(when23) {
 						d.Initial.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
 					}
 					d.Initial.Null = append(d.Initial.Null, fancontroldef.AttrPercentSetting)
@@ -2300,6 +2291,8 @@ var rows = []Row{
 								return next.FanMode, true
 							case "PercentSetting":
 								return next.PercentSetting, true
+							case "RockSetting":
+								return next.RockSetting, true
 							}
 							return nil, false
 						}
@@ -2332,7 +2325,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
 							if b.emit(ci, 5, f) {
 								sent = true
 							} else {
@@ -2346,7 +2339,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
 							if b.emit(ci, 7, f) {
 								sent = true
 							} else {
@@ -2360,57 +2353,78 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 9, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 10, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 11, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto, fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 12, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 13, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 14, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 15, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
 							if b.emit(ci, 16, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
+							if b.emit(ci, 17, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0), fancontroldef.RockBitmap(1)}, next.RockSetting) {
+							if b.emit(ci, 18, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
+							if b.emit(ci, 19, f) {
 								sent = true
 							} else {
 								failed = true
@@ -2780,7 +2794,7 @@ var rows = []Row{
 						p.FanMode = new(fancontroldef.FanModeOff)
 						n++
 					}
-					if b.match(when20) {
+					if b.match(when22) {
 						switch b.text(&st, ci, 9) {
 						case "off":
 							p.RockSetting = new(fancontroldef.RockBitmap(0))
@@ -2790,7 +2804,7 @@ var rows = []Row{
 							n++
 						}
 					}
-					if b.match(when21) {
+					if b.match(when23) {
 						switch b.text(&st, ci, 10) {
 						case "forward":
 							p.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
@@ -2950,7 +2964,7 @@ var rows = []Row{
 					var d colorcontroldef.Declare
 					d.Features |= colorcontroldef.FeatureXy
 					d.Features |= colorcontroldef.FeatureColorTemperature
-					if b.match(when25) {
+					if b.match(when27) {
 						d.Features |= colorcontroldef.FeatureHueSaturation
 					}
 					if v, ok := b.number(nil, ci, 0); ok {
@@ -2970,13 +2984,13 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when26) {
+					if b.match(when28) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when27) {
+					if b.match(when29) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3088,8 +3102,8 @@ var rows = []Row{
 		ID: "light/rgb", Platform: "light",
 		When:   When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"rgb", "rgbw", "rgbww"}}}},
 		State:  eligibility.StatePartial,
-		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven",
-		Cites:  []string{"matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:108-150 @v0.11.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven; a colour temperature reaches it as color_temp, which Home Assistant turns into a colour where the light has no color_temp mode (rgbww from its white channels, else through hue and saturation)",
+		Cites:  []string{"matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:108-150 @v0.11.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:239-262,265-286 @2026.11.3 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.11.3 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-55 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:   device.ExtendedColorLightType(),
 		Clusters: []Cluster{
 			{
@@ -3186,11 +3200,14 @@ var rows = []Row{
 				Name: "ColorControl", ID: colorcontroldef.ClusterID,
 				Features: []Feature{{Name: "Xy", When: nil}, {Name: "ColorTemperature", When: nil}, {Name: "HueSaturation", When: nil}},
 				Attributes: []Attr{
+					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
+					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
 					{Name: "CurrentHue", Value: Value{From: "state.color.h", Linear: Linear{Offset: 0, Scale: 0.7055555555555556, Add: 0}, Max: new(float64(254))}},
 					{Name: "CurrentSaturation", Value: Value{From: "state.color.s", Linear: Linear{Offset: 0, Scale: 2.54, Add: 0}, Max: new(float64(254))}},
 					{Name: "CurrentX", Value: Value{From: "state.color.x", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
 					{Name: "CurrentY", Value: Value{From: "state.color.y", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
 					{Name: "ColorMode", Value: Value{From: "state.color_mode"}},
+					{Name: "EnhancedColorMode", Value: Value{From: "state.color_mode"}},
 				},
 				Initial: []Attr{
 					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.max_kelvin", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}},
@@ -3199,6 +3216,8 @@ var rows = []Row{
 					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.max_mireds"}},
 				},
 				Commands: []Command{
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
 					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, Derive: "rgb_from_xy"},
 					{Kind: "change", On: []string{"CurrentHue", "CurrentSaturation"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, Derive: "rgb_from_hs"},
 				},
@@ -3224,23 +3243,38 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					if b.match(when28) {
+						if v, ok := b.number(&st, ci, 0); ok {
+							p.ColorTemperatureMireds = new(conv[uint16](v))
+							n++
+						}
+					}
+					if b.match(when29) {
+						if v, ok := b.number(&st, ci, 1); ok {
+							p.ColorTemperatureMireds = new(conv[uint16](v))
+							n++
+						}
+					}
+					if v, ok := b.number(&st, ci, 2); ok {
 						p.CurrentHue = new(clamp[uint8](v, 0, 254))
 						n++
 					}
-					if v, ok := b.number(&st, ci, 1); ok {
+					if v, ok := b.number(&st, ci, 3); ok {
 						p.CurrentSaturation = new(clamp[uint8](v, 0, 254))
 						n++
 					}
-					if v, ok := b.number(&st, ci, 2); ok {
+					if v, ok := b.number(&st, ci, 4); ok {
 						p.CurrentX = new(clamp[uint16](v, 0, 65279))
 						n++
 					}
-					if v, ok := b.number(&st, ci, 3); ok {
+					if v, ok := b.number(&st, ci, 5); ok {
 						p.CurrentY = new(clamp[uint16](v, 0, 65279))
 						n++
 					}
-					switch b.text(&st, ci, 4) {
+					switch b.text(&st, ci, 6) {
+					case "color_temp":
+						p.ColorMode = new(colorcontroldef.ColorModeColorTemperatureMireds)
+						n++
 					case "rgb":
 						p.ColorMode = new(colorcontroldef.ColorModeCurrentXAndCurrentY)
 						n++
@@ -3250,6 +3284,23 @@ var rows = []Row{
 					case "rgbww":
 						p.ColorMode = new(colorcontroldef.ColorModeCurrentXAndCurrentY)
 						n++
+					}
+					switch b.text(&st, ci, 7) {
+					case "color_temp":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeColorTemperatureMireds)
+						n++
+					case "rgb":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeCurrentXAndCurrentY)
+						n++
+					case "rgbw":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeCurrentXAndCurrentY)
+						n++
+					case "rgbww":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeCurrentXAndCurrentY)
+						n++
+					}
+					if p.ColorTemperatureMireds != nil {
+						p.ColorTemperatureMireds = new(atMost(b, atLeast(b, *p.ColorTemperatureMireds, colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMinMireds, p.ColorTempPhysicalMinMireds), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMaxMireds, p.ColorTempPhysicalMaxMireds))
 					}
 					if n == 0 {
 						return nil, nil
@@ -3261,6 +3312,8 @@ var rows = []Row{
 						st := colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Get()
 						f := func(name string) (any, bool) {
 							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
 							case "CurrentHue":
 								return st.CurrentHue, true
 							case "CurrentSaturation":
@@ -3272,11 +3325,17 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
 							b.emit(ci, 0, f)
 						}
-						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
 							b.emit(ci, 1, f)
+						}
+						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+							b.emit(ci, 2, f)
+						}
+						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+							b.emit(ci, 3, f)
 						}
 					})
 				},
@@ -3417,13 +3476,13 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when26) {
+					if b.match(when28) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when27) {
+					if b.match(when29) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3699,7 +3758,7 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
-					if b.match(when28) {
+					if b.match(when30) {
 						d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3720,7 +3779,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 					}
-					if b.match(when28) {
+					if b.match(when30) {
 						d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3741,7 +3800,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 						}
 					}
-					if b.match(when28) {
+					if b.match(when30) {
 						d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3815,7 +3874,7 @@ var rows = []Row{
 				declare: func(b *binding, ci int) device.Declaration {
 					var d mediaplaybackdef.Declare
 					d.Initial.CurrentState = new(mediaplaybackdef.PlaybackStateNotPlaying)
-					if b.match(when29) || b.match(when30) {
+					if b.match(when31) || b.match(when32) {
 						d.HandlePlay = func(_ context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3841,7 +3900,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Play")
 						}
 					}
-					if b.match(when31) || b.match(when32) {
+					if b.match(when33) || b.match(when34) {
 						d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3867,7 +3926,7 @@ var rows = []Row{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
 						}
 					}
-					if b.match(when13) || b.match(when33) {
+					if b.match(when15) || b.match(when35) {
 						d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -3940,7 +3999,7 @@ var rows = []Row{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d keypadinputdef.Declare
-					if b.match(when28) || b.match(when34) || b.match(when35) || b.match(when36) || b.match(when37) || b.match(when38) || b.match(when39) {
+					if b.match(when30) || b.match(when36) || b.match(when37) || b.match(when38) || b.match(when39) || b.match(when40) || b.match(when41) {
 						d.HandleSendKey = func(_ context.Context, req keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -5363,10 +5422,10 @@ var rows = []Row{
 					var d carbonmonoxideconcentrationmeasurementdef.Declare
 					d.Features |= carbonmonoxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(carbonmonoxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when40) {
+					if b.match(when42) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitPpm)
 					}
-					if b.match(when41) {
+					if b.match(when43) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, carbonmonoxideconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5693,10 +5752,10 @@ var rows = []Row{
 					var d nitrogendioxideconcentrationmeasurementdef.Declare
 					d.Features |= nitrogendioxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(nitrogendioxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when40) {
+					if b.match(when42) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when42) {
+					if b.match(when44) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, nitrogendioxideconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5753,10 +5812,10 @@ var rows = []Row{
 					var d ozoneconcentrationmeasurementdef.Declare
 					d.Features |= ozoneconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(ozoneconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when40) {
+					if b.match(when42) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when42) {
+					if b.match(when44) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, ozoneconcentrationmeasurementdef.AttrMeasuredValue)
@@ -6566,7 +6625,7 @@ var rows = []Row{
 					d.Initial.OperationalStateList = new([]rvcoperationalstatedef.OperationalStateStruct{rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateStopped}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateRunning}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStatePaused}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateError}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateSeekingCharger}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateCharging}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateDocked}})
 					d.Initial.OperationalState = new(rvcoperationalstatedef.OperationalStateStopped)
 					d.Initial.OperationalError = &rvcoperationalstatedef.ErrorStateStruct{ErrorStateId: rvcoperationalstatedef.ErrorStateNoError}
-					if b.match(when31) {
+					if b.match(when33) {
 						d.HandlePause = func(_ context.Context, req rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -6598,7 +6657,7 @@ var rows = []Row{
 						}
 						return resp, err
 					}
-					if b.match(when43) {
+					if b.match(when45) {
 						d.HandleGoHome = func(_ context.Context, req rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -6779,7 +6838,7 @@ var rows = []Row{
 				},
 				Commands: []Command{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "operation_mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeHeat): "on", int64(thermostatdef.SystemModeOff): "off"}}},
-					{Kind: "write", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
+					{Kind: "write", On: []string{"SystemMode"}, Method: "operation_mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeHeat): "on", int64(thermostatdef.SystemModeOff): "off"}}},
 					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
@@ -6801,8 +6860,6 @@ var rows = []Row{
 					d.OnWrite = func(_ context.Context, next thermostatdef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {
 							switch name {
-							case "OccupiedHeatingSetpoint":
-								return next.OccupiedHeatingSetpoint, true
 							case "SystemMode":
 								return next.SystemMode, true
 							}
@@ -6816,7 +6873,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedHeatingSetpoint}, attrID) && true {
+						if slices.Contains([]uint32{thermostatdef.AttrSystemMode}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat}, next.SystemMode) {
 							if b.emit(ci, 1, f) {
 								sent = true
 							} else {
@@ -6888,7 +6945,7 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, thermostatdef.AttrOccupiedHeatingSetpoint) && true {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && true {
 							b.emit(ci, 2, f)
 						}
 					})
@@ -6906,42 +6963,44 @@ var (
 	when3  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}
 	when4  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}, None: []string{"heat", "heat_cool"}}}}
 	when5  = &When{Extra: map[string]Set{"modes": Set{All: []string{"heat", "cool"}}}}
-	when6  = &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}
-	when7  = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when8  = &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when9  = &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when10 = &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when11 = &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when12 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
-	when13 = &When{Features: &Set{Any: []string{"STOP"}}}
-	when14 = &When{Features: &Set{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
-	when15 = &When{Features: &Set{Any: []string{"SET_POSITION"}}}
-	when16 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
-	when17 = &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}
-	when18 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
-	when19 = &When{Features: &Set{None: []string{"SET_POSITION"}}}
-	when20 = &When{Features: &Set{Any: []string{"OSCILLATE"}}}
-	when21 = &When{Features: &Set{Any: []string{"DIRECTION"}}}
-	when22 = &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}
-	when23 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium"}}}}
-	when24 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
-	when25 = &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}
-	when26 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}
-	when27 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}
-	when28 = &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}
-	when29 = &When{Features: &Set{Any: []string{"PLAY"}}}
-	when30 = &When{Features: &Set{None: []string{"PLAY"}}}
-	when31 = &When{Features: &Set{Any: []string{"PAUSE"}}}
-	when32 = &When{Features: &Set{None: []string{"PAUSE"}}}
-	when33 = &When{Features: &Set{None: []string{"STOP"}}}
-	when34 = &When{Features: &Set{None: []string{"TURN_ON"}}}
-	when35 = &When{Features: &Set{None: []string{"TURN_OFF"}}}
-	when36 = &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when37 = &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when38 = &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}
-	when39 = &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}
-	when40 = &When{Unit: []string{"ppb", "ppm"}}
-	when41 = &When{Unit: []string{"mg/m³", "μg/m³"}}
-	when42 = &When{Unit: []string{"μg/m³"}}
-	when43 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
+	when6  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat"}, None: []string{"cool", "heat_cool"}}}}
+	when7  = &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}
+	when8  = &When{Extra: map[string]Set{"fan_modes": Set{Any: []string{"auto"}}}}
+	when9  = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when10 = &When{Features: &Set{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when11 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when12 = &When{Features: &Set{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when13 = &When{Features: &Set{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when14 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
+	when15 = &When{Features: &Set{Any: []string{"STOP"}}}
+	when16 = &When{Features: &Set{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
+	when17 = &When{Features: &Set{Any: []string{"SET_POSITION"}}}
+	when18 = &When{Features: &Set{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
+	when19 = &When{Features: &Set{Any: []string{"SET_TILT_POSITION"}}}
+	when20 = &When{Features: &Set{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
+	when21 = &When{Features: &Set{None: []string{"SET_POSITION"}}}
+	when22 = &When{Features: &Set{Any: []string{"OSCILLATE"}}}
+	when23 = &When{Features: &Set{Any: []string{"DIRECTION"}}}
+	when24 = &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}
+	when25 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium"}}}}
+	when26 = &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
+	when27 = &When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"hs"}}}}
+	when28 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}
+	when29 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}
+	when30 = &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}
+	when31 = &When{Features: &Set{Any: []string{"PLAY"}}}
+	when32 = &When{Features: &Set{None: []string{"PLAY"}}}
+	when33 = &When{Features: &Set{Any: []string{"PAUSE"}}}
+	when34 = &When{Features: &Set{None: []string{"PAUSE"}}}
+	when35 = &When{Features: &Set{None: []string{"STOP"}}}
+	when36 = &When{Features: &Set{None: []string{"TURN_ON"}}}
+	when37 = &When{Features: &Set{None: []string{"TURN_OFF"}}}
+	when38 = &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when39 = &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when40 = &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}
+	when41 = &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}
+	when42 = &When{Unit: []string{"ppb", "ppm"}}
+	when43 = &When{Unit: []string{"mg/m³", "μg/m³"}}
+	when44 = &When{Unit: []string{"μg/m³"}}
+	when45 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
 )
