@@ -2,7 +2,8 @@
 # (go-zendure2mqtt and go-fabric): lint (go vet + gofumpt + golangci-lint +
 # go.mod tidiness), security (govulncheck + go-licenses; the secrets scan
 # joins with the first code that handles a credential), test (the OS
-# triplet, race detector on, so CGo for that single step), coverage (the
+# triplet, race detector on, so CGo for that single step; on ubuntu also
+# GOARCH=386 without the race detector), coverage (the
 # per-package floors of script/coverfloor), fuzz-smoke (the row loader),
 # build (and the generated rows are current).
 name: ci
@@ -95,6 +96,14 @@ jobs:
         env:
           CGO_ENABLED: "1"
         run: go test -race -count=1 -timeout=300s ./...
+      # A 32-bit build: int is 32 bits there, so a constant or a conversion
+      # that only fits 64 bits shows here. No race detector, no CGo.
+      - name: go test (GOARCH=386)
+        if: matrix.os == 'ubuntu-latest'
+        env:
+          CGO_ENABLED: "0"
+          GOARCH: "386"
+        run: go test -count=1 -timeout=300s ./...
 
   coverage:
     name: coverage
