@@ -236,12 +236,20 @@ The table names the
 options as `[options <list> at <current> to <method>]`.
 
 **Ports.** `ports: row` marks a cluster whose kit server runs on a port the
-row itself serves (`rowports.go`, `rowPortMaterializers`; DoorLock's
-StateSource): the server runs the controller's commands — authorization,
+row itself serves (`rowports.go`, `rowPortMaterializers`; DoorLock's and
+FanControl's StateSource): the server runs the controller's commands — authorization,
 state, events, timers such as the lock's auto-relock — and asks the port to
 act; the row's `handle` commands are those actions, emitted by name
 (LockDoor, UnlockDoor), and its attribute mapping is the state the port
 answers from. Such a `handle` takes no `if`, `otherwise` or `discard`.
+On FanControl the server resolves and checks a controller's write first
+and then puts it to the row's `write` lines, which emit the command; the
+port holds the accepted settings until the entity's next state. Of the
+row's `initial` and `start_null`, only the configuration the kit's fan
+server takes from `Declare.Initial` (`rowPortConfig`: FanModeSequence,
+SpeedMax, RockSupport, WindSupport) stays there; every other value is the
+port's starting state, and the generator refuses a declaration that
+leaves one in `Declare.Initial`.
 `ports: host` marks a cluster whose kit server
 runs on ports the consumer supplies: `Options.Ports` returns, per entity,
 a host object, and a port materializer of the root package (`ports.go`)
