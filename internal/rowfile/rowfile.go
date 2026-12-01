@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+	hacatalog "sukramj.dev/go-ha-catalog"
 )
 
 // File is one rows/<platform>.yaml.
@@ -347,6 +348,9 @@ func Load(dir string) ([]File, error) {
 			return nil, fmt.Errorf("%s: %w", filepath.Base(name), err)
 		}
 		f.Name = filepath.Base(name)
+		if want := strings.TrimSuffix(f.Name, ".yaml"); f.Platform != want {
+			return nil, fmt.Errorf("%s: platform %q: the file's name is the platform, %s", f.Name, f.Platform, want)
+		}
 		out = append(out, f)
 	}
 	if len(out) == 0 {
@@ -385,6 +389,9 @@ func Parse(data []byte) (File, error) {
 func (f *File) Check() error {
 	if f.Platform == "" {
 		return errors.New("rowfile: no platform")
+	}
+	if !catalogPlatform(f.Platform) {
+		return fmt.Errorf("rowfile: platform %q: not a platform of the catalog", f.Platform)
 	}
 	if len(f.Rows) == 0 {
 		return errors.New("rowfile: no rows")
@@ -431,8 +438,8 @@ func (r *Row) check() error {
 		return err
 	}
 	if state == Unmappable {
-		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" {
-			return errors.New("an unmappable row names no type, clusters or ride")
+		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil {
+			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride or ride_measurement")
 		}
 		return nil
 	}
@@ -518,8 +525,11 @@ func (c *Cluster) check() error {
 		if sources != 1 {
 			return fmt.Errorf("initial %s: one of literal, from and const", a.Attribute)
 		}
-		if strings.HasPrefix(a.From, "state") || a.Field != "" {
-			return fmt.Errorf("initial %s: reads no state or field", a.Attribute)
+		if strings.HasPrefix(a.From, "state") || a.Field != "" || a.StateIn != nil {
+			return fmt.Errorf("initial %s: reads no state or field, and takes no state_in", a.Attribute)
+		}
+		if a.Literal != nil && a.When != nil {
+			return fmt.Errorf("initial %s: a literal takes no when", a.Attribute)
 		}
 		if err := a.check(false); err != nil {
 			return fmt.Errorf("initial %s: %w", a.Attribute, err)
@@ -744,7 +754,11 @@ func (v *Value) check(command bool) error {
 		}
 	}
 	switch c := v.Const.(type) {
-	case nil, string, bool, int, int64, uint64, float64:
+	case nil, string, bool, int, int64, uint64:
+	case float64:
+		if !finite(c) {
+			return fmt.Errorf("const %v: a finite number", c)
+		}
 	default:
 		return fmt.Errorf("const %v (%T)", c, c)
 	}
@@ -752,8 +766,18 @@ func (v *Value) check(command bool) error {
 		return errors.New("units replace offset, scale and add")
 	}
 	for _, src := range []string{v.Per, v.Times} {
-		if src != "" && !strings.HasPrefix(src, "extra.") {
+		if k, ok := strings.CutPrefix(src, "extra."); src != "" && (!ok || k == "") {
 			return fmt.Errorf("per/times %q: an extra.<key>", src)
+		}
+	}
+	for _, x := range []*float64{v.Offset, v.Scale, v.Add, v.Min, v.Max} {
+		if x != nil && !finite(*x) {
+			return fmt.Errorf("a number %v: offset, scale, add, min and max are finite", *x)
+		}
+	}
+	for u, l := range v.Units {
+		if !finite(l.Offset) || !finite(l.Add) || l.Scale != nil && !finite(*l.Scale) {
+			return fmt.Errorf("units %s: offset, scale and add are finite", u)
 		}
 	}
 	if v.Digits < 0 || v.Digits > 9 {
@@ -763,11 +787,28 @@ func (v *Value) check(command bool) error {
 		if command || !strings.HasPrefix(v.From, "extra.") || v.Catalog {
 			return errors.New("absent: an attribute mapping's from extra.<key>, without catalog")
 		}
-		if _, ok := v.Units[a.Unit]; !ok || a.Value == nil || math.IsNaN(*a.Value) || math.IsInf(*a.Value, 0) {
+		if _, ok := v.Units[a.Unit]; !ok || a.Value == nil || !finite(*a.Value) {
 			return fmt.Errorf("absent: a value in one of the units, not %q", a.Unit)
 		}
 	}
 	return nil
+}
+
+func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
+
+// catalogPlatform reports whether p is a platform the catalog knows: an
+// MQTT platform, or a Home Assistant domain of its icon table (automation,
+// script and media_player are domains without an MQTT platform).
+func catalogPlatform(p string) bool {
+	if hacatalog.Platform(p).Valid() {
+		return true
+	}
+	icons, err := hacatalog.LoadIcons()
+	if err != nil {
+		return false
+	}
+	_, ok := icons[p]
+	return ok
 }
 
 // ident reports whether s is a Go identifier the generator may emit.
@@ -803,7 +844,8 @@ func attrName(s string) bool {
 	return ident(a) && (!dotted || ident(b))
 }
 
-// unique refuses a row id or a platform that occurs twice.
+// unique refuses a platform that occurs twice (Check refuses a row id
+// twice within a file; ids are platform-scoped).
 func unique(files []File) error {
 	platforms := map[string]string{}
 	for _, f := range files {
