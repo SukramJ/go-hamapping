@@ -244,7 +244,16 @@ table); an unmappable row with anything but `id`, `when`, `verdict` and
 number that is not finite (`offset`, `scale`, `add`, `min`, `max`,
 `units`, a `const`, `absent`); a `per` or `times` without a key after
 `extra.`; a `method` that is not lower snake case. The generator refuses a
-constant name that is not a Go identifier.
+constant name that is not a Go identifier, a part's cluster that maps
+the entity, and a number mapped onto an attribute whose go-fabric
+constraint the generated code does not hold — a bound that names a field
+or uses a reference inside an expression, `maxOf`/`minOf`, a non-integer
+quotient, a constraint of parts or of a single value, any bound of a
+float — unless the row states `min` and `max` for it (go-fabric refuses
+the whole patch for a value outside its constraint). A numeric bound is
+held by the clamp, a bound naming another attribute of the cluster by a
+hold the generated code applies after every assignment of the patch, so
+a peer the same patch sets counts.
 
 ## The rows
 
