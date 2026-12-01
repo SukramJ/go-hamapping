@@ -54,3 +54,18 @@ repository).
   (`rows_gen.go:1170-1250`): its write line covers Off/Low/Medium/High/Auto
   only, so On (4) and Smart (6) look stored raw with no command — the same
   residual, not yet confirmed by a probe. Same port, same change?
+
+## Owner decisions (wizard 2026-12-01)
+
+| # | Question | Decision |
+| --- | --- | --- |
+| L0-1 | Read-back after an accepted write | **Hold the resolved settings** in the port until Home Assistant's next state (recommendation) |
+| L0-2 | `climate/air_conditioner` FanControl | **Include, probe first** (recommendation): a red probe for On/Smart on the climate fan; if confirmed, the same row port in the same pull request, else a register entry |
+
+## Next
+
+Step 2 of the plan on this branch: brief `notes/briefs/2026-12-01-l0-fan-port.md`;
+probes red first (`TestFanModeEveryValueAnswered`, `TestFanRockOutsideSupport`,
+a read-back probe, the climate On/Smart probe); `ports: row` for FanControl in
+the generator (Initial split, `fanSource` with merge + `ChangeNotifier`);
+gates; `apidiff`; then the notes commit for sup-66 CLOSED.
