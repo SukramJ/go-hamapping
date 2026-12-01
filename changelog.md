@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-01
+
 ### Added
 
 - `SECURITY.md` (how to report a vulnerability, and the scope) and a
