@@ -3783,6 +3783,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandlePlay = func(_ context.Context, _ mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Play")
+						}
 					}
 					if b.match(when29) || b.match(when30) {
 						d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
@@ -3805,6 +3809,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandlePause = func(_ context.Context, _ mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
+						}
 					}
 					if b.match(when13) || b.match(when31) {
 						d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
@@ -3826,6 +3834,10 @@ var rows = []Row{
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
 							}
 							return resp, err
+						}
+					} else {
+						d.HandleStop = func(_ context.Context, _ mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
 						}
 					}
 					return d
@@ -3941,6 +3953,10 @@ var rows = []Row{
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "SendKey")
 							}
 							return resp, err
+						}
+					} else {
+						d.HandleSendKey = func(_ context.Context, _ keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "SendKey")
 						}
 					}
 					return d
