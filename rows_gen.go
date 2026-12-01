@@ -909,6 +909,7 @@ var rows = []Row{
 					{Name: "MinCoolSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
 					{Name: "AbsMaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
 					{Name: "MaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MinSetpointDeadBand", Value: Value{Const: float64(0), HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
 				},
 				Commands: []Command{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
@@ -980,6 +981,9 @@ var rows = []Row{
 						if v, ok := b.number(nil, ci, 11); ok {
 							d.Initial.MaxCoolSetpointLimit = new(conv[int16](v))
 						}
+					}
+					if b.match(when2) {
+						d.Initial.MinSetpointDeadBand = new(int8(0))
 					}
 					d.OnWrite = func(_ context.Context, next thermostatdef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {
@@ -1318,6 +1322,7 @@ var rows = []Row{
 					{Name: "MinCoolSetpointLimit", Value: Value{From: "extra.min_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 7, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
 					{Name: "AbsMaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
 					{Name: "MaxCoolSetpointLimit", Value: Value{From: "extra.max_temp", Units: map[string]Linear{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C", Absent: &Quantity{Value: 35, Unit: "°C"}}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "MinSetpointDeadBand", Value: Value{Const: float64(0), HasConst: true}, When: &When{Extra: map[string]Set{"modes": Set{Any: []string{"heat_cool"}}}}},
 				},
 				Commands: []Command{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
@@ -1389,6 +1394,9 @@ var rows = []Row{
 						if v, ok := b.number(nil, ci, 11); ok {
 							d.Initial.MaxCoolSetpointLimit = new(conv[int16](v))
 						}
+					}
+					if b.match(when2) {
+						d.Initial.MinSetpointDeadBand = new(int8(0))
 					}
 					d.OnWrite = func(_ context.Context, next thermostatdef.State, attrID uint32) error {
 						f := func(name string) (any, bool) {

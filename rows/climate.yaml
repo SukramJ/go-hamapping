@@ -82,6 +82,9 @@ rows:
           - {attribute: MinCoolSetpointLimit, from: extra.min_temp, absent: {value: 7, unit: "°C"}, when: *cool, default_unit: "°C", units: *centi}
           - {attribute: AbsMaxCoolSetpointLimit, from: extra.max_temp, absent: {value: 35, unit: "°C"}, when: *cool, default_unit: "°C", units: *centi}
           - {attribute: MaxCoolSetpointLimit, from: extra.max_temp, absent: {value: 35, unit: "°C"}, when: *cool, default_unit: "°C", units: *centi}
+          # Home Assistant's heat_cool allows target_temp_low equal to
+          # target_temp_high, and one temperature for both: no deadband.
+          - {attribute: MinSetpointDeadBand, const: 0, when: *auto}
         attributes:
           - {attribute: LocalTemperature, from: state.current_temperature, default_unit: "°C", units: *centi}
           - {attribute: OccupiedHeatingSetpoint, from: state.temperature, state_in: [heat], when: *heat, default_unit: "°C", units: *centi}

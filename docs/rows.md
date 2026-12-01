@@ -22,9 +22,9 @@ is the entity's device class. A unit the row cannot convert makes the
 entity Unmappable, naming the unit. A Thermostat whose setpoint limits
 go-fabric cannot build is Unmappable with a reason naming `min_temp` and
 `max_temp` (a missing one read as Home Assistant's default): the lower
-limit above the upper, or, with AutoMode (the hvac mode `heat_cool`), a
-span below the server's 2.0 °C heat/cool deadband — both compared as the
-int16 hundredths go-fabric is given.
+limit above the upper, compared as the int16 hundredths go-fabric is
+given. A Thermostat with AutoMode (the hvac mode `heat_cool`) declares
+MinSetpointDeadBand 0, so the heating and cooling setpoints may be equal.
 
 A row with `ride: primary` does not get an endpoint of its own when the
 device has a primary endpoint (among the mapped entities whose row does
