@@ -2194,7 +2194,7 @@ var rows = []Row{
 		ID: "fan/fan", Platform: "fan",
 		When:  When{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:667-668 @v0.25.0 (the deprecated On resolves to High)", "go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off at 2839-2848, payload_oscillation_on/off at 2849-2858, percentage_command_topic at 2874, preset_modes at 2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)", "home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)", "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.31.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)", "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.31.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)", "go-fabric device/defaults_ports.go:64-68 @v0.31.0 (a FanControl without a StateSource is served by the generated server, which runs none of the kit's write rules: the rows carry them)", "go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)", "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)", "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)", "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)", "go-ha-catalog data/mqtt.json:2683-2957 @v0.5.0 (fan schema; payload_on/off at 2839-2848, payload_oscillation_on/off at 2849-2858, percentage_command_topic at 2874, preset_modes at 2910)", "go-ha-catalog data/features.json:36-43 @v0.5.0 (fan feature flags)"},
 		Type:  device.FanType(),
 		Caveats: []Caveat{
 			{When: When{Extra: map[string]Set{"preset_modes": Set{Present: new(true)}}}, Reason: "only the preset modes named low, medium, high or auto map to FanMode; the others are not mapped"},
@@ -2233,17 +2233,20 @@ var rows = []Row{
 					{Kind: "write", On: []string{"PercentSetting"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}}},
 					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
-					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"low"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(33), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"medium"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(66), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"medium"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "high", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"high"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium", "high"}}}}},
-					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "auto", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Const: "high", HasConst: true}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"high"}, None: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &Value{Const: float64(100), HasConst: true}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"high", "auto"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}, Extra: map[string]Set{"preset_modes": Set{None: []string{"low", "medium", "high", "auto"}}}}},
 					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{From: "extra.payload_oscillation_off", Catalog: true}},
 					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{From: "extra.payload_oscillation_on", Catalog: true}},
+					{Kind: "write", On: []string{"RockSetting"}, Method: "oscillation", Raw: &Value{Field: "RockSetting", Enum: map[int64]string{int64(fancontroldef.RockRockLeftRight): "oscillate_on"}}},
 					{Kind: "write", On: []string{"AirflowDirection"}, Method: "direction", Raw: &Value{Field: "AirflowDirection", Enum: map[int64]string{int64(fancontroldef.AirflowDirectionForward): "forward", int64(fancontroldef.AirflowDirectionReverse): "reverse"}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
@@ -2288,6 +2291,8 @@ var rows = []Row{
 								return next.FanMode, true
 							case "PercentSetting":
 								return next.PercentSetting, true
+							case "RockSetting":
+								return next.RockSetting, true
 							}
 							return nil, false
 						}
@@ -2320,7 +2325,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
 							if b.emit(ci, 5, f) {
 								sent = true
 							} else {
@@ -2334,7 +2339,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
 							if b.emit(ci, 7, f) {
 								sent = true
 							} else {
@@ -2348,57 +2353,78 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 9, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 10, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 11, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto, fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 12, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 13, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 14, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 15, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
 							if b.emit(ci, 16, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
+							if b.emit(ci, 17, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0), fancontroldef.RockBitmap(1)}, next.RockSetting) {
+							if b.emit(ci, 18, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
+							if b.emit(ci, 19, f) {
 								sent = true
 							} else {
 								failed = true

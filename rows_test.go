@@ -776,7 +776,18 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 				t.Fatalf("FanModeSequence %v serves %v; the case expects %d modes besides Off", st.FanModeSequence, seq, len(c.modes))
 			}
 			c.modes[fancontroldef.FanModeOff] = want{"", "OFF"}
-			for _, m := range seq {
+			// The deprecated On is High, Smart Auto where the sequence
+			// offers it, else High, as go-fabric's fan server resolves them
+			// (HM-P2-cmd-55).
+			high, ok := c.modes[fancontroldef.FanModeHigh]
+			if !ok {
+				high = refused
+			}
+			c.modes[fancontroldef.FanModeOn], c.modes[fancontroldef.FanModeSmart] = high, high
+			if auto, ok := c.modes[fancontroldef.FanModeAuto]; ok {
+				c.modes[fancontroldef.FanModeSmart] = auto
+			}
+			for _, m := range slices.Concat(seq, []fancontroldef.FanModeEnum{fancontroldef.FanModeOn, fancontroldef.FanModeSmart}) {
 				w, ok := c.modes[m]
 				if !ok {
 					t.Fatalf("FanMode %v of the sequence has no expectation", m)
@@ -807,6 +818,36 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 				r.noMore()
 			}
 		})
+	}
+}
+
+// TestFanRockOutsideSupport: RockSupport is LeftRight; another
+// RockSetting is refused, as go-fabric's fan server refuses a bit outside
+// RockSupport (HM-P2-cmd-55).
+func TestFanRockOutsideSupport(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED", "OSCILLATE"},
+	}}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50, "oscillating": false}))
+	for _, rock := range []fancontroldef.RockBitmap{fancontroldef.RockRockUpDown, fancontroldef.RockRockRound, fancontroldef.RockRockLeftRight | fancontroldef.RockRockRound} {
+		r.refusedWrite("fan", fancontroldef.ClusterID, fancontroldef.AttrRockSetting, spec.Uint8(uint8(rock)), 0x87)
+	}
+	r.write("fan", fancontroldef.ClusterID, fancontroldef.AttrRockSetting, spec.Uint8(uint8(fancontroldef.RockRockLeftRight)))
+	expect(t, r.command(), "oscillation", "oscillate_on")
+	r.noMore()
+}
+
+// TestFanModeOfFractionalPercentage: FanMode follows the percentage as
+// PercentSetting does, rounded (HM-P2-state-06).
+func TestFanModeOfFractionalPercentage(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED", "TURN_ON", "TURN_OFF"},
+	}}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 90}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 12.5}))
+	st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
+	if st.FanMode != fancontroldef.FanModeLow || st.PercentSetting == nil || *st.PercentSetting != 13 {
+		t.Fatalf("percentage 12.5: FanMode %v, PercentSetting %v; want Low, 13", st.FanMode, st.PercentSetting)
 	}
 }
 
