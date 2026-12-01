@@ -34,7 +34,7 @@ fix (bite proof), unless the row says otherwise.
 | HM-P1-load-51, -52 (low) | fixed `74c33e3` | `TestParseRefuses` cases; int64/uint64 cases also under `GOARCH=386` |
 | HM-P1-bound-53 (low) | fixed `1cb9327`, `59addb8`: the generator refuses a mapped number whose go-fabric bound the generated code does not hold unless the row states `min`/`max`; a bound naming an attribute the row never gives a value holds vacuously (go-fabric `write.go:604-609,657-685` @v0.31.0); exponent 256 and Parts as go-fabric reads them | generator tests (vacuous and refused cases) |
 | HM-P1-row-110 (low) | fixed `8dee2ee`, header `4173144`: caveat names the modes served as Heat; another mode keeps SystemMode (divergence from the hub stated) | — |
-| HM-P1-cite-111 (low) + doc-112 (note) | fixed `5f6ef4a`, `db42269`: every core cite at 2026.11.3 | `notes/review/2026-11-28/check_cites.py` (95 cites, 0 misses) |
+| HM-P1-cite-111 (low) + doc-112 (note) | fixed `5f6ef4a`, `db42269`: every core cite at 2026.11.3 | `notes/review/2026-11-28/check_cites.py` (95 cites, 0 misses) — it checked core cites only, and only where the pin follows the path in the same segment (a cite whose pin stands earlier in the paragraph went unseen: core `script/__init__.py:606-610`, past the file end); retired in phase 3 (HM-P3-cite-104), replaced by `script/cite` (`make cite` in `make ci`, `make cite-check` at the exported pins) |
 | HM-P1-doc-06, -07 (note) | doc `a5f3e3a` | — |
 | HM-P1-conc-08 (note) | fixed `a5f3e3a`: a refused Build serves nothing and does not build again | `TestRefusedPlanServesNothing` |
 | HM-P1-conc-09 (note) | fixed `a5f3e3a`: `Close` is final | `TestClosedPlanStaysClosed` |
