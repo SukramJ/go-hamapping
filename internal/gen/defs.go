@@ -130,9 +130,9 @@ var defs = func() map[string]def {
 
 // aliasOf is the alias of a def package by import path.
 func aliasOf(path string) (string, bool) {
-	for _, d := range defs {
-		if d.path == path {
-			return d.alias, true
+	for k := range defs {
+		if defs[k].path == path {
+			return defs[k].alias, true
 		}
 	}
 	return "", false

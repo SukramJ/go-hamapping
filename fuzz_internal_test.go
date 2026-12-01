@@ -144,7 +144,7 @@ func (s *fzSrc) value(dict []string, depth int) any {
 	case 14:
 		return s.str(fzSpecialText)
 	case 15:
-		return uint8(s.byte())
+		return s.byte()
 	case 16:
 		return int(int64(s.u64()))
 	default:
@@ -166,8 +166,7 @@ var fzDict = sync.OnceValue(func() []string {
 			add(p)
 		}
 	}
-	var addWhen func(w *When)
-	addWhen = func(w *When) {
+	addWhen := func(w *When) {
 		if w == nil {
 			return
 		}
@@ -264,8 +263,9 @@ func fzEntity(r *Row) model.Entity {
 		d.Unit = model.Unit(w.Unit[0])
 	}
 	if d.Unit == "" {
-		for _, c := range r.Clusters {
-			for _, a := range c.Attributes {
+		for ci := range r.Clusters {
+			for ai := range r.Clusters[ci].Attributes {
+				a := &r.Clusters[ci].Attributes[ai]
 				if a.Value.Units != nil && a.Value.DefaultUnit == "" && d.Unit == "" {
 					d.Unit = model.Unit(slices.Sorted(maps.Keys(a.Value.Units))[0])
 				}
@@ -302,8 +302,8 @@ func fzEntity(r *Row) model.Entity {
 			d.Extra[key] = "x"
 		}
 	}
-	for _, c := range r.Clusters {
-		if o := c.Options; o != nil && o.List != fromOptions {
+	for ci := range r.Clusters {
+		if o := r.Clusters[ci].Options; o != nil && o.List != fromOptions {
 			key, _ := strings.CutPrefix(o.List, prefixEx)
 			d.Extra[key] = []string{"one", "two", "three"}
 		}
@@ -514,8 +514,8 @@ func fzKeys(cmd *Command) map[string]bool {
 			keys[strings.Join(parts[:i+1], ".")] = true
 		}
 	}
-	for _, fld := range cmd.JSON {
-		add(fld.Key)
+	for i := range cmd.JSON {
+		add(cmd.JSON[i].Key)
 	}
 	for _, k := range []string{"color.r", "color.g", "color.b", "color.h", "color.s"} {
 		add(k)
@@ -636,8 +636,8 @@ func FuzzMap(f *testing.F) {
 		s := &fzSrc{b: data}
 		dict := fzDict()
 		platforms := hacatalog.Platforms()
-		var entities []model.Entity
 		n := int(s.byte() % 6)
+		entities := make([]model.Entity, 0, n)
 		for i := range n {
 			var d model.Description
 			d.Name = model.L(s.str(dict))

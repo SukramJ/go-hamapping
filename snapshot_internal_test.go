@@ -61,6 +61,7 @@ func TestApplyCostIsIndependentOfListLength(t *testing.T) {
 		st := model.State{Value: "open", Available: true, Extra: map[string]any{"current_position": 40}}
 		p.Apply(context.Background(), "l", st)
 		res := testing.Benchmark(func(b *testing.B) {
+			b.Helper()
 			b.ReportAllocs()
 			for b.Loop() {
 				p.Apply(context.Background(), "l", st)

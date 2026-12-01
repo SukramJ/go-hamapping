@@ -176,6 +176,9 @@ func (b *binding) limit(c *Cluster, attr string) (boundValue, bool) {
 		}
 		raw, stated := b.attr(nil, a)
 		text := fmt.Sprint(raw)
+		if _, isText := raw.(string); isText {
+			text = quoted(text) // peer text: quoted as every reason quotes it
+		}
 		if q := a.Value.Absent; !stated && q != nil {
 			text = fmt.Sprintf("%v %s (Home Assistant's default)", q.Value, q.Unit)
 		}

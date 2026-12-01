@@ -516,6 +516,8 @@ func constLit(v any) string {
 		return "float64(" + strconv.Itoa(t) + ")"
 	case int64:
 		return "float64(" + strconv.FormatInt(t, 10) + ")"
+	case uint64:
+		return "float64(" + strconv.FormatUint(t, 10) + ")"
 	case float64:
 		return "float64(" + float(t) + ")"
 	}
@@ -720,7 +722,7 @@ func (g *gen) literal(t reflect.Type, v any) (string, error) {
 		case isSigned(t.Kind()) && x > math.MaxInt64:
 			return "", fmt.Errorf("%s from %d: out of range", t, x)
 		case isSigned(t.Kind()):
-			return intLiteral(t, te, int64(x))
+			return intLiteral(t, te, int64(x)) //nolint:gosec // x <= MaxInt64, checked above
 		case isInteger(t.Kind()) && reflect.Zero(t).OverflowUint(x):
 			return "", fmt.Errorf("%s from %d: out of range", t, x)
 		}

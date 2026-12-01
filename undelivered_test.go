@@ -9,6 +9,7 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
+	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/fabrictest"
@@ -31,4 +32,16 @@ func TestUndeliverableWriteIsRefused(t *testing.T) {
 		t.Fatalf("SystemMode EmergencyHeat: %v, want CONSTRAINT_ERROR", err)
 	}
 	r.noMore()
+}
+
+// TestUndeliverableCommandIsRefused: a command handler whose command
+// reaches no one (no OnChange) answers INVALID_COMMAND instead of success
+// (HM-P0-cmd-20; the handlers' half of the write test above).
+func TestUndeliverableCommandIsRefused(t *testing.T) {
+	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
+	r.plan.OnChange(nil)
+	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sw"), onoffdef.ClusterID, onoffdef.CmdOn), nil)
+	if statusOf(err) != 0x85 {
+		t.Fatalf("On without OnChange: %v, want INVALID_COMMAND", err)
+	}
 }
