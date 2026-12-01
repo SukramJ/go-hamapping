@@ -92,3 +92,23 @@ func TestCatalogDefaultMatchesTheTable(t *testing.T) {
 		t.Fatalf("only %d keys compared", n)
 	}
 }
+
+// TestCatalogTablesLoad: catalogTables leaves a table empty when it fails
+// to load (on purpose, the runtime then reads no default and no flag), so
+// a broken go-ha-catalog shows here instead: both tables load and are not
+// empty.
+func TestCatalogTablesLoad(t *testing.T) {
+	if _, err := hacatalog.LoadMQTT(); err != nil {
+		t.Fatalf("LoadMQTT: %v", err)
+	}
+	if _, err := hacatalog.LoadFeatures(); err != nil {
+		t.Fatalf("LoadFeatures: %v", err)
+	}
+	tab := catalogTables()
+	if len(tab.defaults) == 0 {
+		t.Fatal("no catalog defaults")
+	}
+	if len(tab.features) == 0 {
+		t.Fatal("no feature flags")
+	}
+}
