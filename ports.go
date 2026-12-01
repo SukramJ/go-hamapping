@@ -67,6 +67,11 @@ func unservedVerdict(b *binding) Verdict {
 // camera.ErrNegativeMaxSessions (device/defaults_camera.go:149-153 at
 // v0.30.0); no relation between the two is checked, as go-fabric checks
 // none.
+//
+// The default is unbounded: a host object from [Options.Ports] that does
+// not implement this interface, or returns 0, leaves the camera's
+// WebRTC sessions without a bound. go-hamapping sets none of its own;
+// the caller that serves the ports sets the bounds its deployment needs.
 type WebRTCSessionBounds interface {
 	WebRTCSessionBounds() (total, perFabric int)
 }
