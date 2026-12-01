@@ -76,6 +76,13 @@ each with its predicate, clusters, verdict and citations):
 - **climate** → Thermostat (heating, cooling, auto from the hvac modes).
 - **lock** → DoorLock. **fan** → Fan (percentage, presets, oscillation,
   direction).
+
+A lock is served without a PIN: the door-lock row does not serve
+`RequirePINforRemoteOperation` and forwards no `code` to Home Assistant
+(`rowports.go:86-106`). A Home Assistant lock with a `code_format` is
+mapped anyway; the control over who may lock or unlock it is the bridge's
+access control, the ACL of the fabric it is commissioned into
+([by design](docs/by_design.md#a-lock-is-served-without-a-code)).
 - **number, select, button, event, text**: Unmappable in v0.1.0, with the
   reason.
 
