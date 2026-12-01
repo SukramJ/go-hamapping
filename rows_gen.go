@@ -4381,7 +4381,7 @@ var rows = []Row{
 			{
 				Name: "PressureMeasurement", ID: pressuremeasurementdef.ClusterID,
 				Attributes: []Attr{
-					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"Pa": {Offset: 0, Scale: 0.01, Add: 0}, "atm": {Offset: 0, Scale: 1013.25, Add: 0}, "bar": {Offset: 0, Scale: 10000, Add: 0}, "cbar": {Offset: 0, Scale: 100, Add: 0}, "hPa": {Offset: 0, Scale: 1, Add: 0}, "inHg": {Offset: 0, Scale: 33.8639, Add: 0}, "inH₂O": {Offset: 0, Scale: 2.49089, Add: 0}, "kPa": {Offset: 0, Scale: 10, Add: 0}, "mPa": {Offset: 0, Scale: 1e-05, Add: 0}, "mbar": {Offset: 0, Scale: 1, Add: 0}, "mmHg": {Offset: 0, Scale: 1.33322, Add: 0}, "psi": {Offset: 0, Scale: 68.9476, Add: 0}}}},
+					{Name: "MeasuredValue", Value: Value{From: "state", Units: map[string]Linear{"Pa": {Offset: 0, Scale: 0.01, Add: 0}, "atm": {Offset: 0, Scale: 1013.25, Add: 0}, "bar": {Offset: 0, Scale: 1000, Add: 0}, "cbar": {Offset: 0, Scale: 10, Add: 0}, "hPa": {Offset: 0, Scale: 1, Add: 0}, "inHg": {Offset: 0, Scale: 33.8639, Add: 0}, "inH₂O": {Offset: 0, Scale: 2.49089, Add: 0}, "kPa": {Offset: 0, Scale: 10, Add: 0}, "mPa": {Offset: 0, Scale: 1e-05, Add: 0}, "mbar": {Offset: 0, Scale: 1, Add: 0}, "mmHg": {Offset: 0, Scale: 1.33322, Add: 0}, "psi": {Offset: 0, Scale: 68.9476, Add: 0}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d pressuremeasurementdef.Declare

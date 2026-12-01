@@ -58,8 +58,8 @@ rows:
             from: state
             units:
               "atm": {scale: 1013.25}
-              "bar": {scale: 10000}
-              "cbar": {scale: 100}
+              "bar": {scale: 1000}
+              "cbar": {scale: 10}
               "hPa": {scale: 1}
               "inHg": {scale: 33.8639}
               "inH₂O": {scale: 2.49089}

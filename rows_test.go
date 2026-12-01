@@ -243,6 +243,55 @@ func TestSensorPressure(t *testing.T) {
 	}
 }
 
+// TestSensorPressureUnits (HM-P1-row-100): every pressure unit of the
+// catalog (go-ha-catalog data/sensor.json:579-592 at v0.5.0) is served as
+// MeasuredValue in 0.1 kPa (= 1 hPa; matter.js
+// pressure-measurement.resource.ts:24-27 at 862ad75f) by Home Assistant's
+// own factors: Pa per unit, the inverse of PressureConverter's
+// _UNIT_CONVERSION (core homeassistant/util/unit_conversion.py:41,45,83-85,
+// 587-604 at 2026.11.3). One hPa of slack for the rows' rounded constants.
+func TestSensorPressureUnits(t *testing.T) {
+	const (
+		standardGravity = 9.80665 // _STANDARD_GRAVITY
+		mercuryDensity  = 13.5951 // _MERCURY_DENSITY
+		inH2OToPa       = 249.0889083333348
+	)
+	paPer := map[string]float64{
+		"atm":   101325,
+		"bar":   100000,
+		"cbar":  1000,
+		"hPa":   100,
+		"inHg":  0.0254 * 1000 * standardGravity * mercuryDensity,
+		"inH₂O": inH2OToPa,
+		"kPa":   1000,
+		"mbar":  100,
+		"mmHg":  0.001 * 1000 * standardGravity * mercuryDensity,
+		"mPa":   1.0 / 1000,
+		"Pa":    1,
+		"psi":   6894.757,
+	}
+	reading := map[string]float64{
+		"atm": 1, "bar": 1.5, "cbar": 150, "hPa": 1013, "inHg": 29.92, "inH₂O": 100,
+		"kPa": 101.3, "mbar": 1013, "mmHg": 760, "mPa": 1e8, "Pa": 101325, "psi": 14.7,
+	}
+	var entities []model.Entity
+	for unit := range paPer {
+		entities = append(entities, sensor(unit, "pressure", unit))
+	}
+	r := serve(t, entities...)
+	for unit, pa := range paPer {
+		x := reading[unit]
+		r.apply(unit, value(x))
+		want := math.Round(x * pa / 100)
+		st, _ := pressuredef.StateFrom(r.values(unit, pressuredef.ClusterID))
+		if st.MeasuredValue == nil {
+			t.Errorf("%v %s: MeasuredValue null, want %v hPa", x, unit, want)
+		} else if math.Abs(float64(*st.MeasuredValue)-want) > 1 {
+			t.Errorf("%v %s: MeasuredValue %d, want %v hPa", x, unit, *st.MeasuredValue, want)
+		}
+	}
+}
+
 func TestSensorIlluminance(t *testing.T) {
 	r := serve(t, sensor("l", "illuminance", "lx"))
 	wantType(t, r, "l", device.LightSensorType(), eligibility.StateMappable)
