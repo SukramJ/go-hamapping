@@ -169,7 +169,11 @@ A command or write the entity cannot take is refused, never answered with
 a silent success (decisions 95 and 100): a command whose `when` excludes
 the entity, whose payload cannot be rendered, or that reaches no
 `Plan.OnChange` makes the write veto answer `CONSTRAINT_ERROR` and the
-handler `INVALID_COMMAND` when no other command of it was handed out; a
+handler `INVALID_COMMAND` when no other command of it was handed out. A
+`change` line is the exception (decision 106): the kit's server has
+already run the command or taken the write (`writes: true`), so with no
+`OnChange` set, or after `Close`, it is answered with success and reaches
+no one — a host sets `OnChange` before its devices are served. A
 handler none of whose commands' `when` holds is installed as a refusal
 with `INVALID_COMMAND` where the command is mandatory (its conformance
 read against the declared features), and an optional command, or one the
@@ -184,7 +188,10 @@ value, and the handler answers `otherwise` or success, the veto accepts.
 mounted on, the device's endpoint number) when
 the value `on` names changes from a known value to a different non-empty
 one: Home Assistant's event entity, whose state is the timestamp of its
-last event, becomes a press. The first value after the plan is built, or
+last event, becomes a press. When both values are RFC 3339 timestamps, only
+a later one is a press: an older or equal timestamp delivered again (a
+resync or a reconnect replaying the state) emits nothing and keeps the
+later baseline; a value that is no timestamp compares by inequality. The first value after the plan is built, or
 after the entity was unavailable or its value `unknown`, only sets the
 baseline and emits nothing. `literal` gives the event's data by field name
 of the event structure in the `<cluster>def` package; the generator refuses
@@ -227,7 +234,7 @@ builds no endpoint and the verdict is Unmappable with the reason
 `<row>: the consumer serves no host ports for <cluster>` — go-fabric fails
 a declaration that carries some port but lacks a needed one, and keeps the
 generated server, whose commands are unimplemented, for one without any
-(`device/device.go:396-410` at `v0.15.5`). Two materializers in this wave:
+(`device/device.go:492-506` at `v0.31.0`). Two materializers in this wave:
 **WebRtcTransportProvider** (`ProviderPort`; a host that also implements
 the optional `WebRTCSessionBounds` sets `MaxSessions` and
 `MaxSessionsPerFabric`, one that implements the optional
@@ -259,7 +266,7 @@ an attribute the row never gives a value (no `attributes` mapping, no
 `initial`; unset or `start_null`) holds vacuously and needs neither:
 go-fabric cannot evaluate a bound whose peer is unresolved, null or no
 number (`cluster/spec/write.go:657-685` at `v0.31.0`, `boundExact`), and
-a bound it cannot evaluate holds (`write.go:604-609`). A numeric bound is
+a bound it cannot evaluate holds (`write.go:604-609` at `v0.31.0`). A numeric bound is
 held by the clamp, a bound naming another attribute of the cluster by a
 hold the generated code applies after every assignment of the patch, so
 a peer the same patch sets counts.

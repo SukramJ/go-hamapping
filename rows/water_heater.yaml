@@ -8,7 +8,7 @@
 # method operation_mode ("off" or "on"), setpoints to temperature.
 platform: water_heater
 cites:
-  - go-ha-catalog data/mqtt.json:6919-7141 @v0.5.0 (water_heater schema; min_temp, max_temp at 7011-7030)
+  - go-ha-catalog data/mqtt.json:6919-7163 @v0.5.0 (water_heater schema; min_temp, max_temp :7011-7030)
   - go-ha-catalog data/features.json:124-129 @v0.5.0 (water_heater feature flags)
 rows:
   - id: thermostat

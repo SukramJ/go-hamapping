@@ -17,20 +17,11 @@ Twin of [`go-ha2fabric`](https://github.com/thingfabric/go-ha2fabric); both are 
 setup (pure Go, `CGO_ENABLED=0`, Apache-2.0 with a contributor licence
 agreement, the same guards in CI).
 
-> **Status: v0.7.1 (go-fabric v0.26.0, `thingfabric.dev/go-fabric`).** The row format, its generated Go form,
-> the guards and the first rows, each with a round trip through go-fabric's
-> in-process controller (v0.1.0, brief H1); a stable identity a source
-> supplies, the method constants and the table of keys a source fills
-> (v0.2.0); a verbatim endpoint name a source supplies (v0.2.1); the
-> roadmap rows — air quality, electrical, flow, soil, button, event,
-> select, climate fan modes, vacuum, valve, water heater, media player —
-> and the format's events, options and otherwise (v0.3.0); host ports in a
-> row and the camera (v0.4.0); go-fabric v0.25.0 under its new module path,
-> the fan and climate fan rows keeping their setting true, strings cut by
-> bytes (v0.5.0); the device's serial number on its bridged endpoints
-> (v0.6.0); covers with tilt build and are served on both axes, select
-> bounds and a typed build error (v0.7.0). The design is in
-> [`CONCEPT.md`](CONCEPT.md), the rows in [`docs/rows.md`](docs/rows.md).
+> **Status: v0.10.1 (go-fabric v0.30.0, `thingfabric.dev/go-fabric`); the
+> next release, under review, is on go-fabric v0.31.0, go-hamqtt v0.42.0 and
+> go-ha-catalog v0.5.0 ([`changelog.md`](changelog.md), `[Unreleased]`).**
+> The design is in [`CONCEPT.md`](CONCEPT.md), the row format and the
+> generated table of every row in [`docs/rows.md`](docs/rows.md).
 
 ## Why "Matter" is not in the name
 
@@ -52,29 +43,19 @@ See go-fabric's README, section "Not certified".
 
 ## Features
 
-One row per Home Assistant capability ([`docs/rows.md`](docs/rows.md) lists
-each with its predicate, clusters, verdict and citations):
-
-- **light**: `onoff` → OnOffLight, `brightness`/`white` → DimmableLight,
-  `color_temp` → ColorTemperatureLight (mireds or Kelvin), `hs`/`xy` →
-  ExtendedColorLight; an RGB-only light → ExtendedColorLight, Partial.
-  On/Off/Toggle, MoveToLevel, MoveToColorTemperature, MoveToHueAndSaturation
-  and MoveToColor become the light's JSON command.
-- **switch** → OnOffPlugInUnit.
-- **sensor**: temperature, humidity, pressure, illuminance, power, voltage,
-  current and energy, each in every unit the catalog allows; a battery rides
-  on the device's primary endpoint (PowerSource); every other device class
-  is Unmappable with its reason.
-- **binary_sensor**: door, window, opening, garage door → ContactSensor;
-  motion, occupancy, presence → OccupancySensor; moisture →
-  WaterLeakDetector; smoke and carbon monoxide → SmokeCoAlarm; no class →
-  ContactSensor ([by design](docs/by_design.md)).
-- **cover** → WindowCovering (lift, always position-aware; tilt,
-  position-aware by the entity's feature flags; the device class sets Type
-  and EndProductType).
-- **climate** → Thermostat (heating, cooling, auto from the hvac modes).
-- **lock** → DoorLock. **fan** → Fan (percentage, presets, oscillation,
-  direction).
+One row per Home Assistant capability: 21 platforms (automation,
+binary_sensor, button, camera, climate, cover, event, fan, light, lock,
+media_player, number, scene, script, select, sensor, switch, text, vacuum,
+valve, water_heater) onto lights, plugs, sensors, a contact, occupancy,
+leak, freeze and smoke/CO detector, window coverings, thermostats and a
+room air conditioner, door locks, fans, a mode select, a generic switch,
+a speaker and a video player, a robotic vacuum cleaner, a water valve and
+a camera; what has no Matter counterpart (number, text, the sensor and
+binary_sensor device classes without a device type) is Unmappable with its
+reason. The table generated from the rows, with each row's predicate,
+clusters, verdict and citations, is in
+[`docs/rows.md`](docs/rows.md#the-rows); the deliberate choices are in
+[`docs/by_design.md`](docs/by_design.md).
 
 A lock is served without a PIN: the door-lock row does not serve
 `RequirePINforRemoteOperation` and forwards no `code` to Home Assistant
@@ -82,8 +63,6 @@ A lock is served without a PIN: the door-lock row does not serve
 mapped anyway; the control over who may lock or unlock it is the bridge's
 access control, the ACL of the fabric it is commissioned into
 ([by design](docs/by_design.md#a-lock-is-served-without-a-code)).
-- **number, select, button, event, text**: Unmappable in v0.1.0, with the
-  reason.
 
 ## Quickstart
 
@@ -155,19 +134,27 @@ module bounds and converts it, and does not trust it.
 - The callbacks (`OnChange`, `OnDiscard`) run inline on go-fabric's
   goroutine; a slow callback holds that goroutine.
 - Attribute lists (options, modes and the like) are bounded at `Map`.
+- Set `OnChange` before the devices are served. A command or write a
+  `handle` or `write` line hands on is refused while no `OnChange` is set
+  and after `Close`; one a change line delivers (a light's JSON command, a
+  setpoint write) is answered with success and reaches no one.
 
 Reporting a vulnerability: [`SECURITY.md`](SECURITY.md).
 
 ## Development
 
 ```sh
+make setup     # install the pinned gofumpt, golangci-lint, govulncheck, go-licenses
 make build     # go build ./...
 make test      # go test -count=1 ./...
 make race      # go test -race (CGO_ENABLED=1 for this run only)
-make lint      # gofumpt + golangci-lint + go mod tidy -diff
+make test-386  # go test with GOARCH=386
+make lint      # gofumpt + golangci-lint + go mod tidy -diff + go mod verify
+make cite      # every citation at go.mod's version or its one pin
 make generate  # rows/*.yaml -> rows_gen.go and the table of docs/rows.md
-make cover-check fuzz-smoke   # coverage floors, the row loader's fuzz target
-make ci        # build vet test lint
+make cover-check fuzz-smoke   # the coverage floors, every fuzz target
+make vuln licenses            # govulncheck, the licence allow-list
+make ci        # build vet test lint deprecated-check cite
 ```
 
 The guards, the tool versions and the workflow files follow the sibling

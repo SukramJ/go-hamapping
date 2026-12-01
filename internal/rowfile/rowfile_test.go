@@ -37,6 +37,7 @@ rows:
   - id: rest
     when: {}
     verdict: "unmappable: no"
+    cites: [y]
 `
 
 func TestParse(t *testing.T) {
@@ -144,6 +145,7 @@ func TestParseRefuses(t *testing.T) {
 		"feature key":          {"{name: X, when: {options: true}}", "{name: X, whne: {options: true}}"},
 		"unmappable parts":     {"verdict: \"unmappable: no\"", "verdict: \"unmappable: no\"\n    parts: [{type: X}]"},
 		"unmappable caveats":   {"verdict: \"unmappable: no\"", "verdict: \"unmappable: no\"\n    caveats: [{reason: r}]"},
+		"unmappable no cites":  {"verdict: \"unmappable: no\"\n    cites: [y]", "verdict: \"unmappable: no\""},
 		"unmappable ride_m":    {"verdict: \"unmappable: no\"", "verdict: \"unmappable: no\"\n    ride_measurement: {class: battery, from: state}"},
 		"initial state_in":     {"{attribute: A, const: 1}", "{attribute: A, const: 1, state_in: [on]}"},
 		"literal when":         {"{attribute: A, const: 1}", "{attribute: A, literal: [X], when: {options: true}}"},
@@ -292,7 +294,7 @@ func TestLoad(t *testing.T) {
 // and what it accepts checks again.
 func FuzzParse(f *testing.F) {
 	f.Add([]byte(good))
-	f.Add([]byte("platform: x\nrows:\n  - id: a\n    verdict: \"unmappable: b\"\n"))
+	f.Add([]byte("platform: x\nrows:\n  - id: a\n    verdict: \"unmappable: b\"\n    cites: [c]\n"))
 	f.Add([]byte("{"))
 	f.Add([]byte(good + "---\n" + good))
 	f.Add([]byte(good + "---\nnonsense: ["))

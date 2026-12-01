@@ -1,10 +1,10 @@
 # go-hamapping: concept
 
-Status: F1 delivered (v0.2.1, 2026-10-26): `Options.Name`; H3 delivered (v0.2.0, 2026-10-25): `Options.StableKey`, the method
-constants and the generated key table; H1 (v0.1.0, 2026-10-25): the row
-format, the generated Go form, the guards and the rows of Sequence step 2 with their round
-trips; see [`docs/rows.md`](docs/rows.md) and
-[`docs/reports/H1.md`](docs/reports/H1.md). Written 2026-10-24 from go-fabric's concept
+Status (2026-12-01): v0.10.1 released; the next release, under review, lifts
+go-fabric to v0.31.0. Row format, Go form and guards since H1 (v0.1.0,
+[`docs/reports/H1.md`](docs/reports/H1.md)); every release is in
+[`changelog.md`](changelog.md), the rows in [`docs/rows.md`](docs/rows.md).
+Written 2026-10-24 from go-fabric's concept
 v6 part C (2026-10-20) and the owner's decisions of 2026-10-24 (go-fabric
 concept v8: `go-fabric-server`). Changes to this document follow those
 decisions; the go-fabric roadmap names the milestone in which work starts.
@@ -24,18 +24,18 @@ catalogue of `go-ha-catalog`), so one table serves every consumer.
 ## Consumers
 
 - The `go-*2mqtt` daemons (daikin, homeconnect, mtec, unifi, zendure)
-  embed go-fabric in process: the table's **Go form** turns an entity
+  can embed go-fabric in process: the table's **Go form** turns an entity
   into a typed declaration (`device.<Type>` with `<cluster>def.Declare`)
-  and a command into a handler call.
-- `go-ha2fabric` embeds go-fabric in process too (owner decision
-  2026-10-24, evening) and maps a Home Assistant registry entity onto
+  and a command into a handler call; none does yet.
+- `go-ha2fabric`, the one consumer today, embeds go-fabric in process
+  (owner decision 2026-10-24, evening) and maps a Home Assistant registry entity onto
   go-hamqtt's vocabulary with a small adapter, then applies the same Go
   form. There is no JSON form of the table: no consumer runs outside Go.
 
 ## Boundary
 
-The Go form imports `node`, `device`, `contract`, `schema`, `eligibility`
-and the `<cluster>def` packages of go-fabric and nothing below them: the
+The Go form imports `device`, `contract`, `schema`, `eligibility` and the
+`<cluster>def` packages of go-fabric (`node` in tests only) and nothing below them: the
 module is the first consumer at which go-fabric's facade measurement
 holds without legacy. Which device types an ecosystem accepts is
 `eligibility`'s knowledge; the table chooses the device type by it, the
@@ -85,7 +85,7 @@ validator of go-fabric judges every generated declaration.
   and a GoToLiftPercentage or GoToTiltPercentage between fully open and
   fully closed of an axis without a position service is refused (#44).
 - Decided in R1–R5: a cluster may carry `events` — events emitted through
-  the typed server's `Emit<Event>` when a value of the entity changes
+  the typed server's `Record<Event>` when a value of the entity changes
   (Home Assistant's event entity as a GenericSwitch press). The first
   value only sets the baseline.
 - Decided in R1–R5: a cluster may carry `options` — a list of the entity
@@ -94,14 +94,15 @@ validator of go-fabric judges every generated declaration.
   materializer is code, not data, because the list's length is the
   entity's; ModeSelect has one. Thermostat presets were planned as the
   second and wait for go-fabric: its Thermostat server requires setpoints
-  on every preset (`cluster/thermo/presets.go:246-257` at v0.15.4), which a
+  on every preset (`cluster/thermo/presets.go:238-249` at v0.31.0), which a
   Home Assistant preset mode does not carry.
 - Decided in R1–R5: a handled command may carry `otherwise`, the
   handler's response when none of its commands' `if` holds (RvcRunMode's
   UnsupportedMode, KeypadInput's UnsupportedKey).
-- Open: the import boundary. H1 imports `device`, `contract`, `schema`,
-  `eligibility` and the `<cluster>def` packages, not `node` (brief H1 hard
-  rule 1); a daemon adds the built devices to its own node.
+- Decided: the import boundary. The module imports `device`, `contract`,
+  `schema`, `eligibility` and the `<cluster>def` packages, `node` in tests
+  only (brief H1 hard rule 1, `internal/arch`); a daemon adds the built
+  devices to its own node.
 
 ## References
 

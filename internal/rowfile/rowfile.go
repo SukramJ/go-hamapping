@@ -439,6 +439,11 @@ func (r *Row) check() error {
 	if err != nil {
 		return err
 	}
+	// Every row cites its own lines, an unmappable one too: the reason it
+	// states, for "no counterpart" the list searched (HM-P3-cite-111).
+	if len(r.Cites) == 0 {
+		return errors.New("no cites")
+	}
 	if state == Unmappable {
 		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil {
 			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride or ride_measurement")
@@ -447,9 +452,6 @@ func (r *Row) check() error {
 	}
 	if r.Type == "" {
 		return errors.New("no type")
-	}
-	if len(r.Cites) == 0 {
-		return errors.New("no cites")
 	}
 	if r.Ride != "" && r.Ride != "primary" {
 		return fmt.Errorf("ride %q", r.Ride)
@@ -805,7 +807,7 @@ func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 // MQTT platform (go-ha-catalog gen_vocab.go:11-46,54 @v0.5.0, Platform.Valid), or a Home
 // Assistant domain of its icon table (hacatalog.go:317-323 @v0.5.0,
 // LoadIcons, keyed by domain; data/icons.json:32 automation, :542
-// media_player, :787 script — domains without an MQTT platform).
+// media_player, :787 script @v0.5.0 — domains without an MQTT platform).
 func catalogPlatform(p string) bool {
 	if hacatalog.Platform(p).Valid() {
 		return true
