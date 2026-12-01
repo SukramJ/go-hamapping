@@ -176,7 +176,11 @@ type Options struct {
 	// AudioStreamPort, SnapshotStreamPort, SnapshotCapturePort). nil, or
 	// an object that lacks a port the cluster needs, skips the row for
 	// that entity with a verdict ("<row>: the consumer serves no host
-	// ports for <cluster>"). It is asked once per entity, during [Map].
+	// ports for <cluster>"). It is asked once per entity, during [Map],
+	// with the consumer's own entity. Nothing here bounds the sessions or
+	// streams the ports serve: without [WebRTCSessionBounds] on the host
+	// object the WebRTC session count is go-fabric's unbounded default,
+	// so a host bounds what it serves.
 	Ports func(e model.Entity) any
 }
 
