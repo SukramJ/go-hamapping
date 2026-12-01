@@ -79,6 +79,9 @@ All notable changes to this project are documented here. The format follows
 - A `SystemMode` write goes to the climate's `mode` only for an hvac mode
   the entity lists; another one is refused with `CONSTRAINT_ERROR`
   instead of sent to Home Assistant, which refuses it.
+- A fan without `SET_SPEED` and without a `low` or `medium` preset
+  serves FanModeSequence OffHigh (OffHighAuto with the preset `auto`):
+  High turns it on. It advertised Low and Medium it could not serve.
 - A fan's FanMode Low, Medium or High goes to the preset of that name
   when the fan has one, else, with `SET_SPEED`, to the percentage 33, 66
   or 100; a fan with neither refuses it. Before, a fan without presets

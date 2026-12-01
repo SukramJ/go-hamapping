@@ -153,3 +153,4 @@ four.
 | 99 | A FanMode write (HM-P1-cmd-104, -105) | **A preset of the same name wins; else with SET_SPEED `percentage` 33/66/100 for Low/Medium/High; else refused** |
 | 100 | A command the entity cannot take (HM-P1-cmd-50, -106, -107, -108) | **One rule: refused, unless the row declares `discard`**; the handler guard installs a refusing handler instead of falling through to go-fabric's server. The fan row fix (decision 99) lands with or before it |
 | 101 | Scope of the phase-1 fix wave | **Everything in phase 1** (as decision 92): every confirmed low and actionable note, HM-P1-cite-111 included; notes without an action accepted with a reason |
+| 102 | A fan with one speed (no `SET_SPEED`, no `low`/`medium` preset; implementer question after decision 99) | **FanModeSequence OffHigh in phase 1** (OffHighAuto with the preset `auto`), High → on; the row keeps the Fan device type where home-assistant-matter-hub serves an OnOffPlugInUnit (`docs/by_design.md`) |

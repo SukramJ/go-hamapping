@@ -277,3 +277,17 @@ into, which already admits only the controllers the owner commissioned; a
 PIN that the bridge would have to hold for Home Assistant adds no control
 over those. Row `lock/door_lock`; owner decision 97 of the 2026-11-28
 review.
+
+## A fan with one speed stays a Fan, with OffHigh
+
+A fan without `SET_SPEED` and without a `low` or `medium` preset is served
+as a Fan whose FanModeSequence is OffHigh (OffHighAuto with the preset
+`auto`; go-fabric `cluster/spec/fancontrol/definition_gen.go:107-112` at
+v0.31.0), High turning it on (`rows/fan.yaml`). home-assistant-matter-hub
+serves such a fan as an OnOffPlugInUnit instead
+(`packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72` at
+664575a) and uses OffHigh only for a Fan without MultiSpeed
+(`packages/backend/src/matter/behaviors/fan-control-server.ts:756-766`).
+The row keeps the Fan device type, so a controller shows a fan, and
+advertises only the one speed it can serve (owner decision 102,
+2026-12-01).

@@ -688,12 +688,14 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 		{"speed, presets low medium high", []string{"SET_SPEED", "PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
 			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
 		}},
-		{"on/off", nil, nil, map[fancontroldef.FanModeEnum]want{
-			fancontroldef.FanModeLow: refused, fancontroldef.FanModeMedium: refused, fancontroldef.FanModeHigh: refused,
+		{"on/off", nil, nil, map[fancontroldef.FanModeEnum]want{ // OffHigh (decision 102)
+			fancontroldef.FanModeHigh: {"", "ON"},
 		}},
-		{"presets auto sleep", []string{"PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{
-			fancontroldef.FanModeLow: refused, fancontroldef.FanModeMedium: refused, fancontroldef.FanModeHigh: refused,
-			fancontroldef.FanModeAuto: {"preset_mode", "auto"},
+		{"presets auto sleep", []string{"PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{ // OffHighAuto
+			fancontroldef.FanModeHigh: {"", "ON"}, fancontroldef.FanModeAuto: {"preset_mode", "auto"},
+		}},
+		{"preset low only", []string{"PRESET_MODE"}, []string{"low"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: refused, fancontroldef.FanModeHigh: refused,
 		}},
 		{"presets low medium high", []string{"PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
 			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
@@ -706,11 +708,23 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 			}
 			r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: x}))
 			st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
-			seq := []fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh}
-			if st.FanModeSequence == fancontroldef.FanModeSequenceOffLowMedHighAuto {
-				seq = append(seq, fancontroldef.FanModeAuto)
-			} else if st.FanModeSequence != fancontroldef.FanModeSequenceOffLowMedHigh {
+			three := []fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh}
+			one := []fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeHigh}
+			var seq []fancontroldef.FanModeEnum
+			switch st.FanModeSequence {
+			case fancontroldef.FanModeSequenceOffLowMedHigh:
+				seq = three
+			case fancontroldef.FanModeSequenceOffLowMedHighAuto:
+				seq = append(three, fancontroldef.FanModeAuto)
+			case fancontroldef.FanModeSequenceOffHigh:
+				seq = one
+			case fancontroldef.FanModeSequenceOffHighAuto:
+				seq = append(one, fancontroldef.FanModeAuto)
+			default:
 				t.Fatalf("FanModeSequence %v", st.FanModeSequence)
+			}
+			if len(seq) != len(c.modes)+1 {
+				t.Fatalf("FanModeSequence %v serves %v; the case expects %d modes besides Off", st.FanModeSequence, seq, len(c.modes))
 			}
 			c.modes[fancontroldef.FanModeOff] = want{"", "OFF"}
 			for _, m := range seq {

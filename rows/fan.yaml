@@ -25,6 +25,8 @@ rows:
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)"
       - "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)"
       - "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)"
+      - "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])"
+      - "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)"
     clusters:
       - cluster: FanControl
         features:
@@ -35,6 +37,11 @@ rows:
           - {attribute: FanMode, const: FanModeOff}
           - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHigh}
           - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHighAuto, when: *autop}
+          # A fan without SET_SPEED and without a low or medium preset has
+          # one speed: OffHigh (decision 102), OffHighAuto with the preset
+          # auto; High is on.
+          - {attribute: FanModeSequence, const: FanModeSequenceOffHigh, when: &onespeed {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium]}}}}
+          - {attribute: FanModeSequence, const: FanModeSequenceOffHighAuto, when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {any: [auto], none: [low, medium]}}}}
           - {attribute: PercentCurrent, const: 0}
           - {attribute: RockSupport, const: RockRockLeftRight, when: *osc}
           - {attribute: RockSetting, const: 0, when: *osc}
@@ -72,8 +79,9 @@ rows:
             raw: {from: extra.payload_on, catalog: true}
           # FanMode Low, Medium and High: a preset of the same name wins;
           # else, with SET_SPEED, the percentage of the mode (33, 66, 100);
-          # else no line applies and the write is refused. Auto is the
-          # preset auto only.
+          # else, on a fan with one speed (OffHigh), High is on; else no
+          # line applies and the write is refused. Auto is the preset auto
+          # only.
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeLow]}
             when: {extra: {preset_modes: {any: [low]}}}
@@ -104,6 +112,10 @@ rows:
             when: {features: {any: [SET_SPEED]}, extra: {preset_modes: {none: [high]}}}
             method: percentage
             raw: {const: 100}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeHigh]}
+            when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium, high]}}}
+            raw: {from: extra.payload_on, catalog: true}
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeAuto]}
             when: {extra: {preset_modes: {any: [auto]}}}
