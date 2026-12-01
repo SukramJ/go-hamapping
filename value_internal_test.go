@@ -86,31 +86,31 @@ func ent(desc model.Description) model.Entity {
 
 func TestConvert(t *testing.T) {
 	e := ent(model.Description{Unit: "°F", Extra: map[string]any{"brightness_scale": 0}})
-	if y, ok := convert(e, &Value{Units: map[string]Linear{"°F": {Offset: -32, Scale: 5.0 / 9}}}, 212); !ok || math.Abs(y-100) > 1e-9 {
+	if y, ok := convert(e, &valueSpec{Units: map[string]linearSpec{"°F": {Offset: -32, Scale: 5.0 / 9}}}, 212); !ok || math.Abs(y-100) > 1e-9 {
 		t.Fatalf("°F %v", y)
 	}
-	if _, ok := convert(e, &Value{Units: map[string]Linear{"°C": {}}}, 1); ok {
+	if _, ok := convert(e, &valueSpec{Units: map[string]linearSpec{"°C": {}}}, 1); ok {
 		t.Fatal("a unit the table lacks converted")
 	}
-	if y, _ := convert(e, &Value{Func: "pow10"}, 2); y != 100 {
+	if y, _ := convert(e, &valueSpec{Func: "pow10"}, 2); y != 100 {
 		t.Fatalf("pow10 %v", y)
 	}
-	if _, ok := convert(e, &Value{Func: "reciprocal"}, 0); ok {
+	if _, ok := convert(e, &valueSpec{Func: "reciprocal"}, 0); ok {
 		t.Fatal("1/0")
 	}
-	if _, ok := convert(e, &Value{Func: "cbrt"}, 1); ok {
+	if _, ok := convert(e, &valueSpec{Func: "cbrt"}, 1); ok {
 		t.Fatal("unknown func")
 	}
-	if _, ok := convert(e, &Value{Func: "log10"}, 0); ok {
+	if _, ok := convert(e, &valueSpec{Func: "log10"}, 0); ok {
 		t.Fatal("log10(0) unclamped")
 	}
-	if _, ok := convert(e, &Value{Per: "extra.brightness_scale"}, 1); ok {
+	if _, ok := convert(e, &valueSpec{Per: "extra.brightness_scale"}, 1); ok {
 		t.Fatal("divided by zero")
 	}
-	if _, ok := convert(e, &Value{Times: "extra.nope"}, 1); ok {
+	if _, ok := convert(e, &valueSpec{Times: "extra.nope"}, 1); ok {
 		t.Fatal("times an absent value")
 	}
-	if _, ok := convert(e, &Value{Per: "extra.nope"}, 1); ok {
+	if _, ok := convert(e, &valueSpec{Per: "extra.nope"}, 1); ok {
 		t.Fatal("per an absent value")
 	}
 	if round(1.25, 1) != 1.3 {
@@ -181,10 +181,10 @@ func TestFeatures(t *testing.T) {
 		t.Fatal("a struct")
 	}
 	yes := true
-	if matches(e, &When{Options: &yes}) || matches(e, &When{Unit: []string{"x"}}) || matches(e, &When{StateClass: []string{"x"}}) {
+	if matches(e, &whenSpec{Options: &yes}) || matches(e, &whenSpec{Unit: []string{"x"}}) || matches(e, &whenSpec{StateClass: []string{"x"}}) {
 		t.Fatal("matched")
 	}
-	if matches(e, &When{Extra: map[string]Set{"tilt_optimistic": {True: &yes}}}) {
+	if matches(e, &whenSpec{Extra: map[string]setSpec{"tilt_optimistic": {True: &yes}}}) {
 		t.Fatal("a false key is true")
 	}
 }

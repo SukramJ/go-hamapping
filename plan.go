@@ -59,9 +59,9 @@ func (e *BuildError) Error() string {
 
 func (e *BuildError) Unwrap() error { return e.Err }
 
-// RideOnPrimary is [Row].Ride for a row whose clusters ride on the
+// rideOnPrimary is [rowSpec].Ride for a row whose clusters ride on the
 // device's primary endpoint.
-const RideOnPrimary = "primary"
+const rideOnPrimary = "primary"
 
 // Verdict is the verdict on one entity: eligibility's verdict (Mappable,
 // Partial or Unmappable, with a reason an operator can read, and for a
@@ -189,7 +189,7 @@ type Options struct {
 
 // Map plans dev's entities: every entity gets a verdict (a nil entity, or
 // one without a description, is skipped: it has no key), every mapped one
-// an endpoint — but a row that rides ([RideOnPrimary]) puts its clusters
+// an endpoint — but a row that rides ([rideOnPrimary]) puts its clusters
 // on the device's primary endpoint when there is one. The order of
 // entities does not matter: the verdicts follow it, but the endpoints are
 // ordered by their stable key ([StableKey], compared byte-wise; the Key
@@ -227,7 +227,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 			continue
 		}
 		b := &binding{plan: p, row: row, entity: e, orig: orig, key: e.Key(), stable: stableKey(dev, e, p.opts)}
-		if row.Ride == RideOnPrimary {
+		if row.Ride == rideOnPrimary {
 			p.bindings[b.key] = b
 			riders = append(riders, pending{b, len(verdicts) - 1})
 			continue
@@ -323,7 +323,7 @@ func stableKey(dev *model.Device, e model.Entity, o Options) string {
 
 // find returns the first row of the entity's platform that matches it,
 // or nil.
-func find(e model.Entity) *Row {
+func find(e model.Entity) *rowSpec {
 	platform := string(e.Platform())
 	for i := range rows {
 		if rows[i].Platform == platform && matches(e, &rows[i].When) {
@@ -334,7 +334,7 @@ func find(e model.Entity) *Row {
 }
 
 // verdict is the verdict of row on e.
-func verdict(e model.Entity, row *Row) Verdict {
+func verdict(e model.Entity, row *rowSpec) Verdict {
 	v := Verdict{Key: e.Key()}
 	if row == nil {
 		v.State = eligibility.StateUnmappable
@@ -380,7 +380,7 @@ func verdict(e model.Entity, row *Row) Verdict {
 
 // unconvertible names a unit the row cannot convert for the entity, or
 // returns "".
-func unconvertible(e model.Entity, row *Row) string {
+func unconvertible(e model.Entity, row *rowSpec) string {
 	for i := range row.Clusters {
 		for j := range row.Clusters[i].Attributes {
 			a := &row.Clusters[i].Attributes[j]
@@ -753,12 +753,6 @@ func (p *Plan) Close() {
 		u()
 	}
 }
-
-// Rows returns the table, in the order Map tries it. The rows are shared
-// with the table every later [Map] reads: the slice is a copy, the rows'
-// clusters, predicates and maps are not, and a caller treats them as
-// read-only.
-func Rows() []Row { return slices.Clone(rows) }
 
 // quoted is peer text as a reason or an error carries it: Go-quoted, so a
 // control character or a line break in it cannot forge a line of its own.

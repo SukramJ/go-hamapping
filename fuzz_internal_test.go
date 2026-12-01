@@ -167,7 +167,7 @@ var fzDict = sync.OnceValue(func() []string {
 			add(p)
 		}
 	}
-	addWhen := func(w *When) {
+	addWhen := func(w *whenSpec) {
 		if w == nil {
 			return
 		}
@@ -183,7 +183,7 @@ var fzDict = sync.OnceValue(func() []string {
 			}
 		}
 	}
-	addValue := func(v *Value) {
+	addValue := func(v *valueSpec) {
 		addFrom(v.From)
 		add(v.Field)
 		add(v.DefaultUnit)
@@ -254,7 +254,7 @@ func fzState(s *fzSrc) model.State {
 // fzEntity is an entity that meets row r's predicate where it can: the
 // first device class, unit and state class, options, the feature flags
 // and the Extra keys the predicate asks for.
-func fzEntity(r *Row) model.Entity {
+func fzEntity(r *rowSpec) model.Entity {
 	w := &r.When
 	d := model.Description{Name: model.L("Fuzz " + r.ID), Extra: map[string]any{}}
 	if len(w.DeviceClass) > 0 {
@@ -456,7 +456,7 @@ func FuzzConvert(f *testing.F) {
 			return
 		}
 		funcs := []string{"", "log10", "pow10", "reciprocal", "unknown"}
-		v := &Value{Linear: Linear{Offset: offset, Scale: scale, Add: add}, Func: funcs[int(fn)%len(funcs)]}
+		v := &valueSpec{Linear: linearSpec{Offset: offset, Scale: scale, Add: add}, Func: funcs[int(fn)%len(funcs)]}
 		refs := []string{"", fromMin, fromMax, fromStep, "extra.x"}
 		switch ref % 4 {
 		case 1:
@@ -464,7 +464,7 @@ func FuzzConvert(f *testing.F) {
 		case 2:
 			v.Times = refs[int(ref/4)%len(refs)]
 		case 3:
-			v.Units = map[string]Linear{"°F": {Offset: -32, Scale: 5.0 / 9}, "": {Scale: 1}}
+			v.Units = map[string]linearSpec{"°F": {Offset: -32, Scale: 5.0 / 9}, "": {Scale: 1}}
 		}
 		e := &model.Basic{
 			EntityKey: "sensor.x", EntityPlatform: "sensor",
@@ -483,8 +483,8 @@ func FuzzConvert(f *testing.F) {
 
 // fzCommands are every command of every row, with the row.
 type fzCommand struct {
-	row *Row
-	cmd *Command
+	row *rowSpec
+	cmd *commandSpec
 }
 
 var fzCommands = sync.OnceValue(func() []fzCommand {
@@ -506,7 +506,7 @@ var fzCommands = sync.OnceValue(func() []fzCommand {
 
 // fzKeys are the object keys a command's payload may carry: its fields'
 // dotted keys and their prefixes, and the keys derive adds.
-func fzKeys(cmd *Command) map[string]bool {
+func fzKeys(cmd *commandSpec) map[string]bool {
 	keys := map[string]bool{}
 	add := func(k string) {
 		parts := strings.Split(k, ".")
@@ -734,7 +734,7 @@ func FuzzCut(f *testing.F) {
 
 // fzMutated is fzEntity(row) with its description mutated by s: the
 // limit keys, units, options and the name a hostile integration states.
-func fzMutated(r *Row, s *fzSrc) model.Entity {
+func fzMutated(r *rowSpec, s *fzSrc) model.Entity {
 	e := fzEntity(r).(*model.Basic)
 	d := e.Description.Clone()
 	dict := fzDict()

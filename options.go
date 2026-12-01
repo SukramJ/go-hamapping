@@ -33,7 +33,7 @@ const fromOptions = "desc.options"
 const statusInvalidCommand uint8 = 0x85
 
 // optionList is the list o names for the entity.
-func optionList(e model.Entity, o *OptionList) []string {
+func optionList(e model.Entity, o *optionListSpec) []string {
 	if o.List == fromOptions {
 		if d := e.Desc().Options; d != nil {
 			return d.Codes
@@ -45,7 +45,7 @@ func optionList(e model.Entity, o *OptionList) []string {
 }
 
 // optionCurrent is the entry the state names, as the entity spells it.
-func (b *binding) optionCurrent(st *model.State, o *OptionList) (string, bool) {
+func (b *binding) optionCurrent(st *model.State, o *optionListSpec) (string, bool) {
 	var raw any
 	var ok bool
 	if o.Current == fromState || strings.HasPrefix(o.Current, prefixSt) {
@@ -125,7 +125,7 @@ const (
 
 // unmaterializable names why a row's options cannot be materialized for
 // the entity, or returns "".
-func unmaterializable(e model.Entity, row *Row) string {
+func unmaterializable(e model.Entity, row *rowSpec) string {
 	for ci := range row.Clusters {
 		c := &row.Clusters[ci]
 		if c.ID == thermostatdef.ClusterID {
@@ -153,7 +153,7 @@ func unmaterializable(e model.Entity, row *Row) string {
 // which one is wrong is the source's to say. A row that selects AutoMode
 // declares MinSetpointDeadBand 0 (rows/climate.yaml), so the deadband
 // sets no span of its own.
-func setpointBounds(e model.Entity, row *Row, ci int) string {
+func setpointBounds(e model.Entity, row *rowSpec, ci int) string {
 	b := &binding{entity: e, row: row}
 	c := &row.Clusters[ci]
 	for _, side := range []string{"Heat", "Cool"} {
@@ -178,7 +178,7 @@ type boundValue struct {
 
 // limit is the value of the cluster's initial mapping of attr that
 // applies to the entity.
-func (b *binding) limit(c *Cluster, attr string) (boundValue, bool) {
+func (b *binding) limit(c *clusterSpec, attr string) (boundValue, bool) {
 	for i := range c.Initial {
 		a := &c.Initial[i]
 		if a.Name != attr || !b.applies(nil, a) {
