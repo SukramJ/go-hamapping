@@ -79,6 +79,9 @@ func Table(files []rowfile.File) string {
 			if r.RideMeasurement != nil {
 				cs = append(cs, "rides as the "+r.RideMeasurement.Class+" measurement")
 			}
+			if r.Measurement != nil {
+				cs = append(cs, "served as go-fabric's "+r.Measurement.Class+" measurement")
+			}
 			typ := r.Type
 			if r.Ride != "" && typ != "" {
 				typ += " (rides on the primary)"
@@ -242,6 +245,10 @@ type gen struct {
 	imports  map[string]string
 	std      map[string]bool
 	contract bool
+	// measured is set while the clusters of a Measurement row are
+	// emitted: go-fabric's servers serve them, so they carry their name
+	// and features only and no declare or apply.
+	measured bool
 	// nulls are the attributes an enum of the mappings at hand sets
 	// null: a value assigned to one of them drops it from the patch's
 	// Null again, so the later mapping wins as for a value.
@@ -407,7 +414,32 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 		g.contract = true
 		fmt.Fprintf(w, "RideMeasurement: &measurementSpec{Class: contract.%s, Value: %s},\n", rowfile.MeasurementClasses[m.Class], g.value(&m.Value, nil))
 	}
-	if err := g.clusters(w, t, r.Clusters); err != nil {
+	if m := r.Measurement; m != nil {
+		g.contract = true
+		var grades []string
+		for i := range r.Clusters {
+			c := &r.Clusters[i]
+			if c.Cluster != "AirQuality" {
+				continue
+			}
+			for _, f := range c.Features {
+				name, ok := rowfile.AirQualityGrades[f.Name]
+				if !ok {
+					return fmt.Errorf("measurement: AirQuality feature %q is no grade", f.Name)
+				}
+				grades = append(grades, "contract."+name)
+			}
+		}
+		aq := ""
+		if len(grades) > 0 {
+			aq = ", AirQuality: " + strings.Join(grades, " | ")
+		}
+		fmt.Fprintf(w, "Measurement: &measurementSpec{Class: contract.%s, Value: %s%s},\n", rowfile.ConcentrationClasses[m.Class], g.value(&m.Value, nil), aq)
+	}
+	g.measured = r.Measurement != nil
+	err = g.clusters(w, t, r.Clusters)
+	g.measured = false
+	if err != nil {
 		return err
 	}
 	if len(r.Parts) > 0 {
@@ -898,6 +930,10 @@ func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			fmt.Fprintf(w, "{Name: %q, When: %s}, ", f.Name, whenp(f.When))
 		}
 		w.WriteString("},\n")
+	}
+	if g.measured {
+		w.WriteString("},\n")
+		return nil
 	}
 	if err := g.attrs(w, "Attributes", c.Attributes); err != nil {
 		return err

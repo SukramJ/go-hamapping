@@ -50,6 +50,14 @@ type Row struct {
 	// endpoint: a go-fabric measurement source (device.Measurement) of a
 	// class; its clusters serve an endpoint of its own.
 	RideMeasurement *RideMeasurement `yaml:"ride_measurement"`
+	// Measurement serves the row's clusters on its own endpoint from a
+	// go-fabric measurement source (device.Measurement) of a concentration
+	// class: go-fabric's servers of the class (the concentration cluster
+	// and the AirQuality cluster graded from it) carry the value. The
+	// clusters name what those servers serve: AirQuality's features are
+	// the grades the source selects (contract.ConcentrationSelection), the
+	// concentration cluster's NumericMeasurement alone.
+	Measurement *RideMeasurement `yaml:"measurement"`
 	// Parts are the component devices the device type requires.
 	Parts []Part `yaml:"parts"`
 }
@@ -64,6 +72,18 @@ type RideMeasurement struct {
 // MeasurementClasses are the measurement classes a row may ride as, by
 // go-fabric contract constant.
 var MeasurementClasses = map[string]string{"battery": "MeasurementBattery"}
+
+// ConcentrationClasses are the measurement classes a row's own endpoint
+// may be served as (Row.Measurement), by go-fabric contract constant:
+// the classes whose go-fabric servers grade AirQuality from the reading.
+var ConcentrationClasses = map[string]string{"co2": "MeasurementCO2", "pm25": "MeasurementPM25", "pm10": "MeasurementPM10"}
+
+// AirQualityGrades are the AirQuality features a Measurement row selects,
+// by go-fabric contract constant (contract.AirQualityLevels).
+var AirQualityGrades = map[string]string{
+	"Fair": "AirQualityFair", "Moderate": "AirQualityModerate",
+	"VeryPoor": "AirQualityVeryPoor", "ExtremelyPoor": "AirQualityExtremelyPoor",
+}
 
 // Part is a component device: its type and declared clusters (features
 // and constant initial values only).
@@ -445,8 +465,8 @@ func (r *Row) check() error {
 		return errors.New("no cites")
 	}
 	if state == Unmappable {
-		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil {
-			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride or ride_measurement")
+		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil || r.Measurement != nil {
+			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride, ride_measurement or measurement")
 		}
 		return nil
 	}
@@ -471,6 +491,9 @@ func (r *Row) check() error {
 		if err := m.check(false); err != nil {
 			return fmt.Errorf("ride_measurement: %w", err)
 		}
+	}
+	if err := r.checkMeasurement(); err != nil {
+		return err
 	}
 	for i, p := range r.Parts {
 		if p.Type == "" {
@@ -500,6 +523,50 @@ func (r *Row) check() error {
 		names[c.Cluster] = true
 		if err := c.check(); err != nil {
 			return fmt.Errorf("cluster %s: %w", c.Cluster, err)
+		}
+	}
+	return nil
+}
+
+// checkMeasurement checks a Measurement row: on its own endpoint, of a
+// concentration class, its clusters names and features only — AirQuality's
+// the grades, any other's NumericMeasurement alone (go-fabric's
+// concentration server serves that feature and no other without a
+// selection of it).
+func (r *Row) checkMeasurement() error {
+	m := r.Measurement
+	if m == nil {
+		return nil
+	}
+	if r.Ride != "" || r.RideMeasurement != nil || len(r.Parts) > 0 {
+		return errors.New("measurement on a row with ride, ride_measurement or parts")
+	}
+	if _, ok := ConcentrationClasses[m.Class]; !ok {
+		return fmt.Errorf("measurement class %q", m.Class)
+	}
+	if m.From == "" {
+		return errors.New("measurement: no from")
+	}
+	if err := m.check(false); err != nil {
+		return fmt.Errorf("measurement: %w", err)
+	}
+	for i := range r.Clusters {
+		c := &r.Clusters[i]
+		if len(c.Initial) > 0 || len(c.StartNull) > 0 || len(c.Attributes) > 0 || len(c.Commands) > 0 ||
+			len(c.Events) > 0 || c.Options != nil || c.Ports != "" {
+			return fmt.Errorf("measurement: cluster %s: names its features only; go-fabric's server serves it", c.Cluster)
+		}
+		for _, f := range c.Features {
+			ok := f.When == nil
+			if c.Cluster == "AirQuality" {
+				_, grade := AirQualityGrades[f.Name]
+				ok = ok && grade
+			} else {
+				ok = ok && f.Name == "NumericMeasurement"
+			}
+			if !ok {
+				return fmt.Errorf("measurement: cluster %s: feature %q is not one go-fabric's server selects", c.Cluster, f.Name)
+			}
 		}
 	}
 	return nil

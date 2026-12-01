@@ -11,6 +11,15 @@ All notable changes to this project are documented here. The format follows
 - `SECURITY.md` (how to report a vulnerability, and the scope) and a
   "Security" section in the README: the Home Assistant data is peer data,
   the description is a snapshot at `Map`, the callbacks run inline.
+- A carbon dioxide, PM2.5 or PM10 sensor reports its air quality: the
+  AirQuality cluster now reads Good, Fair, Moderate, Poor, Very poor or
+  Extremely poor from the measured concentration, graded the way
+  go-fabric grades it; before, it always read Unknown. The other air
+  quality sensors (carbon monoxide, PM1, VOC, nitrogen dioxide, ozone,
+  radon) still read Unknown, as in go-fabric. The concentration of these
+  three sensors now states a measuring range of 0 to 100000.
+- Rows may serve an endpoint from go-fabric's measurement source of a
+  concentration class (`measurement:`, docs/rows.md).
 
 ### Fixed
 

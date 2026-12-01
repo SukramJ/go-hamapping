@@ -44,15 +44,34 @@ type rowSpec struct {
 	// a measurement source (device.Measurement) the kit serves as the
 	// cluster of its class. nil for a row that rides by its clusters.
 	RideMeasurement *measurementSpec
+	// Measurement serves the row's clusters on its own endpoint from a
+	// measurement source (device.Measurement) of a concentration class:
+	// go-fabric's servers of the class carry the value, AirQuality graded
+	// from it (measure.go). nil for a row whose clusters are declared.
+	Measurement *measurementSpec
 	// Parts are the component devices the device type requires.
 	Parts []partSpec
 }
 
-// measurementSpec is a measurement source a riding row declares on its
-// primary endpoint, and the value it carries.
+// measurementSpec is a measurement source a row declares (a riding row on
+// its primary endpoint, a Measurement row on its own), and the value it
+// carries.
 type measurementSpec struct {
 	Class contract.MeasurementClass
 	Value valueSpec
+	// AirQuality are the grades a concentration source selects
+	// (contract.ConcentrationSelection.AirQuality): the AirQuality
+	// cluster's features of a Measurement row.
+	AirQuality contract.AirQualityLevels
+}
+
+// measurement is the row's measurement source, riding or its own; nil
+// for a row whose clusters are declared.
+func (r *rowSpec) measurement() *measurementSpec {
+	if r.Measurement != nil {
+		return r.Measurement
+	}
+	return r.RideMeasurement
 }
 
 // partSpec is a component device of a row's device: a device type and its

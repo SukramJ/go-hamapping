@@ -5325,55 +5325,19 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "sensor/carbon_dioxide", Platform: "sensor",
-		When:  whenSpec{DeviceClass: []string{"carbon_dioxide"}},
-		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
-		Type:  device.AirQualitySensorType(),
+		When:        whenSpec{DeviceClass: []string{"carbon_dioxide"}},
+		State:       eligibility.StateMappable,
+		Cites:       []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric device/measurement.go:15-30,48-52 @v0.31.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)", "go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.31.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)", "go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.31.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)", "go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.31.0 (a grade not selected folds towards Poor)", "go-fabric contract/matter.go:919-923,937-957 @v0.31.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)", "go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.31.0 (the concentration server serves NumericMeasurement)", "go-fabric cluster/measurement/measurement.go:1514-1543,1613-1616 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit ppm, MeasurementMedium air)", "go-fabric cluster/measurement/concentration_selection.go:163-170,178-189,193-195 @v0.31.0 (CO2 in ppm: Good up to 1000, Poor up to 2000, VeryPoor above)", "go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Type:        device.AirQualitySensorType(),
+		Measurement: &measurementSpec{Class: contract.MeasurementCO2, Value: valueSpec{From: "state", Units: map[string]linearSpec{"ppm": {Offset: 0, Scale: 1, Add: 0}}}, AirQuality: contract.AirQualityVeryPoor},
 		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []attrSpec{
-					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
-				},
-				declare: func(b *binding, ci int) device.Declaration {
-					var d airqualitydef.Declare
-					d.Initial.AirQuality = new(airqualitydef.AirQualityUnknown)
-					return d
-				},
+				Features: []featureSpec{{Name: "VeryPoor", When: nil}},
 			},
 			{
 				Name: "CarbonDioxideConcentrationMeasurement", ID: carbondioxideconcentrationmeasurementdef.ClusterID,
 				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []attrSpec{
-					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"ppm": {Offset: 0, Scale: 1, Add: 0}}}},
-				},
-				Initial: []attrSpec{
-					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitPpm", HasConst: true}},
-				},
-				declare: func(b *binding, ci int) device.Declaration {
-					var d carbondioxideconcentrationmeasurementdef.Declare
-					d.Features |= carbondioxideconcentrationmeasurementdef.FeatureNumericMeasurement
-					d.Initial.MeasurementMedium = new(carbondioxideconcentrationmeasurementdef.MeasurementMediumAir)
-					d.Initial.MeasurementUnit = new(carbondioxideconcentrationmeasurementdef.MeasurementUnitPpm)
-					d.Initial.Null = append(d.Initial.Null, carbondioxideconcentrationmeasurementdef.AttrMeasuredValue)
-					return d
-				},
-				apply: func(b *binding, ci int, st model.State) (any, error) {
-					var p carbondioxideconcentrationmeasurementdef.Patch
-					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
-						n++
-					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, carbondioxideconcentrationmeasurementdef.AttrMeasuredValue)
-						n++
-					}
-					if n == 0 {
-						return nil, nil
-					}
-					return p, carbondioxideconcentrationmeasurementdef.Wrap(b.server(carbondioxideconcentrationmeasurementdef.ClusterID)).Set(p)
-				},
 			},
 		},
 	},
@@ -5381,7 +5345,7 @@ var rows = []rowSpec{
 		ID: "sensor/carbon_monoxide", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"carbon_monoxide"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:243-262 @2026.11.3 (CarbonMonoxideConcentrationConverter: ppm 1e6, ppb 1e9, mg/m³ and μg/m³ through the molar mass, 1e3 apart)", "go-ha-catalog data/sensor.json:386-391 @v0.5.0 (carbon_monoxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "home-assistant/core homeassistant/util/unit_conversion.py:243-262 @2026.11.3 (CarbonMonoxideConcentrationConverter: ppm 1e6, ppb 1e9, mg/m³ and μg/m³ through the molar mass, 1e3 apart)", "go-ha-catalog data/sensor.json:386-391 @v0.5.0 (carbon_monoxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{
@@ -5441,7 +5405,7 @@ var rows = []rowSpec{
 		ID: "sensor/pm1", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"pm1"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:544-546 @v0.5.0 (pm1 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "go-ha-catalog data/sensor.json:544-546 @v0.5.0 (pm1 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{
@@ -5493,109 +5457,37 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "sensor/pm25", Platform: "sensor",
-		When:  whenSpec{DeviceClass: []string{"pm25"}},
-		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
-		Type:  device.AirQualitySensorType(),
+		When:        whenSpec{DeviceClass: []string{"pm25"}},
+		State:       eligibility.StateMappable,
+		Cites:       []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric device/measurement.go:15-30,48-52 @v0.31.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)", "go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.31.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)", "go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.31.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)", "go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.31.0 (a grade not selected folds towards Poor)", "go-fabric contract/matter.go:919-923,937-957 @v0.31.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)", "go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.31.0 (the concentration server serves NumericMeasurement)", "go-fabric cluster/measurement/measurement.go:1514-1543,1627-1630 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)", "go-fabric cluster/measurement/concentration_selection.go:163-166,170-189,196-203 @v0.31.0 (PM2.5 in µg/m³: Good up to 15, Fair 25, Moderate 37.5, Poor 50, VeryPoor 75, ExtremelyPoor above)", "go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Type:        device.AirQualitySensorType(),
+		Measurement: &measurementSpec{Class: contract.MeasurementPM25, Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}, AirQuality: contract.AirQualityFair | contract.AirQualityModerate | contract.AirQualityVeryPoor | contract.AirQualityExtremelyPoor},
 		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []attrSpec{
-					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
-				},
-				declare: func(b *binding, ci int) device.Declaration {
-					var d airqualitydef.Declare
-					d.Initial.AirQuality = new(airqualitydef.AirQualityUnknown)
-					return d
-				},
+				Features: []featureSpec{{Name: "Fair", When: nil}, {Name: "Moderate", When: nil}, {Name: "VeryPoor", When: nil}, {Name: "ExtremelyPoor", When: nil}},
 			},
 			{
 				Name: "Pm25ConcentrationMeasurement", ID: pm25concentrationmeasurementdef.ClusterID,
 				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []attrSpec{
-					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
-				},
-				Initial: []attrSpec{
-					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}},
-				},
-				declare: func(b *binding, ci int) device.Declaration {
-					var d pm25concentrationmeasurementdef.Declare
-					d.Features |= pm25concentrationmeasurementdef.FeatureNumericMeasurement
-					d.Initial.MeasurementMedium = new(pm25concentrationmeasurementdef.MeasurementMediumAir)
-					d.Initial.MeasurementUnit = new(pm25concentrationmeasurementdef.MeasurementUnitUgm3)
-					d.Initial.Null = append(d.Initial.Null, pm25concentrationmeasurementdef.AttrMeasuredValue)
-					return d
-				},
-				apply: func(b *binding, ci int, st model.State) (any, error) {
-					var p pm25concentrationmeasurementdef.Patch
-					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
-						n++
-					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, pm25concentrationmeasurementdef.AttrMeasuredValue)
-						n++
-					}
-					if n == 0 {
-						return nil, nil
-					}
-					return p, pm25concentrationmeasurementdef.Wrap(b.server(pm25concentrationmeasurementdef.ClusterID)).Set(p)
-				},
 			},
 		},
 	},
 	{
 		ID: "sensor/pm10", Platform: "sensor",
-		When:  whenSpec{DeviceClass: []string{"pm10"}},
-		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
-		Type:  device.AirQualitySensorType(),
+		When:        whenSpec{DeviceClass: []string{"pm10"}},
+		State:       eligibility.StateMappable,
+		Cites:       []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric device/measurement.go:15-30,48-52 @v0.31.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)", "go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.31.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)", "go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.31.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)", "go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.31.0 (a grade not selected folds towards Poor)", "go-fabric contract/matter.go:919-923,937-957 @v0.31.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)", "go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.31.0 (the concentration server serves NumericMeasurement)", "go-fabric cluster/measurement/measurement.go:1514-1543,1641-1644 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)", "go-fabric cluster/measurement/concentration_selection.go:163-166,170-189,204-211 @v0.31.0 (PM10 in µg/m³: Good up to 45, Fair 50, Moderate 75, Poor 100, VeryPoor 150, ExtremelyPoor above)", "go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Type:        device.AirQualitySensorType(),
+		Measurement: &measurementSpec{Class: contract.MeasurementPM10, Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}, AirQuality: contract.AirQualityFair | contract.AirQualityModerate | contract.AirQualityVeryPoor | contract.AirQualityExtremelyPoor},
 		Clusters: []clusterSpec{
 			{
 				Name: "AirQuality", ID: airqualitydef.ClusterID,
-				Initial: []attrSpec{
-					{Name: "AirQuality", Value: valueSpec{Const: "AirQualityUnknown", HasConst: true}},
-				},
-				declare: func(b *binding, ci int) device.Declaration {
-					var d airqualitydef.Declare
-					d.Initial.AirQuality = new(airqualitydef.AirQualityUnknown)
-					return d
-				},
+				Features: []featureSpec{{Name: "Fair", When: nil}, {Name: "Moderate", When: nil}, {Name: "VeryPoor", When: nil}, {Name: "ExtremelyPoor", When: nil}},
 			},
 			{
 				Name: "Pm10ConcentrationMeasurement", ID: pm10concentrationmeasurementdef.ClusterID,
 				Features: []featureSpec{{Name: "NumericMeasurement", When: nil}},
-				Attributes: []attrSpec{
-					{Name: "MeasuredValue", Value: valueSpec{From: "state", Units: map[string]linearSpec{"μg/m³": {Offset: 0, Scale: 1, Add: 0}}}},
-				},
-				Initial: []attrSpec{
-					{Name: "MeasurementMedium", Value: valueSpec{Const: "MeasurementMediumAir", HasConst: true}},
-					{Name: "MeasurementUnit", Value: valueSpec{Const: "MeasurementUnitUgm3", HasConst: true}},
-				},
-				declare: func(b *binding, ci int) device.Declaration {
-					var d pm10concentrationmeasurementdef.Declare
-					d.Features |= pm10concentrationmeasurementdef.FeatureNumericMeasurement
-					d.Initial.MeasurementMedium = new(pm10concentrationmeasurementdef.MeasurementMediumAir)
-					d.Initial.MeasurementUnit = new(pm10concentrationmeasurementdef.MeasurementUnitUgm3)
-					d.Initial.Null = append(d.Initial.Null, pm10concentrationmeasurementdef.AttrMeasuredValue)
-					return d
-				},
-				apply: func(b *binding, ci int, st model.State) (any, error) {
-					var p pm10concentrationmeasurementdef.Patch
-					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
-						n++
-					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, pm10concentrationmeasurementdef.AttrMeasuredValue)
-						n++
-					}
-					if n == 0 {
-						return nil, nil
-					}
-					return p, pm10concentrationmeasurementdef.Wrap(b.server(pm10concentrationmeasurementdef.ClusterID)).Set(p)
-				},
 			},
 		},
 	},
@@ -5603,7 +5495,7 @@ var rows = []rowSpec{
 		ID: "sensor/volatile_organic_compounds", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"volatile_organic_compounds"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:495-503 @2026.11.3 (MassVolumeConcentrationConverter: 1000 μg/m³ = 1 mg/m³)", "go-ha-catalog data/sensor.json:643-646 @v0.5.0 (volatile_organic_compounds units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "home-assistant/core homeassistant/util/unit_conversion.py:495-503 @2026.11.3 (MassVolumeConcentrationConverter: 1000 μg/m³ = 1 mg/m³)", "go-ha-catalog data/sensor.json:643-646 @v0.5.0 (volatile_organic_compounds units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{
@@ -5657,7 +5549,7 @@ var rows = []rowSpec{
 		ID: "sensor/volatile_organic_compounds_parts", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"volatile_organic_compounds_parts"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: ppm 1e6, ppb 1e9)", "go-ha-catalog data/sensor.json:647-650 @v0.5.0 (volatile_organic_compounds_parts units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: ppm 1e6, ppb 1e9)", "go-ha-catalog data/sensor.json:647-650 @v0.5.0 (volatile_organic_compounds_parts units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{
@@ -5711,7 +5603,7 @@ var rows = []rowSpec{
 		ID: "sensor/nitrogen_dioxide", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"nitrogen_dioxide"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:511-526 @2026.11.3 (NitrogenDioxideConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:524-528 @v0.5.0 (nitrogen_dioxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "home-assistant/core homeassistant/util/unit_conversion.py:511-526 @2026.11.3 (NitrogenDioxideConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:524-528 @v0.5.0 (nitrogen_dioxide units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{
@@ -5771,7 +5663,7 @@ var rows = []rowSpec{
 		ID: "sensor/ozone", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"ozone"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:545-560 @2026.11.3 (OzoneConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:536-540 @v0.5.0 (ozone units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "home-assistant/core homeassistant/util/unit_conversion.py:545-560 @2026.11.3 (OzoneConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)", "go-ha-catalog data/sensor.json:536-540 @v0.5.0 (ozone units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{
@@ -5831,7 +5723,7 @@ var rows = []rowSpec{
 		ID: "sensor/radon", Platform: "sensor",
 		When:  whenSpec{DeviceClass: []string{"radon"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (AirQuality reads Unknown beside a concentration)", "home-assistant/core homeassistant/util/unit_conversion.py:111,623-633 @2026.11.3 (RadiationConcentrationConverter: 1 pCi/L = 37 Bq/m³)", "go-ha-catalog data/sensor.json:593-596 @v0.5.0 (radon units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)", "go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.31.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)", "go-fabric cluster/measurement/concentration.go:121-124 @v0.31.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)", "home-assistant/core homeassistant/util/unit_conversion.py:111,623-633 @2026.11.3 (RadiationConcentrationConverter: 1 pCi/L = 37 Bq/m³)", "go-ha-catalog data/sensor.json:593-596 @v0.5.0 (radon units)", "go-ha-catalog data/mqtt.json:5454-5619 @v0.5.0 (sensor schema)", "go-ha-catalog data/device_classes.json:133-196 @v0.5.0 (sensor device classes)"},
 		Type:  device.AirQualitySensorType(),
 		Clusters: []clusterSpec{
 			{

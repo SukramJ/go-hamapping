@@ -9,13 +9,19 @@ import (
 	"thingfabric.dev/go-fabric/contract"
 )
 
-// measure is the measurement source a riding row declares on its primary
-// (device.Measurement): the kit serves it as its class's cluster, the
-// battery's as PowerSource with BatPercentRemaining from the percentage.
-// It is the form go-fabric's cookbook gives for a battery beside a
-// measurement (docs/guides/embed-in-a-daemon.md section 3, v0.11.0).
+// measure is the measurement source a row declares (device.Measurement):
+// a riding row's on its primary, the kit serving the battery's as
+// PowerSource with BatPercentRemaining from the percentage — the form
+// go-fabric's cookbook gives for a battery beside a measurement
+// (docs/guides/embed-in-a-daemon.md section 3, v0.11.0) — and a
+// Measurement row's on its own endpoint, the kit serving a CO2, PM2.5 or
+// PM10 source as go-fabric's concentration server and the AirQuality
+// server that grades its reading (go-fabric device/measurement.go:15-30,48-52 @v0.31.0;
+// go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.31.0).
 type measure struct {
 	class contract.MeasurementClass
+	// grades are the AirQuality grades a concentration source selects.
+	grades contract.AirQualityLevels
 
 	mu       sync.Mutex
 	value    float64
@@ -25,11 +31,24 @@ type measure struct {
 }
 
 var (
-	_ contract.MeasurementSource = (*measure)(nil)
-	_ contract.ChangeNotifier    = (*measure)(nil)
+	_ contract.MeasurementSource            = (*measure)(nil)
+	_ contract.ChangeNotifier               = (*measure)(nil)
+	_ contract.ConcentrationSelectionSource = (*measure)(nil)
 )
 
 func (m *measure) MatterMeasurementClass() contract.MeasurementClass { return m.class }
+
+// MatterConcentrationSelection implements
+// contract.ConcentrationSelectionSource: the numeric reading alone, and
+// the AirQuality grades of the row (go-fabric contract/matter.go:919-923,937-957 @v0.31.0); go-fabric's AirQuality server beside a
+// CO2, PM2.5 or PM10 concentration grades the reading on its pollutant
+// bands into them, folding a grade not selected towards Poor
+// (go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.31.0;
+// go-fabric cluster/measurement/concentration_selection.go:163-212,214-239 @v0.31.0).
+// A battery source has no concentration server that asks.
+func (m *measure) MatterConcentrationSelection() contract.ConcentrationSelection {
+	return contract.ConcentrationSelection{AirQuality: m.grades}
+}
 
 func (m *measure) MatterFloatValue() (float64, bool) {
 	m.mu.Lock()

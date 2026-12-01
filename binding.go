@@ -45,7 +45,8 @@ type binding struct {
 	// target is the device the row's clusters live on: the entity's own,
 	// or for a row that rides, its primary's.
 	target *device.Device
-	// measure is the source of a row riding as a measurement.
+	// measure is the source of a row riding as a measurement or of a
+	// Measurement row.
 	measure *measure
 	// hostObj is the consumer's host object (Options.Ports), asked once
 	// (hostAsked); noPorts names the first `ports: host` cluster it serves
@@ -210,7 +211,7 @@ func (b *binding) applies(st *model.State, a *attrSpec) bool {
 
 func (b *binding) pick(ci, ai int, initial bool) *attrSpec {
 	if ci < 0 {
-		return &attrSpec{Name: "measurement", Value: b.row.RideMeasurement.Value}
+		return &attrSpec{Name: "measurement", Value: b.row.measurement().Value}
 	}
 	c := &b.row.Clusters[ci]
 	if initial {

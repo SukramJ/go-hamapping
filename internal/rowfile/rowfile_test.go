@@ -312,3 +312,60 @@ func FuzzParse(f *testing.F) {
 		}
 	})
 }
+
+// measured is a Measurement row: go-fabric's servers of the class serve
+// its clusters, which name their features only.
+const measured = `platform: sensor
+rows:
+  - id: co2
+    when: {device_class: [carbon_dioxide]}
+    type: AirQualitySensor
+    verdict: mappable
+    measurement: {class: co2, from: state, units: {"ppm": {scale: 1}}}
+    cites: [x]
+    clusters:
+      - cluster: AirQuality
+        features: [VeryPoor]
+      - cluster: CarbonDioxideConcentrationMeasurement
+        features: [NumericMeasurement]
+`
+
+// TestMeasurementRow: the loader takes a Measurement row and refuses one
+// that rides, names a class without graded servers, states a value of a
+// cluster go-fabric's server serves, or selects a feature that server
+// does not select.
+func TestMeasurementRow(t *testing.T) {
+	f, err := Parse([]byte(measured))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m := f.Rows[0].Measurement; m == nil || m.Class != "co2" || m.From != "state" {
+		t.Fatalf("measurement %+v", m)
+	}
+	for name, edit := range map[string][2]string{
+		"ride":              {"    cites: [x]", "    ride: primary\n    cites: [x]"},
+		"ride_measurement":  {"    cites: [x]", "    ride_measurement: {class: battery, from: state}\n    cites: [x]"},
+		"parts":             {"    cites: [x]", "    parts: [{type: X}]\n    cites: [x]"},
+		"battery class":     {"class: co2", "class: battery"},
+		"ungraded class":    {"class: co2", "class: pm1"},
+		"no from":           {"class: co2, from: state,", "class: co2,"},
+		"initial":           {"features: [VeryPoor]", "features: [VeryPoor]\n        initial: [{attribute: AirQuality, const: AirQualityUnknown}]"},
+		"start_null":        {"features: [NumericMeasurement]", "features: [NumericMeasurement]\n        start_null: [MeasuredValue]"},
+		"attributes":        {"features: [NumericMeasurement]", "features: [NumericMeasurement]\n        attributes: [{attribute: MeasuredValue, from: state}]"},
+		"ports":             {"features: [VeryPoor]", "features: [VeryPoor]\n        ports: host"},
+		"grade not one":     {"features: [VeryPoor]", "features: [Poor]"},
+		"grade with when":   {"features: [VeryPoor]", "features: [{name: VeryPoor, when: {options: true}}]"},
+		"concentration LEV": {"features: [NumericMeasurement]", "features: [NumericMeasurement, LevelIndication]"},
+		"unmappable":        {"verdict: mappable", "verdict: \"unmappable: no\""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			src := strings.Replace(measured, edit[0], edit[1], 1)
+			if src == measured {
+				t.Fatalf("edit %q does not apply", edit[0])
+			}
+			if _, err := Parse([]byte(src)); err == nil {
+				t.Fatal("parsed")
+			}
+		})
+	}
+}

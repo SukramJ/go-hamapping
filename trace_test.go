@@ -75,7 +75,7 @@ func unexercised() []string {
 		if r.State == eligibility.StateUnmappable {
 			continue
 		}
-		applies, patched := r.RideMeasurement != nil, trace.hit[traceKey(r.ID, -1, -1)]
+		applies, patched := r.measurement() != nil, trace.hit[traceKey(r.ID, -1, -1)]
 		for ci := range r.Clusters {
 			c := &r.Clusters[ci]
 			if c.apply != nil {
