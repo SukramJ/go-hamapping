@@ -142,7 +142,8 @@ func describe(e model.Entity, from string) (any, bool) {
 	case fromClass:
 		return string(d.DeviceClass), true
 	case fromUnit:
-		return string(d.Unit), d.Unit != ""
+		u := entityUnit(e)
+		return u, u != ""
 	case fromMin:
 		return deref(d.Min)
 	case fromMax:
@@ -295,21 +296,29 @@ func toText(v any) (string, bool) {
 	return "", false
 }
 
-// unitOf is the unit a value converts from: the entity's, else the row's
-// default. The entity's unit is first spelled as Home Assistant stores
-// it: go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202
-// @v0.5.0) maps a legacy spelling — the micro sign U+00B5 of "µg/m³" — to
-// the canonical one, as core's AMBIGUOUS_UNITS does (sensor/const.py:908-913
-// at 2026.11.3), so an entity spelled the old way converts as Home
-// Assistant's own does (decision 121).
+// unitOf is the unit a value converts from: the entity's ([entityUnit]),
+// else the row's default.
 func unitOf(e model.Entity, v *valueSpec) string {
-	if u := string(e.Desc().Unit); u != "" {
-		if canonical, ok := catalogTables().ambiguous[u]; ok && canonical != u {
-			return canonical
-		}
+	if u := entityUnit(e); u != "" {
 		return u
 	}
 	return v.DefaultUnit
+}
+
+// entityUnit is the entity's unit as Home Assistant stores it: a spelling
+// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202 @v0.5.0)
+// lists is read as the canonical form it maps to — the legacy micro sign
+// U+00B5 of "µg/m³" as U+03BC, as core's sensor AMBIGUOUS_UNITS rewrites
+// it (sensor/const.py:908-913 at 2026.11.3) — so an entity spelled the old
+// way converts, matches a row's unit and declares its unit as Home
+// Assistant's own does (decision 121). Every read of the entity's unit goes
+// through it (HM-P4-pre-190).
+func entityUnit(e model.Entity) string {
+	u := string(e.Desc().Unit)
+	if canonical, ok := catalogTables().ambiguous[u]; ok && u != "" && canonical != u {
+		return canonical
+	}
+	return u
 }
 
 // convert runs the pipeline of v over x for the entity's unit.

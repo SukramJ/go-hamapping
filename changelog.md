@@ -160,9 +160,13 @@ All notable changes to this project are documented here. The format follows
   colour temperature read as 0.
 - A climate entity with heating and cooling, in off, dry or fan_only, reads
   its heating setpoint from `temperature`, where a heating write goes.
-- A PM2.5 or PM10 sensor whose unit is spelled with the legacy micro sign
-  (`µg/m³`, U+00B5) maps and grades as `μg/m³` (U+03BC), the spelling Home
-  Assistant rewrites it to; before, it was Unmappable (decision 121).
+- An entity whose unit is a spelling Home Assistant rewrites (go-ha-catalog's
+  `AmbiguousUnits`, most importantly the legacy micro sign of `µg/m³`,
+  U+00B5) is read as the canonical unit (`μg/m³`, U+03BC) everywhere — the
+  conversion, a row's unit condition, the unit a cluster declares: a PM1,
+  PM2.5, PM10, VOC, carbon monoxide, nitrogen dioxide or ozone sensor
+  spelled the old way maps, builds and grades as Home Assistant's own does;
+  before, it was Unmappable (decision 121, HM-P4-pre-190).
 - A reason or an error quotes at most 128 bytes of a peer's text (a unit,
   a device class, a key), marked `…` when cut; before, a megabyte unit
   made a megabyte reason (HM-P4-data-103).
@@ -237,7 +241,9 @@ All notable changes to this project are documented here. The format follows
   returns `Patch{Cluster: "Carbon Dioxide" | "PM2.5" | "PM10", Value:
   float64}` instead of the concentration cluster's typed patch — `Value`
   nil when the state holds no reading (`unknown`, `unavailable`, no
-  number), never 0 (decision 119) —
+  number), never 0 (decision 119; the same now holds for a riding
+  battery's PowerSource patch, which carried 0 for no reading since
+  v0.10.1) —
   `Endpoint.Declarations` carries `device.Measurement`, and the device's
   `Server` and typed accessors answer nil for AirQuality and the
   concentration cluster.

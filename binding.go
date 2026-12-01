@@ -93,7 +93,7 @@ func matches(e model.Entity, w *whenSpec) bool {
 	if w.DeviceClass != nil && !slices.Contains(w.DeviceClass, string(d.DeviceClass)) {
 		return false
 	}
-	if w.Unit != nil && !slices.Contains(w.Unit, string(d.Unit)) {
+	if w.Unit != nil && !slices.Contains(w.Unit, entityUnit(e)) {
 		return false
 	}
 	if w.StateClass != nil && !slices.Contains(w.StateClass, string(d.StateClass)) {
