@@ -102,9 +102,10 @@ type Endpoint struct {
 type Patch struct {
 	Key     string
 	Cluster string
-	// Value is the typed <cluster>def.Patch; for a riding measurement
-	// (a battery's PowerSource) the float64 measurement, Cluster then
-	// naming the measurement kind; nil for a reachability change.
+	// Value is the typed <cluster>def.Patch; for a measurement source (a
+	// riding battery's PowerSource, a Measurement row's concentration)
+	// the float64 measurement, Cluster then naming the measurement kind;
+	// nil for a reachability change.
 	Value any
 	// Reachable is the reachability set; nil for a cluster patch.
 	Reachable *bool
@@ -260,7 +261,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 		}
 		primary := &p.Endpoints[0]
 		if m := r.b.row.RideMeasurement; m != nil {
-			r.b.measure = &measure{class: m.Class}
+			r.b.measure = &measure{class: m.Class, grades: m.AirQuality}
 			r.b.decls = []device.Declaration{device.Measurement(r.b.measure)}
 			primary.Declarations = append(primary.Declarations, r.b.decls...)
 		} else {
@@ -382,6 +383,12 @@ func verdict(e model.Entity, row *rowSpec) Verdict {
 // unconvertible names a unit the row cannot convert for the entity, or
 // returns "".
 func unconvertible(e model.Entity, row *rowSpec) string {
+	if m := row.Measurement; m != nil && m.Value.Units != nil {
+		u := unitOf(e, &m.Value)
+		if _, ok := m.Value.Units[u]; !ok {
+			return fmt.Sprintf("unit %q of device_class %q has no conversion in row %s", u, e.Desc().DeviceClass, row.ID)
+		}
+	}
 	for i := range row.Clusters {
 		for j := range row.Clusters[i].Attributes {
 			a := &row.Clusters[i].Attributes[j]
@@ -412,8 +419,14 @@ func (p *Plan) endpoint(b *binding) Endpoint {
 	}
 }
 
-// declarations are the cluster declarations of b's row.
+// declarations are the cluster declarations of b's row; a Measurement
+// row's are its measurement source, whose go-fabric servers serve its
+// clusters.
 func declarations(b *binding) []device.Declaration {
+	if m := b.row.Measurement; m != nil {
+		b.measure = &measure{class: m.Class, grades: m.AirQuality}
+		return []device.Declaration{device.Measurement(b.measure)}
+	}
 	out := make([]device.Declaration, 0, len(b.row.Clusters))
 	for ci := range b.row.Clusters {
 		if d := b.row.Clusters[ci].declare; d != nil {
@@ -648,7 +661,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		}
 	}
 	if b.measure != nil {
-		m := b.row.RideMeasurement
+		m := b.row.measurement()
 		v, ok := b.number(&st, -1, -1)
 		changed := b.measure.set(v, ok)
 		if changed && traceLine != nil {

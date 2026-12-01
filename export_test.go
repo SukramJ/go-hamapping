@@ -14,8 +14,9 @@ import "slices"
 func Rows() []rowSpec { return slices.Clone(rows) }
 
 type (
-	Row     = rowSpec
-	Cluster = clusterSpec
-	Linear  = linearSpec
-	When    = whenSpec
+	Row         = rowSpec
+	Cluster     = clusterSpec
+	Linear      = linearSpec
+	Measurement = measurementSpec
+	When        = whenSpec
 )

@@ -200,6 +200,9 @@ var fzDict = sync.OnceValue(func() []string {
 	for i := range rows {
 		r := &rows[i]
 		addWhen(&r.When)
+		if m := r.measurement(); m != nil {
+			addValue(&m.Value)
+		}
 		cs := slices.Clone(r.Clusters)
 		for _, p := range r.Parts {
 			cs = append(cs, p.Clusters...)
@@ -265,6 +268,9 @@ func fzEntity(r *rowSpec) model.Entity {
 	}
 	if len(w.Unit) > 0 {
 		d.Unit = model.Unit(w.Unit[0])
+	}
+	if m := r.Measurement; m != nil && m.Value.Units != nil && m.Value.DefaultUnit == "" && d.Unit == "" {
+		d.Unit = model.Unit(slices.Sorted(maps.Keys(m.Value.Units))[0])
 	}
 	if d.Unit == "" {
 		for ci := range r.Clusters {
