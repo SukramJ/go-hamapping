@@ -3592,7 +3592,7 @@ var rows = []Row{
 		ID: "media_player/video_player", Platform: "media_player",
 		When:  When{DeviceClass: []string{"tv"}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/basic-video-player.element.ts:22,27,30 @862ad75f (OnOff, MediaPlayback and KeypadInput mandatory)", "go-fabric cluster/spec/mediaplayback/definition_gen.go:45-48,169-172,192-197,425-428 @v0.15.4 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)", "go-fabric cluster/spec/keypadinput/definition_gen.go:95-98,238-240,253-255,272-274 @v0.15.4 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)", "go-fabric device/defaults_media.go:63-72 @v0.15.4 (the kit's media servers need their ports; without them the generated servers)", "home-assistant/core homeassistant/components/media_player/services.py:125-163 @2026.10.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-keypad-input-server.ts:42-130 @664575a (keys onto services)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/basic-video-player.element.ts:22,27,30 @862ad75f (OnOff, MediaPlayback and KeypadInput mandatory)", "go-fabric cluster/spec/mediaplayback/definition_gen.go:45-48,169-172,192-197,425-428 @v0.15.4 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)", "go-fabric cluster/spec/keypadinput/definition_gen.go:95-98,238-240,253-255,272-274 @v0.15.4 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)", "go-fabric device/defaults_media.go:63-72 @v0.15.4 (the kit's media servers need their ports; without them the generated servers)", "home-assistant/core homeassistant/components/media_player/services.py:125-163 @2026.10.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-keypad-input-server.ts:42-130 @664575a (keys onto services)", "home-assistant/core homeassistant/components/media_player/services.py:108-149 @2026.11.3 (toggle needs TURN_ON and TURN_OFF, volume_up and volume_down VOLUME_SET or VOLUME_STEP, media_play PLAY, media_pause PAUSE, media_stop STOP)", "home-assistant/core homeassistant/components/media_player/services.py:183-197 @2026.11.3 (volume_mute needs VOLUME_MUTE)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
 		Type:  device.BasicVideoPlayerType(),
 		Caveats: []Caveat{
 			{When: When{}, Reason: "the volume is reached through KeypadInput's VolumeUp, VolumeDown and Mute keys only; sources and tracks are not mapped"},
@@ -3704,57 +3704,81 @@ var rows = []Row{
 					{Name: "CurrentState", Value: Value{Const: "PlaybackStateNotPlaying", HasConst: true}},
 				},
 				Commands: []Command{
-					{Kind: "handle", On: []string{"Play"}, Method: "media_play", Raw: &Value{Const: "PLAY", HasConst: true}},
-					{Kind: "handle", On: []string{"Pause"}, Method: "media_pause", Raw: &Value{Const: "PAUSE", HasConst: true}},
-					{Kind: "handle", On: []string{"Stop"}, Method: "media_stop", Raw: &Value{Const: "STOP", HasConst: true}},
+					{Kind: "handle", On: []string{"Play"}, Method: "media_play", Raw: &Value{Const: "PLAY", HasConst: true}, When: &When{Features: &Set{Any: []string{"PLAY"}}}},
+					{Kind: "handle", On: []string{"Play"}, When: &When{Features: &Set{None: []string{"PLAY"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Pause"}, Method: "media_pause", Raw: &Value{Const: "PAUSE", HasConst: true}, When: &When{Features: &Set{Any: []string{"PAUSE"}}}},
+					{Kind: "handle", On: []string{"Pause"}, When: &When{Features: &Set{None: []string{"PAUSE"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Stop"}, Method: "media_stop", Raw: &Value{Const: "STOP", HasConst: true}, When: &When{Features: &Set{Any: []string{"STOP"}}}},
+					{Kind: "handle", On: []string{"Stop"}, When: &When{Features: &Set{None: []string{"STOP"}}}, Refuse: contract.StatusFailure},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d mediaplaybackdef.Declare
 					d.Initial.CurrentState = new(mediaplaybackdef.PlaybackStateNotPlaying)
-					d.HandlePlay = func(_ context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
-						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
-						if true {
-							if b.emit(ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
+					if b.match(when27) || b.match(when28) {
+						d.HandlePlay = func(_ context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
+							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
+							if true {
+								if b.emit(ci, 0, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
+							if true {
+								if e := b.refuse(ci, 1); e != nil {
+									err = e
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "Play")
+							}
+							return resp, err
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Play")
-						}
-						return resp, err
 					}
-					d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
-						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
-						if true {
-							if b.emit(ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
+					if b.match(when29) || b.match(when30) {
+						d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
+							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
+							if true {
+								if b.emit(ci, 2, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
+							if true {
+								if e := b.refuse(ci, 3); e != nil {
+									err = e
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
+							}
+							return resp, err
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
-						}
-						return resp, err
 					}
-					d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
-						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
-						if true {
-							if b.emit(ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
+					if b.match(when13) || b.match(when31) {
+						d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
+							f := func(string) (any, bool) { return nil, false }
+							failed, sent := false, false
+							if true {
+								if b.emit(ci, 4, f) {
+									sent = true
+								} else {
+									failed = true
+								}
 							}
+							if true {
+								if e := b.refuse(ci, 5); e != nil {
+									err = e
+								}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
+							}
+							return resp, err
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
-						}
-						return resp, err
 					}
 					return d
 				},
@@ -3793,35 +3817,83 @@ var rows = []Row{
 			{
 				Name: "KeypadInput", ID: keypadinputdef.ClusterID,
 				Commands: []Command{
-					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}},
+					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_ON"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"TURN_OFF"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"SendKey"}, Method: "key", Raw: &Value{Field: "KeyCode"}, When: &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}},
+					{Kind: "handle", On: []string{"SendKey"}, When: &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}, Refuse: contract.StatusFailure},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d keypadinputdef.Declare
-					d.HandleSendKey = func(_ context.Context, req keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
-						f := func(name string) (any, bool) {
-							switch name {
-							case "KeyCode":
-								return req.KeyCode, true
+					if b.match(when26) || b.match(when32) || b.match(when33) || b.match(when34) || b.match(when35) || b.match(when36) || b.match(when37) {
+						d.HandleSendKey = func(_ context.Context, req keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
+							f := func(name string) (any, bool) {
+								switch name {
+								case "KeyCode":
+									return req.KeyCode, true
+								}
+								return nil, false
 							}
-							return nil, false
-						}
-						failed, sent := false, false
-						handled := false
-						if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower, keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown, keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
-							if b.emit(ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
+							failed, sent := false, false
+							handled := false
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
+								if b.emit(ci, 0, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+								handled = true
 							}
-							handled = true
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
+								if e := b.refuse(ci, 1); e != nil {
+									err = e
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
+								if e := b.refuse(ci, 2); e != nil {
+									err = e
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown}, req.KeyCode) {
+								if b.emit(ci, 3, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown}, req.KeyCode) {
+								if e := b.refuse(ci, 4); e != nil {
+									err = e
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
+								if b.emit(ci, 5, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
+								if e := b.refuse(ci, 6); e != nil {
+									err = e
+								}
+								handled = true
+							}
+							if !handled {
+								resp = keypadinputdef.SendKeyResponse{Status: keypadinputdef.StatusUnsupportedKey}
+							}
+							if failed && !sent && err == nil {
+								err = b.undelivered(ci, contract.StatusInvalidCommand, "SendKey")
+							}
+							return resp, err
 						}
-						if !handled {
-							resp = keypadinputdef.SendKeyResponse{Status: keypadinputdef.StatusUnsupportedKey}
-						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "SendKey")
-						}
-						return resp, err
 					}
 					return d
 				},
@@ -3830,9 +3902,9 @@ var rows = []Row{
 	},
 	{
 		ID: "media_player/speaker", Platform: "media_player",
-		When:  When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}},
+		When:  When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Clusters: []Cluster{
 			{
@@ -3932,7 +4004,7 @@ var rows = []Row{
 					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}, When: &When{Features: &Set{Any: []string{"VOLUME_SET"}}}},
+					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -3973,10 +4045,242 @@ var rows = []Row{
 		},
 	},
 	{
-		ID: "media_player/speaker_mute", Platform: "media_player",
-		When:  When{Features: &Set{Any: []string{"VOLUME_MUTE"}}},
+		ID: "media_player/speaker_fixed_volume", Platform: "media_player",
+		When:  When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
+		Type:  device.SpeakerType(),
+		Clusters: []Cluster{
+			{
+				Name: "OnOff", ID: onoffdef.ClusterID,
+				Attributes: []Attr{
+					{Name: "OnOff", Value: Value{From: "state"}},
+				},
+				Commands: []Command{
+					{Kind: "handle", On: []string{"On"}, Method: "turn_on", Raw: &Value{Const: "ON", HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "turn_off", Raw: &Value{Const: "OFF", HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "toggle", Raw: &Value{Const: "TOGGLE", HasConst: true}},
+				},
+				declare: func(b *binding, ci int) device.Declaration {
+					var d onoffdef.Declare
+					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
+						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
+						if true {
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
+						}
+						return resp, err
+					}
+					d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
+						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
+						if true {
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
+						}
+						return resp, err
+					}
+					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
+						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
+						if true {
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
+						}
+						return resp, err
+					}
+					return d
+				},
+				apply: func(b *binding, ci int, st model.State) (any, error) {
+					var p onoffdef.Patch
+					n := 0
+					switch b.text(&st, ci, 0) {
+					case "buffering":
+						p.OnOff = new(true)
+						n++
+					case "idle":
+						p.OnOff = new(true)
+						n++
+					case "off":
+						p.OnOff = new(false)
+						n++
+					case "on":
+						p.OnOff = new(true)
+						n++
+					case "paused":
+						p.OnOff = new(true)
+						n++
+					case "playing":
+						p.OnOff = new(true)
+						n++
+					case "standby":
+						p.OnOff = new(false)
+						n++
+					}
+					if n == 0 {
+						return nil, nil
+					}
+					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+				},
+			},
+			{
+				Name: "LevelControl", ID: levelcontroldef.ClusterID,
+				Attributes: []Attr{
+					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				},
+				Commands: []Command{
+					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Stop"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"MoveToLevelWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"MoveWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"StepWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"StopWithOnOff"}, Refuse: contract.StatusFailure},
+				},
+				declare: func(b *binding, ci int) device.Declaration {
+					var d levelcontroldef.Declare
+					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.HandleMoveToLevel = func(_ context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 0); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevel")
+						}
+						return resp, err
+					}
+					d.HandleMove = func(_ context.Context, req levelcontroldef.MoveRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 1); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Move")
+						}
+						return resp, err
+					}
+					d.HandleStep = func(_ context.Context, req levelcontroldef.StepRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 2); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Step")
+						}
+						return resp, err
+					}
+					d.HandleStop = func(_ context.Context, req levelcontroldef.StopRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 3); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
+						}
+						return resp, err
+					}
+					d.HandleMoveToLevelWithOnOff = func(_ context.Context, req levelcontroldef.MoveToLevelWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 4); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevelWithOnOff")
+						}
+						return resp, err
+					}
+					d.HandleMoveWithOnOff = func(_ context.Context, req levelcontroldef.MoveWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 5); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveWithOnOff")
+						}
+						return resp, err
+					}
+					d.HandleStepWithOnOff = func(_ context.Context, req levelcontroldef.StepWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 6); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "StepWithOnOff")
+						}
+						return resp, err
+					}
+					d.HandleStopWithOnOff = func(_ context.Context, req levelcontroldef.StopWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 7); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "StopWithOnOff")
+						}
+						return resp, err
+					}
+					return d
+				},
+				apply: func(b *binding, ci int, st model.State) (any, error) {
+					var p levelcontroldef.Patch
+					n := 0
+					if v, ok := b.number(&st, ci, 0); ok {
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+						n++
+					} else if b.null(&st, ci, 0) {
+						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						n++
+					}
+					if n == 0 {
+						return nil, nil
+					}
+					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+				},
+			},
+		},
+	},
+	{
+		ID: "media_player/speaker_mute", Platform: "media_player",
+		When:  When{Features: &Set{All: []string{"VOLUME_MUTE", "VOLUME_SET"}}},
+		State: eligibility.StateMappable,
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Clusters: []Cluster{
 			{
@@ -4070,7 +4374,7 @@ var rows = []Row{
 					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}, When: &When{Features: &Set{Any: []string{"VOLUME_SET"}}}},
+					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -4111,10 +4415,236 @@ var rows = []Row{
 		},
 	},
 	{
+		ID: "media_player/speaker_mute_fixed_volume", Platform: "media_player",
+		When:  When{Features: &Set{Any: []string{"VOLUME_MUTE"}}},
+		State: eligibility.StateMappable,
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
+		Type:  device.SpeakerType(),
+		Clusters: []Cluster{
+			{
+				Name: "OnOff", ID: onoffdef.ClusterID,
+				Attributes: []Attr{
+					{Name: "OnOff", Value: Value{From: "state.is_volume_muted"}},
+				},
+				Commands: []Command{
+					{Kind: "handle", On: []string{"On"}, Method: "volume_mute", Raw: &Value{Const: false, HasConst: true}},
+					{Kind: "handle", On: []string{"Off"}, Method: "volume_mute", Raw: &Value{Const: true, HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &Value{Const: true, HasConst: true}},
+					{Kind: "handle", On: []string{"Toggle"}, Method: "volume_mute", Raw: &Value{Const: false, HasConst: true}},
+				},
+				declare: func(b *binding, ci int) device.Declaration {
+					var d onoffdef.Declare
+					d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
+						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
+						if true {
+							if b.emit(ci, 0, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
+						}
+						return resp, err
+					}
+					d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
+						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
+						if true {
+							if b.emit(ci, 1, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
+						}
+						return resp, err
+					}
+					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
+						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						f := func(string) (any, bool) { return nil, false }
+						failed, sent := false, false
+						if slices.Contains([]bool{true}, st.OnOff) {
+							if b.emit(ci, 2, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]bool{false}, st.OnOff) {
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
+						}
+						return resp, err
+					}
+					return d
+				},
+				apply: func(b *binding, ci int, st model.State) (any, error) {
+					var p onoffdef.Patch
+					n := 0
+					switch b.text(&st, ci, 0) {
+					case "off":
+						p.OnOff = new(true)
+						n++
+					case "on":
+						p.OnOff = new(false)
+						n++
+					}
+					if n == 0 {
+						return nil, nil
+					}
+					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+				},
+			},
+			{
+				Name: "LevelControl", ID: levelcontroldef.ClusterID,
+				Attributes: []Attr{
+					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
+				},
+				Commands: []Command{
+					{Kind: "handle", On: []string{"MoveToLevel"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Move"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Step"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"Stop"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"MoveToLevelWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"MoveWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"StepWithOnOff"}, Refuse: contract.StatusFailure},
+					{Kind: "handle", On: []string{"StopWithOnOff"}, Refuse: contract.StatusFailure},
+				},
+				declare: func(b *binding, ci int) device.Declaration {
+					var d levelcontroldef.Declare
+					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.HandleMoveToLevel = func(_ context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 0); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevel")
+						}
+						return resp, err
+					}
+					d.HandleMove = func(_ context.Context, req levelcontroldef.MoveRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 1); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Move")
+						}
+						return resp, err
+					}
+					d.HandleStep = func(_ context.Context, req levelcontroldef.StepRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 2); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Step")
+						}
+						return resp, err
+					}
+					d.HandleStop = func(_ context.Context, req levelcontroldef.StopRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 3); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
+						}
+						return resp, err
+					}
+					d.HandleMoveToLevelWithOnOff = func(_ context.Context, req levelcontroldef.MoveToLevelWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 4); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevelWithOnOff")
+						}
+						return resp, err
+					}
+					d.HandleMoveWithOnOff = func(_ context.Context, req levelcontroldef.MoveWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 5); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveWithOnOff")
+						}
+						return resp, err
+					}
+					d.HandleStepWithOnOff = func(_ context.Context, req levelcontroldef.StepWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 6); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "StepWithOnOff")
+						}
+						return resp, err
+					}
+					d.HandleStopWithOnOff = func(_ context.Context, req levelcontroldef.StopWithOnOffRequest) (resp struct{}, err error) {
+						failed, sent := false, false
+						if true {
+							if e := b.refuse(ci, 7); e != nil {
+								err = e
+							}
+						}
+						if failed && !sent && err == nil {
+							err = b.undelivered(ci, contract.StatusInvalidCommand, "StopWithOnOff")
+						}
+						return resp, err
+					}
+					return d
+				},
+				apply: func(b *binding, ci int, st model.State) (any, error) {
+					var p levelcontroldef.Patch
+					n := 0
+					if v, ok := b.number(&st, ci, 0); ok {
+						p.CurrentLevel = new(atMost(b, atLeast(b, clamp[uint8](v, 0, 254), levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+						n++
+					} else if b.null(&st, ci, 0) {
+						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						n++
+					}
+					if n == 0 {
+						return nil, nil
+					}
+					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+				},
+			},
+		},
+	},
+	{
 		ID: "media_player/speaker_volume", Platform: "media_player",
 		When:  When{Features: &Set{Any: []string{"VOLUME_SET"}}},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Caveats: []Caveat{
 			{When: When{}, Reason: "without turn_on and turn_off or volume_mute the Speaker's OnOff only shows the state"},
@@ -4167,7 +4697,7 @@ var rows = []Row{
 					{Name: "CurrentLevel", Value: Value{From: "state.volume_level", Linear: Linear{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []Command{
-					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}, When: &When{Features: &Set{Any: []string{"VOLUME_SET"}}}},
+					{Kind: "change", On: []string{"CurrentLevel"}, Method: "volume_level", Raw: &Value{Field: "CurrentLevel"}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
@@ -4692,10 +5222,10 @@ var rows = []Row{
 					var d carbonmonoxideconcentrationmeasurementdef.Declare
 					d.Features |= carbonmonoxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(carbonmonoxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when27) {
+					if b.match(when38) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitPpm)
 					}
-					if b.match(when28) {
+					if b.match(when39) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, carbonmonoxideconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5022,10 +5552,10 @@ var rows = []Row{
 					var d nitrogendioxideconcentrationmeasurementdef.Declare
 					d.Features |= nitrogendioxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(nitrogendioxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when27) {
+					if b.match(when38) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when29) {
+					if b.match(when40) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, nitrogendioxideconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5082,10 +5612,10 @@ var rows = []Row{
 					var d ozoneconcentrationmeasurementdef.Declare
 					d.Features |= ozoneconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(ozoneconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when27) {
+					if b.match(when38) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when29) {
+					if b.match(when40) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.Null = append(d.Initial.Null, ozoneconcentrationmeasurementdef.AttrMeasuredValue)
@@ -5892,7 +6422,7 @@ var rows = []Row{
 					d.Initial.OperationalStateList = new([]rvcoperationalstatedef.OperationalStateStruct{rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateStopped}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateRunning}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStatePaused}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateError}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateSeekingCharger}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateCharging}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateDocked}})
 					d.Initial.OperationalState = new(rvcoperationalstatedef.OperationalStateStopped)
 					d.Initial.OperationalError = &rvcoperationalstatedef.ErrorStateStruct{ErrorStateId: rvcoperationalstatedef.ErrorStateNoError}
-					if b.match(when30) {
+					if b.match(when29) {
 						d.HandlePause = func(_ context.Context, req rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -5924,7 +6454,7 @@ var rows = []Row{
 						}
 						return resp, err
 					}
-					if b.match(when31) {
+					if b.match(when41) {
 						d.HandleGoHome = func(_ context.Context, req rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -6253,9 +6783,19 @@ var (
 	when24 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}
 	when25 = &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}
 	when26 = &When{Features: &Set{All: []string{"TURN_ON", "TURN_OFF"}}}
-	when27 = &When{Unit: []string{"ppb", "ppm"}}
-	when28 = &When{Unit: []string{"mg/m³", "μg/m³"}}
-	when29 = &When{Unit: []string{"μg/m³"}}
-	when30 = &When{Features: &Set{Any: []string{"PAUSE"}}}
-	when31 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
+	when27 = &When{Features: &Set{Any: []string{"PLAY"}}}
+	when28 = &When{Features: &Set{None: []string{"PLAY"}}}
+	when29 = &When{Features: &Set{Any: []string{"PAUSE"}}}
+	when30 = &When{Features: &Set{None: []string{"PAUSE"}}}
+	when31 = &When{Features: &Set{None: []string{"STOP"}}}
+	when32 = &When{Features: &Set{None: []string{"TURN_ON"}}}
+	when33 = &When{Features: &Set{None: []string{"TURN_OFF"}}}
+	when34 = &When{Features: &Set{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when35 = &When{Features: &Set{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when36 = &When{Features: &Set{Any: []string{"VOLUME_MUTE"}}}
+	when37 = &When{Features: &Set{None: []string{"VOLUME_MUTE"}}}
+	when38 = &When{Unit: []string{"ppb", "ppm"}}
+	when39 = &When{Unit: []string{"mg/m³", "μg/m³"}}
+	when40 = &When{Unit: []string{"μg/m³"}}
+	when41 = &When{Features: &Set{Any: []string{"RETURN_HOME"}}}
 )

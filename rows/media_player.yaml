@@ -25,6 +25,8 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-keypad-input-server.ts:42-130 @664575a (keys onto services)
+      - "home-assistant/core homeassistant/components/media_player/services.py:108-149 @2026.11.3 (toggle needs TURN_ON and TURN_OFF, volume_up and volume_down VOLUME_SET or VOLUME_STEP, media_play PLAY, media_pause PAUSE, media_stop STOP)"
+      - "home-assistant/core homeassistant/components/media_player/services.py:183-197 @2026.11.3 (volume_mute needs VOLUME_MUTE)"
     clusters:
       - cluster: OnOff
         attributes:
@@ -48,24 +50,50 @@ rows:
         attributes:
           - {attribute: CurrentState, from: state, enum: {playing: PlaybackStatePlaying, paused: PlaybackStatePaused, buffering: PlaybackStateBuffering, idle: PlaybackStateNotPlaying, "on": PlaybackStateNotPlaying, "off": PlaybackStateNotPlaying, standby: PlaybackStateNotPlaying}}
         commands:
+          # Each command only with the feature its service needs; without
+          # it the command is refused.
           - handle: Play
+            when: {features: {any: [PLAY]}}
             method: media_play
             raw: {const: PLAY}
+          - {handle: Play, when: {features: {none: [PLAY]}}, refuse: FAILURE}
           - handle: Pause
+            when: {features: {any: [PAUSE]}}
             method: media_pause
             raw: {const: PAUSE}
+          - {handle: Pause, when: {features: {none: [PAUSE]}}, refuse: FAILURE}
           - handle: Stop
+            when: {features: {any: [STOP]}}
             method: media_stop
             raw: {const: STOP}
+          - {handle: Stop, when: {features: {none: [STOP]}}, refuse: FAILURE}
       - cluster: KeypadInput
         commands:
+          # A key goes to the entity only with the feature its service
+          # needs (Power is toggle); a mapped key without it is refused, any
+          # other key answered UnsupportedKey.
           - handle: SendKey
-            if: {field: KeyCode, in: [CecKeyCodePower, CecKeyCodeVolumeUp, CecKeyCodeVolumeDown, CecKeyCodeMute]}
+            if: &power_key {field: KeyCode, in: [CecKeyCodePower]}
+            when: {features: {all: [TURN_ON, TURN_OFF]}}
             method: key
-            raw: {field: KeyCode}
+            raw: &key {field: KeyCode}
             otherwise: {Status: StatusUnsupportedKey}
+          - {handle: SendKey, if: *power_key, when: {features: {none: [TURN_ON]}}, refuse: FAILURE}
+          - {handle: SendKey, if: *power_key, when: {features: {none: [TURN_OFF]}}, refuse: FAILURE}
+          - handle: SendKey
+            if: &volume_keys {field: KeyCode, in: [CecKeyCodeVolumeUp, CecKeyCodeVolumeDown]}
+            when: {features: {any: [VOLUME_SET, VOLUME_STEP]}}
+            method: key
+            raw: *key
+          - {handle: SendKey, if: *volume_keys, when: {features: {none: [VOLUME_SET, VOLUME_STEP]}}, refuse: FAILURE}
+          - handle: SendKey
+            if: &mute_key {field: KeyCode, in: [CecKeyCodeMute]}
+            when: {features: {any: [VOLUME_MUTE]}}
+            method: key
+            raw: *key
+          - {handle: SendKey, if: *mute_key, when: {features: {none: [VOLUME_MUTE]}}, refuse: FAILURE}
   - id: speaker
-    when: {features: {all: [TURN_ON, TURN_OFF]}}
+    when: {features: {all: [TURN_ON, TURN_OFF, VOLUME_SET]}}
     type: Speaker
     verdict: mappable
     cites: &speaker_cites
@@ -77,8 +105,10 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)
+      - "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.11.3 (volume_set needs VOLUME_SET)"
     clusters:
-      - cluster: OnOff
+      - &power
+        cluster: OnOff
         attributes:
           - {attribute: OnOff, from: state, enum: {"off": false, standby: false, "on": true, idle: true, playing: true, paused: true, buffering: true}}
         commands:
@@ -95,19 +125,42 @@ rows:
         cluster: LevelControl
         start_null: [CurrentLevel]
         attributes:
-          - {attribute: CurrentLevel, from: state.volume_level, scale: 254, min: 0, max: 254}
+          - &level {attribute: CurrentLevel, from: state.volume_level, scale: 254, min: 0, max: 254}
         commands:
           - change: [CurrentLevel]
-            when: {features: {any: [VOLUME_SET]}}
             method: volume_level
             raw: {field: CurrentLevel}
-  - id: speaker_mute
-    when: {features: {any: [VOLUME_MUTE]}}
+  # Without VOLUME_SET the Speaker's mandatory LevelControl shows the volume
+  # and refuses every command: no service sets the level.
+  - id: speaker_fixed_volume
+    when: {features: {all: [TURN_ON, TURN_OFF]}}
     type: Speaker
     verdict: mappable
     cites: *speaker_cites
     clusters:
-      - cluster: OnOff
+      - *power
+      - &fixed
+        cluster: LevelControl
+        start_null: [CurrentLevel]
+        attributes:
+          - *level
+        commands:
+          - {handle: MoveToLevel, refuse: FAILURE}
+          - {handle: Move, refuse: FAILURE}
+          - {handle: Step, refuse: FAILURE}
+          - {handle: Stop, refuse: FAILURE}
+          - {handle: MoveToLevelWithOnOff, refuse: FAILURE}
+          - {handle: MoveWithOnOff, refuse: FAILURE}
+          - {handle: StepWithOnOff, refuse: FAILURE}
+          - {handle: StopWithOnOff, refuse: FAILURE}
+  - id: speaker_mute
+    when: {features: {all: [VOLUME_MUTE, VOLUME_SET]}}
+    type: Speaker
+    verdict: mappable
+    cites: *speaker_cites
+    clusters:
+      - &mute
+        cluster: OnOff
         attributes:
           - {attribute: OnOff, from: state.is_volume_muted, enum: {"on": false, "off": true}}
         commands:
@@ -128,6 +181,14 @@ rows:
             method: volume_mute
             raw: {const: false}
       - *volume
+  - id: speaker_mute_fixed_volume
+    when: {features: {any: [VOLUME_MUTE]}}
+    type: Speaker
+    verdict: mappable
+    cites: *speaker_cites
+    clusters:
+      - *mute
+      - *fixed
   - id: speaker_volume
     when: {features: {any: [VOLUME_SET]}}
     type: Speaker
