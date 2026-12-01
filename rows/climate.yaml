@@ -148,28 +148,24 @@ rows:
             if: {field: SystemMode, not_in: [SystemModeOff, SystemModeHeat, SystemModeCool, SystemModeAuto, SystemModeDry, SystemModeFanOnly]}
             method: mode
             raw: *hvac
-          # A setpoint write outside Auto goes to temperature in its own
+          # A setpoint change outside Auto goes to temperature in its own
           # mode only (heating in Heat, Dry, FanOnly and Off, cooling in
-          # Cool, as the change lines below); the other mode's setpoint is
-          # held by the server. A thermostat without heat or heat_cool has
-          # no heating setpoint: its cooling setpoint goes to temperature in
-          # every mode.
-          - write: [OccupiedHeatingSetpoint]
+          # Cool); the other mode's setpoint is held by the server. A write
+          # reaches these change lines (writes) after the server admitted
+          # it, so a write outside the setpoint limits, which the server
+          # refuses, hands nothing out (HM-P2-cmd-51). A thermostat without
+          # heat or heat_cool has no heating setpoint: its cooling setpoint
+          # goes to temperature in every mode.
+          - change: [OccupiedHeatingSetpoint]
+            writes: true
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
             method: temperature
             raw: &setpoint {field: OccupiedHeatingSetpoint, digits: 1, default_unit: "°C", units: &decenti {"°C": {scale: 0.01}, "°F": {scale: 0.018, add: 32}}}
-          - write: [OccupiedCoolingSetpoint]
+          - change: [OccupiedCoolingSetpoint]
+            writes: true
             if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: &coolpoint {field: OccupiedCoolingSetpoint, digits: 1, default_unit: "°C", units: *decenti}
-          - change: [OccupiedHeatingSetpoint]
-            if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
-            method: temperature
-            raw: *setpoint
-          - change: [OccupiedCoolingSetpoint]
-            if: {field: SystemMode, in: [SystemModeCool]}
-            method: temperature
-            raw: *coolpoint
           # The cool-only line is a change line that writes reach too
           # (writes): as a write line its when would refuse the write on
           # every other thermostat (HM-P1-pre-151).
