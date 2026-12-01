@@ -2231,7 +2231,6 @@ var rows = []rowSpec{
 					{Kind: "write", On: []string{"PercentSetting"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
 					{Kind: "write", On: []string{"PercentSetting"}, Method: "percentage", Raw: &valueSpec{Field: "PercentSetting"}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}}},
 					{Kind: "write", On: []string{"PercentSetting"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}}},
-					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &valueSpec{Field: "PercentSetting"}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &valueSpec{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"low"}}}}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "percentage", Raw: &valueSpec{Const: float64(33), HasConst: true}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low"}}}}},
@@ -2319,6 +2318,13 @@ var rows = []rowSpec{
 							}
 						}
 						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
+							if b.emit(ci, 3, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
 							if b.emit(ci, 4, f) {
 								sent = true
 							} else {
@@ -2332,7 +2338,7 @@ var rows = []rowSpec{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
 							if b.emit(ci, 6, f) {
 								sent = true
 							} else {
@@ -2346,7 +2352,7 @@ var rows = []rowSpec{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 8, f) {
 								sent = true
 							} else {
@@ -2367,14 +2373,14 @@ var rows = []rowSpec{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh, fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto, fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 11, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto, fancontroldef.FanModeSmart}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
 							if b.emit(ci, 12, f) {
 								sent = true
 							} else {
@@ -2395,36 +2401,29 @@ var rows = []rowSpec{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeSmart}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
 							if b.emit(ci, 15, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
 							if b.emit(ci, 16, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0), fancontroldef.RockBitmap(1)}, next.RockSetting) {
 							if b.emit(ci, 17, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0), fancontroldef.RockBitmap(1)}, next.RockSetting) {
-							if b.emit(ci, 18, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
 						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
-							if b.emit(ci, 19, f) {
+							if b.emit(ci, 18, f) {
 								sent = true
 							} else {
 								failed = true
@@ -2818,21 +2817,6 @@ var rows = []rowSpec{
 						return nil, nil
 					}
 					return p, fancontroldef.Wrap(b.server(fancontroldef.ClusterID)).Set(p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(fancontroldef.ClusterID, func(c contract.Change) {
-						st := fancontroldef.Wrap(b.server(fancontroldef.ClusterID)).Get()
-						f := func(name string) (any, bool) {
-							switch name {
-							case "PercentSetting":
-								return st.PercentSetting, true
-							}
-							return nil, false
-						}
-						if changed(c, fancontroldef.AttrPercentSetting) && st.PercentSetting != nil && !slices.Contains([]uint8{uint8(0)}, *st.PercentSetting) {
-							b.emit(ci, 3, f)
-						}
-					})
 				},
 			},
 		},

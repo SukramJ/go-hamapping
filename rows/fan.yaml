@@ -77,11 +77,6 @@ rows:
             if: {field: PercentSetting, not_in: ["0"]}
             when: {features: {none: [SET_SPEED]}}
             raw: {from: extra.payload_on, catalog: true}
-          - change: [PercentSetting]
-            if: {field: PercentSetting, not_in: ["0"]}
-            when: *speed
-            method: percentage
-            raw: {field: PercentSetting}
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeOff]}
             raw: {from: extra.payload_off, catalog: true}

@@ -61,8 +61,7 @@ var neverDelivers = map[string]string{
 	"climate/air_conditioner Thermostat 6": "an hvac mode the enum has no name for: the payload never renders, the write is refused",
 	"climate/thermostat Thermostat 6":      "an hvac mode the enum has no name for: the payload never renders, the write is refused",
 	"water_heater/thermostat Thermostat 1": "a SystemMode the water heater has no operation mode for: the payload never renders, the write is refused",
-	"fan/fan FanControl 18":                "a RockSetting outside RockSupport: the payload never renders, the write is refused",
-	"fan/fan FanControl 3":                 "a PercentSetting change from a command: the row declares no FanControl command (no Step feature), so none makes one",
+	"fan/fan FanControl 17":                "a RockSetting outside RockSupport: the payload never renders, the write is refused",
 }
 
 // unexercised lists the row lines no test exercised.
