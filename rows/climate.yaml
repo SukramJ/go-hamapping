@@ -57,7 +57,7 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)
       - "go-fabric device/defaults_ports.go:59-87 @v0.31.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
       - "go-fabric cluster/fan/fancontrol_server.go:649-682,744-760 @v0.31.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)"
-      - go-fabric cluster/spec/server.go:105-110,520-531 @v0.31.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)
+      - go-fabric cluster/thermo/thermostat_server.go:1149-1156 @v0.31.0 (a write of the value the Thermostat server answers reaches no veto, so the held value has to follow Home Assistant)
       - home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
       - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)
       - home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)
