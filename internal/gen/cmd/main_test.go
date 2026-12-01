@@ -45,4 +45,17 @@ func TestRun(t *testing.T) {
 	if err := run(t.TempDir()); err == nil {
 		t.Fatal("ran without rows")
 	}
+	// A page without its markers writes neither output.
+	if err := os.WriteFile(filepath.Join(root, gen.Docs), []byte("no markers\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(filepath.Join(root, gen.Output)); err != nil {
+		t.Fatal(err)
+	}
+	if err := run(root); err == nil {
+		t.Fatal("ran without the page's markers")
+	}
+	if _, err := os.Stat(filepath.Join(root, gen.Output)); err == nil {
+		t.Fatalf("%s written beside a page that failed", gen.Output)
+	}
 }
