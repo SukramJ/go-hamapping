@@ -7,7 +7,7 @@
 platform: media_player
 cites:
   - go-ha-catalog data/features.json:61-83 @v0.5.0 (media_player feature flags)
-  - home-assistant/core homeassistant/components/media_player/const.py:69-84,196-230 @2026.10.3 (the states, the feature flags, the device classes)
+  - home-assistant/core homeassistant/components/media_player/const.py:75-90,202-236 @2026.11.3 (the states, the feature flags, the device classes)
 rows:
   - id: video_player
     when: {device_class: [tv]}
@@ -21,7 +21,7 @@ rows:
       - go-fabric cluster/spec/mediaplayback/definition_gen.go:45-48,169-172,192-197,425-428 @v0.15.4 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)
       - go-fabric cluster/spec/keypadinput/definition_gen.go:95-98,238-240,253-255,272-274 @v0.15.4 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)
       - go-fabric device/defaults_media.go:63-72 @v0.15.4 (the kit's media servers need their ports; without them the generated servers)
-      - home-assistant/core homeassistant/components/media_player/services.py:125-163 @2026.10.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)
+      - home-assistant/core homeassistant/components/media_player/services.py:96-149 @2026.11.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-keypad-input-server.ts:42-130 @664575a (keys onto services)
@@ -99,9 +99,9 @@ rows:
     cites: &speaker_cites
       - matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)
       - go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.15.4 (levels 0 to 254, a unit value times 254)
-      - home-assistant/core homeassistant/components/media_player/__init__.py:334,362-364,379-381 @2026.10.3 (volume_level 0 to 1, is_volume_muted)
-      - home-assistant/core homeassistant/components/media_player/services.py:125-130,182-203 @2026.10.3 (turn_on, turn_off, volume_set, volume_mute)
-      - home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)
+      - home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)
+      - home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)
+      - home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)

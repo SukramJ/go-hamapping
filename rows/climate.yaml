@@ -12,15 +12,17 @@
 # name.
 platform: climate
 cites:
-  - home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)
+  - home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)
   - go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes at 1540 with its default, mode_command_topic at 1525, temperature_command_topic at 1729, temperature_low/high_command_topic at 1739/1759)
   - go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)
-  - "home-assistant/core homeassistant/components/climate/services.py:49-60,105-113,121-130,149-158 @2026.10.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
-  - "home-assistant/core homeassistant/components/climate/const.py:131-132 @2026.10.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
+  - "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
+  - "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
   - "go-fabric cluster/thermo/thermostat_server.go:1165-1184,1737-1752 @v0.27.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)"
   - go-fabric cluster/thermo/setpoints.go:180-197 @v0.27.0 (commitSetpoints lists every setpoint that moved, the companion included)
-  - "home-assistant/core homeassistant/components/climate/__init__.py:105-106,239-254,653-668 @2026.10.3 (min_temp and max_temp are always capability attributes; unset, they default to 7 and 35 °C converted into the entity's unit: the Thermostat's absent values)"
-  - home-assistant/core homeassistant/components/mqtt/climate.py:337-338,498-501 @2026.10.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)
+  - "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)"
+  - "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)"
+  - "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)"
+  - home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)
   - "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)"
   - "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)"
   - "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)"
@@ -53,9 +55,9 @@ rows:
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)"
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)
       - go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)
-      - home-assistant/core homeassistant/components/climate/const.py:71-81,194-205 @2026.10.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
-      - home-assistant/core homeassistant/components/climate/__init__.py:318-325 @2026.10.3 (current_humidity and fan_mode state attributes)
-      - home-assistant/core homeassistant/components/climate/services.py:170-180,214-218 @2026.10.3 (turn_on, turn_off, set_fan_mode)
+      - home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
+      - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)
+      - home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)
       - go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)
     clusters:

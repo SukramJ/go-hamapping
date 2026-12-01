@@ -19,8 +19,8 @@ rows:
       - go-fabric cluster/spec/rvcrunmode/definition_gen.go:56-71,95-99,129-132,165-177,202,221-224 @v0.15.4 (ModeChangeStatus, ModeOptionStruct, ModeTagStruct, ModeTag Idle and Cleaning, ChangeToMode)
       - go-fabric cluster/spec/rvcoperationalstate/definition_gen.go:40-45,66-84,155-165,188-191 @v0.15.4 (Pause, Resume, GoHome; ErrorStateEnum; OperationalStateEnum; OperationalStateStruct)
       - go-fabric device/defaults_ports.go:30-33 @v0.15.4 (without its port a cluster keeps the generated server)
-      - home-assistant/core homeassistant/components/vacuum/const.py:30-38,53-69 @2026.10.3 (activities; PAUSE, RETURN_HOME, START)
-      - home-assistant/core homeassistant/components/vacuum/services.py:104-119 @2026.10.3 (start, pause, return_to_base)
+      - home-assistant/core homeassistant/components/vacuum/const.py:32-40,55-71 @2026.11.3 (activities; PAUSE, RETURN_HOME, START)
+      - home-assistant/core homeassistant/components/vacuum/services.py:94-111 @2026.11.3 (start, pause, return_to_base)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/rvc-run-mode-server.ts:20-23 @664575a (Idle 0, Cleaning 1)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/vacuum/behaviors/vacuum-rvc-operational-state-server.ts:78-161 @664575a (activities onto operational states; pause, resume as start, go home as return_to_base)
     clusters:
