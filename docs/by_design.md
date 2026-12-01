@@ -22,7 +22,7 @@ the same serial, as here. Nothing asks for a per-endpoint unique serial —
 that is UniqueId, which go-fabric's assembler owns
 (`device/bridged_basic_information.go:21-25`) — and Home Assistant treats the
 serial as the physical device's, fanned out over a composite's entries
-(`homeassistant/helpers/device_registry.py:787-789` at `2026.10.3`). An
+(`homeassistant/helpers/device_registry.py:939-941` at `2026.11.3`). An
 entity id dressed as a serial number states nothing true about the device;
 the device's own serial does, and a fixed attribute appearing where none
 was served is an addition, not a change of value. Issue #37; owner
@@ -44,7 +44,7 @@ FALSE = open or no contact, TRUE = closed or contact). Row
 
 Every Home Assistant `switch` becomes an OnOffPlugInUnit, whatever its
 device class (`outlet`, `switch` or none; `switch/const.py:19-23` at
-`2026.10.3`), as home-assistant-matter-hub does: its `SwitchDevice` is an
+`2026.11.3`), as home-assistant-matter-hub does: its `SwitchDevice` is an
 `OnOffPlugInUnitDevice` and reads no device class
 (`packages/backend/src/matter/endpoints/legacy/switch/index.ts:13-22,
 34-68` at `664575a`). An OnOffLight for `device_class: switch` would claim
@@ -67,7 +67,7 @@ that measures water in soil exists. Row `sensor/moisture`.
 ## A button is a plug-in unit, not a switch
 
 A Home Assistant `button` becomes an OnOffPlugInUnit whose On presses it
-(the `press` service, `button/services.py:11-15` at `2026.10.3`) and whose
+(the `press` service, `button/services.py:11-15` at `2026.11.3`) and whose
 OnOff stays off, as home-assistant-matter-hub serves it
 (`packages/backend/src/matter/endpoints/legacy/button/index.ts:22-49` at
 `664575a`), not a GenericSwitch: a button is an action target a controller
@@ -79,7 +79,7 @@ other direction. Row `button/plug`.
 A Home Assistant `script`, `scene` or `automation` becomes an
 OnOffPlugInUnit whose On calls `script.turn_on`, `scene.turn_on` or
 `automation.trigger` (`script/services.yaml:4-8`, `scene/services.yaml:3-14`,
-`automation/services.yaml:22-30` at `2026.10.3`) and whose OnOff stays off,
+`automation/services.yaml:22-30` at `2026.11.3`) and whose OnOff stays off,
 as home-assistant-matter-hub serves them since its #423
 (`packages/backend/src/matter/endpoints/legacy/script/index.ts:8-14`,
 `legacy/scene/index.ts:9-19`, `legacy/automation/index.ts:8-14` at
@@ -110,7 +110,7 @@ without a service call. Rows `button/plug`, `script/plug`, `scene/plug`,
 `automation/plug`; the same rule closed Toggle on `climate/air_conditioner`
 and the media players' OnOff (`climate.toggle`, `media_player.toggle`:
 `climate/services.yaml:145-151`, `media_player/services.yaml:17-24` at
-2026.10.3), discarded Toggle on `media_player/speaker_mute` (no service
+2026.11.3), discarded Toggle on `media_player/speaker_mute` (no service
 toggles mute) and bound UnlockWithTimeout on `lock/door_lock` to the unlock
 (the relock after the timeout stays open).
 
@@ -140,7 +140,7 @@ v0.25.0). home-assistant-matter-hub gives such a cover its feature-derived
 default, SheerShade (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
 at `664575a`). Tilt is the blind's trait in Home Assistant's model (the
 SwitchBot Blind Tilt is `blind`, `homeassistant/components/switchbot/cover.py:176-181`
-at `2026.10.3`), and InteriorBlind is Matter's generic tilting blind where
+at `2026.11.3`), and InteriorBlind is Matter's generic tilting blind where
 SheerShade names one shade product. Row `cover/window_covering`; fact note
 `notes/reads/fact-2026-11-24-cover-tilt.md` §3.
 
@@ -172,8 +172,8 @@ Every cover serves PositionAwareLift (`definition_gen.go:37, 40, 51` at
 v0.27.0, as matter-hub, `packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49`
 at `664575a`), so GoToLiftPercentage is mandatory, also for a cover Home
 Assistant can only open and close (`set_cover_position` requires
-SET_POSITION, `homeassistant/components/cover/services.py:49-57` at
-`2026.10.3`). Without SET_POSITION 0 % opens and 100 % closes, and any
+SET_POSITION, `homeassistant/components/cover/services.py:35-45` at
+`2026.11.3`). Without SET_POSITION 0 % opens and 100 % closes, and any
 position between is refused with FAILURE and reaches no host;
 home-assistant-matter-hub instead opens when the target is at least 50 %
 open and closes otherwise (`cover-window-covering-server.ts:392-410` at
@@ -216,8 +216,8 @@ features 240) is served with Lift and Tilt, Type TiltBlindLift, and its
 UpOrOpen, DownOrClose and GoToLiftPercentage go to its tilt:
 `set_cover_tilt_position` where it has SET_TILT_POSITION, else
 `open_cover_tilt` / `close_cover_tilt`, which Home Assistant requires the
-features for (`homeassistant/components/cover/services.py:35-45, 72-82,
-93-100` at `2026.10.3`). That is home-assistant-matter-hub's shape
+features for (`homeassistant/components/cover/services.py:21-33, 58-70,
+79-88` at `2026.11.3`). That is home-assistant-matter-hub's shape
 (`cover-window-covering-server.ts:242-258, 385-395` at `664575a`). A
 tilt-only FeatureMap (TiltBlindTiltOnly / TiltOnlyInteriorBlind) is
 spec-clean too (`definition_gen.go:113, 280`) but used by neither
@@ -238,8 +238,9 @@ other. Row `select/mode_select`.
 A Home Assistant camera with the STREAM feature becomes a Camera whose
 CameraAvStreamManagement declares VDO, ADO and SNP with fixed capabilities,
 although Home Assistant names no codec, resolution or frame rate: its
-capabilities are the frontend stream types WEB_RTC and HLS only
-(`homeassistant/components/camera/__init__.py:742-755` at `2026.10.3`).
+capabilities are the frontend stream types WEB_RTC and HLS and two-way
+audio over WebRTC only (`homeassistant/components/camera/entity.py:513-536`
+at `2026.11.3`).
 The values are connectedhomeip's camera app's (`examples/camera-app/linux/
 include/camera-device.h:42-67`, `src/camera-device.cpp:1515-1603, 1652-1657,
 1986-1987` at `1dc3b69ed5e`): one H264 trade-off point at 640×480, the
@@ -256,10 +257,10 @@ it cannot measure is nominal by necessity; the verdict says so. Row
 ## Camera without STREAM is unmapped
 
 A camera without the STREAM feature has no live stream
-(`camera/__init__.py:745` at `2026.10.3` adds a stream type only under
+(`camera/entity.py:516` at `2026.11.3` adds a stream type only under
 STREAM), and the Camera type's mandatory WebRtcTransportProvider has nothing
 to offer; a snapshot-only device type is a later wave. ON_OFF
-(`camera/const.py:74` at `2026.10.3`) stays unmapped on a streaming camera
+(`camera/const.py:81` at `2026.11.3`) stays unmapped on a streaming camera
 too: the Camera type lists no OnOff (`device/camera_gen.go:34-71` at
 `v0.15.5`). Row `camera/unmapped`.
 

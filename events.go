@@ -17,7 +17,7 @@ import (
 var errNoEndpoint = errors.New("hamapping: the device has no endpoint number yet")
 
 // Home Assistant's states that carry no value: STATE_UNKNOWN and
-// STATE_UNAVAILABLE (homeassistant/const.py:303, :313 at 2026.10.3).
+// STATE_UNAVAILABLE (homeassistant/const.py:303, :313 at 2026.11.3).
 const (
 	stateUnknown     = "unknown"
 	stateUnavailable = "unavailable"
