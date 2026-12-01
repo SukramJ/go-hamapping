@@ -79,6 +79,9 @@ func Table(files []rowfile.File) string {
 			if r.RideMeasurement != nil {
 				cs = append(cs, "rides as the "+r.RideMeasurement.Class+" measurement")
 			}
+			if r.Measurement != nil {
+				cs = append(cs, "served as go-fabric's "+r.Measurement.Class+" measurement")
+			}
 			typ := r.Type
 			if r.Ride != "" && typ != "" {
 				typ += " (rides on the primary)"
@@ -180,7 +183,7 @@ func Generate(dir string) ([]byte, error) {
 func GenerateFiles(files []rowfile.File) ([]byte, error) {
 	g := &gen{imports: map[string]string{}}
 	var body bytes.Buffer
-	body.WriteString("var rows = []Row{\n")
+	body.WriteString("var rows = []rowSpec{\n")
 	for _, f := range files {
 		for i := range f.Rows {
 			if err := g.row(&body, &f, &f.Rows[i]); err != nil {
@@ -242,6 +245,10 @@ type gen struct {
 	imports  map[string]string
 	std      map[string]bool
 	contract bool
+	// measured is set while the clusters of a Measurement row are
+	// emitted: go-fabric's servers serve them, so they carry their name
+	// and features only and no declare or apply.
+	measured bool
 	// nulls are the attributes an enum of the mappings at hand sets
 	// null: a value assigned to one of them drops it from the patch's
 	// Null again, so the later mapping wins as for a value.
@@ -397,7 +404,7 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 		fmt.Fprintf(w, "Ride: %q,\n", r.Ride)
 	}
 	if len(r.Caveats) > 0 {
-		w.WriteString("Caveats: []Caveat{\n")
+		w.WriteString("Caveats: []caveatSpec{\n")
 		for i := range r.Caveats {
 			fmt.Fprintf(w, "{When: %s, Reason: %q},\n", when(&r.Caveats[i].When), r.Caveats[i].Reason)
 		}
@@ -405,13 +412,38 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 	}
 	if m := r.RideMeasurement; m != nil {
 		g.contract = true
-		fmt.Fprintf(w, "RideMeasurement: &Measurement{Class: contract.%s, Value: %s},\n", rowfile.MeasurementClasses[m.Class], g.value(&m.Value, nil))
+		fmt.Fprintf(w, "RideMeasurement: &measurementSpec{Class: contract.%s, Value: %s},\n", rowfile.MeasurementClasses[m.Class], g.value(&m.Value, nil))
 	}
-	if err := g.clusters(w, t, r.Clusters); err != nil {
+	if m := r.Measurement; m != nil {
+		g.contract = true
+		var grades []string
+		for i := range r.Clusters {
+			c := &r.Clusters[i]
+			if c.Cluster != "AirQuality" {
+				continue
+			}
+			for _, f := range c.Features {
+				name, ok := rowfile.AirQualityGrades[f.Name]
+				if !ok {
+					return fmt.Errorf("measurement: AirQuality feature %q is no grade", f.Name)
+				}
+				grades = append(grades, "contract."+name)
+			}
+		}
+		aq := ""
+		if len(grades) > 0 {
+			aq = ", AirQuality: " + strings.Join(grades, " | ")
+		}
+		fmt.Fprintf(w, "Measurement: &measurementSpec{Class: contract.%s, Value: %s%s},\n", rowfile.ConcentrationClasses[m.Class], g.value(&m.Value, nil), aq)
+	}
+	g.measured = r.Measurement != nil
+	err = g.clusters(w, t, r.Clusters)
+	g.measured = false
+	if err != nil {
 		return err
 	}
 	if len(r.Parts) > 0 {
-		w.WriteString("Parts: []Part{\n")
+		w.WriteString("Parts: []partSpec{\n")
 		for _, p := range r.Parts {
 			pt, ok := deviceType(p.Type)
 			if !ok {
@@ -451,7 +483,7 @@ func partConstant(p rowfile.Part) error {
 }
 
 func (g *gen) clusters(w *bytes.Buffer, t *device.Type, cs []rowfile.Cluster) error {
-	w.WriteString("Clusters: []Cluster{\n")
+	w.WriteString("Clusters: []clusterSpec{\n")
 	for i := range cs {
 		c := &cs[i]
 		d, ok := defs[c.Cluster]
@@ -514,7 +546,7 @@ func set(s *rowfile.Set) string {
 	if s.True != nil {
 		parts = append(parts, "True: "+boolp(s.True))
 	}
-	return "Set{" + strings.Join(parts, ", ") + "}"
+	return "setSpec{" + strings.Join(parts, ", ") + "}"
 }
 
 func when(w *rowfile.When) string {
@@ -538,12 +570,12 @@ func when(w *rowfile.When) string {
 			s := w.Extra[k]
 			es = append(es, fmt.Sprintf("%q: %s", k, set(&s)))
 		}
-		parts = append(parts, "Extra: map[string]Set{"+strings.Join(es, ", ")+"}")
+		parts = append(parts, "Extra: map[string]setSpec{"+strings.Join(es, ", ")+"}")
 	}
 	if w.Options != nil {
 		parts = append(parts, "Options: "+boolp(w.Options))
 	}
-	return "When{" + strings.Join(parts, ", ") + "}"
+	return "whenSpec{" + strings.Join(parts, ", ") + "}"
 }
 
 func whenp(w *rowfile.When) string {
@@ -616,7 +648,7 @@ func (g *gen) value(v *rowfile.Value, enumExpr func(string) string) string {
 			l := v.Units[u]
 			us = append(us, fmt.Sprintf("%q: {Offset: %s, Scale: %s, Add: %s}", u, float(l.Offset), float(scale(l.Scale)), float(l.Add)))
 		}
-		parts = append(parts, "Units: map[string]Linear{"+strings.Join(us, ", ")+"}")
+		parts = append(parts, "Units: map[string]linearSpec{"+strings.Join(us, ", ")+"}")
 	}
 	if v.DefaultUnit != "" {
 		parts = append(parts, fmt.Sprintf("DefaultUnit: %q", v.DefaultUnit))
@@ -629,7 +661,7 @@ func (g *gen) value(v *rowfile.Value, enumExpr func(string) string) string {
 		add = *v.Add
 	}
 	if off != 0 || scale(v.Scale) != 1 || add != 0 {
-		parts = append(parts, fmt.Sprintf("Linear: Linear{Offset: %s, Scale: %s, Add: %s}", float(off), float(scale(v.Scale)), float(add)))
+		parts = append(parts, fmt.Sprintf("Linear: linearSpec{Offset: %s, Scale: %s, Add: %s}", float(off), float(scale(v.Scale)), float(add)))
 	}
 	if v.Func != "" {
 		parts = append(parts, fmt.Sprintf("Func: %q", v.Func))
@@ -660,9 +692,9 @@ func (g *gen) value(v *rowfile.Value, enumExpr func(string) string) string {
 		parts = append(parts, "Catalog: true")
 	}
 	if v.Absent != nil {
-		parts = append(parts, fmt.Sprintf("Absent: &Quantity{Value: %s, Unit: %q}", float(*v.Absent.Value), v.Absent.Unit))
+		parts = append(parts, fmt.Sprintf("Absent: &quantitySpec{Value: %s, Unit: %q}", float(*v.Absent.Value), v.Absent.Unit))
 	}
-	return "Value{" + strings.Join(parts, ", ") + "}"
+	return "valueSpec{" + strings.Join(parts, ", ") + "}"
 }
 
 // patchFixers are the runtime functions a cluster's patch passes before
@@ -893,11 +925,15 @@ func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(w, "Ports: %q,\n", c.Ports)
 	}
 	if len(c.Features) > 0 {
-		w.WriteString("Features: []Feature{")
+		w.WriteString("Features: []featureSpec{")
 		for _, f := range c.Features {
 			fmt.Fprintf(w, "{Name: %q, When: %s}, ", f.Name, whenp(f.When))
 		}
 		w.WriteString("},\n")
+	}
+	if g.measured {
+		w.WriteString("},\n")
+		return nil
 	}
 	if err := g.attrs(w, "Attributes", c.Attributes); err != nil {
 		return err
@@ -912,7 +948,7 @@ func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		return err
 	}
 	if c.Options != nil {
-		fmt.Fprintf(w, "Options: &OptionList{List: %q, Current: %q, Method: %q},\n", c.Options.List, c.Options.Current, c.Options.Method)
+		fmt.Fprintf(w, "Options: &optionListSpec{List: %q, Current: %q, Method: %q},\n", c.Options.List, c.Options.Current, c.Options.Method)
 	}
 	if len(c.Attributes) > 0 || c.Options != nil {
 		if err := g.apply(w, c, d); err != nil {
@@ -938,7 +974,7 @@ func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 // is mounted on.
 func (g *gen) events(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	var body bytes.Buffer
-	w.WriteString("Events: []Event{\n")
+	w.WriteString("Events: []eventSpec{\n")
 	for i := range c.Events {
 		e := &c.Events[i]
 		names := make([]string, 0, len(e.Emit))
@@ -971,7 +1007,7 @@ func (g *gen) attrs(w *bytes.Buffer, name string, as []rowfile.Attr) error {
 	if len(as) == 0 {
 		return nil
 	}
-	fmt.Fprintf(w, "%s: []Attr{\n", name)
+	fmt.Fprintf(w, "%s: []attrSpec{\n", name)
 	for i := range as {
 		a := &as[i]
 		fmt.Fprintf(w, "{Name: %q, Value: %s", a.Attribute, g.value(&a.Value, nil))
@@ -1036,7 +1072,7 @@ func (g *gen) commands(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		return nil
 	}
 	alias := d.alias
-	w.WriteString("Commands: []Command{\n")
+	w.WriteString("Commands: []commandSpec{\n")
 	for i := range c.Commands {
 		cmd := &c.Commands[i]
 		kind, on := "change", cmd.Change
@@ -1061,7 +1097,7 @@ func (g *gen) commands(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		if cmd.Raw != nil {
 			fmt.Fprintf(w, ", Raw: &%s", g.value(cmd.Raw, enumExpr(alias)))
 		} else if len(cmd.JSON) > 0 {
-			w.WriteString(", JSON: []Field{")
+			w.WriteString(", JSON: []fieldSpec{")
 			for _, k := range slices.Sorted(mapKeys(cmd.JSON)) {
 				v := cmd.JSON[k]
 				fmt.Fprintf(w, "{Key: %q, Value: %s}, ", k, g.value(&v, enumExpr(alias)))

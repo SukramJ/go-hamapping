@@ -1,9 +1,10 @@
 name: codeql
 
 # CodeQL static analysis (SAST). Complements gosec/govulncheck with
-# data-flow and taint analysis (injection, crypto misuse, …). Findings
-# surface in the repository's Security → Code scanning tab; the job does
-# not fail the build on alerts.
+# data-flow and taint analysis (injection, crypto misuse, …), and scans the
+# workflows themselves (`actions`: the pull_request_target workflow above
+# all, HM-P3-sup-61). Findings surface in the repository's Security → Code
+# scanning tab; the jobs do not fail the build on alerts.
 
 on:
   push:
@@ -13,9 +14,7 @@ on:
   schedule:
     - cron: "23 3 * * 1" # weekly Monday 03:23 UTC
 
-permissions:
-  contents: read
-  security-events: write # required to upload CodeQL results
+permissions: {}
 
 # Stale pull-request runs are cancelled; a run on main (push or the weekly
 # schedule, each in its own group) never is.
@@ -25,14 +24,29 @@ concurrency:
 
 jobs:
   analyze:
-    name: codeql (go)
+    name: codeql (${{ matrix.language }})
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write # required to upload CodeQL results
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Go's CodeQL extractor requires a real compile (build-mode: none
+          # is rejected for Go). autobuild runs the module's `go build` —
+          # the same assumption the `build` CI job already relies on.
+          - language: go
+            build-mode: autobuild
+          - language: actions
+            build-mode: none
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: matrix.language == 'go'
         with:
           go-version-file: go.mod
           # No module cache in the one job that holds a write scope
@@ -42,12 +56,9 @@ jobs:
       - name: Initialize CodeQL
         uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
-          languages: go
-          # Go's CodeQL extractor requires a real compile (build-mode: none
-          # is rejected for Go). autobuild runs the module's `go build` —
-          # the same assumption the `build` CI job already relies on.
-          build-mode: autobuild
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4
         with:
-          category: "/language:go"
+          category: "/language:${{ matrix.language }}"

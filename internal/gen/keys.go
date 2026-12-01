@@ -215,6 +215,9 @@ func Keys(files []rowfile.File) []Key {
 			if r.RideMeasurement != nil {
 				val(&r.RideMeasurement.Value)
 			}
+			if r.Measurement != nil {
+				val(&r.Measurement.Value)
+			}
 			for _, cs := range [][]rowfile.Cluster{r.Clusters, partClusters(r)} {
 				for j := range cs {
 					c := &cs[j]

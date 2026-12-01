@@ -1,6 +1,6 @@
 platform: switch
 cites:
-  - go-ha-catalog data/mqtt.json:5808-5979 @v0.5.0 (switch schema; payload_on/payload_off defaults ON/OFF at 5928-5937)
+  - go-ha-catalog data/mqtt.json:5808-5979 @v0.5.0 (switch schema; payload_on/payload_off defaults ON/OFF :5928-5937)
   - go-ha-catalog data/device_classes.json:197-200 @v0.5.0 (switch device classes outlet, switch)
 rows:
   - id: plug

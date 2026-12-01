@@ -11,6 +11,16 @@ All notable changes to this project are documented here. The format follows
 - `SECURITY.md` (how to report a vulnerability, and the scope) and a
   "Security" section in the README: the Home Assistant data is peer data,
   the description is a snapshot at `Map`, the callbacks run inline.
+- A carbon dioxide, PM2.5 or PM10 sensor reports its air quality: the
+  AirQuality cluster now reads a grade from the measured concentration,
+  graded the way go-fabric grades it (carbon dioxide Good, Poor or Very
+  poor; PM2.5 and PM10 also Fair, Moderate and Extremely poor); before, it
+  always read Unknown. The other air
+  quality sensors (carbon monoxide, PM1, VOC, nitrogen dioxide, ozone,
+  radon) still read Unknown, as in go-fabric. The concentration of these
+  three sensors now states a measuring range of 0 to 100000.
+- Rows may serve an endpoint from go-fabric's measurement source of a
+  concentration class (`measurement:`, docs/rows.md).
 
 ### Fixed
 
@@ -48,14 +58,16 @@ All notable changes to this project are documented here. The format follows
   finite, not integral or outside int64's range is no longer read; it was
   truncated, and wrapped differently on 32-bit and 64-bit hosts.
 - The generator runs on a 32-bit host (a 64-bit literal in a row).
-- A command or attribute write the row meant to hand on but could not
-  (the command does not apply to the entity, the value has no payload
-  such as a `SystemMode` Home Assistant has no mode for, or no
-  `OnChange` is set) is refused: `INVALID_COMMAND` for a command,
+- A command or attribute write a `handle` or `write` line meant to hand
+  on but could not (the command does not apply to the entity, the value
+  has no payload such as a `SystemMode` Home Assistant has no mode for,
+  or no `OnChange` is set) is refused: `INVALID_COMMAND` for a command,
   `CONSTRAINT_ERROR` for a write, an error from the lock port's
-  `LockInvoke`. It was answered with success and dropped.
+  `LockInvoke`. It was answered with success and dropped. A `change` line
+  without `OnChange` is still answered with success and reaches no one.
 - `Plan.Close` also clears the `OnChange` and `OnDiscard` functions: a
-  command after `Close` reaches no one.
+  command after `Close` reaches no one (refused on a `handle` or `write`
+  line, answered with success on a `change` line).
 - A command none of whose row commands applies to the entity is refused
   with `INVALID_COMMAND` where the cluster must serve it (mandatory by its
   conformance; an optional one stays off the cluster), as a command the
@@ -68,7 +80,8 @@ All notable changes to this project are documented here. The format follows
   ill-formed UTF-8 becomes U+FFFD, control characters are dropped.
 - A failed `Build` leaves no device behind (`DeviceFor` answers nil) and
   the plan does not build again; `OnChange` and `OnDiscard` after `Close`
-  set nothing, so a command after `Close` stays refused.
+  set nothing, so a command a `handle` or `write` line hands on stays
+  refused after `Close`.
 - A map in an entity's attributes with more than 1024 entries makes the
   entity Unmappable, as a list that long does.
 - A ModeSelect label or a vendor or serial string drops control
@@ -166,6 +179,20 @@ All notable changes to this project are documented here. The format follows
   default or the feature flags.
 - The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
   point at that version's lines.
+- Every go-fabric citation names go.mod's `v0.31.0` and that version's
+  lines; connectedhomeip is cited at one pin, `6170af84`, and matter.js at
+  `862ad75f`. `make cite` (in `make ci`) fails on a citation of go-fabric,
+  go-ha-catalog or go-hamqtt that does not hold at go.mod's version and on
+  any other pin; `make cite-check` checks the files and lines of the
+  core, matter.js, home-assistant-matter-hub and connectedhomeip
+  citations locally.
+- The valve's caveat names what the row serves: the generated valve
+  server without the Level feature (go-fabric's own valve server serves
+  Level since `v0.31.0`; mapping the position is later row work).
+- Every row cites its own lines, an unmappable one too, and the row loader
+  refuses an unmappable row without `cites`.
+- `golang.org/x/mod` (BSD-3-Clause) is a direct requirement, for a test
+  only: the module zip leaves out `notes/`, now its own module.
 - The water heater's caveat names the operation modes served as Heat; another
   one keeps `SystemMode`. The fan's preset caveat names the presets that
   are not mapped.
@@ -189,6 +216,48 @@ All notable changes to this project are documented here. The format follows
   answered success and reaches no one without `OnChange` or after `Close`;
   a callback may run once after `Close` returns; `Apply` is safe for
   concurrent use, its order per key is the caller's.
+
+### Removed
+
+- `Rows()`, `RideOnPrimary` and the exported row tree (`Row`, `Cluster`, `Attr`, `Command`, `Field`, `Value`,
+  `Linear`, `Quantity`, `Measurement`, `Part`, `Caveat`, `Event`, `Feature`, `OptionList`, `When`, `Set`) are no
+  longer exported. **Migration:** the table is documented in `docs/rows.md` and its source is `rows/*.yaml`; a
+  host reads a row's id from `Verdict.Row` and `Endpoint.Row`, which are unchanged. No known consumer uses them.
+
+### What a host must do
+
+- Expect the `sensor/carbon_dioxide`, `sensor/pm25` and `sensor/pm10`
+  endpoints to be served by go-fabric's measurement source: `Apply`
+  returns `Patch{Cluster: "Carbon Dioxide" | "PM2.5" | "PM10", Value:
+  float64}` instead of the concentration cluster's typed patch,
+  `Endpoint.Declarations` carries `device.Measurement`, and the device's
+  `Server` and typed accessors answer nil for AirQuality and the
+  concentration cluster.
+- Expect the AirQuality FeatureMap of an existing carbon dioxide, PM2.5 or
+  PM10 endpoint to change once on upgrade: 0x4 (VeryPoor) for carbon
+  dioxide, 0xF (Fair, Moderate, VeryPoor, ExtremelyPoor) for PM2.5 and
+  PM10, where it was 0.
+- Set `OnChange` before the devices are served, and expect refusals where
+  a controller saw success: a command or write a `handle` or `write` line
+  cannot hand on — the entity lacks the feature, the value has no
+  payload, no `OnChange` is set, or the plan is closed — is answered
+  `INVALID_COMMAND` (a command) or `CONSTRAINT_ERROR` (a write), and the
+  lock port's `LockInvoke` returns an error (decisions 95 and 100). A
+  command or write a `change` line delivers is answered with success and
+  reaches no one without `OnChange` or after `Close` (decision 106).
+- Expect two new row ids in `Verdict.Row` and `Endpoint.Row`:
+  `media_player/speaker_fixed_volume` and
+  `media_player/speaker_mute_fixed_volume`, a speaker without
+  `VOLUME_SET`.
+- Expect `Map` to make an entity Unmappable whose key an earlier entity
+  already has, or whose description carries a list or a map of more than
+  1024 entries.
+- Do not `Build` after `Close`: it returns an error.
+- Serve `color_temp` on the RGB light rows (rgb, rgbw or rgbww without hs
+  or xy): a controller's colour temperature goes out as the light's JSON
+  command with `color_temp`, which Home Assistant turns into a colour.
+- Read the table from `docs/rows.md` (its source is `rows/*.yaml`), not
+  from `Rows()`, which is no longer exported (Removed).
 
 ## [0.10.1] - 2026-11-29
 

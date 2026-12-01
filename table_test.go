@@ -166,8 +166,10 @@ func TestSensorUnitsAreTheCatalogs(t *testing.T) {
 				}
 			}
 		}
-		if m := r.RideMeasurement; m != nil && m.Value.Units != nil {
-			tables = append(tables, m.Value.Units)
+		for _, m := range []*hamapping.Measurement{r.RideMeasurement, r.Measurement} {
+			if m != nil && m.Value.Units != nil {
+				tables = append(tables, m.Value.Units)
+			}
 		}
 		for _, class := range r.When.DeviceClass {
 			// The catalog's null (a sensor without a unit) is the key "".

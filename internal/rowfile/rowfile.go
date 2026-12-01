@@ -50,6 +50,14 @@ type Row struct {
 	// endpoint: a go-fabric measurement source (device.Measurement) of a
 	// class; its clusters serve an endpoint of its own.
 	RideMeasurement *RideMeasurement `yaml:"ride_measurement"`
+	// Measurement serves the row's clusters on its own endpoint from a
+	// go-fabric measurement source (device.Measurement) of a concentration
+	// class: go-fabric's servers of the class (the concentration cluster
+	// and the AirQuality cluster graded from it) carry the value. The
+	// clusters name what those servers serve: AirQuality's features are
+	// the grades the source selects (contract.ConcentrationSelection), the
+	// concentration cluster's NumericMeasurement alone.
+	Measurement *RideMeasurement `yaml:"measurement"`
 	// Parts are the component devices the device type requires.
 	Parts []Part `yaml:"parts"`
 }
@@ -64,6 +72,25 @@ type RideMeasurement struct {
 // MeasurementClasses are the measurement classes a row may ride as, by
 // go-fabric contract constant.
 var MeasurementClasses = map[string]string{"battery": "MeasurementBattery"}
+
+// ConcentrationClasses are the measurement classes a row's own endpoint
+// may be served as (Row.Measurement), by go-fabric contract constant:
+// the classes whose go-fabric servers grade AirQuality from the reading.
+var ConcentrationClasses = map[string]string{"co2": "MeasurementCO2", "pm25": "MeasurementPM25", "pm10": "MeasurementPM10"}
+
+// concentrationClusters are the concentration cluster go-fabric's
+// materialiser serves beside AirQuality for each ConcentrationClasses
+// class.
+var concentrationClusters = map[string]string{
+	"co2": "CarbonDioxideConcentrationMeasurement", "pm25": "Pm25ConcentrationMeasurement", "pm10": "Pm10ConcentrationMeasurement",
+}
+
+// AirQualityGrades are the AirQuality features a Measurement row selects,
+// by go-fabric contract constant (contract.AirQualityLevels).
+var AirQualityGrades = map[string]string{
+	"Fair": "AirQualityFair", "Moderate": "AirQualityModerate",
+	"VeryPoor": "AirQualityVeryPoor", "ExtremelyPoor": "AirQualityExtremelyPoor",
+}
 
 // Part is a component device: its type and declared clusters (features
 // and constant initial values only).
@@ -439,17 +466,19 @@ func (r *Row) check() error {
 	if err != nil {
 		return err
 	}
+	// Every row cites its own lines, an unmappable one too: the reason it
+	// states, for "no counterpart" the list searched (HM-P3-cite-111).
+	if len(r.Cites) == 0 {
+		return errors.New("no cites")
+	}
 	if state == Unmappable {
-		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil {
-			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride or ride_measurement")
+		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil || r.Measurement != nil {
+			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride, ride_measurement or measurement")
 		}
 		return nil
 	}
 	if r.Type == "" {
 		return errors.New("no type")
-	}
-	if len(r.Cites) == 0 {
-		return errors.New("no cites")
 	}
 	if r.Ride != "" && r.Ride != "primary" {
 		return fmt.Errorf("ride %q", r.Ride)
@@ -469,6 +498,9 @@ func (r *Row) check() error {
 		if err := m.check(false); err != nil {
 			return fmt.Errorf("ride_measurement: %w", err)
 		}
+	}
+	if err := r.checkMeasurement(); err != nil {
+		return err
 	}
 	for i, p := range r.Parts {
 		if p.Type == "" {
@@ -498,6 +530,57 @@ func (r *Row) check() error {
 		names[c.Cluster] = true
 		if err := c.check(); err != nil {
 			return fmt.Errorf("cluster %s: %w", c.Cluster, err)
+		}
+	}
+	return nil
+}
+
+// checkMeasurement checks a Measurement row: on its own endpoint, of a
+// concentration class, its clusters names and features only — AirQuality's
+// the grades, any other's NumericMeasurement alone (go-fabric's
+// concentration server serves that feature and no other without a
+// selection of it).
+func (r *Row) checkMeasurement() error {
+	m := r.Measurement
+	if m == nil {
+		return nil
+	}
+	if r.Ride != "" || r.RideMeasurement != nil || len(r.Parts) > 0 {
+		return errors.New("measurement on a row with ride, ride_measurement or parts")
+	}
+	if _, ok := ConcentrationClasses[m.Class]; !ok {
+		return fmt.Errorf("measurement class %q", m.Class)
+	}
+	if m.From == "" {
+		return errors.New("measurement: no from")
+	}
+	if err := m.check(false); err != nil {
+		return fmt.Errorf("measurement: %w", err)
+	}
+	// go-fabric's materialiser serves exactly AirQuality and the class's
+	// concentration cluster, the latter with NumericMeasurement.
+	conc := concentrationClusters[m.Class]
+	if len(r.Clusters) != 2 || !slices.ContainsFunc(r.Clusters, func(c Cluster) bool { return c.Cluster == "AirQuality" }) ||
+		!slices.ContainsFunc(r.Clusters, func(c Cluster) bool { return c.Cluster == conc && len(c.Features) == 1 }) {
+		return fmt.Errorf("measurement: class %s serves exactly AirQuality and %s with features [NumericMeasurement]", m.Class, conc)
+	}
+	for i := range r.Clusters {
+		c := &r.Clusters[i]
+		if len(c.Initial) > 0 || len(c.StartNull) > 0 || len(c.Attributes) > 0 || len(c.Commands) > 0 ||
+			len(c.Events) > 0 || c.Options != nil || c.Ports != "" {
+			return fmt.Errorf("measurement: cluster %s: names its features only; go-fabric's server serves it", c.Cluster)
+		}
+		for _, f := range c.Features {
+			ok := f.When == nil
+			if c.Cluster == "AirQuality" {
+				_, grade := AirQualityGrades[f.Name]
+				ok = ok && grade
+			} else {
+				ok = ok && f.Name == "NumericMeasurement"
+			}
+			if !ok {
+				return fmt.Errorf("measurement: cluster %s: feature %q is not one go-fabric's server selects", c.Cluster, f.Name)
+			}
 		}
 	}
 	return nil
@@ -805,7 +888,7 @@ func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 // MQTT platform (go-ha-catalog gen_vocab.go:11-46,54 @v0.5.0, Platform.Valid), or a Home
 // Assistant domain of its icon table (hacatalog.go:317-323 @v0.5.0,
 // LoadIcons, keyed by domain; data/icons.json:32 automation, :542
-// media_player, :787 script — domains without an MQTT platform).
+// media_player, :787 script @v0.5.0 — domains without an MQTT platform).
 func catalogPlatform(p string) bool {
 	if hacatalog.Platform(p).Valid() {
 		return true

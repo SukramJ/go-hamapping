@@ -160,3 +160,22 @@ four.
 | 106 | Commands and writes a row delivers through a change line (HM-P2-cmd-51, -53, conc-100) | **Setpoint writes become change lines with `writes: true`; documented that a change-line command or write without `OnChange` or after `Close` succeeds and reaches no one** (`Close`, README; the consumer sets `OnChange` before serving) |
 | 107 | Crossed colour-temperature limits (HM-P2-bound-01) | **Ordered at `Map`** (the hub's min/max), a line in `docs/by_design.md` |
 | 108 | Scope of the phase-2 fix wave | **Everything in phase 2** (as decisions 92, 101): every confirmed low and actionable note; notes without an action accepted with a reason; consumer items to the lift wave |
+
+## 2026-12-01, phase 3
+
+Two wizards after the phase-3 verification (`phase-3-verify.md`, published
+with the phase-3 pull request). The owner took the recommendation in all
+but decision 109.
+
+| # | Subject | Decision |
+| --- | --- | --- |
+| 109 | The connectedhomeip pin (HM-P3-cite-108) | **`6170af84`, go-fabric v0.31.0's own pin** (against the recommendation `1dc3b69ed5e`): the 7 camera cites now at `1dc3b69ed5e` move to `6170af84` with a reference read (three camera files differ between the pins) and a second read; one pin, checked by `script/cite` |
+| 110 | The go-hamqtt and go-ha-catalog pins (HM-P3-cite-108) | **At go.mod's version, checked offline by `script/cite`** as go-fabric (decision 89): a bump turns red until the cites follow |
+| 111 | Decision 91's form (HM-P3-sup-63) | **`notes/go.mod` in go-hamqtt's form and a zip test with `golang.org/x/mod/zip`** that fails on any `notes/` or `held/` entry; `golang.org/x/mod` (already in the graph, BSD-3-Clause) becomes a direct require, test-only; `docs/reports/` and `CONCEPT.md` stay in the zip |
+| 112 | `Rows()` and the exported row tree (HM-P3-api-04, closes HM-P1-api-05) | **Unexported in v0.11.0**: `Rows`, `RideOnPrimary` and the 16 row types; changelog line and migration note; `TestExportedSurface` against a committed list |
+| 113 | The valve position (HM-P3-cite-100) | **The caveat restated** (the generated valve server without Level, the position not mapped; go-fabric v0.31.0 and home-assistant-matter-hub `valve/index.ts:10-31` @664575a); mapping Level is later row work |
+| 114 | Repository settings (HM-P3-sup-60, -61) | **`allow_update_branch` true, and a `codeql (actions)` job made a required check**; the exact `gh api` calls go to the owner before they run |
+| 115 | The check "security (vuln + licenses + secrets)" without a secrets scan (HM-P3-sup-59) | **The name stays**; the deferral stays documented |
+| 116 | Scope of the phase-3 fix wave | **Everything in phase 3** (as decisions 92, 101, 108): every confirmed low and actionable note; notes without an action accepted with a reason; consumer items to the lift wave |
+| 117 | AirQuality of the carbon_dioxide, pm25 and pm10 rows (HM-P3-pre-172, second read SR-26; I2's finding) | **Graded as go-fabric grades them** (against the recommendation to restate the reason only): the three rows serve the AirQuality go-fabric derives from the concentration by its pollutant bands (`cluster/measurement/concentration_selection.go:163-189` @v0.31.0) instead of a constant Unknown; the seven other kinds keep Unknown with go-fabric's reason (`concentration.go:121-124`); a reference read and a second read |
+| 118 | fan/fan FanControl `change: [PercentSetting]` (HM-P3-pre-175, I1's finding) | **The line is removed**: FanControl's only command is Step, the row selects no Step feature, so the line can never fire; no behaviour change |

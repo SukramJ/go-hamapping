@@ -8,19 +8,19 @@ paragraph each, with the citations.
 Home Assistant's device `serial_number` is stated as the
 BridgedDeviceBasicInformation SerialNumber of every endpoint the device's
 entities become, cut to 32 bytes; a device without one states none, which
-go-fabric then does not serve (`endpoint/spec.go:62-70` at v0.25.0;
-"max 32" in bytes, `cluster/spec/bridgeddevicebasicinformation/definition_gen.go:556-562`,
-`cluster/spec/write.go:405, 833-835`). home-assistant-matter-hub uses the registry
+go-fabric then does not serve (`endpoint/spec.go:62-70` at v0.31.0;
+"max 32" in bytes, `cluster/spec/bridgeddevicebasicinformation/definition_gen.go:542-548`,
+`cluster/spec/write.go:405, 833-835` at v0.31.0). home-assistant-matter-hub uses the registry
 serial only behind its flag `useHaRegistrySerial`, off by default "because
 changing serialNumber after commissioning can confuse controllers"
 (`packages/common/src/bridge-data.ts:102-110` at `664575a`), and otherwise,
 where no per-entity `customSerialNumber` is set, states the entity's
 anchor text
 (`packages/backend/src/matter/behaviors/basic-information-server.ts:58-64,
-96, 128-136`); with the flag on, every entity endpoint of a device carries
+96, 128-136` at `664575a`); with the flag on, every entity endpoint of a device carries
 the same serial, as here. Nothing asks for a per-endpoint unique serial —
 that is UniqueId, which go-fabric's assembler owns
-(`device/bridged_basic_information.go:21-25`) — and Home Assistant treats the
+(`device/bridged_basic_information.go:21-25` at v0.31.0) — and Home Assistant treats the
 serial as the physical device's, fanned out over a composite's entries
 (`homeassistant/helpers/device_registry.py:939-941` at `2026.11.3`). An
 entity id dressed as a serial number states nothing true about the device;
@@ -36,8 +36,8 @@ not to OnOffSensor: OnOffSensor's OnOff is a client cluster (matter.js
 `packages/model/src/standard/elements/on-off-sensor.element.ts:25` at
 `862ad75f`), so a controller would never see the sensor's state, while
 ContactSensor serves it in BooleanState (`contact-sensor.element.ts:19`;
-`packages/model/src/standard/resources/boolean-state.resource.ts:26-30`:
-FALSE = open or no contact, TRUE = closed or contact). Row
+`packages/model/src/standard/resources/boolean-state.resource.ts:26-30` at
+`862ad75f`: FALSE = open or no contact, TRUE = closed or contact). Row
 `binary_sensor/generic`; review decision on PR #4 (Q6).
 
 ## A switch is a plug-in unit
@@ -85,9 +85,9 @@ as home-assistant-matter-hub serves them since its #423
 `legacy/scene/index.ts:9-19`, `legacy/automation/index.ts:8-14` at
 `664575a`, `isOn: () => false`). A controller's On is a trigger, while the
 entity's own state means something else — a script is on while it runs
-(`script/__init__.py:606-610`), a scene's state is its last activation's
-timestamp (`scene/__init__.py:104-110`), an automation is on while it is
-enabled (`automation/__init__.py:122-127`) — so the plug stays off and never
+(`script/entity.py:292-296` at `2026.11.3`), a scene's state is its last activation's
+timestamp (`scene/entity.py:20-26` at `2026.11.3`), an automation is on while it is
+enabled (`automation/entity.py:320-324` at `2026.11.3`) — so the plug stays off and never
 flips. Rows `script/plug`, `scene/plug`, `automation/plug`.
 
 Every command of the plug's OnOff is bound (go-ha2fabric #51). The on
@@ -98,14 +98,14 @@ OnWithRecallGlobalScene and matter.js's Toggle from off is `on()`
 (`packages/backend/src/matter/behaviors/on-off-server.ts:275-299` at
 `664575a`). The off family — Off, OffWithEffect — has nothing to do and is
 discarded; matter-hub discards it too, silently (`turnOff: null`: `off()`
-only schedules the auto-reset, `on-off-server.ts:168-172`), while here the
+only schedules the auto-reset, `on-off-server.ts:168-172` at `664575a`), while here the
 discard reaches the daemon through `Plan.OnDiscard`, so a controller's "turn
 off <scene>" is answered with success and logged, not answered with success
 and lost. The alternative, trimming AcceptedCommandList, is not open: Off,
 On and Toggle are mandatory and the plug's Lighting feature makes the other
-three so (go-fabric `cluster/spec/onoff/definition_gen.go:312-350` at
-v0.18.0). Unbound, the commands ran in go-fabric's own OnOff server
-(`cluster/onoff/server.go:748-752`), which stored Toggle's flipped OnOff
+three so (go-fabric `cluster/spec/onoff/definition_gen.go:290-342` at
+v0.31.0). Unbound, the commands ran in go-fabric's own OnOff server
+(`cluster/onoff/server.go:763-767` at v0.31.0), which stored Toggle's flipped OnOff
 without a service call. Rows `button/plug`, `script/plug`, `scene/plug`,
 `automation/plug`; the same rule closed Toggle on `climate/air_conditioner`
 and the media players' OnOff (`climate.toggle`, `media_player.toggle`:
@@ -118,13 +118,13 @@ Since v0.4.7 the lock row is the DoorLock server's actuator (`ports: row`,
 go-hamapping #23): go-fabric's server runs LockDoor, UnlockDoor and
 UnlockWithTimeout — authorization, LockOperation events, the auto-relock
 timer armed with the request's timeout — and asks the row to lock or
-unlock through its StateSource (`cluster/lock/doorlock_server.go:131-145,826-849,956-969`
-at v0.18.0; matter.js `DoorLockServer.ts:203-205,956-974` at 862ad75f); the
+unlock through its StateSource (`cluster/lock/doorlock_server.go:122-129,856-884,1006-1019`
+at v0.31.0; matter.js `DoorLockServer.ts:203-205,956-974` at 862ad75f); the
 relock when the timeout is up arrives as LockDoor and calls the entity's
 lock, as matter-hub relocks through Home Assistant
 (`legacy/lock/lock-unlock-with-timeout-bringup.test.ts:126-141` at
 664575a). LockState is the entity's state, read from the row at every read
-(`:644-662`): a command changes nothing until Home Assistant reports it,
+(go-fabric `cluster/lock/doorlock_server.go:672-690` at v0.31.0): a command changes nothing until Home Assistant reports it,
 jammed is NotFullyLocked, an unknown state is null. Toggle on
 `media_player/speaker_mute` (and `media_player/speaker_mute_fixed_volume`,
 the same mute OnOff, since the phase-1 review) is no longer discarded: a handle may branch on
@@ -136,8 +136,8 @@ the cluster's current state (`if: {state: OnOff, …}`, #24), so Toggle calls
 A cover without a device class whose features state tilt (OPEN_TILT,
 CLOSE_TILT or SET_TILT_POSITION) is Type TiltBlindLift with EndProductType
 InteriorBlind, both allowed under Lift and Tilt
-(`cluster/spec/windowcovering/definition_gen.go:104-128, 273-283` at
-v0.25.0). home-assistant-matter-hub gives such a cover its feature-derived
+(`cluster/spec/windowcovering/definition_gen.go:96-120, 245-255` at
+v0.31.0). home-assistant-matter-hub gives such a cover its feature-derived
 default, SheerShade (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
 at `664575a`). Tilt is the blind's trait in Home Assistant's model (the
 SwitchBot Blind Tilt is `blind`, `homeassistant/components/switchbot/cover.py:176-181`
@@ -147,8 +147,8 @@ SheerShade names one shade product. Row `cover/window_covering`; fact note
 
 ## A lift-only blind is a RollerShade
 
-A `blind` without tilt is Rollershade / RollerShade (`definition_gen.go:104`,
-LF & !TL, at v0.25.0); home-assistant-matter-hub states Rollershade /
+A `blind` without tilt is Rollershade / RollerShade (`cluster/spec/windowcovering/definition_gen.go:96, 245`,
+LF & !TL, at v0.31.0); home-assistant-matter-hub states Rollershade /
 Unknown for it (`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:104-109`
 at `664575a`). Both build; RollerShade says more about the product than
 Unknown. Row `cover/window_covering`; fact note §3.
@@ -157,8 +157,8 @@ Unknown. Row `cover/window_covering`; fact note §3.
 
 A `window` cover with Lift alone is Rollershade / RollerShade, both allowed
 only under LF & !TL (`cluster/spec/windowcovering/definition_gen.go:96, 245`
-at v0.27.0); with Tilt it is TiltBlindLift / Unknown (`definition_gen.go:120,
-253`), with the row's caveat. That is home-assistant-matter-hub's shape
+at v0.31.0); with Tilt it is TiltBlindLift / Unknown (`definition_gen.go:120,
+253` at v0.31.0), with the row's caveat. That is home-assistant-matter-hub's shape
 (`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,
 78-102` at `664575a`): for the lift-only window it names Alexa (its issue
 #312), for the tilting one that a tilting roof window is no sheer shade —
@@ -169,8 +169,8 @@ takes the Type every other tilting class has in the row. Row
 
 ## No threshold for a lift without SET_POSITION
 
-Every cover serves PositionAwareLift (`definition_gen.go:37, 40, 51` at
-v0.27.0, as matter-hub, `packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49`
+Every cover serves PositionAwareLift (`cluster/spec/windowcovering/definition_gen.go:37, 40, 51` at
+v0.31.0, as matter-hub, `packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49`
 at `664575a`), so GoToLiftPercentage is mandatory, also for a cover Home
 Assistant can only open and close (`set_cover_position` requires
 SET_POSITION, `homeassistant/components/cover/services.py:35-45` at
@@ -186,13 +186,13 @@ controller the position is not reachable. Row
 Tilt follows the same rule: every tilting cover serves PositionAwareTilt,
 so GoToTiltPercentage carries a target (matter.js
 `packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:601-606`
-at `db021da0`). Without SET_TILT_POSITION 0 % is `open_cover_tilt`, 100 %
+at `862ad75f`). Without SET_TILT_POSITION 0 % is `open_cover_tilt`, 100 %
 `close_cover_tilt` (0 is fully open, 10000 fully closed:
 `packages/model/src/standard/resources/window-covering-cluster.resource.ts:157,
 190` at `862ad75f`), and a tilt between is refused with FAILURE. Without
 PositionAwareTilt the specification would require a non-zero percentage to
 be treated as DownOrClose (`window-covering-cluster.resource.ts:265-266`;
-matter.js `WindowCoveringServer.ts:607-613`), which a refusal would break;
+matter.js `WindowCoveringServer.ts:607-613` at `862ad75f`), which a refusal would break;
 home-assistant-matter-hub ties PositionAwareTilt to `set_tilt_position`
 (`packages/backend/src/matter/endpoints/legacy/cover/index.ts:52-63` at
 `664575a`) and so closes on any non-zero tilt. Declaring PositionAwareTilt
@@ -203,8 +203,8 @@ SET_TILT_POSITION. Fact note 2026-11-26 review, A1–A5.
 ## A garage, gate, door or damper cover is Unknown
 
 These device classes stay Type and EndProductType Unknown, with or without
-tilt (allowed under any FeatureMap, `definition_gen.go:128, 283` at
-v0.25.0), with the row's caveat; home-assistant-matter-hub gives the classes
+tilt (allowed under any FeatureMap, `cluster/spec/windowcovering/definition_gen.go:120, 255` at
+v0.31.0), with the row's caveat; home-assistant-matter-hub gives the classes
 it does not map its default shape, a roller or a sheer shade
 (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
 at `664575a`). A garage door stated as a roller shade claims a product the
@@ -221,7 +221,7 @@ features for (`homeassistant/components/cover/services.py:21-33, 58-70,
 79-88` at `2026.11.3`). That is home-assistant-matter-hub's shape
 (`cover-window-covering-server.ts:242-258, 385-395` at `664575a`). A
 tilt-only FeatureMap (TiltBlindTiltOnly / TiltOnlyInteriorBlind) is
-spec-clean too (`definition_gen.go:113, 280`) but used by neither
+spec-clean too (`cluster/spec/windowcovering/definition_gen.go:105, 252` at v0.31.0) but used by neither
 bridge, and how controllers render a WindowCovering without Lift is not
 known. Row `cover/window_covering`; fact note §4; decision 47.
 
@@ -242,15 +242,15 @@ although Home Assistant names no codec, resolution or frame rate: its
 capabilities are the frontend stream types WEB_RTC and HLS and two-way
 audio over WebRTC only (`homeassistant/components/camera/entity.py:513-536`
 at `2026.11.3`).
-The values are connectedhomeip's camera app's (`examples/camera-app/linux/
-include/camera-device.h:42-67`, `src/camera-device.cpp:1515-1603, 1652-1657,
-1986-1987` at `1dc3b69ed5e`): one H264 trade-off point at 640×480, the
-mandatory codec (`data_model/1.7/clusters/CameraAVStreamManagement.xml:
-173-185`), a 1920×1080 sensor at 120 fps, one JPEG snapshot capability,
+The values are connectedhomeip's camera app's (`examples/camera-app/linux/include/camera-device.h:41-66`,
+`examples/camera-app/linux/src/camera-device.cpp:1501-1589, 1638-1642, 1971-1972`
+at `6170af84`): one H264 trade-off point at 640×480, the
+mandatory codec (`data_model/1.7/clusters/CameraAVStreamManagement.xml:173-185`
+at `6170af84`), a 1920×1080 sensor at 120 fps, one JPEG snapshot capability,
 LiveView only, and a microphone of one Opus channel at 48 kHz and 24 bit —
 the app's mono stream, narrower than its 8-channel MicrophoneCapabilities.
 The Camera type mandates all three features (go-fabric
-`device/camera_gen.go:36-40` at `v0.15.5`), and the host relays the
+`device/camera_gen.go:37-41` at `v0.31.0`), and the host relays the
 controller's offer and answer without reading the stream, so a declaration
 it cannot measure is nominal by necessity; the verdict says so. Row
 `camera/camera`.
@@ -262,8 +262,8 @@ A camera without the STREAM feature has no live stream
 STREAM), and the Camera type's mandatory WebRtcTransportProvider has nothing
 to offer; a snapshot-only device type is a later wave. ON_OFF
 (`camera/const.py:81` at `2026.11.3`) stays unmapped on a streaming camera
-too: the Camera type lists no OnOff (`device/camera_gen.go:34-71` at
-`v0.15.5`). Row `camera/unmapped`.
+too: the Camera type lists no OnOff (`device/camera_gen.go:35-72` at
+`v0.31.0`). Row `camera/unmapped`.
 
 ## A lock is served without a code
 
@@ -289,7 +289,8 @@ an OnOffPlugInUnit instead
 (`packages/backend/src/matter/endpoints/legacy/fan/index.ts:40-72` at
 664575a; a fan with other presets, `sleep` or `high`, is a multi-speed Fan
 there and OffHigh here) and uses OffHigh only for a Fan without MultiSpeed
-(`packages/backend/src/matter/behaviors/fan-control-server.ts:756-766`).
+(`packages/backend/src/matter/behaviors/fan-control-server.ts:756-766` at
+`664575a`).
 The row keeps the Fan device type, so a controller shows a fan, and
 advertises only the one speed it can serve; a PercentSetting above 0
 turns it on (owner decisions 102 and 103, 2026-12-01).
@@ -307,7 +308,7 @@ Assistant does not order them:
 MQTT validates each limit as `positive_int` on its own
 (`homeassistant/components/mqtt/light/schema_json.py:113-114,163-171` at
 2026.11.3) and the light reports them as the integration states them
-(`homeassistant/components/light/entity.py:199-207`).
+(`homeassistant/components/light/entity.py:199-207` at 2026.11.3).
 home-assistant-matter-hub orders them with `Math.min` and `Math.max`
 (`packages/backend/src/matter/behaviors/color-control-server.ts:167-180`
 at 664575a; it also widens them to the current temperature, which `Map`
