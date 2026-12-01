@@ -167,3 +167,41 @@ func evalBound(raw json.RawMessage) (*big.Rat, bool) {
 	}
 	return nil, false
 }
+
+// refBound is a constraint bound naming another attribute of the cluster:
+// fn is the runtime function that holds a value to it (atLeast, atMost),
+// attr the attribute's name.
+type refBound struct{ fn, attr string }
+
+// refBounds are the bounds of attribute attr (not a struct field) that name
+// another attribute of d's cluster: its value is the device's state, so
+// the generated code reads it at run time (go-fabric refuses a value
+// outside it: "colorTempPhysicalMinMireds to colorTempPhysicalMaxMireds").
+func (d def) refBounds(attr string) []refBound {
+	if !d.definition.IsValid() || strings.Contains(attr, ".") {
+		return nil
+	}
+	attrs := d.definition.Elem().FieldByName("Attributes")
+	el, found := byName(attrs, attr)
+	if !found {
+		return nil
+	}
+	var out []refBound
+	c := el.FieldByName("Constraint")
+	for _, side := range []struct{ field, fn string }{{"Min", "atLeast"}, {"Max", "atMost"}} {
+		p := c.FieldByName(side.field)
+		if p.IsNil() {
+			continue
+		}
+		ref := p.Elem().FieldByName("Ref").String()
+		if ref == "" {
+			continue
+		}
+		peer, ok := byName(attrs, ref)
+		if !ok {
+			continue
+		}
+		out = append(out, refBound{fn: side.fn, attr: peer.FieldByName("Name").String()})
+	}
+	return out
+}

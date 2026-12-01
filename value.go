@@ -395,6 +395,42 @@ func conv[T integer](v float64) T {
 // its direction at the bound instead of being refused.
 func clamp[T integer](v float64, lo, hi T) T { return min(max(conv[T](v), lo), hi) }
 
+// atLeast and atMost hold x to the value of another attribute of the
+// cluster, the bound go-fabric checks x against: set holds it when the
+// same patch (or the initial values) sets it, else the server answers it.
+// A bound that is null, unset or unanswered bounds nothing; so does any
+// bound before the device is built.
+func atLeast[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
+	if lo, ok := peerValue(b, cluster, attr, set); ok && int64(x) < lo { //nolint:gosec // compared in int64; a uint64 above MaxInt64 is no bound
+		return T(lo)
+	}
+	return x
+}
+
+func atMost[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
+	if hi, ok := peerValue(b, cluster, attr, set); ok && int64(x) > hi { //nolint:gosec // as atLeast
+		return T(hi)
+	}
+	return x
+}
+
+// peerValue is the value of attribute attr of the cluster: set, else the
+// server's answer.
+func peerValue[P integer](b *binding, cluster, attr uint32, set *P) (int64, bool) {
+	if set != nil {
+		return toInt(*set)
+	}
+	srv := b.server(cluster)
+	if srv == nil {
+		return 0, false
+	}
+	v, ok := srv.MatterRead(attr)
+	if !ok {
+		return 0, false
+	}
+	return toInt(v)
+}
+
 // round keeps digits decimals.
 func round(v float64, digits int) float64 {
 	p := math.Pow(10, float64(digits))

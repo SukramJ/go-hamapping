@@ -18,10 +18,14 @@ All notable changes to this project are documented here. The format follows
   `.yml` file in the rows directory; both were skipped without a word.
 - A reading beyond what go-fabric accepts for an integer attribute is set
   at the bound it passed: the attribute's width less a nullable type's
-  null value, narrowed by its numeric constraint. Before, it was clamped
-  to the Go type, which could hit the null value or a bound outside the
-  constraint; go-fabric refused that and the attribute kept its last
-  value (a temperature below −327.67 °C, a power or energy beyond 2^62).
+  null value, narrowed by its constraint, including a bound that names
+  another attribute (`colorTempPhysicalMinMireds`, `maxLevel`), read from
+  the device at run time; a thermostat setpoint is held to the setpoint
+  limits. Before, it was clamped to the Go type, which could hit the null
+  value or a bound outside the constraint; go-fabric refused that and the
+  attribute kept its last value (a temperature below −327.67 °C, a power
+  or energy beyond 2^62, a target temperature above `max_temp`, a colour
+  temperature outside the lamp's range).
 - An integer attribute value (`supported_features`, an enum) that is not
   finite, not integral or outside int64's range is no longer read; it was
   truncated, and wrapped differently on 32-bit and 64-bit hosts.
