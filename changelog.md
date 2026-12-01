@@ -111,9 +111,7 @@ All notable changes to this project are documented here. The format follows
   default or the feature flags.
 - The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
   point at that version's lines.
-- A select is partially mappable: a state that names no option is served
-  as the first mode, as ModeSelect's `CurrentMode` cannot be null. The
-  water heater's caveat names the operation modes served as Heat; another
+- The water heater's caveat names the operation modes served as Heat; another
   one keeps `SystemMode`. The fan's preset caveat names the presets that
   are not mapped.
 - The rows' Home Assistant citations point at `2026.11.3`'s lines (many

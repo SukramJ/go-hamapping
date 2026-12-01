@@ -5030,9 +5030,6 @@ var rows = []Row{
 		State: eligibility.StateMappable,
 		Cites: []string{"matter.js packages/model/src/standard/elements/mode-select-device.element.ts:18 @862ad75f (ModeSelect mandatory)", "go-fabric cluster/spec/modeselect/definition_gen.go:30-40,54-58 @v0.15.4 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)", "home-assistant/core homeassistant/components/select/entity.py:40-54 @2026.11.3 (options capability; state is the current option)", "home-assistant/core homeassistant/components/select/services.py:34-38 @2026.11.3 (select_option with option)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/mode-select-server.ts:10-16 @664575a (the option's 0-based index is the mode)", "home-assistant/core homeassistant/components/select/entity.py:47-54 @2026.11.3 (the state is None when the current option is None or not in options)", "go-fabric cluster/spec/modeselect/definition_gen.go:256-261 @v0.31.0 (CurrentMode: uint8, mandatory, not nullable)"},
 		Type:  device.ModeSelectType(),
-		Caveats: []Caveat{
-			{When: When{}, Reason: "a state that names no option (unknown, an option not in the list) is served as the first mode: ModeSelect's CurrentMode is not nullable"},
-		},
 		Clusters: []Cluster{
 			{
 				Name: "ModeSelect", ID: modeselectdef.ClusterID,

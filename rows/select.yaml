@@ -7,9 +7,10 @@ rows:
     when: {}
     type: ModeSelect
     verdict: mappable
-    caveats:
-      - when: {}
-        reason: "a state that names no option (unknown, an option not in the list) is served as the first mode: ModeSelect's CurrentMode is not nullable"
+    # A state that names no option (unknown, an option not in the list) is
+    # served as the first mode: ModeSelect's CurrentMode is not nullable
+    # (the last two cites). Not a caveat: it would make every select
+    # Partial for a state, not for what the entity is (HM-P1-state-11).
     cites:
       - matter.js packages/model/src/standard/elements/mode-select-device.element.ts:18 @862ad75f (ModeSelect mandatory)
       - go-fabric cluster/spec/modeselect/definition_gen.go:30-40,54-58 @v0.15.4 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)
