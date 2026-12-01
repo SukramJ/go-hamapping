@@ -10,10 +10,9 @@ The table from Home Assistant's component vocabulary (`light`, `switch`,
 `hvac_modes` and `device_class`) to a Matter device type with its cluster
 declaration, and back from a Matter command to a Home Assistant service
 call, as a Go module on [go-fabric](https://github.com/thingfabric/go-fabric)'s
-device kit. Two consumers: [`go-ha2fabric`](https://github.com/SukramJ/go-ha2fabric)
-and the `go-*2mqtt` daemons that embed go-fabric in process.
+device kit. Its consumer is [`go-ha2fabric`](https://github.com/thingfabric/go-ha2fabric).
 
-Twin of [`go-ha2fabric`](https://github.com/SukramJ/go-ha2fabric); both are built on
+Twin of [`go-ha2fabric`](https://github.com/thingfabric/go-ha2fabric); both are built on
 [go-fabric](https://github.com/thingfabric/go-fabric) and share its project
 setup (pure Go, `CGO_ENABLED=0`, Apache-2.0 with a contributor licence
 agreement, the same guards in CI).
@@ -76,6 +75,13 @@ each with its predicate, clusters, verdict and citations):
 - **climate** → Thermostat (heating, cooling, auto from the hvac modes).
 - **lock** → DoorLock. **fan** → Fan (percentage, presets, oscillation,
   direction).
+
+A lock is served without a PIN: the door-lock row does not serve
+`RequirePINforRemoteOperation` and forwards no `code` to Home Assistant
+(`rowports.go:86-106`). A Home Assistant lock with a `code_format` is
+mapped anyway; the control over who may lock or unlock it is the bridge's
+access control, the ACL of the fabric it is commissioned into
+([by design](docs/by_design.md#a-lock-is-served-without-a-code)).
 - **number, select, button, event, text**: Unmappable in v0.1.0, with the
   reason.
 
@@ -135,6 +141,22 @@ support in `model.Description.Extra` under the catalog's key names
 `extra.<key>` names each platform's rows read, and which have a catalog
 default, is the generated table in
 [`docs/rows.md`](docs/rows.md#the-keys-a-source-fills).
+
+## Security
+
+The Home Assistant data a `Map` or `Apply` reads is peer data: the
+module bounds and converts it, and does not trust it.
+
+- `Verdict.Reason` and `BuildError` messages may carry peer text (entity
+  attributes such as names and option values); it is quoted, and a
+  consumer that logs or shows it treats it as untrusted text.
+- The description is read at `Map`, as a snapshot. Do not mutate it
+  after `Map`; to change it, map again.
+- The callbacks (`OnChange`, `OnDiscard`) run inline on go-fabric's
+  goroutine; a slow callback holds that goroutine.
+- Attribute lists (options, modes and the like) are bounded at `Map`.
+
+Reporting a vulnerability: [`SECURITY.md`](SECURITY.md).
 
 ## Development
 

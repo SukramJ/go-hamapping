@@ -2,9 +2,9 @@
 # is the closed share in hundredths of a percent, 10000 fully closed.
 platform: cover
 cites:
-  - go-ha-catalog data/mqtt.json:1648-1912 (cover schema; payload_open/close/stop at 1756-1775, set_position_topic at 1816, tilt_command_topic at 1861)
-  - go-ha-catalog data/features.json:25-35 (cover feature flags)
-  - go-ha-catalog data/device_classes.json:38-49 (cover device classes)
+  - go-ha-catalog data/mqtt.json:1805-2071 @v0.5.0 (cover schema; payload_open/close/stop at 1915-1934, set_position_topic at 1975, tilt_command_topic at 2020)
+  - go-ha-catalog data/features.json:25-35 @v0.5.0 (cover feature flags)
+  - go-ha-catalog data/device_classes.json:38-49 @v0.5.0 (cover device classes)
 rows:
   - id: window_covering
     when: {}

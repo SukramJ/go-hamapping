@@ -58,14 +58,22 @@ func (b *binding) optionCurrent(st *model.State, o *OptionList) (string, bool) {
 
 // send delivers a choice to the entity's method.
 func (b *binding) send(method, payload string) {
-	b.plan.deliver(model.Command{Entity: b.entity, Method: method, Payload: []byte(payload)})
+	_ = b.plan.deliver(model.Command{Entity: b.orig, Method: method, Payload: []byte(payload)})
 }
 
 // cut shortens s to at most n bytes, between two characters: go-fabric
 // bounds a string by its UTF-8 bytes since v0.24.0, as matter.js does
 // since #4995 (spec.StringLength; go-fabric CHANGELOG [0.24.0]). s is
-// valid UTF-8 (a source's strings come from JSON); n is not negative.
+// peer text: an invalid UTF-8 sequence becomes U+FFFD and a C0 or C1
+// control character is dropped first, so a label is valid UTF-8 and
+// prints as one line. n is not negative.
 func cut(s string, n int) string {
+	s = strings.Map(func(r rune) rune {
+		if r < 0x20 || r >= 0x7f && r <= 0x9f {
+			return -1
+		}
+		return r
+	}, strings.ToValidUTF8(s, "\uFFFD"))
 	if len(s) <= n {
 		return s
 	}
@@ -168,6 +176,9 @@ func (b *binding) limit(c *Cluster, attr string) (boundValue, bool) {
 		}
 		raw, stated := b.attr(nil, a)
 		text := fmt.Sprint(raw)
+		if _, isText := raw.(string); isText {
+			text = quoted(text) // peer text: quoted as every reason quotes it
+		}
 		if q := a.Value.Absent; !stated && q != nil {
 			text = fmt.Sprintf("%v %s (Home Assistant's default)", q.Value, q.Unit)
 		}
@@ -236,6 +247,10 @@ func modeLabels(l []string) []string {
 	next := map[string]int{}
 	for i, s := range l {
 		base := cut(s, maxLabel)
+		if base == "" {
+			// Nothing printable: the option's position names it.
+			base = fmt.Sprintf("Option %d", i+1)
+		}
 		label := base
 		for n := max(next[base], 2); seen[label]; n++ {
 			suffix := fmt.Sprintf(" (%d)", n)
@@ -262,7 +277,7 @@ func (b *binding) optionsModeSelectApply(p *modeselectdef.Patch, st *model.State
 // source's verbatim name (Options.Name), else the description's.
 func (b *binding) name() string {
 	if f := b.plan.opts.Name; f != nil {
-		if n, verbatim := f(b.entity); verbatim && n != "" {
+		if n, verbatim := f(b.orig); verbatim && n != "" {
 			return n
 		}
 	}

@@ -52,7 +52,7 @@ func (b *binding) rowPortsDoorLock(d *doorlockdef.Declare, ci int) {
 func (b *binding) rowPortsDoorLockApply(ci int, p doorlockdef.Patch) error {
 	src, _ := b.ports[ci].(*lockSource)
 	if src == nil {
-		return fmt.Errorf("hamapping: %s: DoorLock has no row port", b.key)
+		return fmt.Errorf("hamapping: %q: DoorLock has no row port", b.key)
 	}
 	src.mu.Lock()
 	src.state = p.LockState
@@ -93,14 +93,16 @@ func (s *lockSource) LockInvoke(_ context.Context, cmdID uint32) error {
 	case doorlockdef.CmdUnboltDoor:
 		name = "UnboltDoor"
 	default:
-		return fmt.Errorf("hamapping: %s: lock command %#x is no actuation", s.b.key, cmdID)
+		return fmt.Errorf("hamapping: %q: lock command %#x is no actuation", s.b.key, cmdID)
 	}
 	cmds := s.b.row.Clusters[s.ci].Commands
 	for k := range cmds {
 		if cmds[k].Kind == "handle" && len(cmds[k].On) == 1 && cmds[k].On[0] == name {
-			s.b.emit(s.ci, k, func(string) (any, bool) { return nil, false })
+			if !s.b.emit(s.ci, k, func(string) (any, bool) { return nil, false }) {
+				return fmt.Errorf("hamapping: %q: %s was not delivered (the row's command does not apply, or no OnChange is set)", s.b.key, name)
+			}
 			return nil
 		}
 	}
-	return fmt.Errorf("hamapping: %s: the row has no %s", s.b.key, name)
+	return fmt.Errorf("hamapping: %q: the row has no %s", s.b.key, name)
 }

@@ -4,8 +4,8 @@
 # (run_mode with the mode, pause, resume, go_home).
 platform: vacuum
 cites:
-  - go-ha-catalog data/mqtt.json:6284-6479 (vacuum schema)
-  - go-ha-catalog data/features.json:102-116 (vacuum feature flags)
+  - go-ha-catalog data/mqtt.json:6508-6716 @v0.5.0 (vacuum schema)
+  - go-ha-catalog data/features.json:102-116 @v0.5.0 (vacuum feature flags)
 rows:
   - id: robotic_vacuum_cleaner
     when: {features: {any: [START]}}

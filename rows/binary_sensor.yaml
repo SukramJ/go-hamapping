@@ -3,8 +3,8 @@
 # a device class of the catalog has no row.
 platform: binary_sensor
 cites:
-  - go-ha-catalog data/mqtt.json:780-934 (binary_sensor schema; payload_on/payload_off at 898-907)
-  - go-ha-catalog data/device_classes.json:2-32 (binary_sensor device classes)
+  - go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off at 1047-1056)
+  - go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)
 rows:
   - id: contact
     when: {device_class: [door, window, opening, garage_door]}

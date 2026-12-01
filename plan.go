@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -51,9 +52,9 @@ type BuildError struct {
 
 func (e *BuildError) Error() string {
 	if e.Part != "" {
-		return fmt.Sprintf("hamapping: entity %s (row %s): part %s: %v", e.Key, e.Row, e.Part, e.Err)
+		return fmt.Sprintf("hamapping: entity %q (row %s): part %s: %v", e.Key, e.Row, e.Part, e.Err)
 	}
-	return fmt.Sprintf("hamapping: entity %s (row %s): %v", e.Key, e.Row, e.Err)
+	return fmt.Sprintf("hamapping: entity %q (row %s): %v", e.Key, e.Row, e.Err)
 }
 
 func (e *BuildError) Unwrap() error { return e.Err }
@@ -175,7 +176,11 @@ type Options struct {
 	// AudioStreamPort, SnapshotStreamPort, SnapshotCapturePort). nil, or
 	// an object that lacks a port the cluster needs, skips the row for
 	// that entity with a verdict ("<row>: the consumer serves no host
-	// ports for <cluster>"). It is asked once per entity, during [Map].
+	// ports for <cluster>"). It is asked once per entity, during [Map],
+	// with the consumer's own entity. Nothing here bounds the sessions or
+	// streams the ports serve: without [WebRTCSessionBounds] on the host
+	// object the WebRTC session count is go-fabric's unbounded default,
+	// so a host bounds what it serves.
 	Ports func(e model.Entity) any
 }
 
@@ -196,17 +201,28 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 		v int
 	}
 	var riders []pending
-	for _, e := range entities {
-		if e == nil || e.Desc() == nil {
+	seen := map[string]bool{}
+	for _, orig := range entities {
+		if orig == nil || orig.Desc() == nil {
 			continue
 		}
+		e, tooLong := snap(orig)
 		row := find(e)
 		v := verdict(e, row)
+		switch {
+		case seen[e.Key()]:
+			v = Verdict{Key: e.Key(), Row: v.Row}
+			v.State, v.Reason = eligibility.StateUnmappable, fmt.Sprintf("duplicate key %q: an earlier entity has it", e.Key())
+		case tooLong != "" && v.State != eligibility.StateUnmappable:
+			v = Verdict{Key: e.Key(), Row: v.Row}
+			v.State, v.Reason = eligibility.StateUnmappable, tooLong
+		}
+		seen[e.Key()] = true
 		verdicts = append(verdicts, v)
 		if v.State == eligibility.StateUnmappable {
 			continue
 		}
-		b := &binding{plan: p, row: row, entity: e, key: e.Key(), stable: stableKey(dev, e, p.opts)}
+		b := &binding{plan: p, row: row, entity: e, orig: orig, key: e.Key(), stable: stableKey(dev, e, p.opts)}
 		if row.Ride == RideOnPrimary {
 			p.bindings[b.key] = b
 			riders = append(riders, pending{b, len(verdicts) - 1})
@@ -291,7 +307,7 @@ func StableKey(dev *model.Device, e model.Entity, opts ...Options) device.String
 func stableKey(dev *model.Device, e model.Entity, o Options) string {
 	stable := e.Key()
 	if o.StableKey != nil {
-		if id := o.StableKey(e); id != "" {
+		if id := o.StableKey(outer(e)); id != "" {
 			stable = id
 		}
 	}
@@ -318,14 +334,14 @@ func verdict(e model.Entity, row *Row) Verdict {
 	v := Verdict{Key: e.Key()}
 	if row == nil {
 		v.State = eligibility.StateUnmappable
-		v.Reason = fmt.Sprintf("no row for platform %s", e.Platform())
+		v.Reason = fmt.Sprintf("no row for platform %q", e.Platform())
 		if dc := e.Desc().DeviceClass; dc != "" {
-			v.Reason += fmt.Sprintf(" with device_class %s", dc)
+			v.Reason += fmt.Sprintf(" with device_class %q", dc)
 		}
 		return v
 	}
 	v.Row = row.ID
-	reason := strings.ReplaceAll(row.Reason, "{device_class}", string(e.Desc().DeviceClass))
+	reason := strings.ReplaceAll(row.Reason, "{device_class}", quoted(string(e.Desc().DeviceClass)))
 	if row.Type == nil || row.State == eligibility.StateUnmappable {
 		v.State, v.Reason = eligibility.StateUnmappable, reason
 		return v
@@ -345,7 +361,7 @@ func verdict(e model.Entity, row *Row) Verdict {
 	}
 	for i := range row.Caveats {
 		if matches(e, &row.Caveats[i].When) {
-			caveats = append(caveats, strings.ReplaceAll(row.Caveats[i].Reason, "{device_class}", string(e.Desc().DeviceClass)))
+			caveats = append(caveats, strings.ReplaceAll(row.Caveats[i].Reason, "{device_class}", quoted(string(e.Desc().DeviceClass))))
 		}
 	}
 	if len(caveats) > 0 {
@@ -369,7 +385,7 @@ func unconvertible(e model.Entity, row *Row) string {
 			}
 			u := unitOf(e, &a.Value)
 			if _, ok := a.Value.Units[u]; !ok {
-				return fmt.Sprintf("unit %q of device_class %s has no conversion in row %s", u, e.Desc().DeviceClass, row.ID)
+				return fmt.Sprintf("unit %q of device_class %q has no conversion in row %s", u, e.Desc().DeviceClass, row.ID)
 			}
 		}
 	}
@@ -443,7 +459,7 @@ func (p *Plan) options(e model.Entity) device.Options {
 	name := e.Desc().Name.Default
 	verbatim := false
 	if p.opts.Name != nil {
-		if n, v := p.opts.Name(e); v && n != "" {
+		if n, v := p.opts.Name(outer(e)); v && n != "" {
 			name, verbatim = n, true
 		}
 	}
@@ -646,13 +662,16 @@ func (p *Plan) OnChange(fn func(model.Command)) {
 	p.mu.Unlock()
 }
 
-func (p *Plan) deliver(c model.Command) {
+// deliver hands c to the OnChange function; false when none is set.
+func (p *Plan) deliver(c model.Command) bool {
 	p.mu.Lock()
 	fn := p.fn
 	p.mu.Unlock()
-	if fn != nil {
-		fn(c)
+	if fn == nil {
+		return false
 	}
+	fn(c)
+	return true
 }
 
 // OnDiscard sets the function a discarded command ([Discard]) reaches the
@@ -673,11 +692,14 @@ func (p *Plan) deliverDiscard(d Discard) {
 	}
 }
 
-// Close removes the change hooks Build installed.
+// Close removes the change hooks Build installed and the functions set by
+// [Plan.OnChange] and [Plan.OnDiscard]: a command after Close reaches
+// no one.
 func (p *Plan) Close() {
 	p.mu.Lock()
 	unsub := p.unsub
 	p.unsub = nil
+	p.fn, p.discardFn = nil, nil
 	p.mu.Unlock()
 	for _, u := range unsub {
 		u()
@@ -686,3 +708,7 @@ func (p *Plan) Close() {
 
 // Rows returns the table, in the order Map tries it.
 func Rows() []Row { return slices.Clone(rows) }
+
+// quoted is peer text as a reason or an error carries it: Go-quoted, so a
+// control character or a line break in it cannot forge a line of its own.
+func quoted(s string) string { return strconv.Quote(s) }

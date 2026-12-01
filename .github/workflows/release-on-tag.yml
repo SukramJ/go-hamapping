@@ -1,30 +1,103 @@
 name: "Release: Create from Tag"
+# Creates the GitHub Release for a pushed module tag. The module is consumed
+# via the Go proxy, so there are no build artifacts — the release body is the
+# matching changelog.md section, and extraction fails loudly when it is
+# missing, so a tag cannot ship without release notes.
+#
+# Two jobs. `verify` checks out and tests the tagged tree with a read-only
+# token that is not kept in .git/config; `release` holds the write token and
+# runs no repository code — it reads changelog.md as data and calls the
+# GitHub CLI on the runner image. Neither restores a Go cache, so nothing a
+# pull request's run wrote can reach the tagged build.
+
+# Release tags only (vX.Y.Z); any other tag publishes nothing.
 # yamllint disable-line rule:truthy
 on:
   push:
     tags:
-      - '**'
+      - 'v*'
 
-permissions:
-  contents: write
+permissions: {}
 
+# One release run per tag at a time; a second push of the same tag waits
+# for the first instead of cancelling it half-way.
 concurrency:
   group: release-${{ github.ref }}
-  cancel-in-progress: true
-
-env:
-  GO_VERSION: "1.27.4"
+  cancel-in-progress: false
 
 jobs:
-  create_release:
-    # Disabled until the first release: there is no `make release` yet.
-    # The sibling repositories' job (cross-compile, SHA256SUMS, notes from
-    # changelog.md, softprops/action-gh-release) is the template.
-    if: false && github.repository_owner == 'SukramJ'
-    name: Create GitHub Release (${{ github.ref_name }})
+  verify:
+    if: github.repository_owner == 'SukramJ'
+    name: Verify the tagged tree (${{ github.ref_name }})
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # Full history, so origin/main is there for the ancestry check.
           fetch-depth: 0
-      - run: echo "release pipeline arrives with the first release"
+          persist-credentials: false
+
+      # Only a commit on main is released: a tag put on a branch commit by
+      # mistake would otherwise be published and, with immutable releases,
+      # frozen.
+      - name: Require the tagged commit on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::${GITHUB_REF_NAME} (${GITHUB_SHA}) is not on main"
+            exit 1
+          fi
+
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - name: Test the tagged tree
+        env:
+          CGO_ENABLED: "0"
+        run: go test -count=1 -timeout=300s ./...
+
+  release:
+    name: Create GitHub Release (${{ github.ref_name }})
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The release step gets the token through env; nothing after the
+          # checkout needs it in .git/config.
+          persist-credentials: false
+
+      - name: Extract release notes from changelog.md
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          # Exact-string prefix match rather than a regex: VERSION is
+          # interpolated unescaped, so a "." in it must stay a literal dot.
+          awk -v hdr="## [${VERSION}]" '
+            index($0, hdr) == 1 { found = 1; next }
+            found && index($0, "## [") == 1 { exit }
+            found { print }
+          ' changelog.md > RELEASE_BODY.md
+          if ! grep -q '[^[:space:]]' RELEASE_BODY.md; then
+            echo "::error::changelog.md has no section for version ${VERSION}"
+            exit 1
+          fi
+          cat RELEASE_BODY.md
+
+      # The GitHub CLI on the runner image creates the release: no
+      # third-party action holds the write token.
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "$GITHUB_REF_NAME" --notes-file RELEASE_BODY.md

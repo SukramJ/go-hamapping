@@ -6,6 +6,57 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `SECURITY.md` (how to report a vulnerability, and the scope) and a
+  "Security" section in the README: the Home Assistant data is peer data,
+  the description is a snapshot at `Map`, the callbacks run inline.
+
+### Fixed
+
+- The row loader refuses a row file with a second YAML document and a
+  `.yml` file in the rows directory; both were skipped without a word.
+- A reading beyond what go-fabric accepts for an integer attribute is set
+  at the bound it passed: the attribute's width less a nullable type's
+  null value, narrowed by its numeric constraint. Before, it was clamped
+  to the Go type, which could hit the null value or a bound outside the
+  constraint; go-fabric refused that and the attribute kept its last
+  value (a temperature below −327.67 °C, a power or energy beyond 2^62).
+- An integer attribute value (`supported_features`, an enum) that is not
+  finite, not integral or outside int64's range is no longer read; it was
+  truncated, and wrapped differently on 32-bit and 64-bit hosts.
+- The generator runs on a 32-bit host (a 64-bit literal in a row).
+- A command or attribute write the row meant to hand on but could not
+  (the command does not apply to the entity, the value has no payload
+  such as a `SystemMode` Home Assistant has no mode for, or no
+  `OnChange` is set) is refused: `INVALID_COMMAND` for a command,
+  `CONSTRAINT_ERROR` for a write, an error from the lock port's
+  `LockInvoke`. It was answered with success and dropped.
+- `Plan.Close` also clears the `OnChange` and `OnDiscard` functions: a
+  command after `Close` reaches no one.
+- A ModeSelect label or a vendor or serial string drops control
+  characters and replaces invalid UTF-8; an option with nothing printable
+  is labelled by its position.
+
+### Changed
+
+- `Map` reads each entity's description once, into a copy: a change to
+  the description after `Map` has no effect on the plan (map again), and
+  `Apply` decides each row condition once instead of per call. An entity
+  whose description carries a list of more than 1024 entries, or whose
+  key an earlier entity already has, is unmappable.
+- A verdict's reason and a `BuildError` quote the entity's text (key,
+  `device_class`, platform) with Go quoting.
+- go-fabric `v0.31.0` (was `v0.30.0`), go-hamqtt `v0.42.0` (was
+  `v0.41.0`) and go-ha-catalog `v0.5.0` (was `v0.4.0`). No mapping
+  changes: the generated table is the same apart from its citations.
+- go-ha-catalog's tables are decoded once per process. Since `v0.5.0`
+  each of its `Load*` calls returns a deep copy, which `Plan.Apply` and
+  every command would otherwise pay for each row condition on a catalog
+  default or the feature flags.
+- The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
+  point at that version's lines.
+
 ## [0.10.1] - 2026-11-29
 
 ### Changed

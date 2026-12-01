@@ -12,6 +12,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"unsafe"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
@@ -81,25 +82,53 @@ func extra(e model.Entity, key string) (any, bool) {
 }
 
 // catalogDefault is the default the catalog states for a platform key.
+// A list default is returned as a copy, so a caller cannot change the
+// table every later call reads.
 func catalogDefault(platform, key string) (any, bool) {
-	mqtt, err := hacatalog.LoadMQTT()
-	if err != nil {
-		return nil, false
+	v, ok := catalogTables().defaults[platform][key]
+	if l, isList := v.([]any); isList {
+		return slices.Clone(l), ok
 	}
-	schema, ok := mqtt.Platforms[platform]
-	if !ok {
-		return nil, false
-	}
-	if k, ok := schema.Keys[key]; ok && k.Default != nil {
-		return k.Default, true
-	}
-	for _, name := range slices.Sorted(maps.Keys(schema.Variants)) {
-		if k, ok := schema.Variants[name].Keys[key]; ok && k.Default != nil {
-			return k.Default, true
+	return v, ok
+}
+
+// tables is what the runtime reads of go-ha-catalog: each platform key's
+// default (its own, else the first variant's in name order) and the
+// feature flags per platform.
+type tables struct {
+	defaults map[string]map[string]any
+	features map[string]map[string]int
+}
+
+// catalogTables decodes the catalog once per process. go-ha-catalog's
+// Load* functions return a deep copy per call (v0.5.0), which Apply and
+// every command would otherwise pay through extra and features. A table
+// that fails to load leaves its part empty, as a failed load did before.
+var catalogTables = sync.OnceValue(func() tables {
+	t := tables{defaults: map[string]map[string]any{}}
+	if mqtt, err := hacatalog.LoadMQTT(); err == nil {
+		for platform, schema := range mqtt.Platforms {
+			d := map[string]any{}
+			for _, name := range slices.Sorted(maps.Keys(schema.Variants)) {
+				for key, k := range schema.Variants[name].Keys {
+					if _, seen := d[key]; !seen && k.Default != nil {
+						d[key] = k.Default
+					}
+				}
+			}
+			for key, k := range schema.Keys {
+				if k.Default != nil {
+					d[key] = k.Default
+				}
+			}
+			t.defaults[platform] = d
 		}
 	}
-	return nil, false
-}
+	if flags, err := hacatalog.LoadFeatures(); err == nil {
+		t.features = flags
+	}
+	return t
+})
 
 // describe returns a value of the entity's description.
 func describe(e model.Entity, from string) (any, bool) {
@@ -165,7 +194,7 @@ func toFloat(v any) (float64, bool) {
 		return 0, false
 	case json.Number:
 		f, err := t.Float64()
-		return f, err == nil
+		return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
 	case string:
 		f, err := strconv.ParseFloat(strings.TrimSpace(t), 64)
 		return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
@@ -197,16 +226,38 @@ func toFloat(v any) (float64, bool) {
 	}
 }
 
-// toInt reads an enum constant or a bool as its integer.
+// toInt reads an enum constant or a bool as its integer. A value that is
+// not finite, not integral or outside int64's range is no integer: a
+// conversion would truncate it, or wrap it differently per platform.
 func toInt(v any) (int64, bool) {
-	if b, ok := v.(bool); ok {
-		if b {
+	switch t := v.(type) {
+	case bool:
+		if t {
 			return 1, true
 		}
 		return 0, true
+	case json.Number:
+		if n, err := t.Int64(); err == nil {
+			return n, true
+		}
+	}
+	rv := reflect.ValueOf(v)
+	for rv.Kind() == reflect.Pointer && !rv.IsNil() {
+		rv = rv.Elem()
+	}
+	switch rv.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return rv.Int(), true
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		u := rv.Uint()
+		return int64(u), u <= math.MaxInt64 //nolint:gosec // checked: u fits
+	default:
 	}
 	f, ok := toFloat(v)
-	return int64(f), ok
+	if !ok || f != math.Trunc(f) || f < -(1<<63) || f >= 1<<63 {
+		return 0, false
+	}
+	return int64(f), true
 }
 
 // toText reads a value as the lower-case string a row's map matches: a
@@ -337,6 +388,12 @@ func conv[T integer](v float64) T {
 	}
 	return T(uint64(r))
 }
+
+// clamp is conv narrowed to lo..hi: the range go-fabric accepts for the
+// attribute (its width less the null value, and its constraint), which the
+// generator reads from the cluster's definition. A reading beyond it keeps
+// its direction at the bound instead of being refused.
+func clamp[T integer](v float64, lo, hi T) T { return min(max(conv[T](v), lo), hi) }
 
 // round keeps digits decimals.
 func round(v float64, digits int) float64 {

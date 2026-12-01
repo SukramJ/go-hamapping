@@ -10,8 +10,8 @@
 platform: climate
 cites:
   - home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)
-  - go-ha-catalog data/mqtt.json:1200-1647 (climate schema; modes at 1385 with its default, mode_command_topic at 1370, temperature_command_topic at 1572, temperature_low/high_command_topic at 1582/1602)
-  - go-ha-catalog gen_vocab.go:837-847 (HVACMode vocabulary)
+  - go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes at 1540 with its default, mode_command_topic at 1525, temperature_command_topic at 1729, temperature_low/high_command_topic at 1739/1759)
+  - go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)
   - "home-assistant/core homeassistant/components/climate/services.py:49-60,105-113,121-130,149-158 @2026.10.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
   - "home-assistant/core homeassistant/components/climate/const.py:131-132 @2026.10.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
   - "go-fabric cluster/thermo/thermostat_server.go:1165-1184,1737-1752 @v0.27.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)"
@@ -47,7 +47,7 @@ rows:
       - home-assistant/core homeassistant/components/climate/__init__.py:318-325 @2026.10.3 (current_humidity and fan_mode state attributes)
       - home-assistant/core homeassistant/components/climate/services.py:170-180,214-218 @2026.10.3 (turn_on, turn_off, set_fan_mode)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)
-      - go-ha-catalog data/features.json:14-24 (climate feature flags)
+      - go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)
     clusters:
       - cluster: OnOff
         features: [DeadFrontBehavior]

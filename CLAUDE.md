@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Home Assistant component to Matter cluster mapping for go-fabric bridges. Twin of `go-ha2fabric`; both are built on
 [go-fabric](https://github.com/thingfabric/go-fabric) and share its project
-setup. **State: v0.10.1 (go-fabric v0.30.0, `thingfabric.dev/go-fabric`).** `CONCEPT.md` is the design,
+setup. **State: v0.10.1 (go-fabric v0.30.0, `thingfabric.dev/go-fabric`); under review (`notes/review/2026-11-28/`), lifted to go-fabric v0.31.0, go-hamqtt v0.42.0 and go-ha-catalog v0.5.0.** `CONCEPT.md` is the design,
 `docs/rows.md` the row format. The table is `rows/*.yaml`; `rows_gen.go`
 is generated from it (`make generate`) and never hand-edited.
 
@@ -15,7 +15,7 @@ is generated from it (`make generate`) and never hand-edited.
 ```sh
 make ci        # build vet test lint — what the pipeline runs
 make generate  # rows/*.yaml -> rows_gen.go and the table of docs/rows.md
-make cover-check fuzz-smoke   # the coverage floors and the row loader's fuzz target
+make cover-check fuzz-smoke   # the coverage floors and every fuzz target
 make race      # go test -race (CGO_ENABLED=1 for this run only)
 make fmt       # gofumpt -w .
 ```
@@ -107,8 +107,9 @@ rules below are what keeps that from doubling.
   left out, questions, `by_design` candidates; a `by_design` entry is one
   paragraph with the citations and one sentence of reasoning; status
   messages to the owner are short, outcome first, in German.
-- **Skip what cannot have changed.** No `make fuzz-smoke` when the row
-  loader's inputs did not move; no `make generate` for a notes-only
+- **Skip what cannot have changed.** No `make fuzz-smoke` when neither
+  the row loader's inputs nor the runtime's (the state and command paths
+  its fuzz targets drive) moved; no `make generate` for a notes-only
   change; no second guard run for a notes-only commit — say what was
   skipped and why.
 - **Edit by script.** Several replacements in several files are one

@@ -55,7 +55,7 @@ decision of 2026-10-31.
 ## A moisture sensor is a SoilSensor
 
 A Home Assistant `sensor` of device class `moisture` (unit `%`,
-go-ha-catalog `data/sensor.json:521-523`) becomes a SoilSensor with
+go-ha-catalog `data/sensor.json:521-523` @v0.5.0) becomes a SoilSensor with
 SoilMeasurement's `SoilMoistureMeasuredValue` in percent (matter.js
 `packages/model/src/standard/elements/soil-sensor.element.ts:20`,
 `packages/model/src/standard/resources/soil-measurement.resource.ts:36-37`
@@ -262,3 +262,16 @@ to offer; a snapshot-only device type is a later wave. ON_OFF
 (`camera/const.py:74` at `2026.10.3`) stays unmapped on a streaming camera
 too: the Camera type lists no OnOff (`device/camera_gen.go:34-71` at
 `v0.15.5`). Row `camera/unmapped`.
+
+## A lock is served without a code
+
+The door-lock row serves no PIN: it does not serve
+`RequirePINforRemoteOperation`, and its lock port emits the row's
+LockDoor, UnlockDoor or UnboltDoor command with no fields, so no `code`
+reaches Home Assistant (`rowports.go:86-106`). A Home Assistant lock with
+a `code_format` is mapped anyway. Who may lock or unlock it is decided by
+the bridge's access control, the ACL of the fabric it is commissioned
+into, which already admits only the controllers the owner commissioned; a
+PIN that the bridge would have to hold for Home Assistant adds no control
+over those. Row `lock/door_lock`; owner decision 97 of the 2026-11-28
+review.
