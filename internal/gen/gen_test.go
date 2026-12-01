@@ -228,6 +228,86 @@ func TestGenerateRowPort(t *testing.T) {
 	}
 }
 
+const fanRow = `platform: fan
+rows:
+  - id: f
+    when: {}
+    type: Fan
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: FanControl
+        ports: row
+        features:
+          - {name: Rocking, when: {features: {any: [OSCILLATE]}}}
+        initial:
+          - {attribute: FanMode, const: FanModeOff}
+          - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHigh}
+          - {attribute: PercentCurrent, const: 0}
+          - {attribute: RockSupport, const: RockRockLeftRight, when: {features: {any: [OSCILLATE]}}}
+          - {attribute: RockSetting, const: 0, when: {features: {any: [OSCILLATE]}}}
+        start_null: [PercentSetting]
+        attributes:
+          - {attribute: PercentSetting, from: state.percentage, min: 0, max: 100}
+        commands:
+          - write: [PercentSetting]
+            method: percentage
+            raw: {field: PercentSetting}
+`
+
+// TestGenerateRowPortInitialSplit (lift L0): on a ports: row FanControl
+// only the configuration the kit's fan server takes from Declare.Initial
+// stays there; every other initial value, a null too, is the port's
+// starting state, and a declaration that leaves one in Declare.Initial is
+// a generator error.
+func TestGenerateRowPortInitialSplit(t *testing.T) {
+	out, err := GenerateFiles([]rowfile.File{parse(t, fanRow)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := strings.Join(strings.Fields(string(out)), " ")
+	for _, want := range []string{
+		"d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)",
+		"d.Initial.RockSupport = new(fancontroldef.RockRockLeftRight)",
+		"var start fancontroldef.Patch",
+		"start.FanMode = new(fancontroldef.FanModeOff)",
+		"start.PercentCurrent = new(uint8(0))",
+		"start.RockSetting = new(fancontroldef.RockBitmap(0))",
+		"start.Null = append(start.Null, fancontroldef.AttrPercentSetting)",
+		"b.rowPortsFanControl(&d, ci, start)",
+		"b.rowPortsFanControlApply(ci, p)",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("no %s:\n%s", want, out)
+		}
+	}
+	for _, bad := range []string{"d.Initial.FanMode =", "d.Initial.PercentCurrent", "d.Initial.RockSetting", "d.Initial.Null"} {
+		if strings.Contains(s, bad) {
+			t.Errorf("%s left in Declare.Initial", bad)
+		}
+	}
+	// Without ports: row the generated server takes the whole Initial.
+	held, err := GenerateFiles([]rowfile.File{parse(t, strings.Replace(fanRow, "        ports: row\n", "", 1))})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if h := string(held); !strings.Contains(h, "d.Initial.FanMode = ") || strings.Contains(h, "var start") {
+		t.Errorf("the generated server's Initial split:\n%s", h)
+	}
+	config := rowPortConfig["FanControl"]
+	for name, body := range map[string]string{
+		"value": "d.Initial.FanModeSequence = x\nd.Initial.FanMode = new(fancontroldef.FanModeOff)\n",
+		"null":  "d.Initial.Null = append(d.Initial.Null, fancontroldef.AttrPercentSetting)\n",
+	} {
+		if err := heldInitial(body, "fancontroldef", config); err == nil {
+			t.Errorf("%s: a source attribute in Declare.Initial passed", name)
+		}
+	}
+	if err := heldInitial("d.Initial.FanModeSequence = x\nd.Initial.SpeedMax = y\nstart.FanMode = z\n", "fancontroldef", config); err != nil {
+		t.Errorf("the configuration refused: %v", err)
+	}
+}
+
 func TestGenerateStateIf(t *testing.T) {
 	lock := "          - handle: LockDoor\n            raw: {const: LOCK}"
 	src := strings.Replace(base, lock, "          - handle: LockDoor\n            if: {state: ActuatorEnabled, in: [\"true\"]}\n            raw: {const: LOCK}", 1)
