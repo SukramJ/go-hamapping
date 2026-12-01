@@ -136,6 +136,22 @@ support in `model.Description.Extra` under the catalog's key names
 default, is the generated table in
 [`docs/rows.md`](docs/rows.md#the-keys-a-source-fills).
 
+## Security
+
+The Home Assistant data a `Map` or `Apply` reads is peer data: the
+module bounds and converts it, and does not trust it.
+
+- `Verdict.Reason` and `BuildError` messages may carry peer text (entity
+  attributes such as names and option values); it is quoted, and a
+  consumer that logs or shows it treats it as untrusted text.
+- The description is read at `Map`, as a snapshot. Do not mutate it
+  after `Map`; to change it, map again.
+- The callbacks (`OnChange`, `OnDiscard`) run inline on go-fabric's
+  goroutine; a slow callback holds that goroutine.
+- Attribute lists (options, modes and the like) are bounded at `Map`.
+
+Reporting a vulnerability: [`SECURITY.md`](SECURITY.md).
+
 ## Development
 
 ```sh

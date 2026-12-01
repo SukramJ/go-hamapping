@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `SECURITY.md` (how to report a vulnerability, and the scope) and a
+  "Security" section in the README: the Home Assistant data is peer data,
+  the description is a snapshot at `Map`, the callbacks run inline.
+
 ### Fixed
 
 - The row loader refuses a row file with a second YAML document and a
