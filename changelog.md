@@ -38,6 +38,20 @@ All notable changes to this project are documented here. The format follows
   `LockInvoke`. It was answered with success and dropped.
 - `Plan.Close` also clears the `OnChange` and `OnDiscard` functions: a
   command after `Close` reaches no one.
+- A command none of whose row commands applies to the entity is refused
+  with `INVALID_COMMAND` wherever go-fabric serves it, as a command the
+  row meant but could not hand on already was: one rule (`docs/rows.md`,
+  Commands). Before, go-fabric's own server answered it with success and
+  nothing reached Home Assistant (a cover's `StopMotion` without `STOP`).
+- The select's `ChangeToMode` refuses a choice that reaches no one
+  (`INVALID_COMMAND`); it answered success.
+- The endpoint's label (`Options.Name`) is cleaned as every other label:
+  ill-formed UTF-8 becomes U+FFFD, control characters are dropped.
+- A failed `Build` leaves no device behind (`DeviceFor` answers nil) and
+  the plan does not build again; `OnChange` and `OnDiscard` after `Close`
+  set nothing, so a command after `Close` stays refused.
+- A map in an entity's attributes with more than 1024 entries makes the
+  entity Unmappable, as a list that long does.
 - A ModeSelect label or a vendor or serial string drops control
   characters and replaces invalid UTF-8; an option with nothing printable
   is labelled by its position.
