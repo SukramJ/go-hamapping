@@ -82,11 +82,11 @@ func TestUnheld(t *testing.T) {
 	}
 	// go-fabric raises an integer to an exponent up to 256 exactly.
 	for expr, want := range map[string]bool{
-		`{"type":"^","lhs":2,"rhs":256}`:   true,
-		`{"type":"^","lhs":2,"rhs":257}`:   false,
-		`{"type":"^","lhs":0.5,"rhs":2}`:   false,
-		`{"type":"/","lhs":1,"rhs":2}`:     true,
-		`{"type":"maxOf","args":[1,2]}`:    false,
+		`{"type":"^","lhs":2,"rhs":256}`:  true,
+		`{"type":"^","lhs":2,"rhs":257}`:  false,
+		`{"type":"^","lhs":0.5,"rhs":2}`:  false,
+		`{"type":"/","lhs":1,"rhs":2}`:    true,
+		`{"type":"maxOf","args":[1,2]}`:   false,
 		`{"type":"reference","name":"x"}`: false,
 	} {
 		if _, ok := evalBound(json.RawMessage(expr)); ok != want {
