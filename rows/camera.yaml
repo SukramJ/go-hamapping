@@ -7,7 +7,7 @@
 platform: camera
 cites:
   - go-ha-catalog data/features.json:10-13 @v0.5.0 (camera feature flags ON_OFF 1, STREAM 2)
-  - home-assistant/core homeassistant/components/camera/const.py:71-75 @2026.10.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)
+  - home-assistant/core homeassistant/components/camera/const.py:78-82 @2026.11.3 (CameraEntityFeature ON_OFF = 1, STREAM = 2)
 rows:
   - id: camera
     when: {features: {any: [STREAM]}}
@@ -19,7 +19,7 @@ rows:
       - when: {features: {any: [ON_OFF]}}
         reason: "turning the camera on or off is not mapped: the Camera device type lists no OnOff"
     cites:
-      - "home-assistant/core homeassistant/components/camera/__init__.py:742-755 @2026.10.3 (camera_capabilities: the stream types WEB_RTC and HLS under STREAM; no codec, resolution or frame rate)"
+      - "home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.11.3 (camera_capabilities: the stream types WEB_RTC and HLS under STREAM, and two-way audio over WebRTC; no codec, resolution or frame rate)"
       - "go-fabric device/camera_gen.go:34-71 @v0.15.5 (Camera: CameraAvStreamManagement with VDO, ADO, SNP and WebRtcTransportProvider mandatory; no OnOff)"
       - go-fabric device/device.go:431-439 @v0.15.5 (a selection that leaves out a mandated feature is ErrConfiguration)
       - go-fabric device/defaults_camera.go:110-125,147-157 @v0.15.5 (the kit's AvStream and Provider servers run on the Declare's ports)

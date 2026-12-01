@@ -4,8 +4,10 @@
 package hamapping_test
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
+	"log/slog"
 	"strings"
 	"testing"
 
@@ -19,6 +21,7 @@ import (
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/device"
 	"thingfabric.dev/go-fabric/eligibility"
+	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -106,8 +109,8 @@ func TestClimateFanModesWithoutPower(t *testing.T) {
 // a climate or water_heater entity Map calls mappable builds for every
 // pair of min_temp and max_temp, a missing bound read as Home Assistant's
 // default for it; one whose min_temp is above its max_temp is unmappable
-// with a reason, not swapped, and so is a heat_cool one whose span is
-// below the thermostat's deadband.
+// with a reason, not swapped. A heat_cool one with any span builds: its
+// MinSetpointDeadBand is 0.
 func TestSetpointBoundsMappableBuilds(t *testing.T) {
 	bounds := map[string][][2]any{
 		"": {
@@ -185,8 +188,8 @@ func toF(v any) float64 {
 // TestSetpointBoundsRefused: the shapes go-fabric cannot build are
 // unmappable with a reason naming the bounds — a missing bound read as
 // Home Assistant's default (climate 7 / 35 °C, water_heater 110 / 140 °F),
-// compared as the int16 go-fabric is given — and a heat_cool span of at
-// least the 2.0 °C deadband is mappable.
+// compared as the int16 go-fabric is given — and a heat_cool span of any
+// width is mappable (MinSetpointDeadBand 0).
 func TestSetpointBoundsRefused(t *testing.T) {
 	heatCool := map[string]any{"modes": []string{"off", "heat", "cool", "heat_cool"}}
 	for _, c := range []struct {
@@ -201,10 +204,10 @@ func TestSetpointBoundsRefused(t *testing.T) {
 		{hacatalog.PlatformClimate, "", map[string]any{"modes": []string{"heat"}}, 15, nil, ""},
 		{"water_heater", "", map[string]any{}, nil, 25, "min_temp 110 °F (Home Assistant's default) is above max_temp 25"},
 		{"water_heater", "°F", map[string]any{}, nil, 120, ""},
-		{hacatalog.PlatformClimate, "", heatCool, 20, 20, "min_temp 20 and max_temp 20 are closer than the thermostat's 2.0 °C heat/cool deadband"},
-		{hacatalog.PlatformClimate, "", heatCool, 20, 21.99, "min_temp 20 and max_temp 21.99 are closer than the thermostat's 2.0 °C heat/cool deadband"},
-		{hacatalog.PlatformClimate, "", heatCool, 20, 21.996, ""}, // 2200 as go-fabric is given it
-		{hacatalog.PlatformClimate, "", heatCool, 34, nil, "min_temp 34 and max_temp 35 °C (Home Assistant's default) are closer than the thermostat's 2.0 °C heat/cool deadband"},
+		{hacatalog.PlatformClimate, "", heatCool, 20, 20, ""},
+		{hacatalog.PlatformClimate, "", heatCool, 20, 21.99, ""},
+		{hacatalog.PlatformClimate, "", heatCool, 34, nil, ""},
+		{hacatalog.PlatformClimate, "", heatCool, 21, 20, "min_temp 21 is above max_temp 20"},
 		{hacatalog.PlatformClimate, "", map[string]any{"modes": []string{"heat", "cool"}}, 20, 20, ""}, // no heat_cool, no AutoMode
 	} {
 		x := map[string]any{}
@@ -235,12 +238,13 @@ func TestSetpointBoundsRefused(t *testing.T) {
 	}
 }
 
-// heatCoolClimate is a climate in heat_cool at 20..25 °C with the default
-// limits 7..35 °C.
+// heatCoolClimate is a climate with TARGET_TEMPERATURE_RANGE in heat_cool
+// at 20..25 °C with the default limits 7..35 °C.
 func heatCoolClimate(t *testing.T) *rig {
 	t.Helper()
 	r := serve(t, entity("hc", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
-		"modes": []string{"off", "heat", "cool", "heat_cool"},
+		"supported_features": []string{"TARGET_TEMPERATURE", "TARGET_TEMPERATURE_RANGE"},
+		"modes":              []string{"off", "heat", "cool", "heat_cool"},
 	}}))
 	r.apply("hc", on(map[string]any{"state": "heat_cool", "current_temperature": 22, "target_temp_low": 20, "target_temp_high": 25}))
 	th, _ := thermostatdef.StateFrom(r.values("hc", thermostatdef.ClusterID))
@@ -264,9 +268,13 @@ func TestClimateRangeOnWrite(t *testing.T) {
 	r.write("hc", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2600))
 	expectRange(t, r.command(), "20", "26")
 	r.noMore()
-	// Heat 25 with cool 26: the server moves cool to 25 + 2.0 °C.
+	// Heat 25 with cool 26: no deadband, cool stays.
 	r.write("hc", thermostatdef.ClusterID, thermostatdef.AttrOccupiedHeatingSetpoint, spec.Int16(2500))
-	expectRange(t, r.command(), "25", "27")
+	expectRange(t, r.command(), "25", "26")
+	r.noMore()
+	// Heat 27 above cool 26: the server moves cool up to heat.
+	r.write("hc", thermostatdef.ClusterID, thermostatdef.AttrOccupiedHeatingSetpoint, spec.Int16(2700))
+	expectRange(t, r.command(), "27", "27")
 	r.noMore()
 }
 
@@ -333,4 +341,201 @@ func TestClimateHeatCoolUnchanged(t *testing.T) {
 	r.write("hc", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2500))
 	expect(t, r.command(), hamapping.MethodTemperature, "25")
 	r.noMore()
+}
+
+// TestClimateDeadbandZero (HM-P1-state-01, decision 98): a thermostat with
+// AutoMode declares MinSetpointDeadBand 0, as home-assistant-matter-hub
+// does (thermostat-server.ts:87-91 at 664575a), so Home Assistant's
+// setpoints are served as they are — no companion moved apart, no limit
+// cut — and go-fabric logs no initial adjustment.
+func TestClimateDeadbandZero(t *testing.T) {
+	var logs bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+	r := serve(t, entity("hc", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+		"supported_features": []string{"TARGET_TEMPERATURE", "TARGET_TEMPERATURE_RANGE"},
+		"modes":              []string{"off", "heat", "cool", "heat_cool"},
+	}}))
+	if th, _ := thermostatdef.StateFrom(r.values("hc", thermostatdef.ClusterID)); th.MinSetpointDeadBand != 0 {
+		t.Errorf("MinSetpointDeadBand %d, want 0", th.MinSetpointDeadBand)
+	}
+	for _, c := range []struct {
+		st         map[string]any
+		heat, cool int16 // 0: not checked
+	}{
+		{map[string]any{"state": "heat_cool", "target_temp_low": 21, "target_temp_high": 22}, 2100, 2200},
+		{map[string]any{"state": "heat_cool", "target_temp_low": 21, "target_temp_high": 22.5}, 2100, 2250},
+		{map[string]any{"state": "heat_cool", "target_temp_low": 21, "target_temp_high": 21}, 2100, 2100},
+		{map[string]any{"state": "heat", "temperature": 34}, 3400, 0},
+		{map[string]any{"state": "cool", "temperature": 8}, 0, 800},
+	} {
+		r.apply("hc", on(c.st))
+		th, _ := thermostatdef.StateFrom(r.values("hc", thermostatdef.ClusterID))
+		if (c.heat != 0 && th.OccupiedHeatingSetpoint != c.heat) || (c.cool != 0 && th.OccupiedCoolingSetpoint != c.cool) {
+			t.Errorf("%v: heating %d cooling %d, want %d %d", c.st, th.OccupiedHeatingSetpoint, th.OccupiedCoolingSetpoint, c.heat, c.cool)
+		}
+	}
+	r.noMore()
+	if strings.Contains(logs.String(), "matter.thermostat.initial_setpoints_adjusted") {
+		t.Errorf("go-fabric adjusted the initial setpoints:\n%s", logs.String())
+	}
+}
+
+// heatCoolNoRange is a climate in heat_cool without
+// TARGET_TEMPERATURE_RANGE: one temperature in every mode (core
+// climate/entity.py:219-239 at 2026.11.3 states target_temp_low and
+// target_temp_high only with the feature).
+func heatCoolNoRange(t *testing.T) *rig {
+	t.Helper()
+	r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+		"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+		"modes":              []string{"off", "heat", "cool", "heat_cool"},
+	}}))
+	r.apply("ac", on(map[string]any{"state": "heat_cool", "current_temperature": 21, "temperature": 22}))
+	r.wantSetpoints("ac", 2200, 2200)
+	return r
+}
+
+func (r *rig) wantSetpoints(key string, heat, cool int16) {
+	r.t.Helper()
+	th, _ := thermostatdef.StateFrom(r.values(key, thermostatdef.ClusterID))
+	if th.OccupiedHeatingSetpoint != heat || th.OccupiedCoolingSetpoint != cool {
+		r.t.Fatalf("heating %d cooling %d, want %d %d", th.OccupiedHeatingSetpoint, th.OccupiedCoolingSetpoint, heat, cool)
+	}
+}
+
+// TestClimateHeatCoolWithoutRange (HM-P1-row-101, decision 98): AutoMode
+// stays; both setpoints follow temperature, and a setpoint write or a
+// SetpointRaiseLower in Auto is temperature with the setpoint that moved
+// — never temperature_range, which Home Assistant refuses without the
+// feature (core climate/services.py:98-106 at 2026.11.3).
+func TestClimateHeatCoolWithoutRange(t *testing.T) {
+	r := heatCoolNoRange(t)
+	th, _ := thermostatdef.StateFrom(r.values("ac", thermostatdef.ClusterID))
+	if th.SystemMode != thermostatdef.SystemModeAuto {
+		t.Fatalf("SystemMode %v, want Auto", th.SystemMode)
+	}
+	// Heating up pushes cooling along: one temperature, the written value.
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedHeatingSetpoint, spec.Int16(2300))
+	expect(t, r.command(), hamapping.MethodTemperature, "23")
+	r.noMore()
+	// Heating down moves heating only.
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedHeatingSetpoint, spec.Int16(2100))
+	expect(t, r.command(), hamapping.MethodTemperature, "21")
+	r.noMore()
+	r.apply("ac", on(map[string]any{"state": "heat_cool", "current_temperature": 21, "temperature": 21}))
+	r.wantSetpoints("ac", 2100, 2100)
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2050))
+	expect(t, r.command(), hamapping.MethodTemperature, "20.5")
+	r.noMore()
+	r.apply("ac", on(map[string]any{"state": "heat_cool", "current_temperature": 21, "temperature": 22}))
+	r.invoke("ac", thermostatdef.ClusterID, thermostatdef.CmdSetpointRaiseLower,
+		thermostatdef.SetpointRaiseLowerRequest{Mode: thermostatdef.SetpointRaiseLowerModeHeat, Amount: 10})
+	expect(t, r.command(), hamapping.MethodTemperature, "23")
+	r.noMore()
+	r.apply("ac", on(map[string]any{"state": "heat_cool", "current_temperature": 21, "temperature": 23}))
+	r.invoke("ac", thermostatdef.ClusterID, thermostatdef.CmdSetpointRaiseLower,
+		thermostatdef.SetpointRaiseLowerRequest{Mode: thermostatdef.SetpointRaiseLowerModeBoth, Amount: -10})
+	expect(t, r.command(), hamapping.MethodTemperature, "22")
+	r.noMore()
+}
+
+// TestClimateRangeOnlyInHeatCool (HM-P1-row-102): an entity with both
+// features states target_temp_low and target_temp_high in every mode
+// (core climate/entity.py:219-239 at 2026.11.3); outside heat_cool the
+// setpoint is temperature.
+func TestClimateRangeOnlyInHeatCool(t *testing.T) {
+	r := heatCoolClimate(t)
+	r.apply("hc", on(map[string]any{"state": "heat", "temperature": 21, "target_temp_low": 18, "target_temp_high": 25}))
+	th, _ := thermostatdef.StateFrom(r.values("hc", thermostatdef.ClusterID))
+	if th.OccupiedHeatingSetpoint != 2100 {
+		t.Errorf("heat: heating %d, want 2100", th.OccupiedHeatingSetpoint)
+	}
+	r.apply("hc", on(map[string]any{"state": "cool", "temperature": 24, "target_temp_low": 18, "target_temp_high": 25}))
+	th, _ = thermostatdef.StateFrom(r.values("hc", thermostatdef.ClusterID))
+	if th.OccupiedCoolingSetpoint != 2400 {
+		t.Errorf("cool: cooling %d, want 2400", th.OccupiedCoolingSetpoint)
+	}
+	r.apply("hc", on(map[string]any{"state": "heat_cool", "temperature": 24, "target_temp_low": 18, "target_temp_high": 25}))
+	r.wantSetpoints("hc", 1800, 2500)
+}
+
+// TestClimateWriteOfTheOtherMode (HM-P1-cmd-103): a write of the setpoint
+// of the mode the entity is not in is held by the server and hands out
+// nothing — Home Assistant's temperature is the current mode's target
+// (core climate/services.py:86-163 at 2026.11.3).
+func TestClimateWriteOfTheOtherMode(t *testing.T) {
+	r := heatCoolNoRange(t)
+	r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24}))
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedHeatingSetpoint, spec.Int16(1800))
+	r.noMore()
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2300))
+	expect(t, r.command(), hamapping.MethodTemperature, "23")
+	r.noMore()
+	r.apply("ac", on(map[string]any{"state": "heat", "current_temperature": 18, "temperature": 20}))
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2700))
+	r.noMore()
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedHeatingSetpoint, spec.Int16(2100))
+	expect(t, r.command(), hamapping.MethodTemperature, "21")
+	r.noMore()
+}
+
+// TestClimateSystemModeOfTheEntity (HM-P1-cmd-109): a SystemMode write
+// goes to mode only for an hvac mode the entity lists; Home Assistant
+// refuses another (core climate/entity.py:448-466,500-503 at 2026.11.3,
+// _valid_mode_or_raise), so the write is refused with CONSTRAINT_ERROR.
+func TestClimateSystemModeOfTheEntity(t *testing.T) {
+	r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+		"supported_features": []string{"TARGET_TEMPERATURE"},
+		"modes":              []string{"heat", "cool"},
+	}}))
+	r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24}))
+	for _, m := range []thermostatdef.SystemModeEnum{
+		thermostatdef.SystemModeOff, thermostatdef.SystemModeAuto, thermostatdef.SystemModeDry,
+		thermostatdef.SystemModeFanOnly, thermostatdef.SystemModeEmergencyHeat,
+	} {
+		err := fabrictest.Write(r.ctx, r.pair, client.AttributeAt(r.ep("ac"), thermostatdef.ClusterID, thermostatdef.AttrSystemMode), spec.Uint8(uint8(m)))
+		if statusOf(err) != 0x87 {
+			t.Errorf("SystemMode %v: %v, want CONSTRAINT_ERROR", m, err)
+		}
+	}
+	r.noMore()
+	r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrSystemMode, spec.Uint8(uint8(thermostatdef.SystemModeHeat)))
+	expect(t, r.command(), hamapping.MethodMode, "heat")
+	r.noMore()
+}
+
+// TestClimateCoolOnlySetpointInEveryMode: a thermostat without heat or
+// heat_cool has only the cooling setpoint; a write of it in Off, Dry or
+// FanOnly goes to temperature, not held silently by the server (second read
+// R10 of the phase-1 fix wave).
+func TestClimateCoolOnlySetpointInEveryMode(t *testing.T) {
+	for _, st := range []string{"off", "dry", "fan_only"} {
+		e := entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+			"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+			"modes":              []string{"off", "cool", "dry", "fan_only"}, "min_temp": 16, "max_temp": 30,
+		}})
+		r := serve(t, e)
+		r.apply("ac", on(map[string]any{"state": st, "current_temperature": 26, "temperature": 24}))
+		r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2200))
+		expect(t, r.command(), "temperature", "22")
+		r.noMore()
+	}
+}
+
+// TestClimateDualOtherSetpointHeld: a heat+cool thermostat's cooling
+// setpoint written in Off or Dry is accepted and held, not refused: the
+// cool-only line must not veto it (HM-P1-pre-151).
+func TestClimateDualOtherSetpointHeld(t *testing.T) {
+	for _, st := range []string{"off", "dry"} {
+		e := entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+			"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+			"modes":              []string{"off", "heat", "cool", "dry"}, "min_temp": 16, "max_temp": 30,
+		}})
+		r := serve(t, e)
+		r.apply("ac", on(map[string]any{"state": st, "current_temperature": 26, "temperature": 24}))
+		r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2200))
+		r.noMore()
+	}
 }

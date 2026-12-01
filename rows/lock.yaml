@@ -22,6 +22,8 @@ rows:
       - go-fabric cluster/lock/doorlock_server.go:644-662 @v0.18.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)
       - go-fabric cluster/spec/doorlock/server_gen.go:695-712,807-808 @v0.18.0 (Declare.StateSource); device/defaults.go:519-538 @v0.18.0 (the kit hands it to lock.New)
       - matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f (unlockWithTimeout schedules the auto-relock with the request's timeout)
+      - "home-assistant/core homeassistant/components/lock/const.py:27-36 @2026.11.3 (LockState: jammed, opening, locking, open, unlocking, locked, unlocked)"
+      - "go-fabric cluster/lock/doorlock_server.go:672-692 @v0.31.0 (LockState from the StateSource: NotFullyLocked while jammed, null while not observed)"
     clusters:
       # The row is the server's actuator (ports: row): go-fabric's DoorLock
       # server runs LockDoor, UnlockDoor and UnlockWithTimeout, keeps the
@@ -30,7 +32,9 @@ rows:
       - cluster: DoorLock
         ports: row
         attributes:
-          - {attribute: LockState, from: state, enum: {locked: LockStateLocked, unlocked: LockStateUnlocked, jammed: LockStateNotFullyLocked, open: LockStateUnlatched}}
+          # A state that is no lock state (unknown, and the transitions
+          # locking, unlocking, opening) is a null LockState: not observed.
+          - {attribute: LockState, from: state, enum: {locked: LockStateLocked, unlocked: LockStateUnlocked, jammed: LockStateNotFullyLocked, open: LockStateUnlatched, unknown: null, locking: null, unlocking: null, opening: null}}
         commands:
           - handle: LockDoor
             raw: {from: extra.payload_lock, catalog: true}

@@ -16,8 +16,8 @@ rows:
       - matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)
       - go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:30-46,117-119 @v0.15.4 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)
       - go-fabric device/defaults_declared.go:137-149 @v0.15.4 (the kit's valve server needs a StateSource and serves no feature; without it the generated server)
-      - home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.10.3 (OPEN, CLOSE, SET_POSITION; the states)
-      - home-assistant/core homeassistant/components/valve/services.py:22-31 @2026.10.3 (open_valve, close_valve)
+      - home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.11.3 (OPEN, CLOSE, SET_POSITION; the states)
+      - home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.11.3 (open_valve, close_valve)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:11-31 @664575a (WaterValve; opening and closing are Transitioning)
     clusters:
       - cluster: ValveConfigurationAndControl

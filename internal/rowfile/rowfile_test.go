@@ -141,6 +141,27 @@ func TestParseRefuses(t *testing.T) {
 		"options current":      {"current: state,", "current: device_class,"},
 		"options method":       {"method: select_option", "method: \"\""},
 		"event field":          {"literal: {NewPosition: 1}", "literal: {\"New Position\": 1}"},
+		"feature key":          {"{name: X, when: {options: true}}", "{name: X, whne: {options: true}}"},
+		"unmappable parts":     {"verdict: \"unmappable: no\"", "verdict: \"unmappable: no\"\n    parts: [{type: X}]"},
+		"unmappable caveats":   {"verdict: \"unmappable: no\"", "verdict: \"unmappable: no\"\n    caveats: [{reason: r}]"},
+		"unmappable ride_m":    {"verdict: \"unmappable: no\"", "verdict: \"unmappable: no\"\n    ride_measurement: {class: battery, from: state}"},
+		"initial state_in":     {"{attribute: A, const: 1}", "{attribute: A, const: 1, state_in: [on]}"},
+		"literal when":         {"{attribute: A, const: 1}", "{attribute: A, literal: [X], when: {options: true}}"},
+		"offset NaN":           {"from: state, enum", "from: state, offset: .nan, enum"},
+		"scale Inf":            {"from: state, enum", "from: state, scale: .inf, enum"},
+		"add -Inf":             {"from: state, enum", "from: state, add: -.inf, enum"},
+		"min NaN":              {"from: state, enum", "from: state, min: .nan, enum"},
+		"max Inf":              {"from: state, enum", "from: state, max: .inf, enum"},
+		"units offset NaN":     {"from: state, enum", "from: state, units: {x: {offset: .nan}}, enum"},
+		"units scale Inf":      {"from: state, enum", "from: state, units: {x: {scale: .inf}}, enum"},
+		"units add Inf":        {"from: state, enum", "from: state, units: {x: {add: .inf}}, enum"},
+		"const NaN":            {"{attribute: A, const: 1}", "{attribute: A, const: .nan}"},
+		"per empty key":        {"from: state, enum", "from: state, per: \"extra.\", enum"},
+		"times empty key":      {"from: state, enum", "from: state, times: \"extra.\", enum"},
+		"platform":             {"platform: switch", "platform: \"switch|x\""},
+		"method case":          {"method: select_option", "method: Select_Option"},
+		"command method":       {"handle: Off", "handle: Off\n            method: \"m + x\""},
+		"command method words": {"handle: Off", "handle: Off\n            method: set__mode"},
 		"ports on a part":      {"    clusters:\n      - cluster: OnOff", "    parts: [{type: X, clusters: [{cluster: OnOff, ports: host}]}]\n    clusters:\n      - cluster: OnOff"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -207,6 +228,28 @@ func TestParseRefuses(t *testing.T) {
 	}
 }
 
+// TestParseWideIntegers: a const or enum value beyond 32 bits loads on
+// every architecture (yaml.v3 decodes it as int64 on a 32-bit host, as
+// uint64 above MaxInt64); CI's 386 step runs it there.
+func TestParseWideIntegers(t *testing.T) {
+	for _, edit := range [][2]string{
+		{"{attribute: A, const: 1}", "{attribute: A, const: 5000000000}"},
+		{"{attribute: A, const: 1}", "{attribute: A, const: 18446744073709551615}"},
+		{`enum: {"on": true}`, `enum: {"on": 5000000000}`},
+		{`enum: {"on": true}`, `enum: {"on": 18446744073709551615}`},
+		{"raw: {from: extra.payload_on, catalog: true}", `raw: {from: extra.payload_on, catalog: true, enum: {"true": 5000000000}}`},
+		{"raw: {from: extra.payload_on, catalog: true}", `raw: {from: extra.payload_on, catalog: true, enum: {"true": 18446744073709551615}}`},
+	} {
+		src := strings.Replace(good, edit[0], edit[1], 1)
+		if src == good {
+			t.Fatalf("edit %q does not apply", edit[0])
+		}
+		if _, err := Parse([]byte(src)); err != nil {
+			t.Errorf("%s: %v", edit[1], err)
+		}
+	}
+}
+
 func TestLoad(t *testing.T) {
 	files, err := Load("../../rows")
 	if err != nil {
@@ -227,6 +270,18 @@ func TestLoad(t *testing.T) {
 	}
 	if _, err := Load(dir); err == nil || !strings.Contains(err.Error(), "light.yml") {
 		t.Fatalf("a .yml file: %v", err)
+	}
+	// A file's platform is its name.
+	dir = t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "light.yaml"), []byte(good), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(dir); err == nil || !strings.Contains(err.Error(), `platform "switch"`) {
+		t.Fatalf("switch in light.yaml: %v", err)
+	}
+	// A platform of the catalog without an MQTT platform loads.
+	if _, err := Parse([]byte(strings.Replace(good, "platform: switch", "platform: media_player", 1))); err != nil {
+		t.Fatalf("media_player: %v", err)
 	}
 	if err := unique([]File{{Platform: "a", Name: "1"}, {Platform: "a", Name: "2"}}); err == nil {
 		t.Fatal("a platform twice")

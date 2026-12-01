@@ -6,6 +6,7 @@ package hamapping_test
 import (
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
@@ -28,6 +29,7 @@ import (
 	temperaturedef "thingfabric.dev/go-fabric/cluster/spec/temperaturemeasurement"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/device"
 	"thingfabric.dev/go-fabric/eligibility"
@@ -49,6 +51,17 @@ func (r *rig) invoke(key string, cluster, cmd uint32, fields spec.Encodable) {
 	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
+}
+
+// refused invokes a command and wants it answered with status, nothing
+// handed out (decision 100: a command the entity cannot take is refused).
+func (r *rig) refused(key string, cluster, cmd uint32, fields spec.Encodable, status uint8) {
+	r.t.Helper()
+	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields)
+	if s := statusOf(err); s != status {
+		r.t.Fatalf("invoke 0x%04X/0x%02X: status 0x%02X (%v), want 0x%02X", cluster, cmd, s, err, status)
+	}
+	r.noMore()
 }
 
 func (r *rig) invokeTimed(key string, cluster, cmd uint32, fields spec.Encodable) {
@@ -243,6 +256,55 @@ func TestSensorPressure(t *testing.T) {
 	}
 }
 
+// TestSensorPressureUnits (HM-P1-row-100): every pressure unit of the
+// catalog (go-ha-catalog data/sensor.json:579-592 at v0.5.0) is served as
+// MeasuredValue in 0.1 kPa (= 1 hPa; matter.js
+// pressure-measurement.resource.ts:24-27 at 862ad75f) by Home Assistant's
+// own factors: Pa per unit, the inverse of PressureConverter's
+// _UNIT_CONVERSION (core homeassistant/util/unit_conversion.py:41,45,83-85,
+// 587-604 at 2026.11.3). One hPa of slack for the rows' rounded constants.
+func TestSensorPressureUnits(t *testing.T) {
+	const (
+		standardGravity = 9.80665 // _STANDARD_GRAVITY
+		mercuryDensity  = 13.5951 // _MERCURY_DENSITY
+		inH2OToPa       = 249.0889083333348
+	)
+	paPer := map[string]float64{
+		"atm":   101325,
+		"bar":   100000,
+		"cbar":  1000,
+		"hPa":   100,
+		"inHg":  0.0254 * 1000 * standardGravity * mercuryDensity,
+		"inH₂O": inH2OToPa,
+		"kPa":   1000,
+		"mbar":  100,
+		"mmHg":  0.001 * 1000 * standardGravity * mercuryDensity,
+		"mPa":   1.0 / 1000,
+		"Pa":    1,
+		"psi":   6894.757,
+	}
+	reading := map[string]float64{
+		"atm": 1, "bar": 1.5, "cbar": 150, "hPa": 1013, "inHg": 29.92, "inH₂O": 100,
+		"kPa": 101.3, "mbar": 1013, "mmHg": 760, "mPa": 1e8, "Pa": 101325, "psi": 14.7,
+	}
+	entities := make([]model.Entity, 0, len(paPer))
+	for unit := range paPer {
+		entities = append(entities, sensor(unit, "pressure", unit))
+	}
+	r := serve(t, entities...)
+	for unit, pa := range paPer {
+		x := reading[unit]
+		r.apply(unit, value(x))
+		want := math.Round(x * pa / 100)
+		st, _ := pressuredef.StateFrom(r.values(unit, pressuredef.ClusterID))
+		if st.MeasuredValue == nil {
+			t.Errorf("%v %s: MeasuredValue null, want %v hPa", x, unit, want)
+		} else if math.Abs(float64(*st.MeasuredValue)-want) > 1 {
+			t.Errorf("%v %s: MeasuredValue %d, want %v hPa", x, unit, *st.MeasuredValue, want)
+		}
+	}
+}
+
 func TestSensorIlluminance(t *testing.T) {
 	r := serve(t, sensor("l", "illuminance", "lx"))
 	wantType(t, r, "l", device.LightSensorType(), eligibility.StateMappable)
@@ -383,8 +445,10 @@ func TestCover(t *testing.T) {
 
 // TestCoverOpenCloseOnly: a cover without SET_POSITION and STOP is served
 // GoToLiftPercentage as matter.js serves Lift without PositionAwareLift (0
-// opens, else closes) and hands out no StopMotion: Home Assistant refuses
-// set_cover_position and stop_cover for it (rows/cover.yaml cites).
+// opens, else closes) and refuses StopMotion with INVALID_COMMAND: Home
+// Assistant refuses set_cover_position and stop_cover for it
+// (rows/cover.yaml cites), and a command the entity cannot take is refused
+// (decision 100).
 func TestCoverOpenCloseOnly(t *testing.T) {
 	e := entity("cover", hacatalog.PlatformCover, model.Description{
 		DeviceClass: "shutter",
@@ -398,8 +462,7 @@ func TestCoverOpenCloseOnly(t *testing.T) {
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToLiftPercentage,
 		windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: 10000})
 	expect(t, r.command(), "", "CLOSE")
-	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil)
-	r.noMore()
+	r.refused("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil, contract.StatusInvalidCommand)
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdUpOrOpen, nil)
 	expect(t, r.command(), "", "OPEN")
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdDownOrClose, nil)
@@ -408,7 +471,7 @@ func TestCoverOpenCloseOnly(t *testing.T) {
 }
 
 // TestCoverPositionNoStop: SET_POSITION without STOP keeps set_position and
-// hands out no StopMotion.
+// refuses StopMotion (decision 100).
 func TestCoverPositionNoStop(t *testing.T) {
 	e := entity("cover", hacatalog.PlatformCover, model.Description{
 		DeviceClass: "shutter",
@@ -418,8 +481,7 @@ func TestCoverPositionNoStop(t *testing.T) {
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToLiftPercentage,
 		windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: 2500})
 	expect(t, r.command(), "set_position", "75")
-	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil)
-	r.noMore()
+	r.refused("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil, contract.StatusInvalidCommand)
 }
 
 func TestClimate(t *testing.T) {
@@ -502,6 +564,24 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 	}
 }
 
+// TestLockStateNotKnown (HM-P1-state-03): a state that is no lock state —
+// unknown and the transitions locking, unlocking, opening (core
+// lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
+// state: the row port's IsLocked is observed false (go-fabric
+// cluster/lock/doorlock_server.go:672-692 at v0.31.0).
+func TestLockStateNotKnown(t *testing.T) {
+	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
+	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {
+		r.apply("lock", value("locked"))
+		r.wantLockState("lock", new(doorlockdef.LockStateLocked))
+		r.apply("lock", value(s))
+		r.wantLockState("lock", nil)
+	}
+	r.apply("lock", value("unlocked"))
+	r.wantLockState("lock", new(doorlockdef.LockStateUnlocked))
+	r.noMore()
+}
+
 func TestLockOpenIsPartial(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("lock", hacatalog.PlatformLock,
 		model.Description{Extra: map[string]any{"supported_features": 1}})})
@@ -581,4 +661,114 @@ func TestUnmappablePlatforms(t *testing.T) {
 			t.Errorf("%s: verdict %+v", p, v[0])
 		}
 	}
+}
+
+// TestFanModeEveryValueAnswered (HM-P1-cmd-104, -105, decision 99): every
+// FanMode the fan row's FanModeSequence declares, for every combination
+// of SET_SPEED and preset_modes, is a command or a refusal — never a
+// silent success. Low, Medium and High go to a preset of the same name
+// where there is one (core fan/entity.py:126-136 at 2026.11.3 refuses
+// another), else with SET_SPEED to the percentage 33, 66 or 100
+// (connectedhomeip FanControlCluster.cpp:84-110 at 6170af84).
+func TestFanModeEveryValueAnswered(t *testing.T) {
+	type want struct{ method, payload string } // method "!": refused
+	refused := want{"!", ""}
+	for _, c := range []struct {
+		name     string
+		features []string
+		presets  []string
+		modes    map[fancontroldef.FanModeEnum]want
+	}{
+		{"speed", []string{"SET_SPEED"}, nil, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"percentage", "33"}, fancontroldef.FanModeMedium: {"percentage", "66"}, fancontroldef.FanModeHigh: {"percentage", "100"},
+		}},
+		{"speed, presets auto sleep", []string{"SET_SPEED", "PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"percentage", "33"}, fancontroldef.FanModeMedium: {"percentage", "66"}, fancontroldef.FanModeHigh: {"percentage", "100"},
+			fancontroldef.FanModeAuto: {"preset_mode", "auto"},
+		}},
+		{"speed, presets low medium high", []string{"SET_SPEED", "PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
+		}},
+		{"on/off", nil, nil, map[fancontroldef.FanModeEnum]want{ // OffHigh (decision 102)
+			fancontroldef.FanModeHigh: {"", "ON"},
+		}},
+		{"presets auto sleep", []string{"PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{ // OffHighAuto
+			fancontroldef.FanModeHigh: {"", "ON"}, fancontroldef.FanModeAuto: {"preset_mode", "auto"},
+		}},
+		{"preset low only", []string{"PRESET_MODE"}, []string{"low"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: refused, fancontroldef.FanModeHigh: refused,
+		}},
+		{"presets low medium high", []string{"PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			x := map[string]any{"supported_features": c.features}
+			if c.presets != nil {
+				x["preset_modes"] = c.presets
+			}
+			r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: x}))
+			st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
+			three := []fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh}
+			one := []fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeHigh}
+			var seq []fancontroldef.FanModeEnum
+			switch st.FanModeSequence {
+			case fancontroldef.FanModeSequenceOffLowMedHigh:
+				seq = three
+			case fancontroldef.FanModeSequenceOffLowMedHighAuto:
+				seq = slices.Concat(three, []fancontroldef.FanModeEnum{fancontroldef.FanModeAuto})
+			case fancontroldef.FanModeSequenceOffHigh:
+				seq = one
+			case fancontroldef.FanModeSequenceOffHighAuto:
+				seq = slices.Concat(one, []fancontroldef.FanModeEnum{fancontroldef.FanModeAuto})
+			default:
+				t.Fatalf("FanModeSequence %v", st.FanModeSequence)
+			}
+			if len(seq) != len(c.modes)+1 {
+				t.Fatalf("FanModeSequence %v serves %v; the case expects %d modes besides Off", st.FanModeSequence, seq, len(c.modes))
+			}
+			c.modes[fancontroldef.FanModeOff] = want{"", "OFF"}
+			for _, m := range seq {
+				w, ok := c.modes[m]
+				if !ok {
+					t.Fatalf("FanMode %v of the sequence has no expectation", m)
+				}
+				// A write of the value the server holds reaches no veto:
+				// move the held FanMode off the target first.
+				if m == fancontroldef.FanModeOff {
+					r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+				} else {
+					r.apply("fan", on(map[string]any{"state": "off"}))
+				}
+				err := fabrictest.Write(r.ctx, r.pair, client.AttributeAt(r.ep("fan"), fancontroldef.ClusterID, fancontroldef.AttrFanMode), spec.Uint8(uint8(m)))
+				switch {
+				case w.method == "!":
+					if statusOf(err) != 0x87 {
+						t.Errorf("FanMode %v: %v, want CONSTRAINT_ERROR", m, err)
+					}
+				case err != nil:
+					t.Errorf("FanMode %v: %v, want %s %s", m, err, w.method, w.payload)
+				default:
+					select {
+					case got := <-r.cmds:
+						expect(t, got, w.method, w.payload)
+					default:
+						t.Errorf("FanMode %v: success and no command, want %s %s", m, w.method, w.payload)
+					}
+				}
+				r.noMore()
+			}
+		})
+	}
+}
+
+// TestFanOneSpeedPercentTurnsOn: a PercentSetting above 0 on a fan
+// without SET_SPEED turns it on, never a percentage Home Assistant refuses
+// (decision 103, HM-P1-pre-152).
+func TestFanOneSpeedPercentTurnsOn(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{"supported_features": []string{}}}))
+	r.apply("fan", on(map[string]any{"state": "off"}))
+	r.write("fan", fancontroldef.ClusterID, fancontroldef.AttrPercentSetting, spec.Uint8(50))
+	expect(t, r.command(), "", "ON")
+	r.noMore()
 }

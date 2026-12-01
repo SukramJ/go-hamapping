@@ -13,7 +13,7 @@ rows:
     verdict: mappable
     caveats:
       - when: {extra: {preset_modes: {present: true}}}
-        reason: "preset modes map to FanMode only where the names are low, medium, high or auto"
+        reason: "only the preset modes named low, medium, high or auto map to FanMode; the others are not mapped"
     cites:
       - matter.js packages/model/src/standard/elements/fan.element.ts:25 @862ad75f (FanControl mandatory)
       - matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)
@@ -22,6 +22,11 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)
       - go-fabric cluster/fan/fancontrol_server.go:667-668 @v0.25.0 (the deprecated On resolves to High)
       - go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)
+      - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)"
+      - "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)"
+      - "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)"
+      - "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.31.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])"
+      - "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)"
     clusters:
       - cluster: FanControl
         features:
@@ -32,6 +37,11 @@ rows:
           - {attribute: FanMode, const: FanModeOff}
           - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHigh}
           - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHighAuto, when: *autop}
+          # A fan without SET_SPEED and without a low or medium preset has
+          # one speed: OffHigh (decision 102), OffHighAuto with the preset
+          # auto; High is on.
+          - {attribute: FanModeSequence, const: FanModeSequenceOffHigh, when: &onespeed {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium]}}}}
+          - {attribute: FanModeSequence, const: FanModeSequenceOffHighAuto, when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {any: [auto], none: [low, medium]}}}}
           - {attribute: PercentCurrent, const: 0}
           - {attribute: RockSupport, const: RockRockLeftRight, when: *osc}
           - {attribute: RockSetting, const: 0, when: *osc}
@@ -53,12 +63,21 @@ rows:
           - write: [PercentSetting]
             if: {field: PercentSetting, in: ["0"]}
             raw: {from: extra.payload_off, catalog: true}
+          # A speed is a percentage with SET_SPEED; without it any speed
+          # turns the fan on (decision 103): Home Assistant refuses
+          # set_percentage without SET_SPEED (fan/services.py cite).
           - write: [PercentSetting]
             if: {field: PercentSetting, not_in: ["0"]}
+            when: &speed {features: {any: [SET_SPEED]}}
             method: percentage
             raw: {field: PercentSetting}
+          - write: [PercentSetting]
+            if: {field: PercentSetting, not_in: ["0"]}
+            when: {features: {none: [SET_SPEED]}}
+            raw: {from: extra.payload_on, catalog: true}
           - change: [PercentSetting]
             if: {field: PercentSetting, not_in: ["0"]}
+            when: *speed
             method: percentage
             raw: {field: PercentSetting}
           - write: [FanMode]
@@ -67,11 +86,50 @@ rows:
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeOn]}
             raw: {from: extra.payload_on, catalog: true}
+          # FanMode Low, Medium and High: a preset of the same name wins;
+          # else, with SET_SPEED, the percentage of the mode (33, 66, 100);
+          # else, on a fan with one speed (OffHigh), High is on; else no
+          # line applies and the write is refused. Auto is the preset auto
+          # only.
           - write: [FanMode]
-            if: {field: FanMode, in: [FanModeLow, FanModeMedium, FanModeHigh, FanModeAuto]}
-            when: {extra: {preset_modes: {present: true}}}
+            if: {field: FanMode, in: [FanModeLow]}
+            when: {extra: {preset_modes: {any: [low]}}}
             method: preset_mode
-            raw: {field: FanMode, enum: {FanModeLow: low, FanModeMedium: medium, FanModeHigh: high, FanModeAuto: auto}}
+            raw: &preset {field: FanMode, enum: {FanModeLow: low, FanModeMedium: medium, FanModeHigh: high, FanModeAuto: auto}}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeLow]}
+            when: {features: {any: [SET_SPEED]}, extra: {preset_modes: {none: [low]}}}
+            method: percentage
+            raw: {const: 33}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeMedium]}
+            when: {extra: {preset_modes: {any: [medium]}}}
+            method: preset_mode
+            raw: *preset
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeMedium]}
+            when: {features: {any: [SET_SPEED]}, extra: {preset_modes: {none: [medium]}}}
+            method: percentage
+            raw: {const: 66}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeHigh]}
+            when: {extra: {preset_modes: {any: [high]}}}
+            method: preset_mode
+            raw: *preset
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeHigh]}
+            when: {features: {any: [SET_SPEED]}, extra: {preset_modes: {none: [high]}}}
+            method: percentage
+            raw: {const: 100}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeHigh]}
+            when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium, high]}}}
+            raw: {from: extra.payload_on, catalog: true}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeAuto]}
+            when: {extra: {preset_modes: {any: [auto]}}}
+            method: preset_mode
+            raw: *preset
           - write: [RockSetting]
             if: {field: RockSetting, in: ["0"]}
             method: oscillation

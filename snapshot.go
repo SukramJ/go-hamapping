@@ -41,7 +41,7 @@ func outer(e model.Entity) model.Entity {
 
 // snap copies e's description: deep, Extra's nested maps and lists
 // included, a list of strings stored as a []string. why names a list
-// longer than [maxListEntries], or is "".
+// longer, or a map larger, than [maxListEntries], or is "".
 func snap(e model.Entity) (s *snapshot, why string) {
 	d := e.Desc().Clone()
 	if d.Options != nil && len(d.Options.Codes) > maxListEntries {
@@ -51,17 +51,19 @@ func snap(e model.Entity) (s *snapshot, why string) {
 		v, n := deepCopy(d.Extra[k])
 		d.Extra[k] = v
 		if n > maxListEntries && why == "" {
-			why = fmt.Sprintf("attribute %q lists %d entries, more than %d", k, n, maxListEntries)
+			why = fmt.Sprintf("attribute %q holds %d entries, more than %d", k, n, maxListEntries)
 		}
 	}
 	return &snapshot{Entity: e, orig: e, desc: d}, why
 }
 
 // deepCopy copies a JSON-shaped value; n is the length of the longest
-// list in it. A list whose entries are all strings becomes a []string.
+// list or the size of the largest map in it. A list whose entries are all
+// strings becomes a []string.
 func deepCopy(v any) (out any, n int) {
 	switch t := v.(type) {
 	case map[string]any:
+		n = len(t)
 		m := make(map[string]any, len(t))
 		for k, x := range t {
 			c, cn := deepCopy(x)

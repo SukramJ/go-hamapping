@@ -1,0 +1,74 @@
+# Phase 1 fix wave: second read of the table
+
+Second reader (Opus, in the Fable role under the owner's rule), 2026-12-01. Branch `review/p1` at HEAD
+`9cd9c27`; diff read: `git diff 90e7133 HEAD -- rows/ options.go docs/by_design.md CONCEPT.md`
+(`CONCEPT.md` has no change). Also read: `CLAUDE.md` (token rules), `phase-1-fix-rows.md` incl.
+"Coordinator at merge", decisions 98–101, the findings HM-P1-row-102, -cmd-103/104/105/109 in
+`phase-1-T.md`. Pins: go-fabric v0.31.0 (module cache), go-ha-catalog v0.5.0 (module cache), core
+2026.11.3 (the export; `git show 2026.10.3:` in the core clone for one old cite), matter.js @862ad75f,
+home-assistant-matter-hub @664575a, connectedhomeip @6170af84 (clone present, `git show`). No probe
+was run; behaviour statements that depend on the runtime (veto rule, `writes`, `unless`, `noMore`) are
+taken from `docs/rows.md:125-140`, `options.go:259-266` and `rows_test.go:728-745`.
+
+Verdict: 41 lines read — 37 hold, 0 wrong, 4 doubtful.
+
+| ID | row file:line | verdict | reference path:line @pin | note |
+| --- | --- | --- | --- | --- |
+| R01 | `rows/climate.yaml:97-99` (MinSetpointDeadBand const 0 when AutoMode) | holds | go-fabric `cluster/spec/thermostat/definition_gen.go:1982-1988` @v0.31.0; `cluster/thermo/thermostat_server.go:178-183` @v0.31.0; `cluster/thermo/setpoints.go:315-350` @v0.31.0 | Constraint 0..127, conformance AUTO, default 20; Declare's `*int8`, nil = 20, negative refused; with 0 only `cool < heat` violates. As decision 98. |
+| R02 | `rows/climate.yaml:31` | holds | matter.js `packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873` @862ad75f | >127 reset to 20, <0 throws; `setpointDeadBand` = `minSetpointDeadBand*10` only under autoMode. |
+| R03 | `rows/climate.yaml:32` | holds | home-assistant-matter-hub `packages/backend/src/matter/behaviors/thermostat-server.ts:87-91` @664575a | `fullDefaults` with heating+cooling: `minSetpointDeadBand: 0`, comment "allows heat/cool setpoints to be equal". |
+| R04 | `options.go` `setpointBounds` (autoDeadband removed; cite `setpoints.go:315-350` @v0.31.0) | holds | go-fabric `cluster/thermo/setpoints.go:315-350` @v0.31.0 | With deadband 0 the span check reduces to lo > hi per side, which the function keeps. |
+| R05 | `rows/climate.yaml:105-108` (temperature `state_in [heat, heat_cool]`/`[cool, heat_cool]`; range lines `state_in [heat_cool]`, later) | holds | core `components/climate/entity.py:219-239` @2026.11.3 | `temperature` stated with TARGET_TEMPERATURE, `target_temp_high/low` with TARGET_TEMPERATURE_RANGE, per feature, not per mode. Fixes HM-P1-row-102. Side effect: an entity with RANGE but without TARGET_TEMPERATURE no longer shows a setpoint in heat/cool (before: the range lines without `state_in`); such an entity's heat/cool writes go to `temperature`, which core refuses (`services.py:90-97`) — pre-existing, rare. |
+| R06 | `rows/climate.yaml:24` (cite entity.py:219-239) | holds | as R05 | |
+| R07 | `rows/climate.yaml:25` (cite services.py:90-106) | holds | core `components/climate/services.py:90-106` @2026.11.3 | `temperature` without TARGET_TEMPERATURE and `target_temp_low` without RANGE raise ServiceValidationError. |
+| R08 | `rows/climate.yaml:113-150` (SystemMode: one line per value, `when` modes any [<hvac mode>]; last line `not_in` the six) | holds | core `components/climate/entity.py:448-466,500-503` @2026.11.3 | `set_hvac_mode` validates against `hvac_modes`. Fixes HM-P1-cmd-109. Note: SystemMode Off on an entity whose `modes` lack `off` is refused although `climate.turn_off` (TURN_OFF) could serve it; core's set_hvac_mode would refuse it too, so it holds. |
+| R09 | `rows/climate.yaml:26` (cite entity.py:448-466,500-503) | holds | as R08 | |
+| R10 | `rows/climate.yaml:151-170` (heating write/change `not_in [Auto, Cool]`, cooling `in [Cool]`) | doubtful | core `components/climate/services.py:86-163` @2026.11.3; the row's own change gates `rows/climate.yaml:163-170` | Mirrors the change gates as HM-P1-cmd-103 asked; holds for a heat+cool entity. But a cooling-only entity (modes e.g. off, cool, dry, fan_only: the common AC) in Off/Dry/FanOnly now has its OccupiedCoolingSetpoint write admitted and never sent (before the wave it went to `temperature`); there is no heating setpoint to take it. The write succeeds silently (not refused, so not decision 100's case), and core would accept `temperature` in those modes. Pre-existing on the change side. |
+| R11 | `rows/climate.yaml:171-188` (Auto without RANGE: change lines `writes: true`, `temperature`; heating `unless` cooling) | holds | decision 98; core `components/climate/services.py:86-163`, `entity.py:219-239` @2026.11.3 | In heat_cool without RANGE core has one target; with deadband 0 a heating write above cool pushes cool along and the cooling value (= the written one) goes once. As decision 98 ("a setpoint write in Auto goes to temperature"). |
+| R12 | `rows/climate.yaml:196-199` (temperature_range `when` any RANGE) | doubtful | core `components/climate/services.py:98-106` @2026.11.3; go-ha-catalog `data/mqtt.json:1739,1759` @v0.5.0 (the row's cite) | Right where the source states `supported_features`. An entity that states none now counts as without RANGE (fact note "Decided differently") and its Auto change goes to `temperature` instead of `temperature_range`; go-hamqtt v0.42.0 derives no features (no TARGET_TEMPERATURE_RANGE in its non-test code), so an MQTT-described climate with only `temperature_low/high_command_topic` depends on its consumer setting the flag. Not read: the consumers. |
+| R13 | `rows/climate.yaml:3-12` (header comment) | holds | as R08, R11 | |
+| R14 | `rows/climate.yaml:19` (services.py:34-56,98-106,114-131,150-159) | holds | core `components/climate/services.py` @2026.11.3 | Inclusive low/high, RANGE check, low>high, min/max check. |
+| R15 | `rows/climate.yaml:20` (const.py:136-137) | holds | core `components/climate/const.py:136-137` @2026.11.3 | |
+| R16 | `rows/climate.yaml:21-23` (entity.py:150-164,631-652; const.py:140-141; helpers/temperature.py:10-15,25-28) | holds | core @2026.11.3 at those lines | The helper is `display_temp`, imported as `show_temp` (`climate/entity.py:21`); the cite's name is the import alias. Defaults 7/35 °C converted into the native unit. |
+| R17 | `rows/climate.yaml:23` (mqtt/climate.py:338-339,499-502) | holds | core `components/mqtt/climate.py:338-339,499-502` @2026.11.3 | |
+| R18 | `rows/climate.yaml:58-60` (const.py:76-86,200-211; entity.py:241-248; services.py:171-182,219-224) | holds | core `components/climate/` @2026.11.3 | |
+| R19 | `rows/fan.yaml:74-112` (FanMode Low/Medium/High: preset of the name, else SET_SPEED percentage 33/66/100, else refused; Auto preset only) | holds | connectedhomeip `src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110` @6170af84; core `components/fan/entity.py:115-117,126-136`, `services.py:70-79` @2026.11.3 | As decision 99. `rows_test.go:743` `noMore` rules out a second `percentage` from the PercentSetting side effect. A plain on/off fan (no SET_SPEED, no speed preset) still advertises OffLowMedHigh and refuses Low/Medium/High — not new (before the wave also refused), implementer's question 3. |
+| R20 | `rows/fan.yaml:25-27` (three cites) | holds | as R19 | |
+| R21 | `rows/fan.yaml:16` (caveat) | holds | as R19 | |
+| R22 | `rows/sensor.yaml:61-62` (bar scale 1000, cbar 10) | holds | core `util/unit_conversion.py:587-604` @2026.11.3 (BAR 1/100000, CBAR 1/1000 per Pa); matter.js `pressure-measurement.resource.ts:24-27` @862ad75f (row cite: MeasuredValue = 10 × kPa) | 1 bar = 1000 hPa, 1 cbar = 10 hPa. The row cites no conversion source for its factors. |
+| R23 | `rows/sensor.yaml:122,208,230,252,275,298,385,409,434,461,521` (unit_conversion re-tags) | holds | core `util/unit_conversion.py` @2026.11.3 | Each start line is the named converter's `class` line at 2026.11.3. |
+| R24 | `rows/media_player.yaml:53-69` (Play/Pause/Stop gated on PLAY/PAUSE/STOP, else INVALID_COMMAND) | holds | core `components/media_player/services.py:132-149` @2026.11.3; `helpers/service.py:776-786` (required_features: any feature set fully held) | |
+| R25 | `rows/media_player.yaml:73-94` (SendKey: Power all TURN_ON+TURN_OFF; Volume any VOLUME_SET/STEP; Mute VOLUME_MUTE; others UnsupportedKey) | doubtful | core `components/media_player/services.py:108-125,183-197` @2026.11.3; matter.js `packages/model/src/standard/elements/keypad-input.element.ts:41-42` @862ad75f | Feature gates hold (toggle needs the combined flag, volume_up/down either). Doubt is the status only: a mapped key the entity lacks answers IM INVALID_COMMAND (decision 100), while KeypadInput has its own SendKeyResponse Status UnsupportedKey, which the same handler already answers for unmapped keys. A decision question, not a reference error. |
+| R26 | `rows/media_player.yaml:28-29` (services.py:108-149, 183-197) | holds | core `components/media_player/services.py` @2026.11.3 | |
+| R27 | `rows/media_player.yaml:95-96` (speaker requires VOLUME_SET) | holds | core `components/media_player/services.py:168-182` @2026.11.3; hub `endpoints/legacy/media-player/index.ts:56-71` @664575a | Rows are first-match (`docs/rows.md:16`): speaker → speaker_fixed_volume → speaker_mute → speaker_mute_fixed_volume → speaker_volume; every power/mute entity still finds a Speaker row. |
+| R28 | `rows/media_player.yaml:133-155` (speaker_fixed_volume: LevelControl shows volume_level, refuses all eight) | holds | matter.js `packages/model/src/standard/elements/speaker.element.ts:18-19` @862ad75f (OnOff, LevelControl M); go-fabric `cluster/spec/levelcontrol/definition_gen.go:506-570` @v0.31.0 (the eight commands) | Hub omits LevelControl without VOLUME_SET; go-fabric's Speaker keeps it mandatory, so refusing is the consistent choice. Note: with VOLUME_STEP, Step/Move could be volume_up/down in core (`services.py:114-125`); refused here (the consumer has no such method) — a loss, not a wrong statement; the comment "no service sets the level" is true. |
+| R29 | `rows/media_player.yaml:156-157,184-191` (speaker_mute requires VOLUME_SET; speaker_mute_fixed_volume) | holds | as R27, R28 | |
+| R30 | `rows/media_player.yaml:103-105,108` (entity.py:187,215-217,232-234; services.py:96-107,168-197; services.yaml:3-24; 168-182) | holds | core `components/media_player/` @2026.11.3 | |
+| R31 | `rows/media_player.yaml:10,24` (const.py:75-90,202-236; services.py:96-149) | holds | core `components/media_player/const.py`, `services.py` @2026.11.3 | |
+| R32 | `rows/lock.yaml:36-38` (unknown, locking, unlocking, opening → null LockState) | holds | core `components/lock/const.py:27-36` @2026.11.3; go-fabric `cluster/lock/doorlock_server.go:672-692` @v0.31.0 | `unknown` is not a LockState (generic state), the three transitions are; null = not observed. Matches `docs/by_design.md:128` ("an unknown state is null"), which the row did not do before. |
+| R33 | `rows/lock.yaml:25-26` (cites) | holds | as R32 | |
+| R34 | `rows/select.yaml:10-13` (comment: no option → first mode) | holds | core `components/select/entity.py:47-54` @2026.11.3; go-fabric `cluster/spec/modeselect/definition_gen.go:256-261` @v0.31.0 | CurrentMode uint8, M, no nullable quality; `options.go:259-266` sets index 0 when the state names none. |
+| R35 | `rows/select.yaml:17-21` (entity.py:40-54; services.py:34-38) | holds | core `components/select/` @2026.11.3 | |
+| R36 | `rows/water_heater.yaml:17` (caveat: named modes Heat, another leaves SystemMode) | doubtful | core `components/water_heater/const.py:57-62`, `homeassistant/const.py:299-300`, `water_heater/entity.py:75,87-92` @2026.11.3; hub `water-heater-thermostat-server.ts:46-81` @664575a | The caveat matches the row's enum (`:44`). But the unchanged header comment `rows/water_heater.yaml:3` still says "every other mode Heat", which now contradicts the caveat, and the hub (cited at the row) maps every non-off mode to Heat — the row diverges from it without saying so. |
+| R37 | `rows/water_heater.yaml:20-28` (entity.py, const.py:16-17, helpers/temperature, mqtt/water_heater.py:147-148,208-211, services.py:78-89,96-107) | holds | core `components/water_heater/` @2026.11.3 | min/max default 110/140 °F converted; ON_OFF, TARGET_TEMPERATURE, OPERATION_MODE registrations. |
+| R38 | `rows/automation.yaml`, `button.yaml`, `binary_sensor.yaml`, `event.yaml`, `scene.yaml`, `script.yaml` (re-pointed cites) | holds | core `automation/entity.py:320-324`, `button/entity.py:53-58`, `button/services.py:11-15`, `binary_sensor/const.py:23-24`, `event/entity.py:135-142`, `scene/entity.py:20-26`, `script/entity.py:292-296` @2026.11.3 | automation `is_on` = triggers attached or enabled (not running) holds. |
+| R39 | `rows/cover.yaml`, `vacuum.yaml`, `valve.yaml`, `camera.yaml` (re-pointed cites) | holds | core `cover/services.py:21-49,58-88`, `cover/const.py:44-54`, `cover/entity.py:112-113,134-135`, `helpers/service.py:776-786`, `vacuum/services.py:94-111`, `valve/services.py:20-32`, `camera/const.py:78-82`, `camera/entity.py:513-536` @2026.11.3 | Camera: two-way audio only over WebRTC (and behind a preview flag), as the reworded cite says. |
+| R40 | `docs/by_design.md` (11 re-tags) | holds | core `helpers/device_registry.py:939-941`, `cover/services.py:35-45` and `21-33,58-70,79-88`, `camera/entity.py:513-536,516`, `camera/const.py:81` @2026.11.3 | device_registry: "serial_number is intentionally NOT here … fans out". |
+| R41 | `docs/by_design.md:113,129` (`media_player/speaker_mute` Toggle) | doubtful | `rows/media_player.yaml:161-191` (`*mute` reused) | Not a reference error: the mute OnOff with its Toggle now also serves `speaker_mute_fixed_volume`, which the entry does not name. |
+
+Does a changed row now refuse something a normal entity and controller need? No hard refusal of a
+common path was found. The nearest: R10 (a cooling-only AC in Off/Dry/FanOnly: the setpoint write is
+swallowed, not refused), R12 (Auto range path depends on the source stating TARGET_TEMPERATURE_RANGE),
+R08 (Off without an `off` hvac mode, as core), R28 (fixed-volume speaker with VOLUME_STEP: volume
+steps refused).
+
+## Not read
+
+- go-fabric `cluster/thermo/thermostat_server.go:1165-1184,1737-1752` and `setpoints.go:180-197` (the
+  row's @v0.27.0 cites) at v0.31.0; the companion-notify behaviour taken from the fact note's tests.
+- The runtime rules (write veto with `when`, `writes`, `unless`, `refuse`) in code; no test or probe run.
+- core `vacuum/const.py:32-40,55-71`, `valve/const.py:36-51`, `switchbot/cover.py:176-181`, the
+  `services.yaml` files of automation, scene, script, media_player; hub `index.ts:41-91`,
+  `fan-control-server.ts`; go-ha-catalog `data/mqtt.json`, `gen_vocab.go`.
+- How consumers (go-ha2fabric, the server) fill `supported_features` for an MQTT-described climate (R12).
+- `rows_gen.go`, `docs/rows.md` table (generated), `changelog.md`.

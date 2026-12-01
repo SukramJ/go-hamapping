@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	keypaddef "thingfabric.dev/go-fabric/cluster/spec/keypadinput"
 	levelcontroldef "thingfabric.dev/go-fabric/cluster/spec/levelcontrol"
 	playbackdef "thingfabric.dev/go-fabric/cluster/spec/mediaplayback"
@@ -79,6 +80,10 @@ func TestMediaPlayerPredicates(t *testing.T) {
 		state    eligibility.State
 	}{
 		{[]string{"VOLUME_SET"}, "media_player/speaker_volume", eligibility.StatePartial},
+		{[]string{"TURN_ON", "TURN_OFF"}, "media_player/speaker_fixed_volume", eligibility.StateMappable},
+		{[]string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}, "media_player/speaker", eligibility.StateMappable},
+		{[]string{"VOLUME_MUTE"}, "media_player/speaker_mute_fixed_volume", eligibility.StateMappable},
+		{[]string{"VOLUME_MUTE", "VOLUME_SET"}, "media_player/speaker_mute", eligibility.StateMappable},
 		{[]string{"PLAY", "PAUSE"}, "media_player/unmapped", eligibility.StateUnmappable},
 	} {
 		_, v := hamapping.Map(testDevice, []model.Entity{player("p", "receiver", c.features...)})
@@ -130,4 +135,78 @@ func sendKeyStatus(t *testing.T, res fabrictest.Result) keypaddef.StatusEnum {
 		t.Fatal(err)
 	}
 	return resp.Status
+}
+
+// TestMediaPlayerSpeakerFixedVolume (HM-P1-cmd-108): without VOLUME_SET
+// (core media_player/services.py:168-182 at 2026.11.3) the Speaker's
+// mandatory LevelControl (matter.js speaker.element.ts:18-19 at 862ad75f)
+// shows the volume and refuses every command: none moves the level
+// silently.
+func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
+	for _, features := range [][]string{{"TURN_ON", "TURN_OFF"}, {"VOLUME_MUTE"}} {
+		r := serve(t, player("spk", "speaker", features...))
+		r.apply("spk", on(map[string]any{"state": "playing", "volume_level": 0.5, "is_volume_muted": false}))
+		for _, c := range []struct {
+			cmd    uint32
+			fields spec.Encodable
+		}{
+			{levelcontroldef.CmdMoveToLevel, levelcontroldef.MoveToLevelRequest{Level: 200}},
+			{levelcontroldef.CmdMoveToLevelWithOnOff, levelcontroldef.MoveToLevelWithOnOffRequest{Level: 200}},
+			{levelcontroldef.CmdStep, levelcontroldef.StepRequest{StepMode: levelcontroldef.StepModeUp, StepSize: 50}},
+			{levelcontroldef.CmdMove, levelcontroldef.MoveRequest{MoveMode: levelcontroldef.MoveModeUp, Rate: spec.ValueOf(uint8(50))}},
+		} {
+			_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("spk"), levelcontroldef.ClusterID, c.cmd), c.fields)
+			if statusOf(err) != 0x85 {
+				t.Errorf("%v: LevelControl 0x%02X: %v, want INVALID_COMMAND", features, c.cmd, err)
+			}
+		}
+		if st, _ := levelcontroldef.StateFrom(r.values("spk", levelcontroldef.ClusterID)); st.CurrentLevel == nil || *st.CurrentLevel != 127 {
+			t.Errorf("%v: CurrentLevel %v, want 127", features, st.CurrentLevel)
+		}
+		r.noMore()
+	}
+}
+
+// TestMediaPlayerTVWithoutFeatures (HM-P1-cmd-107): a tv's Play, Pause,
+// Stop and keys go to the entity only with the feature their service
+// needs (core media_player/services.py:108-149,183-197 at 2026.11.3);
+// without it the command is refused with INVALID_COMMAND, never a silent success.
+func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
+	r := serve(t, player("tv", "tv", "PLAY"))
+	r.invoke("tv", playbackdef.ClusterID, playbackdef.CmdPlay, nil)
+	expect(t, r.command(), hamapping.MethodMediaPlay, "PLAY")
+	for _, cmd := range []uint32{playbackdef.CmdPause, playbackdef.CmdStop} {
+		if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), playbackdef.ClusterID, cmd), nil); statusOf(err) != 0x85 {
+			t.Errorf("MediaPlayback 0x%02X without its feature: %v, want INVALID_COMMAND", cmd, err)
+		}
+	}
+	for _, key := range []keypaddef.CecKeyCodeEnum{keypaddef.CecKeyCodePower, keypaddef.CecKeyCodeVolumeUp, keypaddef.CecKeyCodeVolumeDown, keypaddef.CecKeyCodeMute} {
+		_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
+			keypaddef.SendKeyRequest{KeyCode: key})
+		if statusOf(err) != 0x85 {
+			t.Errorf("SendKey %v without its feature: %v, want INVALID_COMMAND", key, err)
+		}
+	}
+	r.noMore()
+	// With the volume and mute features and one of the two power ones:
+	// the volume keys go out, Power does not, another key is unsupported.
+	r = serve(t, player("tv", "tv", "TURN_ON", "VOLUME_STEP", "VOLUME_MUTE"))
+	for _, key := range []keypaddef.CecKeyCodeEnum{keypaddef.CecKeyCodeVolumeDown, keypaddef.CecKeyCodeMute} {
+		res, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
+			keypaddef.SendKeyRequest{KeyCode: key})
+		if err != nil || sendKeyStatus(t, res) != keypaddef.StatusSuccess {
+			t.Fatalf("SendKey %v: %v", key, err)
+		}
+		r.command()
+	}
+	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
+		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodePower}); statusOf(err) != 0x85 {
+		t.Errorf("SendKey Power without TURN_OFF: %v, want INVALID_COMMAND", err)
+	}
+	res, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
+		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeSelect})
+	if err != nil || sendKeyStatus(t, res) != keypaddef.StatusUnsupportedKey {
+		t.Errorf("SendKey Select: %v, want UnsupportedKey", err)
+	}
+	r.noMore()
 }

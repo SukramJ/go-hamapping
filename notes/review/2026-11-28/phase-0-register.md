@@ -30,9 +30,9 @@ row says otherwise.
 | HM-P0-cmd-20 (low) | fixed `1d1bcb2` (decision 95): `emit` reports delivery; a handler answers `INVALID_COMMAND`, the write veto `CONSTRAINT_ERROR`, `LockInvoke` an error when a command was meant and could not be handed on. A write whose condition does not hold stays a success: the change hook delivers it (the thermostat's setpoint range) | `TestUndeliverableWriteIsRefused` (`SystemMode` EmergencyHeat); `TestUndeliverableCommandIsRefused`; `TestLockInvokeReportsAnUndeliveredCommand` |
 | HM-P0-data-20 (low) | fixed `1d1bcb2`: key, `device_class` and platform are Go-quoted in reasons and in `BuildError`; `66b656d` documents that reasons carry peer text | `TestMapRefuses` (no raw control character in any reason); `TestBuildError*` |
 | HM-P0-load-20 (low) | fixed `f1d7b01`: a second YAML document refuses the file; a `.yml` file in the rows directory is refused by name | `FuzzParse` seeds; `TestParseRefuses`, `TestLoad` cases |
-| HM-P0-sup-20 (low) | owner call after merge (decision 96): the full `PUT …/branches/main/protection` of `phase-0-verify.md` §5 | GET of the protection, recorded here after the call |
+| HM-P0-sup-20 (low) | fixed 2026-12-01 after #56/#57 merged (decision 96, owner approved the exact call): the full `PUT …/branches/main/protection` of `phase-0-verify.md` §5 | GET 2026-12-01: `strict: true`; 9 checks, each `app_id: 15368`: `build`, `lint`, `test (ubuntu-latest)`, `test (macos-latest)`, `test (windows-latest)`, `codeql (go)`, `security (vuln + licenses + secrets)`, `coverage`, `fuzz-smoke`; `enforce_admins` on; conversation resolution on; force push and deletion off |
 | HM-P0-sup-21 (low) | fixed `694237b`: `tags: ['v*']`, `permissions: {}` with `contents: write` on the release job only, `cancel-in-progress: false`, timeouts, release only from a commit on `main`, notes from `changelog.md` by `gh release create` | workflow review |
-| HM-P0-sup-22 (low) | owner call after merge (decision 96): `selected-actions` PUT without `softprops/action-gh-release@*` | GET, recorded here after the call |
+| HM-P0-sup-22 (low) | fixed 2026-12-01 (decision 96): `selected-actions` PUT without `softprops/action-gh-release@*` | GET 2026-12-01: `github_owned_allowed: true`, `verified_allowed: false`, `patterns_allowed: ["dependabot/fetch-metadata@*"]` |
 | HM-P0-state-06 (note, + state-23) | fixed `425ad71`: the `json.Number` branch checks finiteness | `FuzzScalars` seeds; `TestToIntRefusesWhatItCannotHold` |
 | HM-P0-state-21 (note) | fixed `1d1bcb2` with bound-20: `Apply`, the options and the handlers read one snapshot | `TestDescriptionIsReadAtMap` (reorder after `Map`, `CurrentMode` unchanged; the command carries the consumer's entity) |
 | HM-P0-state-22 (note) | fixed `1d1bcb2`: a second entity with a mapped key is unmappable ("duplicate key") | `TestMapRefuses` |
@@ -49,7 +49,7 @@ row says otherwise.
 | HM-P0-conc-20 (note) | fixed `1d1bcb2`: `Close` clears `OnChange` and `OnDiscard` | `TestCloseDropsTheCallbacks` |
 | HM-P0-err-20 (note) | fixed `d1c0f8e`: both catalog tables load non-empty | `TestCatalogTablesLoad` (not bite-proven: the tables load) |
 | HM-P0-sup-23 (note) | fixed `73305b4`: timeouts, `go-version-file`, concurrency per event, CodeQL `cache: false`, `persist-credentials: false`, one checkout pin | workflow review |
-| HM-P0-sup-24 (note) | fixed `e09436d` (`CODEOWNERS`, no Dependabot `reviewers`); the required pull request comes with the PUT of sup-20 | GET after the call |
+| HM-P0-sup-24 (note) | fixed `e09436d` (`CODEOWNERS`, no Dependabot `reviewers`); the required pull request came with the PUT of sup-20 | GET 2026-12-01: `required_pull_request_reviews`: `required_approving_review_count: 0`, `dismiss_stale_reviews: true`, `require_code_owner_reviews: false` |
 | HM-P0-doc-20 (note) | fixed `66b656d`: `SECURITY.md`, README "Security" | — (doc) |
 | HM-P0-state-09 | struck (verifier) | — |
 | HM-P0-state-20, -23, -24 | merged into bound-07, state-06, state-05 | — |
@@ -67,3 +67,11 @@ low, 8 notes), dispositions at its end: pre-61, -62, -63 and -68 fixed in
 `03c6d63`; pre-60 accepted (the held files are published with this pull
 request); pre-69 to the lift wave (go-ha2fabric sets `OnChange` before
 `Build`); pre-70 to phase 2 X2; the rest accepted with a reason.
+
+## After the merge
+
+#56 merged as `fdcabae` with `fuzz-smoke` red: the check was not required
+yet, so auto-merge did not wait for it. The crasher (a thermostat target
+above `max_temp`) and one found locally (a colour temperature below the
+lamp's minimum) were fixed in #57 (`73ca8e5`, all checks green before
+auto-merge was enabled). `fuzz-smoke` is required since the PUT above.

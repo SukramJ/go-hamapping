@@ -401,18 +401,22 @@ func clamp[T integer](v float64, lo, hi T) T { return min(max(conv[T](v), lo), h
 // A bound that is null, unset or unanswered bounds nothing; so does any
 // bound before the device is built.
 func atLeast[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
-	if lo, ok := peerValue(b, cluster, attr, set); ok && int64(x) < lo { //nolint:gosec // compared in int64; a uint64 above MaxInt64 is no bound
+	if lo, ok := peerValue(b, cluster, attr, set); ok && !aboveInt64(x) && int64(x) < lo { //nolint:gosec // in int64 range: aboveInt64 is false
 		return T(lo)
 	}
 	return x
 }
 
 func atMost[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
-	if hi, ok := peerValue(b, cluster, attr, set); ok && int64(x) > hi { //nolint:gosec // as atLeast
+	if hi, ok := peerValue(b, cluster, attr, set); ok && (aboveInt64(x) || int64(x) > hi) { //nolint:gosec // as atLeast
 		return T(hi)
 	}
 	return x
 }
+
+// aboveInt64 reports whether x is above math.MaxInt64 (a uint64): its
+// int64 conversion would compare as negative.
+func aboveInt64[T integer](x T) bool { return x > 0 && int64(x) < 0 } //nolint:gosec // the wrap is what it detects
 
 // peerValue is the value of attribute attr of the cluster: set, else the
 // server's answer.

@@ -56,9 +56,10 @@ func (b *binding) optionCurrent(st *model.State, o *OptionList) (string, bool) {
 	return s, ok && isString
 }
 
-// send delivers a choice to the entity's method.
-func (b *binding) send(method, payload string) {
-	_ = b.plan.deliver(model.Command{Entity: b.orig, Method: method, Payload: []byte(payload)})
+// send delivers a choice to the entity's method and reports whether it
+// reached the consumer.
+func (b *binding) send(method, payload string) bool {
+	return b.plan.deliver(model.Command{Entity: b.orig, Method: method, Payload: []byte(payload)})
 }
 
 // cut shortens s to at most n bytes, between two characters: go-fabric
@@ -68,12 +69,7 @@ func (b *binding) send(method, payload string) {
 // control character is dropped first, so a label is valid UTF-8 and
 // prints as one line. n is not negative.
 func cut(s string, n int) string {
-	s = strings.Map(func(r rune) rune {
-		if r < 0x20 || r >= 0x7f && r <= 0x9f {
-			return -1
-		}
-		return r
-	}, strings.ToValidUTF8(s, "\uFFFD"))
+	s = clean(s)
 	if len(s) <= n {
 		return s
 	}
@@ -81,6 +77,17 @@ func cut(s string, n int) string {
 		n--
 	}
 	return s[:n]
+}
+
+// clean is peer text as a label carries it: an invalid UTF-8 sequence
+// becomes U+FFFD and a C0 or C1 control character is dropped.
+func clean(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r >= 0x7f && r <= 0x9f {
+			return -1
+		}
+		return r
+	}, strings.ToValidUTF8(s, "\uFFFD"))
 }
 
 // The limits a list must fit: SupportedModes holds at most 255 entries
@@ -113,43 +120,27 @@ func unmaterializable(e model.Entity, row *Row) string {
 	return ""
 }
 
-// autoDeadband is the heat/cool deadband go-fabric's Thermostat server
-// keeps under AutoMode, in 0.01 °C: its MinSetpointDeadBand default 20
-// (0.1 °C) times ten (go-fabric cluster/thermo/thermostat_server.go:135-139
-// and setpoints.go:65-67 at v0.27.0). The rows declare no
-// MinSetpointDeadBand.
-const autoDeadband = 200
-
 // setpointBounds names why a Thermostat entity's setpoint limits cannot be
 // built, or returns "". The limits are the row's AbsMin/AbsMax
 // SetpointLimit mappings of cluster ci, a missing min_temp or max_temp
 // read as Home Assistant's default for it (the mapping's Absent), each
 // compared as the int16 go-fabric is given. go-fabric refuses the device
-// (cluster/thermo/setpoints.go:315-352, 449-554 at v0.27.0) when, on a
-// served side, the lower limit is above the upper — the bounds are not
-// swapped, which one is wrong is the source's to say — and, with
-// AutoMode, when the span is below the deadband: a span of at least the
-// deadband always repairs, a narrower one never does.
+// (cluster/thermo/setpoints.go:315-350 at v0.31.0) when, on a served
+// side, the lower limit is above the upper — the bounds are not swapped,
+// which one is wrong is the source's to say. A row that selects AutoMode
+// declares MinSetpointDeadBand 0 (rows/climate.yaml), so the deadband
+// sets no span of its own.
 func setpointBounds(e model.Entity, row *Row, ci int) string {
 	b := &binding{entity: e, row: row}
 	c := &row.Clusters[ci]
-	auto := false
-	for _, f := range c.Features {
-		if f.Name == "AutoMode" && b.match(f.When) {
-			auto = true
-		}
-	}
 	for _, side := range []string{"Heat", "Cool"} {
 		lo, okLo := b.limit(c, "AbsMin"+side+"SetpointLimit")
 		hi, okHi := b.limit(c, "AbsMax"+side+"SetpointLimit")
 		if !okLo || !okHi {
 			continue
 		}
-		switch {
-		case lo.n > hi.n:
+		if lo.n > hi.n {
 			return fmt.Sprintf("min_temp %s is above max_temp %s", lo.text, hi.text)
-		case auto && int(hi.n)-int(lo.n) < autoDeadband:
-			return fmt.Sprintf("min_temp %s and max_temp %s are closer than the thermostat's 2.0 °C heat/cool deadband", lo.text, hi.text)
 		}
 	}
 	return ""
@@ -231,7 +222,9 @@ func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
 		if int(req.NewMode) >= len(l) {
 			return struct{}{}, contract.StatusError{Status: statusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}
 		}
-		b.send(o.Method, l[req.NewMode])
+		if !b.send(o.Method, l[req.NewMode]) {
+			return struct{}{}, b.undelivered(ci, statusInvalidCommand, "ChangeToMode")
+		}
 		return struct{}{}, nil
 	}
 }

@@ -66,7 +66,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/water-freeze-detector.element.ts:19-23 @862ad75f (BooleanState mandatory, CHGEVENT)
-      - home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.10.3 (cold, on means cold)
+      - home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.11.3 (cold, on means cold)
     clusters:
       - cluster: BooleanState
         attributes:

@@ -38,9 +38,69 @@ All notable changes to this project are documented here. The format follows
   `LockInvoke`. It was answered with success and dropped.
 - `Plan.Close` also clears the `OnChange` and `OnDiscard` functions: a
   command after `Close` reaches no one.
+- A command none of whose row commands applies to the entity is refused
+  with `INVALID_COMMAND` where the cluster must serve it (mandatory by its
+  conformance; an optional one stays off the cluster), as a command the
+  row meant but could not hand on already was: one rule (`docs/rows.md`,
+  Commands). Before, go-fabric's own server answered it with success and
+  nothing reached Home Assistant (a cover's `StopMotion` without `STOP`).
+- The select's `ChangeToMode` refuses a choice that reaches no one
+  (`INVALID_COMMAND`); it answered success.
+- The endpoint's label (`Options.Name`) is cleaned as every other label:
+  ill-formed UTF-8 becomes U+FFFD, control characters are dropped.
+- A failed `Build` leaves no device behind (`DeviceFor` answers nil) and
+  the plan does not build again; `OnChange` and `OnDiscard` after `Close`
+  set nothing, so a command after `Close` stays refused.
+- A map in an entity's attributes with more than 1024 entries makes the
+  entity Unmappable, as a list that long does.
 - A ModeSelect label or a vendor or serial string drops control
   characters and replaces invalid UTF-8; an option with nothing printable
   is labelled by its position.
+- A thermostat with the hvac mode `heat_cool` declares
+  `MinSetpointDeadBand` 0, as home-assistant-matter-hub does: Home
+  Assistant's setpoints are served as they are. Before, the 2.0 °C default
+  moved the cooling setpoint away from the heating one (21/22 °C was
+  served as 21/23 °C), cut the setpoint limits by 2 °C, and refused an
+  entity whose `min_temp` and `max_temp` were closer than 2 °C.
+- A pressure sensor in `bar` or `cbar` reads the right value; it read ten
+  times too high (1.5 bar as 15000 hPa).
+- A climate in `heat_cool` without `TARGET_TEMPERATURE_RANGE` keeps the
+  thermostat's Auto mode with both setpoints at its `temperature`, and a
+  setpoint change in Auto goes to `temperature`. Before, the setpoints
+  showed the defaults and every change was a `temperature_range`, which
+  Home Assistant refuses without the feature.
+- `target_temp_low` and `target_temp_high` are the setpoints only in
+  `heat_cool`; in `heat` or `cool` the setpoint is `temperature` even
+  when the entity also states the range.
+- A write of the other mode's setpoint (the heating setpoint while the
+  climate cools, the cooling one while it heats) is kept by the
+  thermostat and no longer sets Home Assistant's `temperature`. A
+  climate without `heat` and `heat_cool` has only the cooling setpoint,
+  which goes to `temperature` in every mode.
+- A `SystemMode` write goes to the climate's `mode` only for an hvac mode
+  the entity lists; another one is refused with `CONSTRAINT_ERROR`
+  instead of sent to Home Assistant, which refuses it.
+- A fan without `SET_SPEED` and without a `low` or `medium` preset
+  serves FanModeSequence OffHigh (OffHighAuto with the preset `auto`):
+  High turns it on, and so does any PercentSetting above 0 (Home
+  Assistant refuses a percentage without `SET_SPEED`). It advertised Low
+  and Medium it could not serve, and sent percentages that were lost.
+- A fan's FanMode Low, Medium or High goes to the preset of that name
+  when the fan has one, else, with `SET_SPEED`, to the percentage 33, 66
+  or 100; a fan with one speed turns High on (OffHigh); otherwise the
+  speed is refused. Before, a fan without presets
+  refused the speeds it advertised, and one with other presets sent a
+  preset Home Assistant does not know.
+- A tv's Play, Pause, Stop and its Power, volume and mute keys go to Home
+  Assistant only when the entity has the feature the service needs; else
+  the command is refused with `INVALID_COMMAND` instead of answered with success.
+- A speaker without `VOLUME_SET` (rows
+  `media_player/speaker_fixed_volume` and
+  `media_player/speaker_mute_fixed_volume`) shows its volume and refuses
+  every LevelControl command with `INVALID_COMMAND`; the level moved and nothing
+  reached Home Assistant.
+- A lock whose state is `unknown`, `locking`, `unlocking` or `opening`
+  has a null `LockState` (not observed); it kept the last state.
 
 ### Changed
 
@@ -60,6 +120,22 @@ All notable changes to this project are documented here. The format follows
   default or the feature flags.
 - The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
   point at that version's lines.
+- The water heater's caveat names the operation modes served as Heat; another
+  one keeps `SystemMode`. The fan's preset caveat names the presets that
+  are not mapped.
+- The rows' Home Assistant citations point at `2026.11.3`'s lines (many
+  moved to the components' `entity.py`); the climate and water heater
+  limits are stated in Home Assistant's configured temperature unit.
+- The row loader and the generator refuse more of what they would emit
+  wrongly or drop (`docs/rows.md`, "The loader"): an unknown key in a
+  feature, a platform other than the file's name or the catalog's,
+  extras on an unmappable row, an initial's `state_in` and a literal's
+  `when`, non-finite numbers, a method not in lower snake case, a
+  constant name that is no identifier, a part that maps the entity, and a
+  number whose go-fabric bound the generated code does not hold unless the
+  row states `min` and `max`; a reference hold now reads a peer the same
+  patch sets later. The row table names a `when`'s `options` and the
+  caveats.
 
 ## [0.10.1] - 2026-11-29
 

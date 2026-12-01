@@ -4,20 +4,32 @@
 # (mode, temperature: the MQTT <name>_command_topic keys of the catalog);
 # in heat_cool (SystemMode Auto) a setpoint change goes to
 # temperature_range with both setpoints the thermostat holds, the pair
-# Home Assistant's set_temperature takes together; a RoomAirConditioner's
+# Home Assistant's set_temperature takes together — without
+# TARGET_TEMPERATURE_RANGE both setpoints follow temperature and a change
+# goes to temperature; a SystemMode write goes to mode only for an hvac
+# mode the entity lists, else it is refused; a RoomAirConditioner's
 # power goes to turn_on and turn_off, its fan to fan_mode with the mode's
 # name.
 platform: climate
 cites:
-  - home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.10.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)
+  - home-assistant/core homeassistant/components/climate/services.yaml:131-151 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)
   - go-ha-catalog data/mqtt.json:1353-1804 @v0.5.0 (climate schema; modes at 1540 with its default, mode_command_topic at 1525, temperature_command_topic at 1729, temperature_low/high_command_topic at 1739/1759)
   - go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)
-  - "home-assistant/core homeassistant/components/climate/services.py:49-60,105-113,121-130,149-158 @2026.10.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
-  - "home-assistant/core homeassistant/components/climate/const.py:131-132 @2026.10.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
+  - "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
+  - "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
   - "go-fabric cluster/thermo/thermostat_server.go:1165-1184,1737-1752 @v0.27.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)"
   - go-fabric cluster/thermo/setpoints.go:180-197 @v0.27.0 (commitSetpoints lists every setpoint that moved, the companion included)
-  - "home-assistant/core homeassistant/components/climate/__init__.py:105-106,239-254,653-668 @2026.10.3 (min_temp and max_temp are always capability attributes; unset, they default to 7 and 35 °C converted into the entity's unit: the Thermostat's absent values)"
-  - home-assistant/core homeassistant/components/mqtt/climate.py:337-338,498-501 @2026.10.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)
+  - "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)"
+  - "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)"
+  - "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)"
+  - home-assistant/core homeassistant/components/mqtt/climate.py:338-339,499-502 @2026.11.3 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)
+  - "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)"
+  - "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)"
+  - "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)"
+  - "go-fabric cluster/spec/thermostat/definition_gen.go:1982-1988 @v0.31.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)"
+  - "go-fabric cluster/thermo/thermostat_server.go:178-183 @v0.31.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)"
+  - "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)"
+  - "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"
 rows:
   - id: air_conditioner
     when:
@@ -43,9 +55,9 @@ rows:
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)"
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)
       - go-fabric cluster/spec/server.go:105-110,518-529 @v0.25.0 (a write of the value the server holds reaches no veto, so the held value has to follow Home Assistant)
-      - home-assistant/core homeassistant/components/climate/const.py:71-81,194-205 @2026.10.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
-      - home-assistant/core homeassistant/components/climate/__init__.py:318-325 @2026.10.3 (current_humidity and fan_mode state attributes)
-      - home-assistant/core homeassistant/components/climate/services.py:170-180,214-218 @2026.10.3 (turn_on, turn_off, set_fan_mode)
+      - home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
+      - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)
+      - home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)
       - go-ha-catalog data/features.json:14-24 @v0.5.0 (climate feature flags)
     clusters:
@@ -82,25 +94,72 @@ rows:
           - {attribute: MinCoolSetpointLimit, from: extra.min_temp, absent: {value: 7, unit: "°C"}, when: *cool, default_unit: "°C", units: *centi}
           - {attribute: AbsMaxCoolSetpointLimit, from: extra.max_temp, absent: {value: 35, unit: "°C"}, when: *cool, default_unit: "°C", units: *centi}
           - {attribute: MaxCoolSetpointLimit, from: extra.max_temp, absent: {value: 35, unit: "°C"}, when: *cool, default_unit: "°C", units: *centi}
+          # Home Assistant's heat_cool allows target_temp_low equal to
+          # target_temp_high, and one temperature for both: no deadband.
+          - {attribute: MinSetpointDeadBand, const: 0, when: *auto}
         attributes:
           - {attribute: LocalTemperature, from: state.current_temperature, default_unit: "°C", units: *centi}
-          - {attribute: OccupiedHeatingSetpoint, from: state.temperature, state_in: [heat], when: *heat, default_unit: "°C", units: *centi}
-          - {attribute: OccupiedHeatingSetpoint, from: state.target_temp_low, when: *heat, default_unit: "°C", units: *centi}
-          - {attribute: OccupiedCoolingSetpoint, from: state.temperature, state_in: [cool], when: *cool, default_unit: "°C", units: *centi}
-          - {attribute: OccupiedCoolingSetpoint, from: state.target_temp_high, when: *cool, default_unit: "°C", units: *centi}
+          # Home Assistant states temperature and the range per feature, not
+          # per mode: in heat_cool the range wins where it is a number,
+          # otherwise (no TARGET_TEMPERATURE_RANGE) both follow temperature.
+          - {attribute: OccupiedHeatingSetpoint, from: state.temperature, state_in: [heat, heat_cool], when: *heat, default_unit: "°C", units: *centi}
+          - {attribute: OccupiedHeatingSetpoint, from: state.target_temp_low, state_in: [heat_cool], when: *heat, default_unit: "°C", units: *centi}
+          - {attribute: OccupiedCoolingSetpoint, from: state.temperature, state_in: [cool, heat_cool], when: *cool, default_unit: "°C", units: *centi}
+          - {attribute: OccupiedCoolingSetpoint, from: state.target_temp_high, state_in: [heat_cool], when: *cool, default_unit: "°C", units: *centi}
           - attribute: SystemMode
             from: state
             enum: {"off": SystemModeOff, heat: SystemModeHeat, cool: SystemModeCool, heat_cool: SystemModeAuto, dry: SystemModeDry, fan_only: SystemModeFanOnly}
         commands:
+          # A SystemMode goes to mode only where the entity lists the hvac
+          # mode; one it does not list, and one Home Assistant has no hvac
+          # mode for (the last line, whose payload never renders), is
+          # refused.
           - write: [SystemMode]
+            if: {field: SystemMode, in: [SystemModeOff]}
+            when: {extra: {modes: {any: ["off"]}}}
             method: mode
-            raw: {field: SystemMode, enum: {SystemModeOff: "off", SystemModeHeat: heat, SystemModeCool: cool, SystemModeAuto: heat_cool, SystemModeDry: dry, SystemModeFanOnly: fan_only}}
+            raw: &hvac {field: SystemMode, enum: {SystemModeOff: "off", SystemModeHeat: heat, SystemModeCool: cool, SystemModeAuto: heat_cool, SystemModeDry: dry, SystemModeFanOnly: fan_only}}
+          - write: [SystemMode]
+            if: {field: SystemMode, in: [SystemModeHeat]}
+            when: {extra: {modes: {any: [heat]}}}
+            method: mode
+            raw: *hvac
+          - write: [SystemMode]
+            if: {field: SystemMode, in: [SystemModeCool]}
+            when: {extra: {modes: {any: [cool]}}}
+            method: mode
+            raw: *hvac
+          - write: [SystemMode]
+            if: {field: SystemMode, in: [SystemModeAuto]}
+            when: {extra: {modes: {any: [heat_cool]}}}
+            method: mode
+            raw: *hvac
+          - write: [SystemMode]
+            if: {field: SystemMode, in: [SystemModeDry]}
+            when: {extra: {modes: {any: [dry]}}}
+            method: mode
+            raw: *hvac
+          - write: [SystemMode]
+            if: {field: SystemMode, in: [SystemModeFanOnly]}
+            when: {extra: {modes: {any: [fan_only]}}}
+            method: mode
+            raw: *hvac
+          - write: [SystemMode]
+            if: {field: SystemMode, not_in: [SystemModeOff, SystemModeHeat, SystemModeCool, SystemModeAuto, SystemModeDry, SystemModeFanOnly]}
+            method: mode
+            raw: *hvac
+          # A setpoint write outside Auto goes to temperature in its own
+          # mode only (heating in Heat, Dry, FanOnly and Off, cooling in
+          # Cool, as the change lines below); the other mode's setpoint is
+          # held by the server. A thermostat without heat or heat_cool has
+          # no heating setpoint: its cooling setpoint goes to temperature in
+          # every mode.
           - write: [OccupiedHeatingSetpoint]
-            if: {field: SystemMode, not_in: [SystemModeAuto]}
+            if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
             method: temperature
             raw: &setpoint {field: OccupiedHeatingSetpoint, digits: 1, default_unit: "°C", units: &decenti {"°C": {scale: 0.01}, "°F": {scale: 0.018, add: 32}}}
           - write: [OccupiedCoolingSetpoint]
-            if: {field: SystemMode, not_in: [SystemModeAuto]}
+            if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: &coolpoint {field: OccupiedCoolingSetpoint, digits: 1, default_unit: "°C", units: *decenti}
           - change: [OccupiedHeatingSetpoint]
@@ -111,8 +170,35 @@ rows:
             if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: *coolpoint
-          # In Auto a setpoint write or a SetpointRaiseLower is one
-          # temperature_range with the pair the server holds after its
+          # The cool-only line is a change line that writes reach too
+          # (writes): as a write line its when would refuse the write on
+          # every other thermostat (HM-P1-pre-151).
+          - change: [OccupiedCoolingSetpoint]
+            writes: true
+            if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeHeat, SystemModeCool]}
+            when: {extra: {modes: {none: [heat, heat_cool]}}}
+            method: temperature
+            raw: *coolpoint
+          # In Auto without TARGET_TEMPERATURE_RANGE both setpoints are
+          # temperature: a setpoint write or a SetpointRaiseLower is
+          # temperature with the setpoint that moved, read after the
+          # server's adjustment; where both moved (the companion pushed
+          # along, or Both), the cooling one.
+          - change: [OccupiedHeatingSetpoint]
+            writes: true
+            unless: [OccupiedCoolingSetpoint]
+            if: {field: SystemMode, in: [SystemModeAuto]}
+            when: &norange {features: {none: [TARGET_TEMPERATURE_RANGE]}}
+            method: temperature
+            raw: *setpoint
+          - change: [OccupiedCoolingSetpoint]
+            writes: true
+            if: {field: SystemMode, in: [SystemModeAuto]}
+            when: *norange
+            method: temperature
+            raw: *coolpoint
+          # In Auto with TARGET_TEMPERATURE_RANGE a setpoint write or a
+          # SetpointRaiseLower is one temperature_range with the pair the server holds after its
           # deadband adjustment: from the change notification, which a
           # write reaches too (writes), not from the write veto, whose pair
           # is the one before the adjustment. A write request with both
@@ -121,6 +207,7 @@ rows:
           - change: [OccupiedHeatingSetpoint, OccupiedCoolingSetpoint]
             writes: true
             if: {field: SystemMode, in: [SystemModeAuto]}
+            when: {features: {any: [TARGET_TEMPERATURE_RANGE]}}
             method: temperature_range
             doc: "is a climate's setpoint change in heat_cool (SystemMode Auto): a JSON object with target_temp_low and target_temp_high, the heating and cooling setpoints the thermostat holds after its deadband adjustment, for one climate.set_temperature with both. It follows every admitted write that moved a setpoint (a setpoint limit write included) and every SetpointRaiseLower, so a write request with both setpoints yields two, the last carrying both written values: go-fabric has no hook per write request."
             json: {target_temp_low: *setpoint, target_temp_high: *coolpoint}
