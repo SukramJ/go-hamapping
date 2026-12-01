@@ -478,8 +478,6 @@ func TestLock(t *testing.T) {
 	expect(t, r.command(), "", "LOCK")
 	r.apply("lock", value("LOCKED"))
 
-	// UnlockWithTimeout: the unlock now, the relock through the row when
-	// the timeout is up (the site's clock is the system clock).
 	// UnlockWithTimeout: the unlock now; the relock through the row when
 	// the timeout is up (the site's fake clock, which the rig's wait
 	// advances) — once the lock is unlocked, as matter.js's
