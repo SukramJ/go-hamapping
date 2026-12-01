@@ -1,6 +1,13 @@
 # Statement coverage floors per package (script/coverfloor). A ratchet:
 # raise a floor with the change that raises the coverage.
-.                 75
-internal/gen      88
-internal/gen/cmd  55
-internal/rowfile  85
+#
+# Every package in the profile needs a line: a floor or `exclude <reason>`.
+# A key "./file.go" counts that file apart from its package: the generated
+# table is most of the root's statements and would hide the hand-written
+# runtime. internal/arch holds tests only and has no statements.
+.                  92
+./rows_gen.go      76
+internal/gen       92
+internal/gen/cmd   59
+internal/rowfile   89
+script/coverfloor  80
