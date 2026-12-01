@@ -101,7 +101,7 @@ rows:
       - go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.31.0 (a grade not selected folds towards Poor)
       - go-fabric contract/matter.go:919-923,937-957 @v0.31.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
       - go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.31.0 (the concentration server serves NumericMeasurement)
-      - "go-fabric cluster/measurement/measurement.go:1514-1543,1613-1616 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit ppm, MeasurementMedium air)"
+      - "go-fabric cluster/measurement/measurement.go:1514-1543,1604-1616 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit ppm, MeasurementMedium air)"
       - "go-fabric cluster/measurement/concentration_selection.go:163-170,178-189,193-195 @v0.31.0 (CO2 in ppm: Good up to 1000, Poor up to 2000, VeryPoor above)"
       - go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)
     clusters:
@@ -168,7 +168,7 @@ rows:
       - go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.31.0 (a grade not selected folds towards Poor)
       - go-fabric contract/matter.go:919-923,937-957 @v0.31.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
       - go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.31.0 (the concentration server serves NumericMeasurement)
-      - "go-fabric cluster/measurement/measurement.go:1514-1543,1627-1630 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
+      - "go-fabric cluster/measurement/measurement.go:1514-1543,1618-1630 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
       - "go-fabric cluster/measurement/concentration_selection.go:163-166,170-189,196-203 @v0.31.0 (PM2.5 in µg/m³: Good up to 15, Fair 25, Moderate 37.5, Poor 50, VeryPoor 75, ExtremelyPoor above)"
       - go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)
     clusters:
@@ -189,7 +189,7 @@ rows:
       - go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.31.0 (a grade not selected folds towards Poor)
       - go-fabric contract/matter.go:919-923,937-957 @v0.31.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
       - go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.31.0 (the concentration server serves NumericMeasurement)
-      - "go-fabric cluster/measurement/measurement.go:1514-1543,1641-1644 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
+      - "go-fabric cluster/measurement/measurement.go:1514-1543,1632-1644 @v0.31.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
       - "go-fabric cluster/measurement/concentration_selection.go:163-166,170-189,204-211 @v0.31.0 (PM10 in µg/m³: Good up to 45, Fair 50, Moderate 75, Poor 100, VeryPoor 150, ExtremelyPoor above)"
       - go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)
     clusters:

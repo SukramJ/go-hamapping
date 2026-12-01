@@ -12,9 +12,10 @@ All notable changes to this project are documented here. The format follows
   "Security" section in the README: the Home Assistant data is peer data,
   the description is a snapshot at `Map`, the callbacks run inline.
 - A carbon dioxide, PM2.5 or PM10 sensor reports its air quality: the
-  AirQuality cluster now reads Good, Fair, Moderate, Poor, Very poor or
-  Extremely poor from the measured concentration, graded the way
-  go-fabric grades it; before, it always read Unknown. The other air
+  AirQuality cluster now reads a grade from the measured concentration,
+  graded the way go-fabric grades it (carbon dioxide Good, Poor or Very
+  poor; PM2.5 and PM10 also Fair, Moderate and Extremely poor); before, it
+  always read Unknown. The other air
   quality sensors (carbon monoxide, PM1, VOC, nitrogen dioxide, ozone,
   radon) still read Unknown, as in go-fabric. The concentration of these
   three sensors now states a measuring range of 0 to 100000.
@@ -225,6 +226,17 @@ All notable changes to this project are documented here. The format follows
 
 ### What a host must do
 
+- Expect the `sensor/carbon_dioxide`, `sensor/pm25` and `sensor/pm10`
+  endpoints to be served by go-fabric's measurement source: `Apply`
+  returns `Patch{Cluster: "Carbon Dioxide" | "PM2.5" | "PM10", Value:
+  float64}` instead of the concentration cluster's typed patch,
+  `Endpoint.Declarations` carries `device.Measurement`, and the device's
+  `Server` and typed accessors answer nil for AirQuality and the
+  concentration cluster.
+- Expect the AirQuality FeatureMap of an existing carbon dioxide, PM2.5 or
+  PM10 endpoint to change once on upgrade: 0x4 (VeryPoor) for carbon
+  dioxide, 0xF (Fair, Moderate, VeryPoor, ExtremelyPoor) for PM2.5 and
+  PM10, where it was 0.
 - Set `OnChange` before the devices are served, and expect refusals where
   a controller saw success: a command or write a `handle` or `write` line
   cannot hand on — the entity lacks the feature, the value has no
