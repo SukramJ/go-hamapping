@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-01
+
 ### Fixed
 
 - A fan's FanControl answers the deprecated FanMode On and Smart with the
