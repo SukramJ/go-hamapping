@@ -446,3 +446,35 @@ rows:
 		t.Errorf("a const: %v", err)
 	}
 }
+
+// TestGenerateHoldsAfterPatch: a reference hold reads a peer the same
+// patch sets after the value (HM-P1-bound-54).
+func TestGenerateHoldsAfterPatch(t *testing.T) {
+	const src = `platform: light
+rows:
+  - id: dim
+    when: {}
+    type: DimmableLight
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: OnOff
+        features: [Lighting]
+      - cluster: LevelControl
+        features: [OnOff, Lighting]
+        attributes:
+          - {attribute: CurrentLevel, from: state.brightness, min: 1, max: 254}
+          - {attribute: MinLevel, from: extra.min_level, min: 1, max: 254}
+`
+	f := parse(t, src)
+	f.Name = "light.yaml"
+	out, err := GenerateFiles([]rowfile.File{f})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(out)
+	set, held := strings.Index(s, "p.MinLevel = "), strings.Index(s, "atLeast(b, *p.CurrentLevel")
+	if set < 0 || held < set {
+		t.Errorf("the hold at %d, MinLevel set at %d", held, set)
+	}
+}

@@ -251,6 +251,44 @@ type gen struct {
 	// binding decides once, and no allocation per call.
 	whens     map[string]string
 	whenOrder []string
+	// holds are the reference holds of the patch at hand, by attribute in
+	// the order first assigned: emitted after every assignment of the
+	// patch (holds), so a peer the same patch sets later counts.
+	holds     map[string]string
+	holdOrder []string
+}
+
+// hold records the reference holds of attribute attr of dst: the
+// expression that holds x, the attribute's value, to its peers.
+func (g *gen) hold(d def, dst, attr string) {
+	refs := d.refBounds(attr)
+	if len(refs) == 0 {
+		return
+	}
+	if _, seen := g.holds[attr]; seen {
+		return
+	}
+	x := "*" + dst + "." + attr
+	for _, r := range refs {
+		peer := "(*int64)(nil)"
+		if _, _, _, err := field(d, r.attr); err == nil {
+			peer = dst + "." + r.attr
+		}
+		x = fmt.Sprintf("%s(b, %s, %s.ClusterID, %s.Attr%s, %s)", r.fn, x, d.alias, d.alias, r.attr, peer)
+	}
+	if g.holds == nil {
+		g.holds = map[string]string{}
+	}
+	g.holds[attr] = fmt.Sprintf("if %s.%s != nil {\n%s.%s = new(%s)\n}\n", dst, attr, dst, attr, x)
+	g.holdOrder = append(g.holdOrder, attr)
+}
+
+// flushHolds writes the recorded holds and forgets them.
+func (g *gen) flushHolds(w *bytes.Buffer) {
+	for _, a := range g.holdOrder {
+		w.WriteString(g.holds[a])
+	}
+	g.holds, g.holdOrder = nil, nil
 }
 
 // matchWhen is the variable generated code passes to b.match for w.
@@ -1122,13 +1160,7 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		if lo, hi, ok := d.intBounds(a.Attribute, target); ok {
 			conv = "clamp[" + te + "](v, " + lo.String() + ", " + hi.String() + ")"
 		}
-		for _, r := range d.refBounds(a.Attribute) {
-			peer := "(*int64)(nil)"
-			if _, _, _, err := field(d, r.attr); err == nil {
-				peer = dst + "." + r.attr
-			}
-			conv = fmt.Sprintf("%s(b, %s, %s.ClusterID, %s.Attr%s, %s)", r.fn, conv, d.alias, d.alias, r.attr, peer)
-		}
+		g.hold(d, dst, a.Attribute)
 	case target.Kind() == reflect.Float32 || target.Kind() == reflect.Float64:
 		te, err := g.typeExpr(target)
 		if err != nil {
@@ -1181,6 +1213,7 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return fmt.Errorf("initial: %w", err)
 		}
 	}
+	g.flushHolds(&body)
 	for _, n := range c.StartNull {
 		if _, _, _, err := field(d, n); err != nil {
 			return err
@@ -1518,6 +1551,7 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	if c.Options != nil {
 		fmt.Fprintf(&body, "n += b.options%sApply(&p, &st, ci)\n", materializers[d.name])
 	}
+	g.flushHolds(&body)
 	if fix, ok := patchFixers[d.name]; ok && c.Ports != rowfile.PortsRow {
 		fmt.Fprintf(&body, "if n > 0 {\nb.%s(&p)\n}\n", fix)
 	}
