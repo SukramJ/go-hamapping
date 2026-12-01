@@ -6,22 +6,26 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Home Assistant component to Matter cluster mapping for go-fabric bridges. Twin of `go-ha2fabric`; both are built on
 [go-fabric](https://github.com/thingfabric/go-fabric) and share its project
-setup. **State: v0.10.1 (go-fabric v0.30.0, `thingfabric.dev/go-fabric`); under review (`notes/review/2026-11-28/`), lifted to go-fabric v0.31.0, go-hamqtt v0.42.0 and go-ha-catalog v0.5.0.** `CONCEPT.md` is the design,
+setup. **State: v0.10.1 (go-fabric v0.30.0, `thingfabric.dev/go-fabric`); under review (`notes/review/2026-11-28/`, the phase-3 fix wave), lifted to go-fabric v0.31.0, go-hamqtt v0.42.0 and go-ha-catalog v0.5.0; v0.11.0 next.** `CONCEPT.md` is the design,
 `docs/rows.md` the row format. The table is `rows/*.yaml`; `rows_gen.go`
 is generated from it (`make generate`) and never hand-edited.
 
 ## Commands
 
 ```sh
-make ci        # build vet test lint — what the pipeline runs
+make ci        # build vet test lint deprecated-check cite — the pipeline's main jobs
 make generate  # rows/*.yaml -> rows_gen.go and the table of docs/rows.md
 make cover-check fuzz-smoke   # the coverage floors and every fuzz target
 make race      # go test -race (CGO_ENABLED=1 for this run only)
+make test-386  # go test with GOARCH=386
+make cite-check CORE=… MATTERJS=… HUB=… CHIP=…   # citations at the four exported pins (local)
 make fmt       # gofumpt -w .
+make setup     # the pinned gofumpt, golangci-lint, govulncheck, go-licenses
 ```
 
 Go 1.27.4, `CGO_ENABLED=0`. Dependencies: go-fabric, go-hamqtt,
-go-ha-catalog, gopkg.in/yaml.v3 (`THIRD-PARTY-NOTICES.md`). Every further
+go-ha-catalog, gopkg.in/yaml.v3, golang.org/x/mod (a test only)
+(`THIRD-PARTY-NOTICES.md`). Every further
 dependency is a decision: Apache-2.0 / MIT / BSD only, and it updates the
 notices.
 
@@ -33,9 +37,11 @@ notices.
 - **go-fabric is the gold standard** for everything on the Matter side:
   device types, clusters, the facade (`node`, `device`, `contract`, the
   `<cluster>def` packages). This repository never reimplements a
-  cluster or reaches below go-fabric's facade: non-test code imports
-  `device`, `contract`, `schema`, `eligibility` and the `<cluster>def`
-  packages only (`internal/arch`). No Matter or Home Assistant fact of
+  cluster or reaches below go-fabric's facade: each package's non-test
+  imports are on its own allow-list in `internal/arch` (the root takes
+  of go-fabric only `device`, `contract`, `schema`, `eligibility` and the
+  `<cluster>def` packages), and a directory without an entry fails. No
+  Matter or Home Assistant fact of
   its own: device types and clusters from go-fabric's generated packages,
   Home Assistant from go-ha-catalog's tables, each row citing its lines.
 - **Which model does which work**: the section below, as go-fabric's
@@ -66,7 +72,7 @@ Opus.
 | **Reading the reference and judging:** what go-fabric's generated packages, matter.js's model at the pin, go-ha-catalog's tables and `home-assistant/core` at its tag say, and whether a difference is a deliberate divergence or a gap — for every row line and its `cites`, `docs/by_design.md`, `CONCEPT.md`, `docs/rows.md`'s prose and every comment that cites a matter.js, go-fabric, go-ha-catalog or Home Assistant line | **Fable** gives the verdict with the lines as a short fact note; **Opus** writes the row, the entry or the comment in the file's form; **Fable** reads the finished text once against its note. Every reference statement comes from Fable |
 | **Implementation**, also of the rows (`rows/*.yaml`) from Fable's fact note; the generated form (`make generate`); the round-trip and row tests; a dependency bump with its notices; a `changelog.md` entry, the wave report and docs; rebases and merge conflicts | **Opus** (also what fast mode runs on) — with the Fable read of the next row before it merges where it adds or changes a mapping row or mirrors a reference |
 | **Review** of a wave's pull request | **Opus** does the code review — correctness, the generated form, tests, the fixed report shape. **Fable** reads on top, bounded: behaviour against matter.js and Home Assistant at their pins, every added or changed mapping row, and every finding of high or medium severity for confirmation before it reaches an implementer |
-| **Citations** | The row loader (`internal/rowfile`) refuses a row without `cites`; **Opus** checks every range (the file, the lines, the construct the sentence names). **Fable** reads every citation that is the reason for behaviour (a row's `cites`, "as Home Assistant does"), every doubtful one and a sample of the rest |
+| **Citations** | The row loader (`internal/rowfile`) refuses every row without `cites`, an unmappable one too (it cites its reason); `make cite` (`script/cite`, in `make ci`) checks every citation's pin, and the file and lines of go-fabric, go-ha-catalog and go-hamqtt at go.mod's version; `make cite-check` the files and lines at the four exported pins; **Opus** checks every range (the file, the lines, the construct the sentence names). **Fable** reads every citation that is the reason for behaviour (a row's `cites`, "as Home Assistant does"), every doubtful one and a sample of the rest |
 | Work a test or generator checks immediately: `make generate`, `gofumpt`, regenerating the coverage floors, adding a test case to an existing pattern; search and first reading of a source tree (go-ha-catalog, go-fabric's device kit, matter.js's model, `home-assistant/core`, this repo) whose result a stronger model or the owner reads again | **Sonnet**, including as the model of a delegated search subagent |
 
 Sonnet never writes a fact about Matter or Home Assistant into the repo.
@@ -138,7 +144,8 @@ rules below are what keeps that from doubling.
   to send, which names the files to read.
 - **The pipeline's guards before the pull request, not after.** The local
   guard set is what the jobs of `.github/workflows/ci.yml` run: `make ci`,
-  `make race`, `make cover-check fuzz-smoke`, `make vuln licenses`, and
+  `make race`, `make test-386`, `make cover-check fuzz-smoke`,
+  `make vuln licenses`, and
   `make generate` leaving `rows_gen.go` and `docs/rows.md` unchanged. A red
   pipeline costs a round of coordinator turns.
 - **Agents read what the brief names.** An implementing agent gets the
