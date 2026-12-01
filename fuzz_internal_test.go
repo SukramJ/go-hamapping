@@ -637,9 +637,10 @@ func fzPick(ids []string, which uint16, row string) string {
 	return ids[int(which)%len(ids)]
 }
 
-// FuzzApply: any state on any row's built device never panics, and every
+// FuzzApply: any state on any row's built device never panics, every
 // patch is set or names a documented error (the event of a device not yet
-// numbered).
+// numbered), and a measurement patch carries a finite float64 for a state
+// that holds a number, else nil (HM-P4-test-104, decision 119).
 func FuzzApply(f *testing.F) {
 	f.Add(uint16(0), "", []byte{})
 	f.Add(uint16(3), "", []byte{1, 1, 6, 0, 0})
@@ -655,6 +656,14 @@ func FuzzApply(f *testing.F) {
 			for _, patch := range p.Apply(context.Background(), key, st) {
 				if patch.Err != nil && !errors.Is(patch.Err, errNoEndpoint) {
 					t.Fatalf("%s: Apply(%#v): %s: %v", id, st, patch.Cluster, patch.Err)
+				}
+				if f, isFloat := patch.Value.(float64); isFloat && (math.IsNaN(f) || math.IsInf(f, 0)) {
+					t.Fatalf("%s: Apply(%#v): %s: Value %v is not finite", id, st, patch.Cluster, f)
+				}
+				if p.bindings[key].measure != nil && patch.Reachable == nil && patch.Value != nil {
+					if _, num := toFloat(st.Value); !num {
+						t.Fatalf("%s: Apply(%#v): %s: Value %v for a state without a reading", id, st, patch.Cluster, patch.Value)
+					}
 				}
 			}
 		}
