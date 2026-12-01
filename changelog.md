@@ -60,6 +60,16 @@ All notable changes to this project are documented here. The format follows
   default or the feature flags.
 - The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
   point at that version's lines.
+- The row loader and the generator refuse more of what they would emit
+  wrongly or drop (`docs/rows.md`, "The loader"): an unknown key in a
+  feature, a platform other than the file's name or the catalog's,
+  extras on an unmappable row, an initial's `state_in` and a literal's
+  `when`, non-finite numbers, a method not in lower snake case, a
+  constant name that is no identifier, a part that maps the entity, and a
+  number whose go-fabric bound the generated code does not hold unless the
+  row states `min` and `max`; a reference hold now reads a peer the same
+  patch sets later. The row table names a `when`'s `options` and the
+  caveats.
 
 ## [0.10.1] - 2026-11-29
 
