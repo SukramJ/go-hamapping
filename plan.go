@@ -59,9 +59,9 @@ func (e *BuildError) Error() string {
 
 func (e *BuildError) Unwrap() error { return e.Err }
 
-// RideOnPrimary is [Row].Ride for a row whose clusters ride on the
+// rideOnPrimary is [rowSpec].Ride for a row whose clusters ride on the
 // device's primary endpoint.
-const RideOnPrimary = "primary"
+const rideOnPrimary = "primary"
 
 // Verdict is the verdict on one entity: eligibility's verdict (Mappable,
 // Partial or Unmappable, with a reason an operator can read, and for a
@@ -159,8 +159,9 @@ type Options struct {
 	// endpoint's Key and ChannelAddress, [Plan.Apply] and
 	// [Plan.DeviceFor].
 	//
-	// go-hamqtt's model has no entity identity besides Key (model.Entity,
-	// model/entity.go:27-40 at v0.38.0), so the source supplies it here.
+	// go-hamqtt's model has no entity identity besides Key (model.Entity:
+	// go-hamqtt model/entity.go:27-40 @v0.42.0), so the source supplies it
+	// here.
 	StableKey func(model.Entity) string
 
 	// Name returns an entity's name as the source holds it. When verbatim
@@ -189,7 +190,7 @@ type Options struct {
 
 // Map plans dev's entities: every entity gets a verdict (a nil entity, or
 // one without a description, is skipped: it has no key), every mapped one
-// an endpoint — but a row that rides ([RideOnPrimary]) puts its clusters
+// an endpoint — but a row that rides ([rideOnPrimary]) puts its clusters
 // on the device's primary endpoint when there is one. The order of
 // entities does not matter: the verdicts follow it, but the endpoints are
 // ordered by their stable key ([StableKey], compared byte-wise; the Key
@@ -227,7 +228,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 			continue
 		}
 		b := &binding{plan: p, row: row, entity: e, orig: orig, key: e.Key(), stable: stableKey(dev, e, p.opts)}
-		if row.Ride == RideOnPrimary {
+		if row.Ride == rideOnPrimary {
 			p.bindings[b.key] = b
 			riders = append(riders, pending{b, len(verdicts) - 1})
 			continue
@@ -323,7 +324,7 @@ func stableKey(dev *model.Device, e model.Entity, o Options) string {
 
 // find returns the first row of the entity's platform that matches it,
 // or nil.
-func find(e model.Entity) *Row {
+func find(e model.Entity) *rowSpec {
 	platform := string(e.Platform())
 	for i := range rows {
 		if rows[i].Platform == platform && matches(e, &rows[i].When) {
@@ -334,7 +335,7 @@ func find(e model.Entity) *Row {
 }
 
 // verdict is the verdict of row on e.
-func verdict(e model.Entity, row *Row) Verdict {
+func verdict(e model.Entity, row *rowSpec) Verdict {
 	v := Verdict{Key: e.Key()}
 	if row == nil {
 		v.State = eligibility.StateUnmappable
@@ -380,7 +381,7 @@ func verdict(e model.Entity, row *Row) Verdict {
 
 // unconvertible names a unit the row cannot convert for the entity, or
 // returns "".
-func unconvertible(e model.Entity, row *Row) string {
+func unconvertible(e model.Entity, row *rowSpec) string {
 	for i := range row.Clusters {
 		for j := range row.Clusters[i].Attributes {
 			a := &row.Clusters[i].Attributes[j]
@@ -425,20 +426,23 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (device/bridged_basic_information.go:76-82, endpoint/spec.go:159-166).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:430-436 @v0.31.0,
+// go-fabric device/bridged_basic_information.go:75-82 @v0.31.0,
+// go-fabric endpoint/spec.go:56-61 @v0.31.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
-// bytes, "max 32" (cluster/spec/bridgeddevicebasicinformation/
-// definition_gen.go:556-562 at v0.25.0, counted in UTF-8 bytes by
-// cluster/spec/write.go:405, 833-835); go-fabric refuses a longer stated value
-// instead of cutting it (device/bridged_basic_information.go:68-73).
+// bytes, "max 32"
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:542-548 @v0.31.0),
+// counted in UTF-8 bytes (go-fabric cluster/spec/write.go:405,833-835 @v0.31.0);
+// go-fabric refuses a longer stated value instead of cutting it
+// (go-fabric device/bridged_basic_information.go:68-73 @v0.31.0).
 const maxSerial = 32
 
 // serial states the Home Assistant device's serial_number as the bridged
 // endpoint's SerialNumber, cut to 32 bytes between two characters: since
 // go-fabric v0.23.0 a bridged SerialNumber is served only when the host
-// states it (endpoint/spec.go:62-70 at v0.25.0; issue #37). Every endpoint
+// states it (go-fabric endpoint/spec.go:62-70 @v0.31.0; issue #37). Every endpoint
 // of the device states the same serial — it is the physical device's
 // (docs/by_design.md, "Every endpoint of a device carries its serial
 // number"). A device without one, or with a blank one, states nothing.
@@ -542,8 +546,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:171-203, 206-288; device/lifecycle.go:141-155;
-// device/defaults_declared.go:351 at v0.27.0).
+// (go-fabric device/device.go:171-203,206-288 @v0.31.0;
+// go-fabric device/lifecycle.go:141-155 @v0.31.0;
+// go-fabric device/defaults_declared.go:351 @v0.31.0).
 func (p *Plan) owner(ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key
@@ -619,7 +624,7 @@ func (p *Plan) DeviceFor(key string) *device.Device {
 // device's reachability from State.Available. It returns what it set; an
 // unknown key sets nothing. Apply is safe for concurrent use; the calls
 // for one key are ordered by the caller, the last one's state is what the
-// device serves (HM-P2-doc-106). A riding entity's availability does not move
+// device serves. A riding entity's availability does not move
 // its primary's reachability.
 func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 	p.mu.Lock()
@@ -646,6 +651,9 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		m := b.row.RideMeasurement
 		v, ok := b.number(&st, -1, -1)
 		changed := b.measure.set(v, ok)
+		if changed && traceLine != nil {
+			traceLine(b.row.ID, -1, -1)
+		}
 		if changed {
 			kind, _ := contract.MeasurementKindFor(m.Class)
 			out = append(out, Patch{Key: key, Cluster: kind.Name, Value: v})
@@ -662,6 +670,9 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		v, err := c.apply(b, ci, st)
 		if v == nil && err == nil {
 			continue
+		}
+		if traceLine != nil && err == nil {
+			traceLine(b.row.ID, ci, -1)
 		}
 		out = append(out, Patch{Key: key, Cluster: c.Name, Value: v, Err: err})
 	}
@@ -681,14 +692,17 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // the command role and slot (or the named method) and the payload in the
 // entity's command form. fn runs inline, in the controller's request (the
 // command handler, the write veto, the change a command made), so it must
-// not block: hand the command to the daemon's own queue. nil drops the
-// commands. After [Plan.Close] it sets nothing.
+// not block: hand the command to the daemon's own queue. After
+// [Plan.Close] it sets nothing.
 //
-// Set it before the devices are served (before the node adds them): a
-// command a row delivers through a change line (a light's OnOff and
-// level, a thermostat's setpoints) is answered success by the server and
-// reaches no one while no function is set, and the device keeps the
-// controller's value until the next Apply (HM-P2-cmd-53, -doc-103).
+// While no function is set (before OnChange, after OnChange(nil) or after
+// Close), a command or write a row handles (a handle or write line) is
+// refused with an error status, never answered success. A command a row
+// delivers through a change line (a light's OnOff and level, a
+// thermostat's setpoints) cannot be refused — the server has already run
+// it — so it is answered success, reaches no one, and the device keeps
+// the controller's value until the next Apply. Set it before the devices
+// are served (before the node adds them).
 func (p *Plan) OnChange(fn func(model.Command)) {
 	p.mu.Lock()
 	if !p.closed {
@@ -735,12 +749,11 @@ func (p *Plan) deliverDiscard(d Discard) {
 // (Build returns an error). A command a row handles (a handle or write
 // line) is refused after Close; one a row delivers through a change line
 // cannot be refused — the server has already run it — so it is answered
-// success and the device keeps the controller's value (HM-P2-cmd-53,
-// decision 106).
+// success and the device keeps the controller's value.
 //
 // Close does not wait for a callback: one already running, or one whose
 // request began before Close, may run once after Close returns, so the
-// consumer keeps its callback safe to call after Close (HM-P2-conc-102). A
+// consumer keeps its callback safe to call after Close. A
 // waiting Close would deadlock the Close a callback makes itself.
 func (p *Plan) Close() {
 	p.mu.Lock()
@@ -753,12 +766,6 @@ func (p *Plan) Close() {
 		u()
 	}
 }
-
-// Rows returns the table, in the order Map tries it. The rows are shared
-// with the table every later [Map] reads: the slice is a copy, the rows'
-// clusters, predicates and maps are not, and a caller treats them as
-// read-only.
-func Rows() []Row { return slices.Clone(rows) }
 
 // quoted is peer text as a reason or an error carries it: Go-quoted, so a
 // control character or a line break in it cannot forge a line of its own.

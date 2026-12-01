@@ -133,7 +133,7 @@ func TestLockInvokeReportsAnUndeliveredCommand(t *testing.T) {
 		t.Fatalf("lock: %+v", vs[0])
 	}
 	b := p.bindings["lk"]
-	ci := slices.IndexFunc(b.row.Clusters, func(c Cluster) bool { return c.Name == "DoorLock" })
+	ci := slices.IndexFunc(b.row.Clusters, func(c clusterSpec) bool { return c.Name == "DoorLock" })
 	s := &lockSource{b: b, ci: ci}
 	if err := s.LockInvoke(context.Background(), doorlockdef.CmdLockDoor); err == nil {
 		t.Fatal("LockDoor without OnChange: nil, want an error")

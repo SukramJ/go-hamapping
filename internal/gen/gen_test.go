@@ -338,7 +338,7 @@ func TestGenerateRepository(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(src), "DO NOT EDIT") || !strings.Contains(string(src), "var rows = []Row{") {
+	if !strings.Contains(string(src), "DO NOT EDIT") || !strings.Contains(string(src), "var rows = []rowSpec{") {
 		t.Fatal("no table")
 	}
 	if _, err := Generate(t.TempDir()); err == nil {

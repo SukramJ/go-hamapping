@@ -19,7 +19,7 @@ import (
 	"sukramj.dev/go-hamqtt/model"
 )
 
-// Value sources of [Value].From.
+// Value sources of [valueSpec].From.
 const (
 	fromState  = "state"
 	prefixSt   = "state."
@@ -292,7 +292,7 @@ func toText(v any) (string, bool) {
 
 // unitOf is the unit a value converts from: the entity's, else the row's
 // default.
-func unitOf(e model.Entity, v *Value) string {
+func unitOf(e model.Entity, v *valueSpec) string {
 	if u := string(e.Desc().Unit); u != "" {
 		return u
 	}
@@ -300,12 +300,12 @@ func unitOf(e model.Entity, v *Value) string {
 }
 
 // convert runs the pipeline of v over x for the entity's unit.
-func convert(e model.Entity, v *Value, x float64) (float64, bool) {
+func convert(e model.Entity, v *valueSpec, x float64) (float64, bool) {
 	return convertIn(e, v, x, unitOf(e, v))
 }
 
 // convertIn runs the pipeline of v over x stated in unit.
-func convertIn(e model.Entity, v *Value, x float64, unit string) (float64, bool) {
+func convertIn(e model.Entity, v *valueSpec, x float64, unit string) (float64, bool) {
 	lin := v.Linear
 	if v.Units != nil {
 		u, ok := v.Units[unit]

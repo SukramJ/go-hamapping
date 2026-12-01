@@ -11,9 +11,9 @@ import "testing"
 func TestRenderFieldThatDoesNotRender(t *testing.T) {
 	r := &rows[0]
 	b := &binding{row: r, entity: fzEntity(r), key: "render"}
-	cmd := &Command{Kind: "handle", JSON: []Field{
-		{Key: "brightness", Value: Value{Field: "Level", Enum: map[int64]string{1: "low"}}},
-		{Key: "state", Value: Value{Const: "ON", HasConst: true}},
+	cmd := &commandSpec{Kind: "handle", JSON: []fieldSpec{
+		{Key: "brightness", Value: valueSpec{Field: "Level", Enum: map[int64]string{1: "low"}}},
+		{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}},
 	}}
 	for _, tc := range []struct {
 		name   string

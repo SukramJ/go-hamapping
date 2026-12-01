@@ -28,7 +28,7 @@ type binding struct {
 	// (coupledOff).
 	applying atomic.Int32
 	plan     *Plan
-	row      *Row
+	row      *rowSpec
 	// entity is the snapshot Map took ([snapshot]); orig the consumer's
 	// entity, which the plan hands out (commands, discards, callbacks).
 	entity model.Entity
@@ -62,12 +62,12 @@ type binding struct {
 	// cannot change after Map.
 	mu    sync.Mutex
 	last  map[[2]int]string
-	whens map[*When]bool
+	whens map[*whenSpec]bool
 }
 
 // match reports whether the entity satisfies w. A condition reads only
 // the description, which is the snapshot Map took, so it is decided once.
-func (b *binding) match(w *When) bool {
+func (b *binding) match(w *whenSpec) bool {
 	if w == nil {
 		return true
 	}
@@ -77,14 +77,14 @@ func (b *binding) match(w *When) bool {
 	if !known {
 		ok = matches(b.entity, w)
 		if b.whens == nil {
-			b.whens = map[*When]bool{}
+			b.whens = map[*whenSpec]bool{}
 		}
 		b.whens[w] = ok
 	}
 	return ok
 }
 
-func matches(e model.Entity, w *When) bool {
+func matches(e model.Entity, w *whenSpec) bool {
 	if w == nil {
 		return true
 	}
@@ -124,7 +124,7 @@ func matches(e model.Entity, w *When) bool {
 
 // holds tests the set against a list; present says whether the key was
 // there at all.
-func (s *Set) holds(l []string, present bool) bool {
+func (s *setSpec) holds(l []string, present bool) bool {
 	if s.Present != nil && *s.Present != present {
 		return false
 	}
@@ -173,7 +173,7 @@ func features(e model.Entity) []string {
 // from the description for a mapping that reads no state (an initial
 // value). ok is false when the mapping does not apply or the value is
 // absent.
-func (b *binding) attr(st *model.State, a *Attr) (any, bool) {
+func (b *binding) attr(st *model.State, a *attrSpec) (any, bool) {
 	if !b.applies(st, a) {
 		return nil, false
 	}
@@ -191,7 +191,7 @@ func (b *binding) attr(st *model.State, a *Attr) (any, bool) {
 
 // applies reports whether attribute mapping a applies to the entity and,
 // with a StateIn, to the state.
-func (b *binding) applies(st *model.State, a *Attr) bool {
+func (b *binding) applies(st *model.State, a *attrSpec) bool {
 	if a.When != nil && !b.match(a.When) {
 		return false
 	}
@@ -208,9 +208,9 @@ func (b *binding) applies(st *model.State, a *Attr) bool {
 	return true
 }
 
-func (b *binding) pick(ci, ai int, initial bool) *Attr {
+func (b *binding) pick(ci, ai int, initial bool) *attrSpec {
 	if ci < 0 {
-		return &Attr{Name: "measurement", Value: b.row.RideMeasurement.Value}
+		return &attrSpec{Name: "measurement", Value: b.row.RideMeasurement.Value}
 	}
 	c := &b.row.Clusters[ci]
 	if initial {
@@ -229,7 +229,7 @@ func (b *binding) number(st *model.State, ci, ai int) (float64, bool) {
 // list, null) reads the mapping's Absent value, converted from its own
 // unit (HM-P2-state-02: a limit that is no number is Home Assistant's
 // default, the same in the Map check and in the device).
-func (b *binding) attrNumber(st *model.State, a *Attr) (float64, bool) {
+func (b *binding) attrNumber(st *model.State, a *attrSpec) (float64, bool) {
 	raw, ok := b.attr(st, a)
 	x, num := toFloat(raw)
 	if !ok || !num {
@@ -291,9 +291,9 @@ func changed(c contract.Change, ids ...uint32) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1165-1184 and setpoints.go:180-197
-// at v0.27.0: a setpoint write notifies every setpoint that moved, the
-// companion included).
+// cluster/thermo/thermostat_server.go:1166-1185 @v0.31.0 and go-fabric
+// cluster/thermo/setpoints.go:180-197 @v0.31.0: a setpoint write notifies
+// every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...uint32) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
 		return false
@@ -356,8 +356,20 @@ func (b *binding) emit(ci, k int, f func(name string) (any, bool)) bool {
 			mc.Slot = bd.Slot
 		}
 	}
-	return b.plan.deliver(mc)
+	if !b.plan.deliver(mc) {
+		return false
+	}
+	if traceLine != nil {
+		traceLine(b.row.ID, ci, k)
+	}
+	return true
 }
+
+// traceLine sees each row line a test run exercises: command k of cluster
+// ci delivered (emit), or cluster ci patched by Apply (k -1). Only a test
+// sets it (trace_test.go, TestMain); nil otherwise, and never set while
+// the package runs.
+var traceLine func(row string, ci, k int)
 
 // undelivered is the answer to a controller's command or write the row
 // could not hand on (emit reported false): the status, never a silent
@@ -397,7 +409,7 @@ func (b *binding) refuse(ci, k int) error {
 // entity key the entity does not state) is left out of the object; a
 // command field that is there but does not render fails the whole
 // payload, so the command is not delivered in part (HM-P2-cmd-57).
-func (b *binding) render(cmd *Command, f func(string) (any, bool)) ([]byte, bool) {
+func (b *binding) render(cmd *commandSpec, f func(string) (any, bool)) ([]byte, bool) {
 	if cmd.Raw != nil {
 		v, ok := b.out(cmd.Raw, f)
 		if !ok {
@@ -442,7 +454,7 @@ func setPath(obj map[string]any, key string, v any) {
 
 // out is one payload value: a constant, the entity's value (a catalog
 // default), or a command field converted for the entity.
-func (b *binding) out(v *Value, f func(string) (any, bool)) (any, bool) {
+func (b *binding) out(v *valueSpec, f func(string) (any, bool)) (any, bool) {
 	if v.HasConst {
 		return v.Const, true
 	}

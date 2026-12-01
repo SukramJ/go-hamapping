@@ -35,8 +35,14 @@ func TestRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, name := range []string{gen.Output, gen.Docs} {
-		got, _ := os.ReadFile(filepath.Join(root, name))
-		want, _ := os.ReadFile(filepath.Join("..", "..", "..", name))
+		got, err := os.ReadFile(filepath.Join(root, name))
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := os.ReadFile(filepath.Join("..", "..", "..", name))
+		if err != nil {
+			t.Fatal(err)
+		}
 		lf := func(b []byte) []byte { return bytes.ReplaceAll(b, []byte("\r\n"), []byte("\n")) }
 		if !bytes.Equal(lf(got), lf(want)) {
 			t.Errorf("%s differs from the committed one", name)
