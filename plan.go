@@ -104,8 +104,9 @@ type Patch struct {
 	Cluster string
 	// Value is the typed <cluster>def.Patch; for a measurement source (a
 	// riding battery's PowerSource, a Measurement row's concentration)
-	// the float64 measurement, Cluster then naming the measurement kind;
-	// nil for a reachability change.
+	// the float64 measurement, Cluster then naming the measurement kind,
+	// or nil when the state holds no reading (unknown, unavailable, no
+	// number); nil for a reachability change.
 	Value any
 	// Reachable is the reachability set; nil for a cluster patch.
 	Reachable *bool
@@ -669,7 +670,11 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		}
 		if changed {
 			kind, _ := contract.MeasurementKindFor(m.Class)
-			out = append(out, Patch{Key: key, Cluster: kind.Name, Value: v})
+			var value any // nil: the state holds no reading (decision 119)
+			if ok {
+				value = v
+			}
+			out = append(out, Patch{Key: key, Cluster: kind.Name, Value: value})
 		}
 		return out
 	}

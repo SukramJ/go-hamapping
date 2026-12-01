@@ -229,7 +229,9 @@ All notable changes to this project are documented here. The format follows
 - Expect the `sensor/carbon_dioxide`, `sensor/pm25` and `sensor/pm10`
   endpoints to be served by go-fabric's measurement source: `Apply`
   returns `Patch{Cluster: "Carbon Dioxide" | "PM2.5" | "PM10", Value:
-  float64}` instead of the concentration cluster's typed patch,
+  float64}` instead of the concentration cluster's typed patch — `Value`
+  nil when the state holds no reading (`unknown`, `unavailable`, no
+  number), never 0 (decision 119) —
   `Endpoint.Declarations` carries `device.Measurement`, and the device's
   `Server` and typed accessors answer nil for AirQuality and the
   concentration cluster.

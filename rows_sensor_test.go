@@ -272,3 +272,30 @@ func TestBinarySensorCold(t *testing.T) {
 		t.Fatal("cold on: StateValue false, want true")
 	}
 }
+
+// TestSensorMeasurementPatchValue (decision 119, HM-P4-api-102): the
+// patch of a measurement row carries the reading as a float64, and nil
+// when the state holds none — an unknown state is not a reading of 0.
+func TestSensorMeasurementPatchValue(t *testing.T) {
+	r := serve(t, sensor("co2", "carbon_dioxide", "ppm"))
+	for _, c := range []struct {
+		state any
+		want  any
+	}{
+		{0.0, 0.0},
+		{"unknown", nil},
+		{612.0, 612.0},
+		{nil, nil},
+		{"0", 0.0},
+	} {
+		var got []hamapping.Patch
+		for _, p := range r.plan.Apply(r.ctx, "co2", value(c.state)) {
+			if p.Reachable == nil {
+				got = append(got, p)
+			}
+		}
+		if len(got) != 1 || got[0].Err != nil || got[0].Cluster != "Carbon Dioxide" || got[0].Value != c.want {
+			t.Fatalf("state %v: patches %+v, want one Carbon Dioxide patch with Value %v", c.state, got, c.want)
+		}
+	}
+}
