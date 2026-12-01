@@ -87,3 +87,11 @@ Second read of decision 117 (`phase-3-second-read-airquality.md`, SRA-01…10): 
 - Phase 4: convergence over the phase-3 delta; v0.11.0 on the owner's go; sup-66.
 - After the merge (decision 114, owner OK first): `allow_update_branch` PATCH; `codeql (actions)` into the required
   checks after its first run on main.
+
+## After the merge
+
+#60 squash-merged → `f7aa052`; main `ci` and `codeql` green, 0 open code-scanning alerts. Decision 114 applied on the
+owner's OK. Read back 2026-12-01 (`gh api`): `repos/SukramJ/go-hamapping` → `allow_update_branch: true`,
+`allow_auto_merge: true`; `branches/main/protection` → `required_status_checks.strict: true`, 10 contexts, each
+app 15368: `build`, `lint`, `test (ubuntu-latest)`, `test (macos-latest)`, `test (windows-latest)`, `codeql (go)`,
+`codeql (actions)`, `security (vuln + licenses + secrets)`, `coverage`, `fuzz-smoke`; `enforce_admins: true`.
