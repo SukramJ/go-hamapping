@@ -163,6 +163,18 @@ the controller's commands and the change hook catches them) or the
 entity's (`handle` commands) — an entity's cluster binds every command the
 device accepts, handled or discarded, so none falls to the server
 unheard (`TestHandledClustersBindEveryCommand`).
+A command or write the entity cannot take is refused, never answered with
+a silent success (decisions 95 and 100): a command whose `when` excludes
+the entity, whose payload cannot be rendered, or that reaches no
+`Plan.OnChange` makes the write veto answer `CONSTRAINT_ERROR` and the
+handler `INVALID_COMMAND` when no other command of it was handed out; a
+handler none of whose commands' `when` holds is installed as a refusal
+with `INVALID_COMMAND` wherever go-fabric serves the command (its
+conformance read against the declared features), and a command the
+selected features leave off the cluster go-fabric answers as unsupported.
+A row that wants silence says `discard: true`. An `if` that does not hold
+is not a refusal: the command or write is the entity's but not for that
+value, and the handler answers `otherwise` or success, the veto accepts.
 
 **Events.** `events` emit events of the cluster through its typed server
 (`<cluster>def.Server.Record<Event>`, on the endpoint the server is

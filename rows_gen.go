@@ -1732,6 +1732,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandleUpOrOpen = func(_ context.Context, _ windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "UpOrOpen")
+						}
 					}
 					if b.match(when9) || b.match(when10) || b.match(when11) || b.match(when12) {
 						d.HandleDownOrClose = func(_ context.Context, req windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
@@ -1770,6 +1774,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandleDownOrClose = func(_ context.Context, _ windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
+						}
 					}
 					if b.match(when13) || b.match(when14) {
 						d.HandleStopMotion = func(_ context.Context, req windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
@@ -1794,8 +1802,12 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandleStopMotion = func(_ context.Context, _ windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "StopMotion")
+						}
 					}
-					if b.match(when15) || b.match(when16) || b.match(when16) || b.match(when16) || b.match(when10) || b.match(when10) || b.match(when10) || b.match(when11) || b.match(when12) || b.match(when12) || b.match(when12) {
+					if b.match(when15) || b.match(when16) || b.match(when10) || b.match(when11) || b.match(when12) {
 						d.HandleGoToLiftPercentage = func(_ context.Context, req windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -1881,8 +1893,12 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else if slices.Contains([]uint32{0x1, 0x5}, uint32(d.Features)&0x5) {
+						d.HandleGoToLiftPercentage = func(_ context.Context, _ windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
+						}
 					}
-					if b.match(when17) || b.match(when18) || b.match(when18) || b.match(when18) {
+					if b.match(when17) || b.match(when18) {
 						d.HandleGoToTiltPercentage = func(_ context.Context, req windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -1922,6 +1938,10 @@ var rows = []Row{
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoToTiltPercentage")
 							}
 							return resp, err
+						}
+					} else if slices.Contains([]uint32{0x2, 0x12}, uint32(d.Features)&0x12) {
+						d.HandleGoToTiltPercentage = func(_ context.Context, _ windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToTiltPercentage")
 						}
 					}
 					return d
@@ -3458,6 +3478,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else if slices.Contains([]uint32{0x0}, uint32(d.Features)&0x4) {
+						d.HandleOn = func(_ context.Context, _ onoffdef.OnRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "On")
+						}
 					}
 					if b.match(when26) {
 						d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
@@ -3475,6 +3499,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandleOff = func(_ context.Context, _ onoffdef.OffRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Off")
+						}
 					}
 					if b.match(when26) {
 						d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
@@ -3491,6 +3519,10 @@ var rows = []Row{
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 							}
 							return resp, err
+						}
+					} else if slices.Contains([]uint32{0x0}, uint32(d.Features)&0x4) {
+						d.HandleToggle = func(_ context.Context, _ onoffdef.ToggleRequest) (resp struct{}, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
 						}
 					}
 					return d
@@ -5740,6 +5772,10 @@ var rows = []Row{
 							}
 							return resp, err
 						}
+					} else {
+						d.HandlePause = func(_ context.Context, _ rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
+						}
 					}
 					d.HandleResume = func(_ context.Context, req rvcoperationalstatedef.ResumeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
@@ -5771,6 +5807,10 @@ var rows = []Row{
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoHome")
 							}
 							return resp, err
+						}
+					} else {
+						d.HandleGoHome = func(_ context.Context, _ rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
+							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoHome")
 						}
 					}
 					return d

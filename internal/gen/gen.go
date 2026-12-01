@@ -1319,11 +1319,16 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		for _, c := range cmds {
 			whens = append(whens, c.When)
 		}
+		// A handler none of whose commands applies to the entity refuses
+		// (decision 100): the command is not the entity's, and go-fabric's
+		// own server would answer it with a silent success.
 		guard := ""
 		if !slices.Contains(whens, nil) {
 			var conds []string
 			for _, wn := range whens {
-				conds = append(conds, "b.match("+g.matchWhen(wn)+")")
+				if cond := "b.match(" + g.matchWhen(wn) + ")"; !slices.Contains(conds, cond) {
+					conds = append(conds, cond)
+				}
 			}
 			guard = strings.Join(conds, " || ")
 			fmt.Fprintf(w, "if %s {\n", guard)
@@ -1372,7 +1377,25 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(w, "if failed && !sent && err == nil {\nerr = b.undelivered(ci, contract.StatusInvalidCommand, %q)\n}\n", h)
 		w.WriteString("return resp, err\n}\n")
 		if guard != "" {
-			w.WriteString("}\n")
+			// Not the entity's: refused where go-fabric serves the command
+			// (decision 100); where the selected features leave it off the
+			// cluster, go-fabric answers it as unsupported.
+			present, err := commandPresence(d, h)
+			if err != nil {
+				return err
+			}
+			switch present {
+			case "false":
+				w.WriteString("}\n")
+			case "":
+				fmt.Fprintf(w, "} else {\n")
+			default:
+				g.useStd("slices")
+				fmt.Fprintf(w, "} else if %s {\n", present)
+			}
+			if present != "false" {
+				fmt.Fprintf(w, "d.Handle%s = func(_ context.Context, _ %s) (resp %s, err error) {\nreturn resp, b.undelivered(ci, contract.StatusInvalidCommand, %q)\n}\n}\n", h, req, resp, h)
+			}
 		}
 	}
 	return nil

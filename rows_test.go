@@ -28,6 +28,7 @@ import (
 	temperaturedef "thingfabric.dev/go-fabric/cluster/spec/temperaturemeasurement"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/device"
 	"thingfabric.dev/go-fabric/eligibility"
@@ -49,6 +50,17 @@ func (r *rig) invoke(key string, cluster, cmd uint32, fields spec.Encodable) {
 	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
+}
+
+// refused invokes a command and wants it answered with status, nothing
+// handed out (decision 100: a command the entity cannot take is refused).
+func (r *rig) refused(key string, cluster, cmd uint32, fields spec.Encodable, status uint8) {
+	r.t.Helper()
+	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields)
+	if s := statusOf(err); s != status {
+		r.t.Fatalf("invoke 0x%04X/0x%02X: status 0x%02X (%v), want 0x%02X", cluster, cmd, s, err, status)
+	}
+	r.noMore()
 }
 
 func (r *rig) invokeTimed(key string, cluster, cmd uint32, fields spec.Encodable) {
@@ -383,8 +395,10 @@ func TestCover(t *testing.T) {
 
 // TestCoverOpenCloseOnly: a cover without SET_POSITION and STOP is served
 // GoToLiftPercentage as matter.js serves Lift without PositionAwareLift (0
-// opens, else closes) and hands out no StopMotion: Home Assistant refuses
-// set_cover_position and stop_cover for it (rows/cover.yaml cites).
+// opens, else closes) and refuses StopMotion with INVALID_COMMAND: Home
+// Assistant refuses set_cover_position and stop_cover for it
+// (rows/cover.yaml cites), and a command the entity cannot take is refused
+// (decision 100).
 func TestCoverOpenCloseOnly(t *testing.T) {
 	e := entity("cover", hacatalog.PlatformCover, model.Description{
 		DeviceClass: "shutter",
@@ -398,8 +412,7 @@ func TestCoverOpenCloseOnly(t *testing.T) {
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToLiftPercentage,
 		windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: 10000})
 	expect(t, r.command(), "", "CLOSE")
-	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil)
-	r.noMore()
+	r.refused("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil, contract.StatusInvalidCommand)
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdUpOrOpen, nil)
 	expect(t, r.command(), "", "OPEN")
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdDownOrClose, nil)
@@ -408,7 +421,7 @@ func TestCoverOpenCloseOnly(t *testing.T) {
 }
 
 // TestCoverPositionNoStop: SET_POSITION without STOP keeps set_position and
-// hands out no StopMotion.
+// refuses StopMotion (decision 100).
 func TestCoverPositionNoStop(t *testing.T) {
 	e := entity("cover", hacatalog.PlatformCover, model.Description{
 		DeviceClass: "shutter",
@@ -418,8 +431,7 @@ func TestCoverPositionNoStop(t *testing.T) {
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToLiftPercentage,
 		windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: 2500})
 	expect(t, r.command(), "set_position", "75")
-	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil)
-	r.noMore()
+	r.refused("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdStopMotion, nil, contract.StatusInvalidCommand)
 }
 
 func TestClimate(t *testing.T) {
