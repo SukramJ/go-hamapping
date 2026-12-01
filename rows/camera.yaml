@@ -25,7 +25,7 @@ rows:
       - go-fabric device/defaults_camera.go:108-122,149-168 @v0.31.0 (the kit's AvStream and Provider servers run on the Declare's ports)
       - "go-fabric cluster/spec/webrtctransportprovider/server_gen.go:316-366 @v0.31.0 (MaxSessions over every session, MaxSessionsPerFabric over one fabric's; 0 is no bound: the optional session bounds of the host's WebRTCSessionBounds; EvictIdle and EvictAcrossFabrics, a zero EvictIdle evicts nothing and EvictAcrossFabrics only extends a positive one: the optional eviction of the host's WebRTCSessionEviction)"
       - go-fabric cluster/camera/avstream.go:214-218 @v0.31.0 (VDO needs a VideoStreamPort, ADO an AudioStreamPort, SNP a SnapshotStreamPort and a SnapshotCapturePort)
-      - "go-fabric cluster/camera/avstream.go:282-326 @v0.31.0 (chipDefaults: the scalars only; the capability structures and lists start unset)"
+      - "go-fabric cluster/camera/avstream.go:279-322 @v0.31.0 (chipDefaults: the scalars only; the capability structures and lists start unset)"
       - go-fabric cluster/spec/cameraavstreammanagement/definition_gen.go:443,617 @v0.31.0 (RequiresHardwareEncoder only with RequiresEncodedPixels; MaxHdrfps only with HDR, which the row does not select)
       - connectedhomeip data_model/1.7/clusters/CameraAVStreamManagement.xml:173-185 @6170af84 (H264 is the mandatory video codec)
       - connectedhomeip examples/camera-app/linux/include/camera-device.h:41-43,47,51-52,57-58,65-66 @6170af84 (the camera app's MaxContentBufferSize 4096, MaxNetworkBandwidth 128000000, MaxConcurrentEncoders 1, MaxEncodedPixelRate 248832000, min resolution 640x480, snapshot 30 fps, video 120 fps, sensor 1920x1080)

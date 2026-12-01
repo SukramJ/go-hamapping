@@ -34,7 +34,7 @@ func directRequires(t *testing.T) map[string]string {
 		case !block:
 			continue
 		}
-		if strings.Contains(line, "// indirect") {
+		if strings.HasPrefix(line, "//") || strings.Contains(line, "// indirect") {
 			continue
 		}
 		if f := strings.Fields(line); len(f) >= 2 {

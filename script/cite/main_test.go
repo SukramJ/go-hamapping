@@ -196,9 +196,14 @@ func TestRepository(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	n, _, err := run("../..", e, true, &out)
+	n, problems, err := run("../..", e, true, &out)
 	if err != nil {
 		t.Fatal(err)
+	}
+	// The repository's own citations hold (HM-P3-pre-171): `go test` is
+	// red on a broken citation, not only `make cite`.
+	if problems > 0 {
+		t.Errorf("%d citations do not hold:\n%s", problems, out.String())
 	}
 	// 474 citations with lines and 6 file sections in the phase-3
 	// inventory (unit C's 574 counted "matter.js" itself 94 times).

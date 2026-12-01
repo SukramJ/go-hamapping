@@ -161,6 +161,10 @@ jobs:
           cache: true
       - name: build
         run: make build
+      # Every citation names its pin, and go-fabric, go-ha-catalog and
+      # go-hamqtt cites hold at go.mod's version (module cache, offline).
+      - name: citations
+        run: make cite
       - name: generated rows are current
         run: |
           make generate

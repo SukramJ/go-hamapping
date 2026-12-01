@@ -135,7 +135,10 @@ func newDirTree(dir string) (*dirTree, error) {
 			return err
 		}
 		if d.IsDir() {
-			if p != dir && strings.HasPrefix(d.Name(), ".") {
+			// Dot directories, and the git-excluded held/ of a review
+			// worktree: a local run resolves against what a CI checkout
+			// has (HM-P3-pre-176).
+			if p != dir && (strings.HasPrefix(d.Name(), ".") || p == filepath.Join(dir, "held")) {
 				return filepath.SkipDir
 			}
 			return nil

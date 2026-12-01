@@ -62,7 +62,7 @@ jobs:
             found && index($0, "## [") == 1 { exit }
             found { print }
           ' changelog.md > section.md
-          if grep -Eqi 'breaking|refused|^### Removed' section.md &&
+          if grep -Eqi 'breaking|refused|no longer|returns an error|^### Removed' section.md &&
             ! grep -q '^### What a host must do' section.md; then
             echo "::error::changelog.md [${VERSION}] names a break but has no '### What a host must do'"
             exit 1
