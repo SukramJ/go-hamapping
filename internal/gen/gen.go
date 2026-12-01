@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"go/format"
+	"math"
 	"reflect"
 	"slices"
 	"strconv"
@@ -483,6 +484,8 @@ func constLit(v any) string {
 		return strconv.FormatBool(t)
 	case int:
 		return "float64(" + strconv.Itoa(t) + ")"
+	case int64:
+		return "float64(" + strconv.FormatInt(t, 10) + ")"
 	case float64:
 		return "float64(" + float(t) + ")"
 	}
@@ -679,14 +682,65 @@ func (g *gen) literal(t reflect.Type, v any) (string, error) {
 		alias, _ := aliasOf(t.PkgPath())
 		return alias + "." + x, nil
 	case int:
-		return te + "(" + strconv.Itoa(x) + ")", nil
+		return intLiteral(t, te, int64(x))
+	case int64:
+		return intLiteral(t, te, x)
+	case uint64:
+		switch {
+		case isSigned(t.Kind()) && x > math.MaxInt64:
+			return "", fmt.Errorf("%s from %d: out of range", t, x)
+		case isSigned(t.Kind()):
+			return intLiteral(t, te, int64(x))
+		case isInteger(t.Kind()) && reflect.Zero(t).OverflowUint(x):
+			return "", fmt.Errorf("%s from %d: out of range", t, x)
+		}
+		return te + "(" + strconv.FormatUint(x, 10) + ")", nil
 	case float64:
-		if isInteger(t.Kind()) && x != float64(int64(x)) {
+		if isInteger(t.Kind()) && !fitsInteger(t, x) {
 			return "", fmt.Errorf("%s from %v", t, x)
 		}
 		return te + "(" + float(x) + ")", nil
 	}
 	return "", fmt.Errorf("%s from %T", t, v)
+}
+
+// intLiteral is the literal of the integer x as t, refused when t cannot
+// hold it. YAML decodes a number into int, or into int64 or uint64 when int
+// is too narrow (a 32-bit host), so every width goes through here.
+func intLiteral(t reflect.Type, te string, x int64) (string, error) {
+	switch {
+	case isSigned(t.Kind()):
+		if reflect.Zero(t).OverflowInt(x) {
+			return "", fmt.Errorf("%s from %d: out of range", t, x)
+		}
+	case isInteger(t.Kind()):
+		if x < 0 || reflect.Zero(t).OverflowUint(uint64(x)) {
+			return "", fmt.Errorf("%s from %d: out of range", t, x)
+		}
+	}
+	return te + "(" + strconv.FormatInt(x, 10) + ")", nil
+}
+
+// fitsInteger reports whether x is an integer the integer type t holds.
+func fitsInteger(t reflect.Type, x float64) bool {
+	switch {
+	case x != math.Trunc(x):
+		return false
+	case isSigned(t.Kind()):
+		return x >= -(1<<63) && x < 1<<63 && !reflect.Zero(t).OverflowInt(int64(x))
+	default:
+		return x >= 0 && x < 1<<64 && !reflect.Zero(t).OverflowUint(uint64(x))
+	}
+}
+
+// isSigned reports whether k is a signed integer kind.
+func isSigned(k reflect.Kind) bool {
+	switch k {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return true
+	default:
+		return false
+	}
 }
 
 // field returns the type of a Patch field ("A" or "A.B") and of the

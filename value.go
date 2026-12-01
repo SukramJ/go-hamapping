@@ -194,7 +194,7 @@ func toFloat(v any) (float64, bool) {
 		return 0, false
 	case json.Number:
 		f, err := t.Float64()
-		return f, err == nil
+		return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
 	case string:
 		f, err := strconv.ParseFloat(strings.TrimSpace(t), 64)
 		return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
@@ -226,16 +226,38 @@ func toFloat(v any) (float64, bool) {
 	}
 }
 
-// toInt reads an enum constant or a bool as its integer.
+// toInt reads an enum constant or a bool as its integer. A value that is
+// not finite, not integral or outside int64's range is no integer: a
+// conversion would truncate it, or wrap it differently per platform.
 func toInt(v any) (int64, bool) {
-	if b, ok := v.(bool); ok {
-		if b {
+	switch t := v.(type) {
+	case bool:
+		if t {
 			return 1, true
 		}
 		return 0, true
+	case json.Number:
+		if n, err := t.Int64(); err == nil {
+			return n, true
+		}
+	}
+	rv := reflect.ValueOf(v)
+	for rv.Kind() == reflect.Pointer && !rv.IsNil() {
+		rv = rv.Elem()
+	}
+	switch rv.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return rv.Int(), true
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64:
+		u := rv.Uint()
+		return int64(u), u <= math.MaxInt64 //nolint:gosec // checked: u fits
+	default:
 	}
 	f, ok := toFloat(v)
-	return int64(f), ok
+	if !ok || f != math.Trunc(f) || f < -(1<<63) || f >= 1<<63 {
+		return 0, false
+	}
+	return int64(f), true
 }
 
 // toText reads a value as the lower-case string a row's map matches: a
