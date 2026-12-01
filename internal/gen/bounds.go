@@ -225,7 +225,14 @@ func (d def) refBounds(attr string) []refBound {
 // non-integer quotient, a constraint of parts or of a single value, and
 // every bound of a float. go-fabric refuses the whole Set for a value
 // outside it, so the row states min or max for that side.
-func (d def) unheld(attr string, t reflect.Type) (lo, hi bool, why string) {
+//
+// A bound that names an attribute the row never gives a value (given
+// false: no attributes mapping, no initial value; unset or start_null)
+// holds vacuously: go-fabric cannot evaluate a bound whose peer is
+// unresolved, null or no number (cluster/spec/write.go:657-685 at v0.31.0,
+// boundExact), and a bound it cannot evaluate holds (write.go:604-609,
+// satisfiesInt, "as in satisfies").
+func (d def) unheld(attr string, t reflect.Type, given func(string) bool) (lo, hi bool, why string) {
 	if !d.definition.IsValid() {
 		return false, false, ""
 	}
@@ -252,6 +259,11 @@ func (d def) unheld(attr string, t reflect.Type) (lo, hi bool, why string) {
 		if p.IsNil() {
 			return true
 		}
+		for _, r := range boundRefs(p.Elem()) {
+			if peer, _, _ := strings.Cut(r, "."); !given(peer) {
+				return true
+			}
+		}
 		if float {
 			return false
 		}
@@ -266,4 +278,41 @@ func (d def) unheld(attr string, t reflect.Type) (lo, hi bool, why string) {
 		return ok
 	}
 	return !held(c.FieldByName("Min")), !held(c.FieldByName("Max")), text
+}
+
+// boundRefs are the attribute names a bound (spec.Bound) refers to: its
+// Ref, or every reference of its expression; a dotted name as it stands.
+func boundRefs(b reflect.Value) []string {
+	if ref := b.FieldByName("Ref").String(); ref != "" {
+		return []string{ref}
+	}
+	expr := b.FieldByName("Expr").String()
+	if expr == "" {
+		return nil
+	}
+	var tree any
+	if err := json.Unmarshal([]byte(expr), &tree); err != nil {
+		return nil
+	}
+	var out []string
+	var walk func(any)
+	walk = func(n any) {
+		switch x := n.(type) {
+		case map[string]any:
+			if x["type"] == "reference" {
+				if name, ok := x["name"].(string); ok {
+					out = append(out, name)
+				}
+			}
+			for _, v := range x {
+				walk(v)
+			}
+		case []any:
+			for _, v := range x {
+				walk(v)
+			}
+		}
+	}
+	walk(tree)
+	return out
 }

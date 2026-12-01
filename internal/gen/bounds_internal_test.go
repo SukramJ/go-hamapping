@@ -71,9 +71,17 @@ func TestUnheld(t *testing.T) {
 		if !ok {
 			t.Fatalf("no def %s", c.cluster)
 		}
-		lo, hi, why := d.unheld(c.attr, c.t)
+		lo, hi, why := d.unheld(c.attr, c.t, func(string) bool { return true })
 		if lo != c.lo || hi != c.hi {
 			t.Errorf("%s.%s: %v %v (%s); want %v %v", c.cluster, c.attr, lo, hi, why, c.lo, c.hi)
+		}
+	}
+	// A reference to a peer the row never gives a value holds vacuously:
+	// go-fabric cannot evaluate it and lets the value pass.
+	none := func(string) bool { return false }
+	for _, c := range []struct{ cluster, attr string }{{"Switch", "CurrentPosition"}, {"CarbonDioxideConcentrationMeasurement", "MeasuredValue"}} {
+		if lo, hi, why := defs[c.cluster].unheld(c.attr, f32, none); lo || hi {
+			t.Errorf("%s.%s without its peers: %v %v (%s)", c.cluster, c.attr, lo, hi, why)
 		}
 	}
 	// A constraint of parts narrows nothing: go-fabric reads the parts only.

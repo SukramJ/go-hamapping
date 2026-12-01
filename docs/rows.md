@@ -239,7 +239,8 @@ table names the key as `[ports: host]`.
 emit or would drop without a word: an unknown key at any level (a feature
 mapping included); a file whose `platform` is not its base name or not a
 platform of go-ha-catalog (an MQTT platform, or a domain of its icon
-table); an unmappable row with anything but `id`, `when`, `verdict` and
+table, `data/icons.json` at `v0.5.0`: `automation`, `script` and
+`media_player` are no MQTT platforms); an unmappable row with anything but `id`, `when`, `verdict` and
 `cites`; an `initial` with `state_in`, and a `literal` with `when`; a
 number that is not finite (`offset`, `scale`, `add`, `min`, `max`,
 `units`, a `const`, `absent`); a `per` or `times` without a key after
@@ -250,7 +251,12 @@ constraint the generated code does not hold — a bound that names a field
 or uses a reference inside an expression, `maxOf`/`minOf`, a non-integer
 quotient, a constraint of parts or of a single value, any bound of a
 float — unless the row states `min` and `max` for it (go-fabric refuses
-the whole patch for a value outside its constraint). A numeric bound is
+the whole patch for a value outside its constraint). A bound that names
+an attribute the row never gives a value (no `attributes` mapping, no
+`initial`; unset or `start_null`) holds vacuously and needs neither:
+go-fabric cannot evaluate a bound whose peer is unresolved, null or no
+number (`cluster/spec/write.go:657-685` at `v0.31.0`, `boundExact`), and
+a bound it cannot evaluate holds (`write.go:604-609`). A numeric bound is
 held by the clamp, a bound naming another attribute of the cluster by a
 hold the generated code applies after every assignment of the patch, so
 a peer the same patch sets counts.

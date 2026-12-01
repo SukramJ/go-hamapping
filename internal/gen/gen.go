@@ -256,7 +256,13 @@ type gen struct {
 	// patch (holds), so a peer the same patch sets later counts.
 	holds     map[string]string
 	holdOrder []string
+	// givenAttrs are the attributes the cluster at hand gives a value (an
+	// attributes mapping or an initial value), lower case.
+	givenAttrs map[string]bool
 }
+
+// given reports whether the cluster at hand gives attribute name a value.
+func (g *gen) given(name string) bool { return g.givenAttrs[strings.ToLower(name)] }
 
 // hold records the reference holds of attribute attr of dst: the
 // expression that holds x, the attribute's value, to its peers.
@@ -866,6 +872,13 @@ func field(d def, name string) (patch, state reflect.Type, sub string, err error
 }
 
 func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
+	g.givenAttrs = map[string]bool{}
+	for _, as := range [][]rowfile.Attr{c.Initial, c.Attributes} {
+		for i := range as {
+			top, _, _ := strings.Cut(as[i].Attribute, ".")
+			g.givenAttrs[strings.ToLower(top)] = true
+		}
+	}
 	alias := g.use(d)
 	fmt.Fprintf(w, "{\nName: %q, ID: %s.ClusterID,\n", d.name, alias)
 	if c.Ports != "" {
@@ -1146,7 +1159,7 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		w.WriteString("}\n")
 		return nil
 	}
-	if lo, hi, why := d.unheld(a.Attribute, target); lo && a.Min == nil || hi && a.Max == nil {
+	if lo, hi, why := d.unheld(a.Attribute, target, g.given); lo && a.Min == nil || hi && a.Max == nil {
 		return fmt.Errorf("attribute %s: go-fabric's constraint %q has a bound the generated code does not hold; the row states min and max for it", a.Attribute, why)
 	}
 	var conv string

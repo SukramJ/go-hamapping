@@ -417,7 +417,8 @@ func TestGeneratePartConstant(t *testing.T) {
 
 // TestGenerateUnheldBound: a mapped attribute whose constraint the
 // generated code does not hold is refused unless the row states min and
-// max for it (HM-P1-bound-53).
+// max for it (HM-P1-bound-53); a bound whose peer the row never gives a
+// value holds vacuously.
 func TestGenerateUnheldBound(t *testing.T) {
 	const src = `platform: sensor
 rows:
@@ -430,14 +431,28 @@ rows:
       - cluster: AirQuality
       - cluster: CarbonDioxideConcentrationMeasurement
         features: [NumericMeasurement]
+        initial: [{attribute: MinMeasuredValue, const: 0}]
         attributes:
           - {attribute: MeasuredValue, from: state}
 `
+	if err := generate(t, strings.Replace(src, "        initial: [{attribute: MinMeasuredValue, const: 0}]\n", "", 1)); err != nil {
+		t.Errorf("no peer given: %v", err)
+	}
+	mapped := strings.Replace(src, "        initial: [{attribute: MinMeasuredValue, const: 0}]\n", "", 1) +
+		"          - {attribute: MaxMeasuredValue, from: extra.max, min: 0, max: 1000}\n"
+	if err := generate(t, mapped); err == nil {
+		t.Error("a peer mapped: generated")
+	}
 	if err := generate(t, src); err == nil || !strings.Contains(err.Error(), "minMeasuredValue to maxMeasuredValue") {
 		t.Errorf("no min and max: %v", err)
 	}
-	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0}", 1)); err == nil {
-		t.Error("min only: generated")
+	// MinMeasuredValue is given: the lower side needs min, the upper
+	// (MaxMeasuredValue unset) holds.
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, max: 1000}", 1)); err == nil {
+		t.Error("max only: generated")
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0}", 1)); err != nil {
+		t.Errorf("min only: %v", err)
 	}
 	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0, max: 1000000}", 1)); err != nil {
 		t.Errorf("min and max: %v", err)
