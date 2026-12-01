@@ -551,6 +551,24 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 	}
 }
 
+// TestLockStateNotKnown (HM-P1-state-03): a state that is no lock state —
+// unknown and the transitions locking, unlocking, opening (core
+// lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
+// state: the row port's IsLocked is observed false (go-fabric
+// cluster/lock/doorlock_server.go:672-692 at v0.31.0).
+func TestLockStateNotKnown(t *testing.T) {
+	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
+	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {
+		r.apply("lock", value("locked"))
+		r.wantLockState("lock", new(doorlockdef.LockStateLocked))
+		r.apply("lock", value(s))
+		r.wantLockState("lock", nil)
+	}
+	r.apply("lock", value("unlocked"))
+	r.wantLockState("lock", new(doorlockdef.LockStateUnlocked))
+	r.noMore()
+}
+
 func TestLockOpenIsPartial(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("lock", hacatalog.PlatformLock,
 		model.Description{Extra: map[string]any{"supported_features": 1}})})

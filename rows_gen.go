@@ -3541,7 +3541,7 @@ var rows = []Row{
 		ID: "lock/door_lock", Platform: "lock",
 		When:  When{},
 		State: eligibility.StateMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/door-lock-device.element.ts:30 @862ad75f (DoorLock mandatory)", "matter.js packages/model/src/standard/resources/door-lock-cluster.resource.ts:151 @862ad75f (LockState)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (UnlockWithTimeout unlocks through Home Assistant and relocks through Home Assistant when the timeout is up)", "go-fabric cluster/lock/doorlock_server.go:131-145,826-849,956-969 @v0.18.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and asks LockInvoke to lock, unlock or unbolt; the relock arrives as LockDoor)", "go-fabric cluster/lock/doorlock_server.go:644-662 @v0.18.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)", "go-fabric cluster/spec/doorlock/server_gen.go:695-712,807-808 @v0.18.0 (Declare.StateSource); device/defaults.go:519-538 @v0.18.0 (the kit hands it to lock.New)", "matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f (unlockWithTimeout schedules the auto-relock with the request's timeout)", "go-ha-catalog data/mqtt.json:4647-4853 @v0.5.0 (lock schema; payload_lock at 4762, payload_unlock at 4782, state_locked/unlocked/jammed at 4797-4831)", "go-ha-catalog data/features.json:58-60 @v0.5.0 (lock feature OPEN)", "go-ha-catalog gen_vocab.go:1010-1020 @v0.5.0 (LockState vocabulary)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/door-lock-device.element.ts:30 @862ad75f (DoorLock mandatory)", "matter.js packages/model/src/standard/resources/door-lock-cluster.resource.ts:151 @862ad75f (LockState)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (UnlockWithTimeout unlocks through Home Assistant and relocks through Home Assistant when the timeout is up)", "go-fabric cluster/lock/doorlock_server.go:131-145,826-849,956-969 @v0.18.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and asks LockInvoke to lock, unlock or unbolt; the relock arrives as LockDoor)", "go-fabric cluster/lock/doorlock_server.go:644-662 @v0.18.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)", "go-fabric cluster/spec/doorlock/server_gen.go:695-712,807-808 @v0.18.0 (Declare.StateSource); device/defaults.go:519-538 @v0.18.0 (the kit hands it to lock.New)", "matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f (unlockWithTimeout schedules the auto-relock with the request's timeout)", "home-assistant/core homeassistant/components/lock/const.py:27-36 @2026.11.3 (LockState: jammed, opening, locking, open, unlocking, locked, unlocked)", "go-fabric cluster/lock/doorlock_server.go:672-692 @v0.31.0 (LockState from the StateSource: NotFullyLocked while jammed, null while not observed)", "go-ha-catalog data/mqtt.json:4647-4853 @v0.5.0 (lock schema; payload_lock at 4762, payload_unlock at 4782, state_locked/unlocked/jammed at 4797-4831)", "go-ha-catalog data/features.json:58-60 @v0.5.0 (lock feature OPEN)", "go-ha-catalog gen_vocab.go:1010-1020 @v0.5.0 (LockState vocabulary)"},
 		Type:  device.DoorLockType(),
 		Caveats: []Caveat{
 			{When: When{Features: &Set{Any: []string{"OPEN"}}}, Reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"},
@@ -3569,15 +3569,31 @@ var rows = []Row{
 					switch b.text(&st, ci, 0) {
 					case "jammed":
 						p.LockState = new(doorlockdef.LockStateNotFullyLocked)
+						p.Null = drop(p.Null, doorlockdef.AttrLockState)
 						n++
 					case "locked":
 						p.LockState = new(doorlockdef.LockStateLocked)
+						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						n++
+					case "locking":
+						p.Null = append(p.Null, doorlockdef.AttrLockState)
 						n++
 					case "open":
 						p.LockState = new(doorlockdef.LockStateUnlatched)
+						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						n++
+					case "opening":
+						p.Null = append(p.Null, doorlockdef.AttrLockState)
+						n++
+					case "unknown":
+						p.Null = append(p.Null, doorlockdef.AttrLockState)
 						n++
 					case "unlocked":
 						p.LockState = new(doorlockdef.LockStateUnlocked)
+						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						n++
+					case "unlocking":
+						p.Null = append(p.Null, doorlockdef.AttrLockState)
 						n++
 					}
 					if n == 0 {
