@@ -356,8 +356,20 @@ func (b *binding) emit(ci, k int, f func(name string) (any, bool)) bool {
 			mc.Slot = bd.Slot
 		}
 	}
-	return b.plan.deliver(mc)
+	if !b.plan.deliver(mc) {
+		return false
+	}
+	if traceLine != nil {
+		traceLine(b.row.ID, ci, k)
+	}
+	return true
 }
+
+// traceLine sees each row line a test run exercises: command k of cluster
+// ci delivered (emit), or cluster ci patched by Apply (k -1). Only a test
+// sets it (trace_test.go, TestMain); nil otherwise, and never set while
+// the package runs.
+var traceLine func(row string, ci, k int)
 
 // undelivered is the answer to a controller's command or write the row
 // could not hand on (emit reported false): the status, never a silent

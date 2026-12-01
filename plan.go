@@ -646,6 +646,9 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		m := b.row.RideMeasurement
 		v, ok := b.number(&st, -1, -1)
 		changed := b.measure.set(v, ok)
+		if changed && traceLine != nil {
+			traceLine(b.row.ID, -1, -1)
+		}
 		if changed {
 			kind, _ := contract.MeasurementKindFor(m.Class)
 			out = append(out, Patch{Key: key, Cluster: kind.Name, Value: v})
@@ -662,6 +665,9 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		v, err := c.apply(b, ci, st)
 		if v == nil && err == nil {
 			continue
+		}
+		if traceLine != nil && err == nil {
+			traceLine(b.row.ID, ci, -1)
 		}
 		out = append(out, Patch{Key: key, Cluster: c.Name, Value: v, Err: err})
 	}
