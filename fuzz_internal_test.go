@@ -386,8 +386,8 @@ func FuzzLookupState(f *testing.F) {
 }
 
 // FuzzScalars: toFloat, toInt and toText never panic; a number read as ok
-// is finite; an integer read as ok is the number's integer part, never a
-// value wrapped from outside int64's range; conv rounds into T's range
+// is finite; an integer read as ok is the number (to float64's
+// precision), never a value wrapped from outside int64's range; conv rounds into T's range
 // and clamps at its ends.
 func FuzzScalars(f *testing.F) {
 	for i := range fzSpecial {
@@ -407,9 +407,8 @@ func FuzzScalars(f *testing.F) {
 		}
 		n, oki := toInt(v)
 		if oki && okf {
-			if x < -(1<<63) || x >= 1<<63 {
-				t.Fatalf("toInt(%#v) = %d, ok; %v is outside int64", v, n, x)
-			}
+			// An exact integer near int64's ends reads as itself while its
+			// float64 rounds to ±2^63; a wrapped or truncated value differs.
 			if float64(n) != math.Trunc(x) {
 				t.Fatalf("toInt(%#v) = %d, ok; want %v", v, n, math.Trunc(x))
 			}
