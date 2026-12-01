@@ -41,6 +41,43 @@ All notable changes to this project are documented here. The format follows
 - A ModeSelect label or a vendor or serial string drops control
   characters and replaces invalid UTF-8; an option with nothing printable
   is labelled by its position.
+- A thermostat with the hvac mode `heat_cool` declares
+  `MinSetpointDeadBand` 0, as home-assistant-matter-hub does: Home
+  Assistant's setpoints are served as they are. Before, the 2.0 °C default
+  moved the cooling setpoint away from the heating one (21/22 °C was
+  served as 21/23 °C), cut the setpoint limits by 2 °C, and refused an
+  entity whose `min_temp` and `max_temp` were closer than 2 °C.
+- A pressure sensor in `bar` or `cbar` reads the right value; it read ten
+  times too high (1.5 bar as 15000 hPa).
+- A climate in `heat_cool` without `TARGET_TEMPERATURE_RANGE` keeps the
+  thermostat's Auto mode with both setpoints at its `temperature`, and a
+  setpoint change in Auto goes to `temperature`. Before, the setpoints
+  showed the defaults and every change was a `temperature_range`, which
+  Home Assistant refuses without the feature.
+- `target_temp_low` and `target_temp_high` are the setpoints only in
+  `heat_cool`; in `heat` or `cool` the setpoint is `temperature` even
+  when the entity also states the range.
+- A write of the other mode's setpoint (the heating setpoint while the
+  climate cools, the cooling one while it heats) is kept by the
+  thermostat and no longer sets Home Assistant's `temperature`.
+- A `SystemMode` write goes to the climate's `mode` only for an hvac mode
+  the entity lists; another one is refused with `CONSTRAINT_ERROR`
+  instead of sent to Home Assistant, which refuses it.
+- A fan's FanMode Low, Medium or High goes to the preset of that name
+  when the fan has one, else, with `SET_SPEED`, to the percentage 33, 66
+  or 100; a fan with neither refuses it. Before, a fan without presets
+  refused the speeds it advertised, and one with other presets sent a
+  preset Home Assistant does not know.
+- A tv's Play, Pause, Stop and its Power, volume and mute keys go to Home
+  Assistant only when the entity has the feature the service needs; else
+  the command is refused with `FAILURE` instead of answered with success.
+- A speaker without `VOLUME_SET` (rows
+  `media_player/speaker_fixed_volume` and
+  `media_player/speaker_mute_fixed_volume`) shows its volume and refuses
+  every LevelControl command with `FAILURE`; the level moved and nothing
+  reached Home Assistant.
+- A lock whose state is `unknown`, `locking`, `unlocking` or `opening`
+  has a null `LockState` (not observed); it kept the last state.
 
 ### Changed
 
@@ -60,6 +97,14 @@ All notable changes to this project are documented here. The format follows
   default or the feature flags.
 - The rows' go-ha-catalog citations name their version (`@v0.5.0`) and
   point at that version's lines.
+- A select is partially mappable: a state that names no option is served
+  as the first mode, as ModeSelect's `CurrentMode` cannot be null. The
+  water heater's caveat names the operation modes served as Heat; another
+  one keeps `SystemMode`. The fan's preset caveat names the presets that
+  are not mapped.
+- The rows' Home Assistant citations point at `2026.11.3`'s lines (many
+  moved to the components' `entity.py`); the climate and water heater
+  limits are stated in Home Assistant's configured temperature unit.
 
 ## [0.10.1] - 2026-11-29
 
