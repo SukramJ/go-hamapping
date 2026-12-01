@@ -61,3 +61,15 @@ func TestUndeliverableModeChangeIsRefused(t *testing.T) {
 		t.Fatalf("ChangeToMode without OnChange: %v, want INVALID_COMMAND", err)
 	}
 }
+
+// TestClosedPlanStaysClosed: OnChange after Close sets nothing, so a
+// command after Close is refused (HM-P1-conc-09).
+func TestClosedPlanStaysClosed(t *testing.T) {
+	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
+	r.plan.Close()
+	r.plan.OnChange(func(model.Command) { t.Error("a command reached OnChange after Close") })
+	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sw"), onoffdef.ClusterID, onoffdef.CmdOn), nil)
+	if statusOf(err) != 0x85 {
+		t.Fatalf("On after Close: %v, want INVALID_COMMAND", err)
+	}
+}

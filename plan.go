@@ -102,7 +102,9 @@ type Endpoint struct {
 type Patch struct {
 	Key     string
 	Cluster string
-	// Value is the typed <cluster>def.Patch; nil for a reachability change.
+	// Value is the typed <cluster>def.Patch; for a riding measurement
+	// (a battery's PowerSource) the float64 measurement, Cluster then
+	// naming the measurement kind; nil for a reachability change.
 	Value any
 	// Reachable is the reachability set; nil for a cluster patch.
 	Reachable *bool
@@ -132,6 +134,7 @@ type Plan struct {
 	discardFn func(Discard)
 	unsub     []func()
 	built     bool
+	closed    bool
 }
 
 // Discard is a controller's command a row answers with the cluster's
@@ -184,7 +187,8 @@ type Options struct {
 	Ports func(e model.Entity) any
 }
 
-// Map plans dev's entities: every entity gets a verdict, every mapped one
+// Map plans dev's entities: every entity gets a verdict (a nil entity, or
+// one without a description, is skipped: it has no key), every mapped one
 // an endpoint — but a row that rides ([RideOnPrimary]) puts its clusters
 // on the device's primary endpoint when there is one. The order of
 // entities does not matter: the verdicts follow it, but the endpoints are
@@ -479,8 +483,10 @@ func (p *Plan) options(e model.Entity) device.Options {
 }
 
 // Build constructs the plan's devices, in endpoint order, and installs
-// the command mapping on them. A plan builds once. An endpoint go-fabric
-// refuses ends the build with a [*BuildError].
+// the command mapping on them. A plan builds once, also when the build
+// fails: an endpoint go-fabric refuses ends the build with a
+// [*BuildError], and the refused plan serves nothing ([Plan.DeviceFor]
+// answers nil) — map again.
 func (p *Plan) Build(_ context.Context) ([]*device.Device, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -492,9 +498,12 @@ func (p *Plan) Build(_ context.Context) ([]*device.Device, error) {
 		ep := &p.Endpoints[i]
 		d, err := device.New(ep.Type, ep.Options, ep.Declarations...)
 		if err != nil {
-			return nil, &BuildError{Key: ep.Key, Row: ep.Row, Riders: slices.Clone(ep.Riders), Owner: p.owner(ep), Err: err}
+			err = &BuildError{Key: ep.Key, Row: ep.Row, Riders: slices.Clone(ep.Riders), Owner: p.owner(ep), Err: err}
+			p.refused()
+			return nil, err
 		}
 		if err := p.parts(d, ep); err != nil {
+			p.refused()
 			return nil, err
 		}
 		out = append(out, d)
@@ -513,6 +522,17 @@ func (p *Plan) Build(_ context.Context) ([]*device.Device, error) {
 	}
 	p.built = true
 	return out, nil
+}
+
+// refused leaves a failed Build's plan built and serving nothing: the
+// devices of the endpoints built before the refusal are dropped. p.mu is
+// held.
+func (p *Plan) refused() {
+	clear(p.devices)
+	for _, b := range p.bindings {
+		b.target = nil
+	}
+	p.built = true
 }
 
 // owner is BuildError.Owner of the refused endpoint ep. The probe builds
@@ -655,10 +675,12 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // entity's command form. fn runs inline, in the controller's request (the
 // command handler, the write veto, the change a command made), so it must
 // not block: hand the command to the daemon's own queue. nil drops the
-// commands.
+// commands. After [Plan.Close] it sets nothing.
 func (p *Plan) OnChange(fn func(model.Command)) {
 	p.mu.Lock()
-	p.fn = fn
+	if !p.closed {
+		p.fn = fn
+	}
 	p.mu.Unlock()
 }
 
@@ -676,10 +698,12 @@ func (p *Plan) deliver(c model.Command) bool {
 
 // OnDiscard sets the function a discarded command ([Discard]) reaches the
 // daemon through. fn runs inline, in the controller's request, so it must
-// not block. nil drops the discards.
+// not block. nil drops the discards. After [Plan.Close] it sets nothing.
 func (p *Plan) OnDiscard(fn func(Discard)) {
 	p.mu.Lock()
-	p.discardFn = fn
+	if !p.closed {
+		p.discardFn = fn
+	}
 	p.mu.Unlock()
 }
 
@@ -693,20 +717,25 @@ func (p *Plan) deliverDiscard(d Discard) {
 }
 
 // Close removes the change hooks Build installed and the functions set by
-// [Plan.OnChange] and [Plan.OnDiscard]: a command after Close reaches
-// no one.
+// [Plan.OnChange] and [Plan.OnDiscard] for good: a command after Close
+// reaches no one and is refused, and a later OnChange or OnDiscard sets
+// nothing.
 func (p *Plan) Close() {
 	p.mu.Lock()
 	unsub := p.unsub
 	p.unsub = nil
 	p.fn, p.discardFn = nil, nil
+	p.closed = true
 	p.mu.Unlock()
 	for _, u := range unsub {
 		u()
 	}
 }
 
-// Rows returns the table, in the order Map tries it.
+// Rows returns the table, in the order Map tries it. The rows are shared
+// with the table every later [Map] reads: the slice is a copy, the rows'
+// clusters, predicates and maps are not, and a caller treats them as
+// read-only.
 func Rows() []Row { return slices.Clone(rows) }
 
 // quoted is peer text as a reason or an error carries it: Go-quoted, so a

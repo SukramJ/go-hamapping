@@ -99,3 +99,24 @@ func TestBuildErrorOwner(t *testing.T) {
 		}
 	})
 }
+
+// TestRefusedPlanServesNothing: a Build that fails after building earlier
+// endpoints leaves no device behind and does not build again
+// (HM-P1-conc-08).
+func TestRefusedPlanServesNothing(t *testing.T) {
+	p, _ := hamapping.Map(testDevice, []model.Entity{sensor("a", "temperature", "°C"), sensor("b", "humidity", "%")})
+	defer p.Close()
+	last := &p.Endpoints[len(p.Endpoints)-1]
+	last.Declarations = append(last.Declarations, last.Declarations...)
+	if _, err := p.Build(context.Background()); err == nil {
+		t.Fatal("Build accepted a cluster declared twice")
+	}
+	for _, ep := range p.Endpoints {
+		if d := p.DeviceFor(ep.Key); d != nil {
+			t.Errorf("DeviceFor(%q) = %v after a refused Build, want nil", ep.Key, d)
+		}
+	}
+	if _, err := p.Build(context.Background()); err == nil {
+		t.Fatal("a refused plan built again")
+	}
+}
