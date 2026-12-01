@@ -93,11 +93,13 @@ func catalogDefault(platform, key string) (any, bool) {
 }
 
 // tables is what the runtime reads of go-ha-catalog: each platform key's
-// default (its own, else the first variant's in name order) and the
-// feature flags per platform.
+// default (its own, else the first variant's in name order), the
+// feature flags per platform and the unit spellings Home Assistant
+// rewrites.
 type tables struct {
-	defaults map[string]map[string]any
-	features map[string]map[string]int
+	defaults  map[string]map[string]any
+	features  map[string]map[string]int
+	ambiguous map[string]string
 }
 
 // catalogTables decodes the catalog once per process. go-ha-catalog's
@@ -126,6 +128,9 @@ var catalogTables = sync.OnceValue(func() tables {
 	}
 	if flags, err := hacatalog.LoadFeatures(); err == nil {
 		t.features = flags
+	}
+	if rel, err := hacatalog.LoadRelations(); err == nil {
+		t.ambiguous = rel.AmbiguousUnits
 	}
 	return t
 })
@@ -291,9 +296,17 @@ func toText(v any) (string, bool) {
 }
 
 // unitOf is the unit a value converts from: the entity's, else the row's
-// default.
+// default. The entity's unit is first spelled as Home Assistant stores
+// it: go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202
+// @v0.5.0) maps a legacy spelling — the micro sign U+00B5 of "µg/m³" — to
+// the canonical one, as core's AMBIGUOUS_UNITS does (sensor/const.py:908-913
+// at 2026.11.3), so an entity spelled the old way converts as Home
+// Assistant's own does (decision 121).
 func unitOf(e model.Entity, v *valueSpec) string {
 	if u := string(e.Desc().Unit); u != "" {
+		if canonical, ok := catalogTables().ambiguous[u]; ok && canonical != u {
+			return canonical
+		}
 		return u
 	}
 	return v.DefaultUnit

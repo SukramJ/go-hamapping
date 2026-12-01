@@ -160,6 +160,12 @@ All notable changes to this project are documented here. The format follows
   colour temperature read as 0.
 - A climate entity with heating and cooling, in off, dry or fan_only, reads
   its heating setpoint from `temperature`, where a heating write goes.
+- A PM2.5 or PM10 sensor whose unit is spelled with the legacy micro sign
+  (`µg/m³`, U+00B5) maps and grades as `μg/m³` (U+03BC), the spelling Home
+  Assistant rewrites it to; before, it was Unmappable (decision 121).
+- A reason or an error quotes at most 128 bytes of a peer's text (a unit,
+  a device class, a key), marked `…` when cut; before, a megabyte unit
+  made a megabyte reason (HM-P4-data-103).
 
 ### Changed
 

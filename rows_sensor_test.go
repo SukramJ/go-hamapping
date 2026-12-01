@@ -312,3 +312,23 @@ func TestSensorLongUnitReason(t *testing.T) {
 		}
 	}
 }
+
+// TestSensorLegacyMicroSign (decision 121, HM-P4-row-105): a pm unit
+// spelled with the legacy micro sign U+00B5 maps and grades as the
+// U+03BC spelling Home Assistant rewrites it to.
+func TestSensorLegacyMicroSign(t *testing.T) {
+	for _, c := range []struct {
+		key, class string
+		cluster    uint32
+	}{{"pm25", "pm25", pm25def.ClusterID}, {"pm10", "pm10", pm10def.ClusterID}} {
+		r := serve(t, sensor(c.key, c.class, "µg/m³"))
+		wantType(t, r, c.key, device.AirQualitySensorType(), eligibility.StateMappable)
+		r.apply(c.key, value(200.0))
+		if mv := measuredValue(t, r, c.key, c.cluster); mv == nil || *mv != 200 {
+			t.Errorf("%s: MeasuredValue %v, want 200", c.key, mv)
+		}
+		if aq, _ := airqualitydef.StateFrom(r.values(c.key, airqualitydef.ClusterID)); aq.AirQuality != airqualitydef.AirQualityExtremelyPoor {
+			t.Errorf("%s: AirQuality %v, want ExtremelyPoor", c.key, aq.AirQuality)
+		}
+	}
+}
