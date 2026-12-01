@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The row loader refuses a row file with a second YAML document and a
+  `.yml` file in the rows directory; both were skipped without a word.
+
 ### Changed
 
 - go-fabric `v0.31.0` (was `v0.30.0`), go-hamqtt `v0.42.0` (was

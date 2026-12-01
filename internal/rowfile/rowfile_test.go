@@ -4,6 +4,8 @@
 package rowfile
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -198,7 +200,7 @@ func TestParseRefuses(t *testing.T) {
 		!strings.Contains(err.Error(), "row plug") || !strings.Contains(err.Error(), "cluster OnOff") || !strings.Contains(err.Error(), `ports "other"`) {
 		t.Errorf("ports: other: %v", err)
 	}
-	for _, src := range []string{"", "rows: []", "platform: x", "platform: x\nrows: [{}]"} {
+	for _, src := range []string{"", "rows: []", "platform: x", "platform: x\nrows: [{}]", good + "---\n" + good, good + "---\nnonsense: [", good + "---\n"} {
 		if _, err := Parse([]byte(src)); err == nil {
 			t.Errorf("%q parsed", src)
 		}
@@ -216,6 +218,16 @@ func TestLoad(t *testing.T) {
 	if _, err := Load(t.TempDir()); err == nil {
 		t.Fatal("an empty directory loaded")
 	}
+	// A .yml file beside the rows is refused by name, not skipped.
+	dir := t.TempDir()
+	for name, src := range map[string]string{"switch.yaml": good, "light.yml": good} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(src), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := Load(dir); err == nil || !strings.Contains(err.Error(), "light.yml") {
+		t.Fatalf("a .yml file: %v", err)
+	}
 	if err := unique([]File{{Platform: "a", Name: "1"}, {Platform: "a", Name: "2"}}); err == nil {
 		t.Fatal("a platform twice")
 	}
@@ -227,6 +239,8 @@ func FuzzParse(f *testing.F) {
 	f.Add([]byte(good))
 	f.Add([]byte("platform: x\nrows:\n  - id: a\n    verdict: \"unmappable: b\"\n"))
 	f.Add([]byte("{"))
+	f.Add([]byte(good + "---\n" + good))
+	f.Add([]byte(good + "---\nnonsense: ["))
 	f.Add([]byte(strings.Replace(good, `enum: {"on": true}`, `enum: {"on": true, "off": null}`, 1)))
 	f.Add([]byte(strings.Replace(good, "{attribute: A, const: 1}", absentInitial, 1)))
 	f.Add([]byte(strings.Replace(good, "{attribute: A, const: 1}", strings.Replace(absentInitial, "value: 7", "value: .nan", 1), 1)))

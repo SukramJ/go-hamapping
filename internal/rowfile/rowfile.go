@@ -311,8 +311,17 @@ const (
 // Funcs are the conversion functions a value may name.
 var Funcs = []string{"", "log10", "pow10", "reciprocal"}
 
-// Load reads every rows/*.yaml of dir, by name.
+// Load reads every rows/*.yaml of dir, by name. A *.yml file in dir is
+// an error: it would otherwise be skipped without a word.
 func Load(dir string) ([]File, error) {
+	yml, err := filepath.Glob(filepath.Join(dir, "*.yml"))
+	if err != nil {
+		return nil, err
+	}
+	if len(yml) > 0 {
+		slices.Sort(yml)
+		return nil, fmt.Errorf("rowfile: %s: a row file ends in .yaml", filepath.Base(yml[0]))
+	}
 	names, err := filepath.Glob(filepath.Join(dir, "*.yaml"))
 	if err != nil {
 		return nil, err
@@ -340,8 +349,8 @@ func Load(dir string) ([]File, error) {
 	return out, nil
 }
 
-// Parse reads one row file and checks its form; an unknown key is an
-// error.
+// Parse reads one row file and checks its form; an unknown key and a
+// second YAML document are errors.
 func Parse(data []byte) (File, error) {
 	var f File
 	data = bytes.ReplaceAll(data, []byte("\r\n"), []byte("\n"))
@@ -352,6 +361,10 @@ func Parse(data []byte) (File, error) {
 			return File{}, errors.New("rowfile: empty file")
 		}
 		return File{}, fmt.Errorf("rowfile: %w", err)
+	}
+	var rest yaml.Node
+	if err := dec.Decode(&rest); !errors.Is(err, io.EOF) {
+		return File{}, errors.New("rowfile: a second YAML document")
 	}
 	if err := f.Check(); err != nil {
 		return File{}, err
