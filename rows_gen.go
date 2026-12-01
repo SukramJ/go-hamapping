@@ -3076,8 +3076,8 @@ var rows = []Row{
 		ID: "light/rgb", Platform: "light",
 		When:   When{Extra: map[string]Set{"supported_color_modes": Set{Any: []string{"rgb", "rgbw", "rgbww"}}}},
 		State:  eligibility.StatePartial,
-		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven",
-		Cites:  []string{"matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:108-150 @v0.11.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
+		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven; a colour temperature reaches it as color_temp, which Home Assistant turns into a colour where the light has no color_temp mode (rgbww from its white channels, else through hue and saturation)",
+		Cites:  []string{"matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:108-150 @v0.11.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:239-262,265-286 @2026.11.3 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.11.3 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-55 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4195-4427 @v0.5.0 (light, JSON schema variant; brightness_scale default 255 at 4229, color_temp_kelvin default false at 4234, supported_color_modes at 4390)", "go-ha-catalog gen_vocab.go:914-927 @v0.5.0 (ColorMode vocabulary)"},
 		Type:   device.ExtendedColorLightType(),
 		Clusters: []Cluster{
 			{
@@ -3174,11 +3174,14 @@ var rows = []Row{
 				Name: "ColorControl", ID: colorcontroldef.ClusterID,
 				Features: []Feature{{Name: "Xy", When: nil}, {Name: "ColorTemperature", When: nil}, {Name: "HueSaturation", When: nil}},
 				Attributes: []Attr{
+					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
+					{Name: "ColorTemperatureMireds", Value: Value{From: "state.color_temp", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal", Min: new(float64(1)), Max: new(float64(65279))}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
 					{Name: "CurrentHue", Value: Value{From: "state.color.h", Linear: Linear{Offset: 0, Scale: 0.7055555555555556, Add: 0}, Max: new(float64(254))}},
 					{Name: "CurrentSaturation", Value: Value{From: "state.color.s", Linear: Linear{Offset: 0, Scale: 2.54, Add: 0}, Max: new(float64(254))}},
 					{Name: "CurrentX", Value: Value{From: "state.color.x", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
 					{Name: "CurrentY", Value: Value{From: "state.color.y", Linear: Linear{Offset: 0, Scale: 65536, Add: 0}, Min: new(float64(0)), Max: new(float64(65279))}},
 					{Name: "ColorMode", Value: Value{From: "state.color_mode"}},
+					{Name: "EnhancedColorMode", Value: Value{From: "state.color_mode"}},
 				},
 				Initial: []Attr{
 					{Name: "ColorTempPhysicalMinMireds", Value: Value{From: "extra.max_kelvin", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}},
@@ -3187,6 +3190,8 @@ var rows = []Row{
 					{Name: "ColorTempPhysicalMaxMireds", Value: Value{From: "extra.max_mireds"}},
 				},
 				Commands: []Command{
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(false)}}}},
+					{Kind: "change", On: []string{"ColorTemperatureMireds"}, JSON: []Field{{Key: "color_temp", Value: Value{Field: "ColorTemperatureMireds", Linear: Linear{Offset: 0, Scale: 1e+06, Add: 0}, Func: "reciprocal"}}, {Key: "state", Value: Value{Const: "ON", HasConst: true}}}, When: &When{Extra: map[string]Set{"color_temp_kelvin": Set{True: new(true)}}}},
 					{Kind: "change", On: []string{"CurrentX", "CurrentY"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, Derive: "rgb_from_xy"},
 					{Kind: "change", On: []string{"CurrentHue", "CurrentSaturation"}, JSON: []Field{{Key: "state", Value: Value{Const: "ON", HasConst: true}}}, Derive: "rgb_from_hs"},
 				},
@@ -3212,23 +3217,38 @@ var rows = []Row{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					if b.match(when28) {
+						if v, ok := b.number(&st, ci, 0); ok {
+							p.ColorTemperatureMireds = new(conv[uint16](v))
+							n++
+						}
+					}
+					if b.match(when29) {
+						if v, ok := b.number(&st, ci, 1); ok {
+							p.ColorTemperatureMireds = new(conv[uint16](v))
+							n++
+						}
+					}
+					if v, ok := b.number(&st, ci, 2); ok {
 						p.CurrentHue = new(clamp[uint8](v, 0, 254))
 						n++
 					}
-					if v, ok := b.number(&st, ci, 1); ok {
+					if v, ok := b.number(&st, ci, 3); ok {
 						p.CurrentSaturation = new(clamp[uint8](v, 0, 254))
 						n++
 					}
-					if v, ok := b.number(&st, ci, 2); ok {
+					if v, ok := b.number(&st, ci, 4); ok {
 						p.CurrentX = new(clamp[uint16](v, 0, 65279))
 						n++
 					}
-					if v, ok := b.number(&st, ci, 3); ok {
+					if v, ok := b.number(&st, ci, 5); ok {
 						p.CurrentY = new(clamp[uint16](v, 0, 65279))
 						n++
 					}
-					switch b.text(&st, ci, 4) {
+					switch b.text(&st, ci, 6) {
+					case "color_temp":
+						p.ColorMode = new(colorcontroldef.ColorModeColorTemperatureMireds)
+						n++
 					case "rgb":
 						p.ColorMode = new(colorcontroldef.ColorModeCurrentXAndCurrentY)
 						n++
@@ -3238,6 +3258,23 @@ var rows = []Row{
 					case "rgbww":
 						p.ColorMode = new(colorcontroldef.ColorModeCurrentXAndCurrentY)
 						n++
+					}
+					switch b.text(&st, ci, 7) {
+					case "color_temp":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeColorTemperatureMireds)
+						n++
+					case "rgb":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeCurrentXAndCurrentY)
+						n++
+					case "rgbw":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeCurrentXAndCurrentY)
+						n++
+					case "rgbww":
+						p.EnhancedColorMode = new(colorcontroldef.EnhancedColorModeCurrentXAndCurrentY)
+						n++
+					}
+					if p.ColorTemperatureMireds != nil {
+						p.ColorTemperatureMireds = new(atMost(b, atLeast(b, *p.ColorTemperatureMireds, colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMinMireds, p.ColorTempPhysicalMinMireds), colorcontroldef.ClusterID, colorcontroldef.AttrColorTempPhysicalMaxMireds, p.ColorTempPhysicalMaxMireds))
 					}
 					if n == 0 {
 						return nil, nil
@@ -3249,6 +3286,8 @@ var rows = []Row{
 						st := colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Get()
 						f := func(name string) (any, bool) {
 							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
 							case "CurrentHue":
 								return st.CurrentHue, true
 							case "CurrentSaturation":
@@ -3260,11 +3299,17 @@ var rows = []Row{
 							}
 							return nil, false
 						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
 							b.emit(ci, 0, f)
 						}
-						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
 							b.emit(ci, 1, f)
+						}
+						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+							b.emit(ci, 2, f)
+						}
+						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
+							b.emit(ci, 3, f)
 						}
 					})
 				},
