@@ -19,6 +19,7 @@ import (
 	"go/token"
 	"math"
 	"reflect"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -1252,30 +1253,34 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(&body, "if b.match(%s) {\nd.Features |= %s.Feature%s\n}\n", g.matchWhen(f.When), alias, f.Name)
 	}
 	g.nulls = enumNulls(c.Initial)
-	for i := range c.Initial {
-		a := &c.Initial[i]
-		if a.Literal != nil {
-			pt, _, _, err := field(d, a.Attribute)
-			if err != nil {
-				return err
-			}
-			lit, err := g.literal(pt, a.Literal)
-			if err != nil {
-				return fmt.Errorf("initial %s: %w", a.Attribute, err)
-			}
-			fmt.Fprintf(&body, "d.Initial.%s = %s\n", a.Attribute, lit)
-			continue
-		}
-		if err := g.assign(&body, d, a, "d.Initial", "nil", "ci", i, false); err != nil {
-			return fmt.Errorf("initial: %w", err)
-		}
+	config, split := rowPortConfig[d.name]
+	split = split && c.Ports == rowfile.PortsRow
+	isConfig := func(attr string) bool {
+		top, _, _ := strings.Cut(attr, ".")
+		return slices.Contains(config, top)
 	}
-	g.flushHolds(&body)
-	for _, n := range c.StartNull {
-		if _, _, _, err := field(d, n); err != nil {
+	var start bytes.Buffer
+	dsts := []struct {
+		name string
+		w    *bytes.Buffer
+		take func(string) bool
+	}{{"d.Initial", &body, func(a string) bool { return !split || isConfig(a) }}}
+	if split {
+		dsts = append(dsts, struct {
+			name string
+			w    *bytes.Buffer
+			take func(string) bool
+		}{"start", &start, func(a string) bool { return !isConfig(a) }})
+	}
+	for _, dst := range dsts {
+		if err := g.initial(dst.w, c, d, dst.name, dst.take); err != nil {
 			return err
 		}
-		fmt.Fprintf(&body, "d.Initial.Null = append(d.Initial.Null, %s.Attr%s)\n", alias, n)
+	}
+	if split {
+		if err := heldInitial(body.String(), alias, config); err != nil {
+			return fmt.Errorf("ports: row: %s: %w", d.name, err)
+		}
 	}
 	if c.Ports == rowfile.PortsRow {
 		m, ok := rowPortMaterializers[d.name]
@@ -1287,7 +1292,11 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 				return fmt.Errorf("ports: row: handle %s is the port's action and takes no if, otherwise, discard or refuse", cmd.Handle)
 			}
 		}
-		fmt.Fprintf(&body, "b.rowPorts%s(&d, ci)\n", m)
+		if split {
+			fmt.Fprintf(&body, "var start %s.Patch\n%sb.rowPorts%s(&d, ci, start)\n", alias, start.String(), m)
+		} else {
+			fmt.Fprintf(&body, "b.rowPorts%s(&d, ci)\n", m)
+		}
 	} else if err := g.handlers(&body, c, d); err != nil {
 		return err
 	}
@@ -1312,6 +1321,63 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(&body, "%s(&d)\n", fix)
 	}
 	fmt.Fprintf(w, "declare: func(b *binding, ci int) device.Declaration {\nvar d %s.Declare\n%sreturn d\n},\n", alias, body.String())
+	return nil
+}
+
+// initial writes the cluster's initial and start_null lines whose
+// attribute take accepts into the patch dst.
+func (g *gen) initial(w *bytes.Buffer, c *rowfile.Cluster, d def, dst string, take func(string) bool) error {
+	for i := range c.Initial {
+		a := &c.Initial[i]
+		if !take(a.Attribute) {
+			continue
+		}
+		if a.Literal != nil {
+			pt, _, _, err := field(d, a.Attribute)
+			if err != nil {
+				return err
+			}
+			lit, err := g.literal(pt, a.Literal)
+			if err != nil {
+				return fmt.Errorf("initial %s: %w", a.Attribute, err)
+			}
+			fmt.Fprintf(w, "%s.%s = %s\n", dst, a.Attribute, lit)
+			continue
+		}
+		if err := g.assign(w, d, a, dst, "nil", "ci", i, false); err != nil {
+			return fmt.Errorf("initial: %w", err)
+		}
+	}
+	g.flushHolds(w)
+	for _, n := range c.StartNull {
+		if !take(n) {
+			continue
+		}
+		if _, _, _, err := field(d, n); err != nil {
+			return err
+		}
+		fmt.Fprintf(w, "%s.Null = append(%s.Null, %s.Attr%s)\n", dst, dst, d.alias, n)
+	}
+	return nil
+}
+
+// initialRe finds an attribute the generated declaration sets in
+// Declare.Initial, a value or a null.
+var initialRe = regexp.MustCompile(`d\.Initial\.Null, \w+\.Attr(\w+)|d\.Initial\.(\w+)`)
+
+// heldInitial reports an attribute of the generated declaration body
+// that Declare.Initial sets although it is not one of config, the
+// attributes the kit's server takes from it.
+func heldInitial(body, alias string, config []string) error {
+	for _, m := range initialRe.FindAllStringSubmatch(body, -1) {
+		a := m[1]
+		if a == "" {
+			a = m[2]
+		}
+		if a != "Null" && !slices.Contains(config, a) {
+			return fmt.Errorf("initial %s is the port's state, not %s.Declare.Initial (the kit's server takes only %s from it)", a, alias, strings.Join(config, ", "))
+		}
+	}
 	return nil
 }
 
@@ -1706,7 +1772,22 @@ var portMaterializers = map[string]string{
 // port answers from). The server runs the controller's commands and asks
 // the port to act; the row's handle commands are the actions it emits.
 var rowPortMaterializers = map[string]string{
-	"DoorLock": "DoorLock",
+	"DoorLock":   "DoorLock",
+	"FanControl": "FanControl",
+}
+
+// rowPortConfig are the attributes a row-port cluster's kit server takes
+// from Declare.Initial, its configuration; every other initial value of
+// the row is the port's starting state, which the generated declaration
+// hands the port (b.rowPorts<Name>(&d, ci, start)). A cluster without an
+// entry keeps its whole Initial (DoorLock). FanControl: the kit's server
+// takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
+// declaration's Initial
+// (go-fabric device/defaults_ports.go:59-87 @v0.31.0), and refuses a
+// value of the source's attributes there with spec.ErrNotHeld
+// (go-fabric cluster/fan/fancontrol_server.go:1007-1026 @v0.31.0).
+var rowPortConfig = map[string][]string{
+	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }
 
 // Commands lists the command kinds a row may use, for the docs.

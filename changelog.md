@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A fan's FanControl answers the deprecated FanMode On and Smart with the
+  mode they stand for (On High; Smart Auto where the fan offers it, else
+  High) and reads that mode back until Home Assistant's next state; before,
+  the written 4 or 6 was read back. The air conditioner's FanControl does
+  the same and now sends `fan_mode` for On and Smart, which before were
+  answered with success and no command. Both are served by go-fabric's fan
+  server through a row port (`ports: row` on FanControl).
+
 ## [0.11.0] - 2026-12-01
 
 ### Added

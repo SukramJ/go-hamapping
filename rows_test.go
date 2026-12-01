@@ -861,3 +861,138 @@ func TestFanOneSpeedPercentTurnsOn(t *testing.T) {
 	expect(t, r.command(), "", "ON")
 	r.noMore()
 }
+
+// commandNow wants the command a write has just handed out: the veto runs
+// inside the write, so the command is there when the write returns.
+func (r *rig) commandNow(what, method, payload string) {
+	r.t.Helper()
+	select {
+	case got := <-r.cmds:
+		expect(r.t, got, method, payload)
+	default:
+		r.t.Errorf("%s: success and no command, want %s %s", what, method, payload)
+	}
+}
+
+// TestFanModeResolvedHeld (HM-P2-cmd-55 residual, lift L0, decision
+// L0-1): a written FanMode On or Smart reads back as the mode it resolves
+// to — On High, Smart Auto where the sequence offers it, else High — and
+// an accepted write is held until Home Assistant's next state, which then
+// wins.
+func TestFanModeResolvedHeld(t *testing.T) {
+	for _, c := range []struct {
+		name            string
+		features        []string
+		presets         []string
+		on, smart       fancontroldef.FanModeEnum
+		onCmd, smartCmd [2]string
+	}{
+		{
+			"speed",
+			[]string{"SET_SPEED"},
+			nil,
+			fancontroldef.FanModeHigh, fancontroldef.FanModeHigh,
+			[2]string{"percentage", "100"},
+			[2]string{"percentage", "100"},
+		},
+		{
+			"speed, presets auto sleep",
+			[]string{"SET_SPEED", "PRESET_MODE"},
+			[]string{"auto", "sleep"},
+			fancontroldef.FanModeHigh, fancontroldef.FanModeAuto,
+			[2]string{"percentage", "100"},
+			[2]string{"preset_mode", "auto"},
+		},
+		{
+			"presets auto sleep",
+			[]string{"PRESET_MODE"},
+			[]string{"auto", "sleep"},
+			fancontroldef.FanModeHigh, fancontroldef.FanModeAuto,
+			[2]string{"", "ON"},
+			[2]string{"preset_mode", "auto"},
+		},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			x := map[string]any{"supported_features": c.features}
+			if c.presets != nil {
+				x["preset_modes"] = c.presets
+			}
+			r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: x}))
+			for _, w := range []struct {
+				mode, want fancontroldef.FanModeEnum
+				cmd        [2]string
+			}{{fancontroldef.FanModeOn, c.on, c.onCmd}, {fancontroldef.FanModeSmart, c.smart, c.smartCmd}} {
+				r.apply("fan", on(map[string]any{"state": "off"}))
+				r.write("fan", fancontroldef.ClusterID, fancontroldef.AttrFanMode, spec.Uint8(uint8(w.mode)))
+				r.commandNow(fmt.Sprintf("FanMode %v", w.mode), w.cmd[0], w.cmd[1])
+				st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
+				if st.FanMode != w.want {
+					t.Errorf("FanMode %v reads back %v, want %v", w.mode, st.FanMode, w.want)
+				}
+				if w.want == fancontroldef.FanModeAuto && st.PercentSetting != nil {
+					t.Errorf("FanMode %v: PercentSetting %v, want null under Auto", w.mode, *st.PercentSetting)
+				}
+				r.apply("fan", on(map[string]any{"state": "off"}))
+				if st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID)); st.FanMode != fancontroldef.FanModeOff {
+					t.Errorf("after the next state FanMode %v, want Off", st.FanMode)
+				}
+			}
+			r.noMore()
+		})
+	}
+}
+
+// TestFanPercentHeld (lift L0, decision L0-1; a guard, green before the
+// row port too): an accepted PercentSetting write reads back until Home
+// Assistant's next state, which then wins.
+func TestFanPercentHeld(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED"},
+	}}))
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+	r.write("fan", fancontroldef.ClusterID, fancontroldef.AttrPercentSetting, spec.Uint8(75))
+	r.commandNow("PercentSetting 75", "percentage", "75")
+	if st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID)); st.PercentSetting == nil || *st.PercentSetting != 75 {
+		t.Fatalf("PercentSetting reads back %v, want 75", st.PercentSetting)
+	}
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 20}))
+	if st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID)); st.PercentSetting == nil || *st.PercentSetting != 20 ||
+		st.FanMode != fancontroldef.FanModeLow {
+		t.Fatalf("after the next state PercentSetting %v, FanMode %v; want 20, Low", st.PercentSetting, st.FanMode)
+	}
+	r.noMore()
+}
+
+// TestFanPortNotifies (lift L0): on the row port an applied state that
+// moves FanControl reaches a subscriber of the server and moves its data
+// version — the attributes are read from the port, so no Set reports them
+// — and a state that moves nothing reaches none.
+func TestFanPortNotifies(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
+		"supported_features": []string{"SET_SPEED"},
+	}}))
+	srv := r.plan.DeviceFor("fan").Server(fancontroldef.ClusterID)
+	n, ok := srv.(contract.ChangeNotifier)
+	dv, dvOK := srv.(contract.ClusterDataVersion)
+	if !ok || !dvOK {
+		t.Fatalf("FanControl's server %T is no ChangeNotifier with a data version", srv)
+	}
+	got := 0
+	unsubscribe := n.OnMatterValueChanged(func() { got++ })
+	defer unsubscribe()
+	v0 := dv.MatterDataVersion()
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+	if got != 1 || dv.MatterDataVersion() == v0 {
+		t.Fatalf("a moving state: %d notifications, data version %d from %d; want 1 and a new one", got, dv.MatterDataVersion(), v0)
+	}
+	v1 := dv.MatterDataVersion()
+	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+	if got != 1 || dv.MatterDataVersion() != v1 {
+		t.Fatalf("the same state again: %d notifications, data version %d from %d; want 1 and the same", got, dv.MatterDataVersion(), v1)
+	}
+	if st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID)); st.PercentSetting == nil || *st.PercentSetting != 50 ||
+		st.FanMode != fancontroldef.FanModeMedium {
+		t.Fatalf("PercentSetting %v, FanMode %v; want 50, Medium", st.PercentSetting, st.FanMode)
+	}
+	r.noMore()
+}
