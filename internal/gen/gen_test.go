@@ -72,6 +72,8 @@ func TestGenerateRefuses(t *testing.T) {
 		"event field":            {"literal: {AlarmCode: AlarmCodeLockJammed}", "literal: {Nope: 1}"},
 		"no materializer":        {"        events:\n", "        options: {list: desc.options, current: state, method: m}\n        events:\n"},
 		"no port materializer":   {"        events:\n", "        ports: host\n        events:\n"},
+		"const name":             {"{attribute: ActuatorEnabled, const: true}", "{attribute: OperatingMode, const: \"OperatingModeNormal + 0*X\"}"},
+		"event literal name":     {"literal: {AlarmCode: AlarmCodeLockJammed}", "literal: {AlarmCode: \"AlarmCodeLockJammed + 0\"}"},
 		"part type":              {"    clusters:\n      - cluster: DoorLock", "    parts: [{type: Toaster}]\n    clusters:\n      - cluster: DoorLock"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -86,6 +88,10 @@ func TestGenerateRefuses(t *testing.T) {
 	}
 	if err := generate(t, base); err != nil {
 		t.Fatalf("the base: %v", err)
+	}
+	// The constant the const case breaks is itself one.
+	if err := generate(t, strings.Replace(base, "{attribute: ActuatorEnabled, const: true}", "{attribute: OperatingMode, const: OperatingModeNormal}", 1)); err != nil {
+		t.Fatalf("const OperatingModeNormal: %v", err)
 	}
 }
 
@@ -349,6 +355,17 @@ func TestTableAndSplice(t *testing.T) {
 	if !strings.Contains(table, "`light/extended_color`") || !strings.Contains(table, "rides as the battery measurement") {
 		t.Fatalf("table:\n%s", table)
 	}
+	// A when's options and a caveat are described; the id cell is escaped.
+	yes := true
+	one := Table([]rowfile.File{{Platform: "a|b", Rows: []rowfile.Row{{
+		ID: "r", When: rowfile.When{Options: &yes}, Verdict: "mappable",
+		Caveats: []rowfile.Caveat{{When: rowfile.When{DeviceClass: []string{"x"}}, Reason: "why"}},
+	}}}})
+	for _, want := range []string{"| `a\\|b/r` | options true |", "| mappable; partial where device_class x: why |"} {
+		if !strings.Contains(one, want) {
+			t.Errorf("no %q in\n%s", want, one)
+		}
+	}
 	page := []byte("a\n" + TableBegin + "\nold\n" + TableEnd + "\nb\n")
 	out, err := Splice(page, "new\n")
 	if err != nil || !strings.Contains(string(out), "new") || strings.Contains(string(out), "old") {
@@ -370,5 +387,109 @@ func TestMethodConst(t *testing.T) {
 	}
 	if _, err := SpliceBetween([]byte("no markers"), KeysBegin, KeysEnd, ""); err == nil {
 		t.Error("a page without the key markers spliced")
+	}
+}
+
+// TestGeneratePartConstant: the generator refuses a part's cluster that
+// maps the entity, also in a File the loader did not check.
+func TestGeneratePartConstant(t *testing.T) {
+	src := strings.Replace(base, "    clusters:\n      - cluster: DoorLock",
+		"    parts: [{type: PowerSource, clusters: [{cluster: PowerSource, features: [Battery], initial: [{attribute: Order, const: 0}]}]}]\n    clusters:\n      - cluster: DoorLock", 1)
+	if err := generate(t, src); err != nil {
+		t.Fatalf("a constant part: %v", err)
+	}
+	for name, edit := range map[string]func(c *rowfile.Cluster){
+		"initial from": func(c *rowfile.Cluster) {
+			c.Initial[0] = rowfile.Attr{Attribute: "Order", Value: rowfile.Value{From: "extra.order"}}
+		},
+		"attribute": func(c *rowfile.Cluster) {
+			c.Attributes = []rowfile.Attr{{Attribute: "Order", Value: rowfile.Value{From: "state"}}}
+		},
+		"command": func(c *rowfile.Cluster) { c.Commands = []rowfile.Command{{Write: []string{"Order"}}} },
+	} {
+		f := parse(t, src)
+		edit(&f.Rows[0].Parts[0].Clusters[0])
+		if _, err := GenerateFiles([]rowfile.File{f}); err == nil || !strings.Contains(err.Error(), "part PowerSource") {
+			t.Errorf("%s: %v", name, err)
+		}
+	}
+}
+
+// TestGenerateUnheldBound: a mapped attribute whose constraint the
+// generated code does not hold is refused unless the row states min and
+// max for it (HM-P1-bound-53); a bound whose peer the row never gives a
+// value holds vacuously.
+func TestGenerateUnheldBound(t *testing.T) {
+	const src = `platform: sensor
+rows:
+  - id: co2
+    when: {}
+    type: AirQualitySensor
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: AirQuality
+      - cluster: CarbonDioxideConcentrationMeasurement
+        features: [NumericMeasurement]
+        initial: [{attribute: MinMeasuredValue, const: 0}]
+        attributes:
+          - {attribute: MeasuredValue, from: state}
+`
+	if err := generate(t, strings.Replace(src, "        initial: [{attribute: MinMeasuredValue, const: 0}]\n", "", 1)); err != nil {
+		t.Errorf("no peer given: %v", err)
+	}
+	mapped := strings.Replace(src, "        initial: [{attribute: MinMeasuredValue, const: 0}]\n", "", 1) +
+		"          - {attribute: MaxMeasuredValue, from: extra.max, min: 0, max: 1000}\n"
+	if err := generate(t, mapped); err == nil {
+		t.Error("a peer mapped: generated")
+	}
+	if err := generate(t, src); err == nil || !strings.Contains(err.Error(), "minMeasuredValue to maxMeasuredValue") {
+		t.Errorf("no min and max: %v", err)
+	}
+	// MinMeasuredValue is given: the lower side needs min, the upper
+	// (MaxMeasuredValue unset) holds.
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, max: 1000}", 1)); err == nil {
+		t.Error("max only: generated")
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0}", 1)); err != nil {
+		t.Errorf("min only: %v", err)
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "from: state, min: 0, max: 1000000}", 1)); err != nil {
+		t.Errorf("min and max: %v", err)
+	}
+	if err := generate(t, strings.Replace(src, "from: state}", "const: 400}", 1)); err != nil {
+		t.Errorf("a const: %v", err)
+	}
+}
+
+// TestGenerateHoldsAfterPatch: a reference hold reads a peer the same
+// patch sets after the value (HM-P1-bound-54).
+func TestGenerateHoldsAfterPatch(t *testing.T) {
+	const src = `platform: light
+rows:
+  - id: dim
+    when: {}
+    type: DimmableLight
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: OnOff
+        features: [Lighting]
+      - cluster: LevelControl
+        features: [OnOff, Lighting]
+        attributes:
+          - {attribute: CurrentLevel, from: state.brightness, min: 1, max: 254}
+          - {attribute: MinLevel, from: extra.min_level, min: 1, max: 254}
+`
+	f := parse(t, src)
+	f.Name = "light.yaml"
+	out, err := GenerateFiles([]rowfile.File{f})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(out)
+	set, held := strings.Index(s, "p.MinLevel = "), strings.Index(s, "atLeast(b, *p.CurrentLevel")
+	if set < 0 || held < set {
+		t.Errorf("the hold at %d, MinLevel set at %d", held, set)
 	}
 }

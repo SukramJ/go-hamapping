@@ -25,6 +25,8 @@ func main() {
 	}
 }
 
+// run computes both outputs before it writes either: a page without its
+// markers leaves the tree as it was, not half regenerated.
 func run(root string) error {
 	files, err := rowfile.Load(filepath.Join(root, "rows"))
 	if err != nil {
@@ -32,9 +34,6 @@ func run(root string) error {
 	}
 	src, err := gen.GenerateFiles(files)
 	if err != nil {
-		return err
-	}
-	if err := os.WriteFile(filepath.Join(root, gen.Output), src, 0o644); err != nil { //nolint:gosec // a source file, world-readable
 		return err
 	}
 	docs := filepath.Join(root, gen.Docs)
@@ -46,6 +45,9 @@ func run(root string) error {
 	page = bytes.ReplaceAll(page, []byte("\r\n"), []byte("\n"))
 	page, err = gen.Page(page, files)
 	if err != nil {
+		return err
+	}
+	if err := os.WriteFile(filepath.Join(root, gen.Output), src, 0o644); err != nil { //nolint:gosec // a source file, world-readable
 		return err
 	}
 	return os.WriteFile(docs, page, 0o644) //nolint:gosec // a documentation page, world-readable
