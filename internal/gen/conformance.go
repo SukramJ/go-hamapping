@@ -53,8 +53,12 @@ func commandPresence(d def, name string) (string, error) {
 		bits[n] = uint(f.FieldByName("Bit").Uint())
 		defined = append(defined, n)
 	}
+	names, ok := conf.MethodByName("Names").Call(nil)[0].Interface().([]string)
+	if !ok {
+		return "", fmt.Errorf("%s %s: conformance names are not a []string", d.name, name)
+	}
 	var named []string
-	for _, n := range conf.MethodByName("Names").Call(nil)[0].Interface().([]string) {
+	for _, n := range names {
 		if _, ok := bits[n]; !ok {
 			return "", nil // an attribute or a condition decides: not by features
 		}
