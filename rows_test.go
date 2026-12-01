@@ -274,7 +274,7 @@ func TestSensorPressureUnits(t *testing.T) {
 		"atm": 1, "bar": 1.5, "cbar": 150, "hPa": 1013, "inHg": 29.92, "inH₂O": 100,
 		"kPa": 101.3, "mbar": 1013, "mmHg": 760, "mPa": 1e8, "Pa": 101325, "psi": 14.7,
 	}
-	var entities []model.Entity
+	entities := make([]model.Entity, 0, len(paPer))
 	for unit := range paPer {
 		entities = append(entities, sensor(unit, "pressure", unit))
 	}
