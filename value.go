@@ -262,7 +262,9 @@ func toInt(v any) (int64, bool) {
 
 // toText reads a value as the lower-case string a row's map matches: a
 // bool and its "true"/"false" spellings read "on"/"off", as Home
-// Assistant's binary states.
+// Assistant's binary states; a number reads as the nearest integer, as
+// an integer attribute rounds it (conv), so a map keyed by integers
+// matches a fractional value too (HM-P2-state-06).
 func toText(v any) (string, bool) {
 	switch t := v.(type) {
 	case nil:
@@ -283,7 +285,7 @@ func toText(v any) (string, bool) {
 		return "off", true
 	}
 	if f, ok := toFloat(v); ok {
-		return strconv.FormatFloat(f, 'f', -1, 64), true
+		return strconv.FormatFloat(math.Round(f)+0, 'f', -1, 64), true // +0: -0 reads "0"
 	}
 	return "", false
 }
