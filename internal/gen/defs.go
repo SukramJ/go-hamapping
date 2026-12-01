@@ -61,15 +61,19 @@ type def struct {
 	// server is the typed server (*<cluster>def.Server), whose
 	// Record<Event> methods name the cluster's events and their data.
 	server reflect.Type
+	// definition is the package's Definition (*spec.Cluster), read by
+	// reflection for an attribute's width, nullability and constraint:
+	// internal/arch keeps cluster/spec itself out of non-test imports.
+	definition reflect.Value
 }
 
 const specPath = "thingfabric.dev/go-fabric/cluster/spec/"
 
-func newDef[D, P, S, V any](name string, id uint32, pkg string) def {
+func newDef[D, P, S, V any](name string, id uint32, pkg string, definition any) def {
 	return def{
 		name: name, id: id, path: specPath + pkg, alias: pkg + "def",
 		declare: reflect.TypeFor[D](), patch: reflect.TypeFor[P](), state: reflect.TypeFor[S](),
-		server: reflect.TypeFor[*V](),
+		server: reflect.TypeFor[*V](), definition: reflect.ValueOf(definition),
 	}
 }
 
@@ -77,45 +81,45 @@ func newDef[D, P, S, V any](name string, id uint32, pkg string) def {
 // cluster fails generation until its package is listed here.
 var defs = func() map[string]def {
 	all := []def{
-		newDef[airqualitydef.Declare, airqualitydef.Patch, airqualitydef.State, airqualitydef.Server](airqualitydef.Name, airqualitydef.ClusterID, "airquality"),
-		newDef[carbondioxideconcentrationmeasurementdef.Declare, carbondioxideconcentrationmeasurementdef.Patch, carbondioxideconcentrationmeasurementdef.State, carbondioxideconcentrationmeasurementdef.Server](carbondioxideconcentrationmeasurementdef.Name, carbondioxideconcentrationmeasurementdef.ClusterID, "carbondioxideconcentrationmeasurement"),
-		newDef[carbonmonoxideconcentrationmeasurementdef.Declare, carbonmonoxideconcentrationmeasurementdef.Patch, carbonmonoxideconcentrationmeasurementdef.State, carbonmonoxideconcentrationmeasurementdef.Server](carbonmonoxideconcentrationmeasurementdef.Name, carbonmonoxideconcentrationmeasurementdef.ClusterID, "carbonmonoxideconcentrationmeasurement"),
-		newDef[pm1concentrationmeasurementdef.Declare, pm1concentrationmeasurementdef.Patch, pm1concentrationmeasurementdef.State, pm1concentrationmeasurementdef.Server](pm1concentrationmeasurementdef.Name, pm1concentrationmeasurementdef.ClusterID, "pm1concentrationmeasurement"),
-		newDef[pm25concentrationmeasurementdef.Declare, pm25concentrationmeasurementdef.Patch, pm25concentrationmeasurementdef.State, pm25concentrationmeasurementdef.Server](pm25concentrationmeasurementdef.Name, pm25concentrationmeasurementdef.ClusterID, "pm25concentrationmeasurement"),
-		newDef[pm10concentrationmeasurementdef.Declare, pm10concentrationmeasurementdef.Patch, pm10concentrationmeasurementdef.State, pm10concentrationmeasurementdef.Server](pm10concentrationmeasurementdef.Name, pm10concentrationmeasurementdef.ClusterID, "pm10concentrationmeasurement"),
-		newDef[totalvolatileorganiccompoundsconcentrationmeasurementdef.Declare, totalvolatileorganiccompoundsconcentrationmeasurementdef.Patch, totalvolatileorganiccompoundsconcentrationmeasurementdef.State, totalvolatileorganiccompoundsconcentrationmeasurementdef.Server](totalvolatileorganiccompoundsconcentrationmeasurementdef.Name, totalvolatileorganiccompoundsconcentrationmeasurementdef.ClusterID, "totalvolatileorganiccompoundsconcentrationmeasurement"),
-		newDef[nitrogendioxideconcentrationmeasurementdef.Declare, nitrogendioxideconcentrationmeasurementdef.Patch, nitrogendioxideconcentrationmeasurementdef.State, nitrogendioxideconcentrationmeasurementdef.Server](nitrogendioxideconcentrationmeasurementdef.Name, nitrogendioxideconcentrationmeasurementdef.ClusterID, "nitrogendioxideconcentrationmeasurement"),
-		newDef[ozoneconcentrationmeasurementdef.Declare, ozoneconcentrationmeasurementdef.Patch, ozoneconcentrationmeasurementdef.State, ozoneconcentrationmeasurementdef.Server](ozoneconcentrationmeasurementdef.Name, ozoneconcentrationmeasurementdef.ClusterID, "ozoneconcentrationmeasurement"),
-		newDef[radonconcentrationmeasurementdef.Declare, radonconcentrationmeasurementdef.Patch, radonconcentrationmeasurementdef.State, radonconcentrationmeasurementdef.Server](radonconcentrationmeasurementdef.Name, radonconcentrationmeasurementdef.ClusterID, "radonconcentrationmeasurement"),
-		newDef[flowmeasurementdef.Declare, flowmeasurementdef.Patch, flowmeasurementdef.State, flowmeasurementdef.Server](flowmeasurementdef.Name, flowmeasurementdef.ClusterID, "flowmeasurement"),
-		newDef[soilmeasurementdef.Declare, soilmeasurementdef.Patch, soilmeasurementdef.State, soilmeasurementdef.Server](soilmeasurementdef.Name, soilmeasurementdef.ClusterID, "soilmeasurement"),
-		newDef[switchclusterdef.Declare, switchclusterdef.Patch, switchclusterdef.State, switchclusterdef.Server](switchclusterdef.Name, switchclusterdef.ClusterID, "switchcluster"),
-		newDef[rvcrunmodedef.Declare, rvcrunmodedef.Patch, rvcrunmodedef.State, rvcrunmodedef.Server](rvcrunmodedef.Name, rvcrunmodedef.ClusterID, "rvcrunmode"),
-		newDef[rvcoperationalstatedef.Declare, rvcoperationalstatedef.Patch, rvcoperationalstatedef.State, rvcoperationalstatedef.Server](rvcoperationalstatedef.Name, rvcoperationalstatedef.ClusterID, "rvcoperationalstate"),
-		newDef[valveconfigurationandcontroldef.Declare, valveconfigurationandcontroldef.Patch, valveconfigurationandcontroldef.State, valveconfigurationandcontroldef.Server](valveconfigurationandcontroldef.Name, valveconfigurationandcontroldef.ClusterID, "valveconfigurationandcontrol"),
-		newDef[mediaplaybackdef.Declare, mediaplaybackdef.Patch, mediaplaybackdef.State, mediaplaybackdef.Server](mediaplaybackdef.Name, mediaplaybackdef.ClusterID, "mediaplayback"),
-		newDef[keypadinputdef.Declare, keypadinputdef.Patch, keypadinputdef.State, keypadinputdef.Server](keypadinputdef.Name, keypadinputdef.ClusterID, "keypadinput"),
-		newDef[booleanstatedef.Declare, booleanstatedef.Patch, booleanstatedef.State, booleanstatedef.Server](booleanstatedef.Name, booleanstatedef.ClusterID, "booleanstate"),
-		newDef[colorcontroldef.Declare, colorcontroldef.Patch, colorcontroldef.State, colorcontroldef.Server](colorcontroldef.Name, colorcontroldef.ClusterID, "colorcontrol"),
-		newDef[doorlockdef.Declare, doorlockdef.Patch, doorlockdef.State, doorlockdef.Server](doorlockdef.Name, doorlockdef.ClusterID, "doorlock"),
-		newDef[electricalenergymeasurementdef.Declare, electricalenergymeasurementdef.Patch, electricalenergymeasurementdef.State, electricalenergymeasurementdef.Server](electricalenergymeasurementdef.Name, electricalenergymeasurementdef.ClusterID, "electricalenergymeasurement"),
-		newDef[electricalpowermeasurementdef.Declare, electricalpowermeasurementdef.Patch, electricalpowermeasurementdef.State, electricalpowermeasurementdef.Server](electricalpowermeasurementdef.Name, electricalpowermeasurementdef.ClusterID, "electricalpowermeasurement"),
-		newDef[fancontroldef.Declare, fancontroldef.Patch, fancontroldef.State, fancontroldef.Server](fancontroldef.Name, fancontroldef.ClusterID, "fancontrol"),
-		newDef[illuminancemeasurementdef.Declare, illuminancemeasurementdef.Patch, illuminancemeasurementdef.State, illuminancemeasurementdef.Server](illuminancemeasurementdef.Name, illuminancemeasurementdef.ClusterID, "illuminancemeasurement"),
-		newDef[levelcontroldef.Declare, levelcontroldef.Patch, levelcontroldef.State, levelcontroldef.Server](levelcontroldef.Name, levelcontroldef.ClusterID, "levelcontrol"),
-		newDef[modeselectdef.Declare, modeselectdef.Patch, modeselectdef.State, modeselectdef.Server](modeselectdef.Name, modeselectdef.ClusterID, "modeselect"),
-		newDef[occupancysensingdef.Declare, occupancysensingdef.Patch, occupancysensingdef.State, occupancysensingdef.Server](occupancysensingdef.Name, occupancysensingdef.ClusterID, "occupancysensing"),
-		newDef[onoffdef.Declare, onoffdef.Patch, onoffdef.State, onoffdef.Server](onoffdef.Name, onoffdef.ClusterID, "onoff"),
-		newDef[powersourcedef.Declare, powersourcedef.Patch, powersourcedef.State, powersourcedef.Server](powersourcedef.Name, powersourcedef.ClusterID, "powersource"),
-		newDef[powertopologydef.Declare, powertopologydef.Patch, powertopologydef.State, powertopologydef.Server](powertopologydef.Name, powertopologydef.ClusterID, "powertopology"),
-		newDef[pressuremeasurementdef.Declare, pressuremeasurementdef.Patch, pressuremeasurementdef.State, pressuremeasurementdef.Server](pressuremeasurementdef.Name, pressuremeasurementdef.ClusterID, "pressuremeasurement"),
-		newDef[relativehumiditymeasurementdef.Declare, relativehumiditymeasurementdef.Patch, relativehumiditymeasurementdef.State, relativehumiditymeasurementdef.Server](relativehumiditymeasurementdef.Name, relativehumiditymeasurementdef.ClusterID, "relativehumiditymeasurement"),
-		newDef[smokecoalarmdef.Declare, smokecoalarmdef.Patch, smokecoalarmdef.State, smokecoalarmdef.Server](smokecoalarmdef.Name, smokecoalarmdef.ClusterID, "smokecoalarm"),
-		newDef[temperaturemeasurementdef.Declare, temperaturemeasurementdef.Patch, temperaturemeasurementdef.State, temperaturemeasurementdef.Server](temperaturemeasurementdef.Name, temperaturemeasurementdef.ClusterID, "temperaturemeasurement"),
-		newDef[thermostatdef.Declare, thermostatdef.Patch, thermostatdef.State, thermostatdef.Server](thermostatdef.Name, thermostatdef.ClusterID, "thermostat"),
-		newDef[cameraavstreammanagementdef.Declare, cameraavstreammanagementdef.Patch, cameraavstreammanagementdef.State, cameraavstreammanagementdef.Server](cameraavstreammanagementdef.Name, cameraavstreammanagementdef.ClusterID, "cameraavstreammanagement"),
-		newDef[webrtctransportproviderdef.Declare, webrtctransportproviderdef.Patch, webrtctransportproviderdef.State, webrtctransportproviderdef.Server](webrtctransportproviderdef.Name, webrtctransportproviderdef.ClusterID, "webrtctransportprovider"),
-		newDef[windowcoveringdef.Declare, windowcoveringdef.Patch, windowcoveringdef.State, windowcoveringdef.Server](windowcoveringdef.Name, windowcoveringdef.ClusterID, "windowcovering"),
+		newDef[airqualitydef.Declare, airqualitydef.Patch, airqualitydef.State, airqualitydef.Server](airqualitydef.Name, airqualitydef.ClusterID, "airquality", airqualitydef.Definition),
+		newDef[carbondioxideconcentrationmeasurementdef.Declare, carbondioxideconcentrationmeasurementdef.Patch, carbondioxideconcentrationmeasurementdef.State, carbondioxideconcentrationmeasurementdef.Server](carbondioxideconcentrationmeasurementdef.Name, carbondioxideconcentrationmeasurementdef.ClusterID, "carbondioxideconcentrationmeasurement", carbondioxideconcentrationmeasurementdef.Definition),
+		newDef[carbonmonoxideconcentrationmeasurementdef.Declare, carbonmonoxideconcentrationmeasurementdef.Patch, carbonmonoxideconcentrationmeasurementdef.State, carbonmonoxideconcentrationmeasurementdef.Server](carbonmonoxideconcentrationmeasurementdef.Name, carbonmonoxideconcentrationmeasurementdef.ClusterID, "carbonmonoxideconcentrationmeasurement", carbonmonoxideconcentrationmeasurementdef.Definition),
+		newDef[pm1concentrationmeasurementdef.Declare, pm1concentrationmeasurementdef.Patch, pm1concentrationmeasurementdef.State, pm1concentrationmeasurementdef.Server](pm1concentrationmeasurementdef.Name, pm1concentrationmeasurementdef.ClusterID, "pm1concentrationmeasurement", pm1concentrationmeasurementdef.Definition),
+		newDef[pm25concentrationmeasurementdef.Declare, pm25concentrationmeasurementdef.Patch, pm25concentrationmeasurementdef.State, pm25concentrationmeasurementdef.Server](pm25concentrationmeasurementdef.Name, pm25concentrationmeasurementdef.ClusterID, "pm25concentrationmeasurement", pm25concentrationmeasurementdef.Definition),
+		newDef[pm10concentrationmeasurementdef.Declare, pm10concentrationmeasurementdef.Patch, pm10concentrationmeasurementdef.State, pm10concentrationmeasurementdef.Server](pm10concentrationmeasurementdef.Name, pm10concentrationmeasurementdef.ClusterID, "pm10concentrationmeasurement", pm10concentrationmeasurementdef.Definition),
+		newDef[totalvolatileorganiccompoundsconcentrationmeasurementdef.Declare, totalvolatileorganiccompoundsconcentrationmeasurementdef.Patch, totalvolatileorganiccompoundsconcentrationmeasurementdef.State, totalvolatileorganiccompoundsconcentrationmeasurementdef.Server](totalvolatileorganiccompoundsconcentrationmeasurementdef.Name, totalvolatileorganiccompoundsconcentrationmeasurementdef.ClusterID, "totalvolatileorganiccompoundsconcentrationmeasurement", totalvolatileorganiccompoundsconcentrationmeasurementdef.Definition),
+		newDef[nitrogendioxideconcentrationmeasurementdef.Declare, nitrogendioxideconcentrationmeasurementdef.Patch, nitrogendioxideconcentrationmeasurementdef.State, nitrogendioxideconcentrationmeasurementdef.Server](nitrogendioxideconcentrationmeasurementdef.Name, nitrogendioxideconcentrationmeasurementdef.ClusterID, "nitrogendioxideconcentrationmeasurement", nitrogendioxideconcentrationmeasurementdef.Definition),
+		newDef[ozoneconcentrationmeasurementdef.Declare, ozoneconcentrationmeasurementdef.Patch, ozoneconcentrationmeasurementdef.State, ozoneconcentrationmeasurementdef.Server](ozoneconcentrationmeasurementdef.Name, ozoneconcentrationmeasurementdef.ClusterID, "ozoneconcentrationmeasurement", ozoneconcentrationmeasurementdef.Definition),
+		newDef[radonconcentrationmeasurementdef.Declare, radonconcentrationmeasurementdef.Patch, radonconcentrationmeasurementdef.State, radonconcentrationmeasurementdef.Server](radonconcentrationmeasurementdef.Name, radonconcentrationmeasurementdef.ClusterID, "radonconcentrationmeasurement", radonconcentrationmeasurementdef.Definition),
+		newDef[flowmeasurementdef.Declare, flowmeasurementdef.Patch, flowmeasurementdef.State, flowmeasurementdef.Server](flowmeasurementdef.Name, flowmeasurementdef.ClusterID, "flowmeasurement", flowmeasurementdef.Definition),
+		newDef[soilmeasurementdef.Declare, soilmeasurementdef.Patch, soilmeasurementdef.State, soilmeasurementdef.Server](soilmeasurementdef.Name, soilmeasurementdef.ClusterID, "soilmeasurement", soilmeasurementdef.Definition),
+		newDef[switchclusterdef.Declare, switchclusterdef.Patch, switchclusterdef.State, switchclusterdef.Server](switchclusterdef.Name, switchclusterdef.ClusterID, "switchcluster", switchclusterdef.Definition),
+		newDef[rvcrunmodedef.Declare, rvcrunmodedef.Patch, rvcrunmodedef.State, rvcrunmodedef.Server](rvcrunmodedef.Name, rvcrunmodedef.ClusterID, "rvcrunmode", rvcrunmodedef.Definition),
+		newDef[rvcoperationalstatedef.Declare, rvcoperationalstatedef.Patch, rvcoperationalstatedef.State, rvcoperationalstatedef.Server](rvcoperationalstatedef.Name, rvcoperationalstatedef.ClusterID, "rvcoperationalstate", rvcoperationalstatedef.Definition),
+		newDef[valveconfigurationandcontroldef.Declare, valveconfigurationandcontroldef.Patch, valveconfigurationandcontroldef.State, valveconfigurationandcontroldef.Server](valveconfigurationandcontroldef.Name, valveconfigurationandcontroldef.ClusterID, "valveconfigurationandcontrol", valveconfigurationandcontroldef.Definition),
+		newDef[mediaplaybackdef.Declare, mediaplaybackdef.Patch, mediaplaybackdef.State, mediaplaybackdef.Server](mediaplaybackdef.Name, mediaplaybackdef.ClusterID, "mediaplayback", mediaplaybackdef.Definition),
+		newDef[keypadinputdef.Declare, keypadinputdef.Patch, keypadinputdef.State, keypadinputdef.Server](keypadinputdef.Name, keypadinputdef.ClusterID, "keypadinput", keypadinputdef.Definition),
+		newDef[booleanstatedef.Declare, booleanstatedef.Patch, booleanstatedef.State, booleanstatedef.Server](booleanstatedef.Name, booleanstatedef.ClusterID, "booleanstate", booleanstatedef.Definition),
+		newDef[colorcontroldef.Declare, colorcontroldef.Patch, colorcontroldef.State, colorcontroldef.Server](colorcontroldef.Name, colorcontroldef.ClusterID, "colorcontrol", colorcontroldef.Definition),
+		newDef[doorlockdef.Declare, doorlockdef.Patch, doorlockdef.State, doorlockdef.Server](doorlockdef.Name, doorlockdef.ClusterID, "doorlock", doorlockdef.Definition),
+		newDef[electricalenergymeasurementdef.Declare, electricalenergymeasurementdef.Patch, electricalenergymeasurementdef.State, electricalenergymeasurementdef.Server](electricalenergymeasurementdef.Name, electricalenergymeasurementdef.ClusterID, "electricalenergymeasurement", electricalenergymeasurementdef.Definition),
+		newDef[electricalpowermeasurementdef.Declare, electricalpowermeasurementdef.Patch, electricalpowermeasurementdef.State, electricalpowermeasurementdef.Server](electricalpowermeasurementdef.Name, electricalpowermeasurementdef.ClusterID, "electricalpowermeasurement", electricalpowermeasurementdef.Definition),
+		newDef[fancontroldef.Declare, fancontroldef.Patch, fancontroldef.State, fancontroldef.Server](fancontroldef.Name, fancontroldef.ClusterID, "fancontrol", fancontroldef.Definition),
+		newDef[illuminancemeasurementdef.Declare, illuminancemeasurementdef.Patch, illuminancemeasurementdef.State, illuminancemeasurementdef.Server](illuminancemeasurementdef.Name, illuminancemeasurementdef.ClusterID, "illuminancemeasurement", illuminancemeasurementdef.Definition),
+		newDef[levelcontroldef.Declare, levelcontroldef.Patch, levelcontroldef.State, levelcontroldef.Server](levelcontroldef.Name, levelcontroldef.ClusterID, "levelcontrol", levelcontroldef.Definition),
+		newDef[modeselectdef.Declare, modeselectdef.Patch, modeselectdef.State, modeselectdef.Server](modeselectdef.Name, modeselectdef.ClusterID, "modeselect", modeselectdef.Definition),
+		newDef[occupancysensingdef.Declare, occupancysensingdef.Patch, occupancysensingdef.State, occupancysensingdef.Server](occupancysensingdef.Name, occupancysensingdef.ClusterID, "occupancysensing", occupancysensingdef.Definition),
+		newDef[onoffdef.Declare, onoffdef.Patch, onoffdef.State, onoffdef.Server](onoffdef.Name, onoffdef.ClusterID, "onoff", onoffdef.Definition),
+		newDef[powersourcedef.Declare, powersourcedef.Patch, powersourcedef.State, powersourcedef.Server](powersourcedef.Name, powersourcedef.ClusterID, "powersource", powersourcedef.Definition),
+		newDef[powertopologydef.Declare, powertopologydef.Patch, powertopologydef.State, powertopologydef.Server](powertopologydef.Name, powertopologydef.ClusterID, "powertopology", powertopologydef.Definition),
+		newDef[pressuremeasurementdef.Declare, pressuremeasurementdef.Patch, pressuremeasurementdef.State, pressuremeasurementdef.Server](pressuremeasurementdef.Name, pressuremeasurementdef.ClusterID, "pressuremeasurement", pressuremeasurementdef.Definition),
+		newDef[relativehumiditymeasurementdef.Declare, relativehumiditymeasurementdef.Patch, relativehumiditymeasurementdef.State, relativehumiditymeasurementdef.Server](relativehumiditymeasurementdef.Name, relativehumiditymeasurementdef.ClusterID, "relativehumiditymeasurement", relativehumiditymeasurementdef.Definition),
+		newDef[smokecoalarmdef.Declare, smokecoalarmdef.Patch, smokecoalarmdef.State, smokecoalarmdef.Server](smokecoalarmdef.Name, smokecoalarmdef.ClusterID, "smokecoalarm", smokecoalarmdef.Definition),
+		newDef[temperaturemeasurementdef.Declare, temperaturemeasurementdef.Patch, temperaturemeasurementdef.State, temperaturemeasurementdef.Server](temperaturemeasurementdef.Name, temperaturemeasurementdef.ClusterID, "temperaturemeasurement", temperaturemeasurementdef.Definition),
+		newDef[thermostatdef.Declare, thermostatdef.Patch, thermostatdef.State, thermostatdef.Server](thermostatdef.Name, thermostatdef.ClusterID, "thermostat", thermostatdef.Definition),
+		newDef[cameraavstreammanagementdef.Declare, cameraavstreammanagementdef.Patch, cameraavstreammanagementdef.State, cameraavstreammanagementdef.Server](cameraavstreammanagementdef.Name, cameraavstreammanagementdef.ClusterID, "cameraavstreammanagement", cameraavstreammanagementdef.Definition),
+		newDef[webrtctransportproviderdef.Declare, webrtctransportproviderdef.Patch, webrtctransportproviderdef.State, webrtctransportproviderdef.Server](webrtctransportproviderdef.Name, webrtctransportproviderdef.ClusterID, "webrtctransportprovider", webrtctransportproviderdef.Definition),
+		newDef[windowcoveringdef.Declare, windowcoveringdef.Patch, windowcoveringdef.State, windowcoveringdef.Server](windowcoveringdef.Name, windowcoveringdef.ClusterID, "windowcovering", windowcoveringdef.Definition),
 	}
 	m := make(map[string]def, len(all))
 	for _, d := range all {

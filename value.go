@@ -389,6 +389,12 @@ func conv[T integer](v float64) T {
 	return T(uint64(r))
 }
 
+// clamp is conv narrowed to lo..hi: the range go-fabric accepts for the
+// attribute (its width less the null value, and its constraint), which the
+// generator reads from the cluster's definition. A reading beyond it keeps
+// its direction at the bound instead of being refused.
+func clamp[T integer](v float64, lo, hi T) T { return min(max(conv[T](v), lo), hi) }
+
 // round keeps digits decimals.
 func round(v float64, digits int) float64 {
 	p := math.Pow(10, float64(digits))
