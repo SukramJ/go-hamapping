@@ -171,9 +171,10 @@ the entity, whose payload cannot be rendered, or that reaches no
 `Plan.OnChange` makes the write veto answer `CONSTRAINT_ERROR` and the
 handler `INVALID_COMMAND` when no other command of it was handed out; a
 handler none of whose commands' `when` holds is installed as a refusal
-with `INVALID_COMMAND` wherever go-fabric serves the command (its
-conformance read against the declared features), and a command the
-selected features leave off the cluster go-fabric answers as unsupported.
+with `INVALID_COMMAND` where the command is mandatory (its conformance
+read against the declared features), and an optional command, or one the
+selected features leave off the cluster, gets no handler: go-fabric does
+not advertise it and answers it as unsupported.
 A row that wants silence says `discard: true`. An `if` that does not hold
 is not a refusal: the command or write is the entity's but not for that
 value, and the handler answers `otherwise` or success, the veto accepts.

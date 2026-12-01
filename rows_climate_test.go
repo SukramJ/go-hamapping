@@ -523,3 +523,19 @@ func TestClimateCoolOnlySetpointInEveryMode(t *testing.T) {
 		r.noMore()
 	}
 }
+
+// TestClimateDualOtherSetpointHeld: a heat+cool thermostat's cooling
+// setpoint written in Off or Dry is accepted and held, not refused: the
+// cool-only line must not veto it (HM-P1-pre-151).
+func TestClimateDualOtherSetpointHeld(t *testing.T) {
+	for _, st := range []string{"off", "dry"} {
+		e := entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+			"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+			"modes":              []string{"off", "heat", "cool", "dry"}, "min_temp": 16, "max_temp": 30,
+		}})
+		r := serve(t, e)
+		r.apply("ac", on(map[string]any{"state": st, "current_temperature": 26, "temperature": 24}))
+		r.write("ac", thermostatdef.ClusterID, thermostatdef.AttrOccupiedCoolingSetpoint, spec.Int16(2200))
+		r.noMore()
+	}
+}

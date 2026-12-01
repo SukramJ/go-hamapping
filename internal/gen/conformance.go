@@ -10,6 +10,12 @@ import (
 	"strings"
 )
 
+// applicabilityMandatory is go-fabric's spec.ApplicabilityMandatory
+// (cluster/spec/conformance.go:72-85 at v0.31.0: None, Optional,
+// Conditional, Mandatory), read by value: the generator imports no
+// cluster/spec package beyond the <cluster>def ones.
+const applicabilityMandatory = 3
+
 // featureSet is the spec.FeatureContext the generator judges a command's
 // conformance by: the cluster's feature names are defined, the ones in on
 // are supported.
@@ -22,10 +28,12 @@ func (s featureSet) Defined(name string) bool   { return slices.Contains(s.defin
 func (s featureSet) Supported(name string) bool { return slices.Contains(s.on, name) }
 
 // commandPresence says, as Go source on d.Features, when request command
-// name of d's cluster is on the cluster's server: "" when its conformance
-// allows it whatever the features (or it cannot be judged by features
-// alone, then the caller leaves the command to go-fabric), "false" when
-// it never is, else a test of the FeatureMap bits it names. It reads
+// name of d's cluster is on the cluster's server whether or not a handler
+// is installed: where its conformance makes it mandatory. "" when it is
+// mandatory whatever the features, "false" when it never is (optional,
+// disallowed, or decided by more than the features: a handler would add
+// an optional command to the cluster, go-fabric answers one without a
+// handler as unsupported), else a test of the FeatureMap bits it names. It reads
 // go-fabric's definition by reflection: the generator imports no
 // cluster/spec package beyond the <cluster>def ones (internal/arch).
 func commandPresence(d def, name string) (string, error) {
@@ -60,7 +68,7 @@ func commandPresence(d def, name string) (string, error) {
 	var named []string
 	for _, n := range names {
 		if _, ok := bits[n]; !ok {
-			return "", nil // an attribute or a condition decides: not by features
+			return "false", nil // an attribute or a condition decides: not by features
 		}
 		if !slices.Contains(named, n) {
 			named = append(named, n)
@@ -82,7 +90,7 @@ func commandPresence(d def, name string) (string, error) {
 				m |= 1 << bits[n]
 			}
 		}
-		if applicability.Call([]reflect.Value{reflect.ValueOf(s)})[0].Uint() != 0 {
+		if applicability.Call([]reflect.Value{reflect.ValueOf(s)})[0].Uint() == applicabilityMandatory {
 			allowed = append(allowed, fmt.Sprintf("%#x", m))
 		}
 	}

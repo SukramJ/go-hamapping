@@ -921,7 +921,6 @@ var rows = []Row{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
 					{Kind: "write", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "write", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "write", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
 					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
@@ -1071,13 +1070,6 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedCoolingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ci, 9, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
 						if failed && !sent {
 							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
@@ -1160,22 +1152,22 @@ var rows = []Row{
 							return nil, false
 						}
 						if changed(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 10, f)
+							b.emit(ci, 9, f)
 						}
 						if changed(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.emit(ci, 10, f)
+						}
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.emit(ci, 11, f)
 						}
-						if changed(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
 							b.emit(ci, 12, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
 							b.emit(ci, 13, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 14, f)
-						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 15, f)
+							b.emit(ci, 14, f)
 						}
 					})
 				},
@@ -1405,7 +1397,6 @@ var rows = []Row{
 					{Kind: "write", On: []string{"SystemMode"}, Method: "mode", Raw: &Value{Field: "SystemMode", Enum: map[int64]string{int64(thermostatdef.SystemModeAuto): "heat_cool", int64(thermostatdef.SystemModeCool): "cool", int64(thermostatdef.SystemModeDry): "dry", int64(thermostatdef.SystemModeFanOnly): "fan_only", int64(thermostatdef.SystemModeHeat): "heat", int64(thermostatdef.SystemModeOff): "off"}}},
 					{Kind: "write", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "write", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
-					{Kind: "write", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
 					{Kind: "change", On: []string{"OccupiedHeatingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedHeatingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}},
 					{Kind: "change", On: []string{"OccupiedCoolingSetpoint"}, Method: "temperature", Raw: &Value{Field: "OccupiedCoolingSetpoint", Units: map[string]Linear{"°C": {Offset: 0, Scale: 0.01, Add: 0}, "°F": {Offset: 0, Scale: 0.018, Add: 32}}, DefaultUnit: "°C", Digits: 1}, When: &When{Extra: map[string]Set{"modes": Set{None: []string{"heat", "heat_cool"}}}}},
@@ -1555,13 +1546,6 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{thermostatdef.AttrOccupiedCoolingSetpoint}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ci, 9, f) {
-								sent = true
-							} else {
-								failed = true
-							}
-						}
 						if failed && !sent {
 							return b.undelivered(ci, contract.StatusConstraintError, "write")
 						}
@@ -1644,22 +1628,22 @@ var rows = []Row{
 							return nil, false
 						}
 						if changed(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ci, 10, f)
+							b.emit(ci, 9, f)
 						}
 						if changed(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.emit(ci, 10, f)
+						}
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.emit(ci, 11, f)
 						}
-						if changed(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
 							b.emit(ci, 12, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
 							b.emit(ci, 13, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 14, f)
-						}
 						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ci, 15, f)
+							b.emit(ci, 14, f)
 						}
 					})
 				},
@@ -2040,7 +2024,7 @@ var rows = []Row{
 							}
 							return resp, err
 						}
-					} else if slices.Contains([]uint32{0x1, 0x5}, uint32(d.Features)&0x5) {
+					} else if slices.Contains([]uint32{0x5}, uint32(d.Features)&0x5) {
 						d.HandleGoToLiftPercentage = func(_ context.Context, _ windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
 						}
@@ -2086,7 +2070,7 @@ var rows = []Row{
 							}
 							return resp, err
 						}
-					} else if slices.Contains([]uint32{0x2, 0x12}, uint32(d.Features)&0x12) {
+					} else if slices.Contains([]uint32{0x12}, uint32(d.Features)&0x12) {
 						d.HandleGoToTiltPercentage = func(_ context.Context, _ windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToTiltPercentage")
 						}
@@ -2257,8 +2241,9 @@ var rows = []Row{
 				},
 				Commands: []Command{
 					{Kind: "write", On: []string{"PercentSetting"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}},
-					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Raw: &Value{From: "extra.payload_on", Catalog: true}, When: &When{Features: &Set{None: []string{"SET_SPEED"}}}},
+					{Kind: "change", On: []string{"PercentSetting"}, Method: "percentage", Raw: &Value{Field: "PercentSetting"}, When: &When{Features: &Set{Any: []string{"SET_SPEED"}}}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_off", Catalog: true}},
 					{Kind: "write", On: []string{"FanMode"}, Raw: &Value{From: "extra.payload_on", Catalog: true}},
 					{Kind: "write", On: []string{"FanMode"}, Method: "preset_mode", Raw: &Value{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium"}}, When: &When{Extra: map[string]Set{"preset_modes": Set{Any: []string{"low"}}}}},
@@ -2333,21 +2318,21 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
-							if b.emit(ci, 3, f) {
+						if slices.Contains([]uint32{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && !slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
+							if b.emit(ci, 2, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOn}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
 							if b.emit(ci, 4, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOn}, next.FanMode) {
 							if b.emit(ci, 5, f) {
 								sent = true
 							} else {
@@ -2361,7 +2346,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
 							if b.emit(ci, 7, f) {
 								sent = true
 							} else {
@@ -2375,7 +2360,7 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
 							if b.emit(ci, 9, f) {
 								sent = true
 							} else {
@@ -2396,29 +2381,36 @@ var rows = []Row{
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
 							if b.emit(ci, 12, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
 							if b.emit(ci, 13, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
 							if b.emit(ci, 14, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
+						if slices.Contains([]uint32{fancontroldef.AttrRockSetting}, attrID) && !slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
 							if b.emit(ci, 15, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]uint32{fancontroldef.AttrAirflowDirection}, attrID) && true {
+							if b.emit(ci, 16, f) {
 								sent = true
 							} else {
 								failed = true
@@ -2824,7 +2816,7 @@ var rows = []Row{
 							return nil, false
 						}
 						if changed(c, fancontroldef.AttrPercentSetting) && st.PercentSetting != nil && !slices.Contains([]uint8{uint8(0)}, *st.PercentSetting) {
-							b.emit(ci, 2, f)
+							b.emit(ci, 3, f)
 						}
 					})
 				},
@@ -6590,10 +6582,6 @@ var rows = []Row{
 							}
 							return resp, err
 						}
-					} else {
-						d.HandlePause = func(_ context.Context, _ rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
-							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
-						}
 					}
 					d.HandleResume = func(_ context.Context, req rvcoperationalstatedef.ResumeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
@@ -6625,10 +6613,6 @@ var rows = []Row{
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoHome")
 							}
 							return resp, err
-						}
-					} else {
-						d.HandleGoHome = func(_ context.Context, _ rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
-							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoHome")
 						}
 					}
 					return d

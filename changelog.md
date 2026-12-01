@@ -39,7 +39,8 @@ All notable changes to this project are documented here. The format follows
 - `Plan.Close` also clears the `OnChange` and `OnDiscard` functions: a
   command after `Close` reaches no one.
 - A command none of whose row commands applies to the entity is refused
-  with `INVALID_COMMAND` wherever go-fabric serves it, as a command the
+  with `INVALID_COMMAND` where the cluster must serve it (mandatory by its
+  conformance; an optional one stays off the cluster), as a command the
   row meant but could not hand on already was: one rule (`docs/rows.md`,
   Commands). Before, go-fabric's own server answered it with success and
   nothing reached Home Assistant (a cover's `StopMotion` without `STOP`).
@@ -81,10 +82,13 @@ All notable changes to this project are documented here. The format follows
   instead of sent to Home Assistant, which refuses it.
 - A fan without `SET_SPEED` and without a `low` or `medium` preset
   serves FanModeSequence OffHigh (OffHighAuto with the preset `auto`):
-  High turns it on. It advertised Low and Medium it could not serve.
+  High turns it on, and so does any PercentSetting above 0 (Home
+  Assistant refuses a percentage without `SET_SPEED`). It advertised Low
+  and Medium it could not serve, and sent percentages that were lost.
 - A fan's FanMode Low, Medium or High goes to the preset of that name
   when the fan has one, else, with `SET_SPEED`, to the percentage 33, 66
-  or 100; a fan with neither refuses it. Before, a fan without presets
+  or 100; a fan with one speed turns High on (OffHigh); otherwise the
+  speed is refused. Before, a fan without presets
   refused the speeds it advertised, and one with other presets sent a
   preset Home Assistant does not know.
 - A tv's Play, Pause, Stop and its Power, volume and mute keys go to Home

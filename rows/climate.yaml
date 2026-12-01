@@ -162,11 +162,6 @@ rows:
             if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: &coolpoint {field: OccupiedCoolingSetpoint, digits: 1, default_unit: "°C", units: *decenti}
-          - write: [OccupiedCoolingSetpoint]
-            if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeHeat, SystemModeCool]}
-            when: &coolonly {extra: {modes: {none: [heat, heat_cool]}}}
-            method: temperature
-            raw: *coolpoint
           - change: [OccupiedHeatingSetpoint]
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
             method: temperature
@@ -175,9 +170,13 @@ rows:
             if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: *coolpoint
+          # The cool-only line is a change line that writes reach too
+          # (writes): as a write line its when would refuse the write on
+          # every other thermostat (HM-P1-pre-151).
           - change: [OccupiedCoolingSetpoint]
+            writes: true
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeHeat, SystemModeCool]}
-            when: *coolonly
+            when: {extra: {modes: {none: [heat, heat_cool]}}}
             method: temperature
             raw: *coolpoint
           # In Auto without TARGET_TEMPERATURE_RANGE both setpoints are

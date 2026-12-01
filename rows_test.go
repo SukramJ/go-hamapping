@@ -6,6 +6,7 @@ package hamapping_test
 import (
 	"fmt"
 	"math"
+	"slices"
 	"testing"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
@@ -715,11 +716,11 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 			case fancontroldef.FanModeSequenceOffLowMedHigh:
 				seq = three
 			case fancontroldef.FanModeSequenceOffLowMedHighAuto:
-				seq = append(three, fancontroldef.FanModeAuto)
+				seq = slices.Concat(three, []fancontroldef.FanModeEnum{fancontroldef.FanModeAuto})
 			case fancontroldef.FanModeSequenceOffHigh:
 				seq = one
 			case fancontroldef.FanModeSequenceOffHighAuto:
-				seq = append(one, fancontroldef.FanModeAuto)
+				seq = slices.Concat(one, []fancontroldef.FanModeEnum{fancontroldef.FanModeAuto})
 			default:
 				t.Fatalf("FanModeSequence %v", st.FanModeSequence)
 			}
@@ -759,4 +760,15 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 			}
 		})
 	}
+}
+
+// TestFanOneSpeedPercentTurnsOn: a PercentSetting above 0 on a fan
+// without SET_SPEED turns it on, never a percentage Home Assistant refuses
+// (decision 103, HM-P1-pre-152).
+func TestFanOneSpeedPercentTurnsOn(t *testing.T) {
+	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{"supported_features": []string{}}}))
+	r.apply("fan", on(map[string]any{"state": "off"}))
+	r.write("fan", fancontroldef.ClusterID, fancontroldef.AttrPercentSetting, spec.Uint8(50))
+	expect(t, r.command(), "", "ON")
+	r.noMore()
 }

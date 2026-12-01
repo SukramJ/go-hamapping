@@ -284,10 +284,12 @@ A fan without `SET_SPEED` and without a `low` or `medium` preset is served
 as a Fan whose FanModeSequence is OffHigh (OffHighAuto with the preset
 `auto`; go-fabric `cluster/spec/fancontrol/definition_gen.go:107-112` at
 v0.31.0), High turning it on (`rows/fan.yaml`). home-assistant-matter-hub
-serves such a fan as an OnOffPlugInUnit instead
-(`packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72` at
-664575a) and uses OffHigh only for a Fan without MultiSpeed
+serves a fan without `SET_SPEED` and without a preset other than `auto` as
+an OnOffPlugInUnit instead
+(`packages/backend/src/matter/endpoints/legacy/fan/index.ts:40-72` at
+664575a; a fan with other presets, `sleep` or `high`, is a multi-speed Fan
+there and OffHigh here) and uses OffHigh only for a Fan without MultiSpeed
 (`packages/backend/src/matter/behaviors/fan-control-server.ts:756-766`).
 The row keeps the Fan device type, so a controller shows a fan, and
-advertises only the one speed it can serve (owner decision 102,
-2026-12-01).
+advertises only the one speed it can serve; a PercentSetting above 0
+turns it on (owner decisions 102 and 103, 2026-12-01).
