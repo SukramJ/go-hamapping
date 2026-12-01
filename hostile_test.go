@@ -127,9 +127,9 @@ func TestFormatCharactersCut(t *testing.T) {
 // word and a subdivision flag of TAG characters.
 func TestFormatCharactersKept(t *testing.T) {
 	kept := []string{
-		"👩‍💻",      // woman technologist (ZWJ)
-		"می‌خواهم", // a Persian word with ZWNJ
-		"🏴󠁧󠁢󠁳󠁣󠁴󠁿",  // the flag of Scotland (TAG)
+		"\U0001F469\u200d\U0001F4BB",                                             // woman technologist (ZWJ)
+		"\u0645\u06cc\u200c\u062e\u0648\u0627\u0647\u0645",                       // a Persian word with ZWNJ
+		"\U0001F3F4\U000E0067\U000E0062\U000E0073\U000E0063\U000E0074\U000E007F", // the flag of Scotland (TAG)
 	}
 	r := serve(t, entity("sel", hacatalog.PlatformSelect, model.Description{
 		Name:    model.L(kept[0]),
@@ -255,9 +255,9 @@ func TestRepeatedBatteryIsNoPatch(t *testing.T) {
 // snapshot's bound and maps: a switch, whose row reads no options, so
 // only the bound could refuse it.
 func TestOptionsAtTheBound(t *testing.T) {
-	codes := make([]string, 1024)
-	for i := range codes {
-		codes[i] = fmt.Sprintf("o%d", i)
+	codes := make([]string, 0, 1025)
+	for i := range 1025 {
+		codes = append(codes, fmt.Sprintf("o%d", i))
 	}
 	plug := func(n int) model.Entity {
 		return entity("switch.plug", hacatalog.PlatformSwitch, model.Description{
@@ -267,7 +267,6 @@ func TestOptionsAtTheBound(t *testing.T) {
 	if _, vs := hamapping.Map(testDevice, []model.Entity{plug(1024)}); vs[0].State != eligibility.StateMappable {
 		t.Fatalf("1 024 options: %+v; want mappable", vs[0])
 	}
-	codes = append(codes, "o1024")
 	if _, vs := hamapping.Map(testDevice, []model.Entity{plug(1025)}); vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("1 025 options: %+v; want unmappable for the length", vs[0])
 	}

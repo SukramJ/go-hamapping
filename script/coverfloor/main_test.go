@@ -23,7 +23,7 @@ mode: set
 sukramj.dev/go-hamapping/plan.go:1.1,2.2 3 1
 `
 
-func check(t *testing.T, prof, floors string) (int, string) {
+func check(t *testing.T, prof, floors string) (code int, output string) {
 	t.Helper()
 	dir := t.TempDir()
 	p, f := filepath.Join(dir, "profile"), filepath.Join(dir, "floors")
@@ -34,7 +34,7 @@ func check(t *testing.T, prof, floors string) (int, string) {
 		t.Fatal(err)
 	}
 	var out, errOut bytes.Buffer
-	code := run(p, f, &out, &errOut)
+	code = run(p, f, &out, &errOut)
 	return code, out.String() + errOut.String()
 }
 

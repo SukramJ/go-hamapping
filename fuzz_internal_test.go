@@ -890,7 +890,7 @@ func keep(r rune) bool {
 func TestFuzzCorpusNamesItsRow(t *testing.T) {
 	plans, _ := fzPlans()
 	applyIDs := slices.Collect(maps.Keys(plans))
-	var all []string
+	all := make([]string, 0, len(rows))
 	for i := range rows {
 		all = append(all, rows[i].ID)
 	}
