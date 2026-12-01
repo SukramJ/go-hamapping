@@ -631,3 +631,88 @@ func TestUnmappablePlatforms(t *testing.T) {
 		}
 	}
 }
+
+// TestFanModeEveryValueAnswered (HM-P1-cmd-104, -105, decision 99): every
+// FanMode the fan row's FanModeSequence declares, for every combination
+// of SET_SPEED and preset_modes, is a command or a refusal — never a
+// silent success. Low, Medium and High go to a preset of the same name
+// where there is one (core fan/entity.py:126-136 at 2026.11.3 refuses
+// another), else with SET_SPEED to the percentage 33, 66 or 100
+// (connectedhomeip FanControlCluster.cpp:84-110 at 6170af84).
+func TestFanModeEveryValueAnswered(t *testing.T) {
+	type want struct{ method, payload string } // method "!": refused
+	refused := want{"!", ""}
+	for _, c := range []struct {
+		name     string
+		features []string
+		presets  []string
+		modes    map[fancontroldef.FanModeEnum]want
+	}{
+		{"speed", []string{"SET_SPEED"}, nil, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"percentage", "33"}, fancontroldef.FanModeMedium: {"percentage", "66"}, fancontroldef.FanModeHigh: {"percentage", "100"},
+		}},
+		{"speed, presets auto sleep", []string{"SET_SPEED", "PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"percentage", "33"}, fancontroldef.FanModeMedium: {"percentage", "66"}, fancontroldef.FanModeHigh: {"percentage", "100"},
+			fancontroldef.FanModeAuto: {"preset_mode", "auto"},
+		}},
+		{"speed, presets low medium high", []string{"SET_SPEED", "PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
+		}},
+		{"on/off", nil, nil, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: refused, fancontroldef.FanModeMedium: refused, fancontroldef.FanModeHigh: refused,
+		}},
+		{"presets auto sleep", []string{"PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: refused, fancontroldef.FanModeMedium: refused, fancontroldef.FanModeHigh: refused,
+			fancontroldef.FanModeAuto: {"preset_mode", "auto"},
+		}},
+		{"presets low medium high", []string{"PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
+			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
+		}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			x := map[string]any{"supported_features": c.features}
+			if c.presets != nil {
+				x["preset_modes"] = c.presets
+			}
+			r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: x}))
+			st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
+			seq := []fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh}
+			if st.FanModeSequence == fancontroldef.FanModeSequenceOffLowMedHighAuto {
+				seq = append(seq, fancontroldef.FanModeAuto)
+			} else if st.FanModeSequence != fancontroldef.FanModeSequenceOffLowMedHigh {
+				t.Fatalf("FanModeSequence %v", st.FanModeSequence)
+			}
+			c.modes[fancontroldef.FanModeOff] = want{"", "OFF"}
+			for _, m := range seq {
+				w, ok := c.modes[m]
+				if !ok {
+					t.Fatalf("FanMode %v of the sequence has no expectation", m)
+				}
+				// A write of the value the server holds reaches no veto:
+				// move the held FanMode off the target first.
+				if m == fancontroldef.FanModeOff {
+					r.apply("fan", on(map[string]any{"state": "on", "percentage": 50}))
+				} else {
+					r.apply("fan", on(map[string]any{"state": "off"}))
+				}
+				err := fabrictest.Write(r.ctx, r.pair, client.AttributeAt(r.ep("fan"), fancontroldef.ClusterID, fancontroldef.AttrFanMode), spec.Uint8(uint8(m)))
+				switch {
+				case w.method == "!":
+					if statusOf(err) != 0x87 {
+						t.Errorf("FanMode %v: %v, want CONSTRAINT_ERROR", m, err)
+					}
+				case err != nil:
+					t.Errorf("FanMode %v: %v, want %s %s", m, err, w.method, w.payload)
+				default:
+					select {
+					case got := <-r.cmds:
+						expect(t, got, w.method, w.payload)
+					default:
+						t.Errorf("FanMode %v: success and no command, want %s %s", m, w.method, w.payload)
+					}
+				}
+				r.noMore()
+			}
+		})
+	}
+}
