@@ -51,7 +51,7 @@ func snap(e model.Entity) (s *snapshot, why string) {
 		v, n := deepCopy(d.Extra[k])
 		d.Extra[k] = v
 		if n > maxListEntries && why == "" {
-			why = fmt.Sprintf("attribute %q holds %d entries, more than %d", k, n, maxListEntries)
+			why = fmt.Sprintf("attribute %s holds %d entries, more than %d", quoted(k), n, maxListEntries)
 		}
 	}
 	return &snapshot{Entity: e, orig: e, desc: d}, why

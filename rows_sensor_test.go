@@ -4,6 +4,7 @@
 package hamapping_test
 
 import (
+	"strings"
 	"testing"
 
 	"sukramj.dev/go-hamqtt/model"
@@ -296,6 +297,18 @@ func TestSensorMeasurementPatchValue(t *testing.T) {
 		}
 		if len(got) != 1 || got[0].Err != nil || got[0].Cluster != "Carbon Dioxide" || got[0].Value != c.want {
 			t.Fatalf("state %v: patches %+v, want one Carbon Dioxide patch with Value %v", c.state, got, c.want)
+		}
+	}
+}
+
+// TestSensorLongUnitReason (HM-P4-data-103): a reason quotes peer text
+// cut to a bound, so a megabyte unit cannot make a megabyte reason.
+func TestSensorLongUnitReason(t *testing.T) {
+	unit := strings.Repeat("\xff", 1<<20)
+	_, v := hamapping.Map(testDevice, []model.Entity{sensor("co2", strings.Repeat("carbon_dioxide", 1<<14), unit), sensor("co2b", "carbon_dioxide", unit)})
+	for _, v := range v {
+		if v.State != eligibility.StateUnmappable || len(v.Reason) > 2048 {
+			t.Errorf("%s: %v, reason of %d bytes, want Unmappable within 2048", v.Key, v.State, len(v.Reason))
 		}
 	}
 }

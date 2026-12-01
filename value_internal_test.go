@@ -8,6 +8,7 @@ import (
 	"encoding/json"
 	"errors"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -32,6 +33,24 @@ func TestCut(t *testing.T) {
 	} {
 		if got := cut(c.s, c.n); got != c.want || !utf8.ValidString(got) {
 			t.Errorf("cut(%q, %d) = %q; want %q", c.s, c.n, got, c.want)
+		}
+	}
+}
+
+// TestQuoted (HM-P4-data-103): quoted cuts peer text to maxQuoted bytes
+// between two characters and marks the cut after the closing quote.
+func TestQuoted(t *testing.T) {
+	long := strings.Repeat("a", maxQuoted-1) + "äb"
+	for _, c := range []struct{ s, want string }{
+		{"µg/m³", `"µg/m³"`},
+		{"a\nb", `"a\nb"`},
+		{strings.Repeat("x", maxQuoted), strconv.Quote(strings.Repeat("x", maxQuoted))},
+		{long, strconv.Quote(strings.Repeat("a", maxQuoted-1)) + "…"},
+		{strings.Repeat("\xff", 1<<20), strconv.Quote(strings.Repeat("\xff", maxQuoted)) + "…"},
+		{strings.Repeat("\x80", 1<<10), strconv.Quote(strings.Repeat("\x80", maxQuoted-3)) + "…"},
+	} {
+		if got := quoted(c.s); got != c.want {
+			t.Errorf("quoted(%.40q) = %.80s; want %.80s", c.s, got, c.want)
 		}
 	}
 }
