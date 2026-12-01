@@ -139,6 +139,12 @@ All notable changes to this project are documented here. The format follows
 - A command whose field the row cannot render is not delivered in part
   (a level command without its brightness); it is refused as a whole.
 
+- A colour-temperature light that states no limits gets Home Assistant's
+  defaults (2000 K to 6535 K); before, it served an empty range and every
+  colour temperature read as 0.
+- A climate entity with heating and cooling, in off, dry or fan_only, reads
+  its heating setpoint from `temperature`, where a heating write goes.
+
 ### Changed
 
 - `Map` reads each entity's description once, into a copy: a change to

@@ -571,3 +571,24 @@ func TestClimateOneFamilySetpointOutsideMode(t *testing.T) {
 		})
 	}
 }
+
+// A thermostat with both families in off (dry, fan_only): a heating write
+// goes to temperature, and the heating setpoint reads it back; the cooling
+// setpoint is held (phase-2 second read B2).
+func TestClimateBothFamiliesHeatingSetpointOutsideMode(t *testing.T) {
+	for _, mode := range []string{"off", "dry", "fan_only"} {
+		t.Run(mode, func(t *testing.T) {
+			r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+				"supported_features": []string{"TARGET_TEMPERATURE", "TURN_ON", "TURN_OFF"},
+				"modes":              []string{"off", "heat", "cool", "dry", "fan_only"}, "min_temp": 16, "max_temp": 30,
+			}}))
+			r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24}))
+			r.apply("ac", on(map[string]any{"state": "heat", "current_temperature": 26, "temperature": 21}))
+			r.apply("ac", on(map[string]any{"state": mode, "current_temperature": 26, "temperature": 19}))
+			th, _ := thermostatdef.StateFrom(r.values("ac", thermostatdef.ClusterID))
+			if th.OccupiedHeatingSetpoint != 1900 || th.OccupiedCoolingSetpoint != 2400 {
+				t.Fatalf("%s, temperature 19: heating %d cooling %d, want 1900 and 2400 held", mode, th.OccupiedHeatingSetpoint, th.OccupiedCoolingSetpoint)
+			}
+		})
+	}
+}

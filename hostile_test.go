@@ -162,3 +162,20 @@ func TestDescriptionMutatedAfterMap(t *testing.T) {
 		t.Fatalf("heating %d local %v", th.OccupiedHeatingSetpoint, th.LocalTemperature)
 	}
 }
+
+// A colour-temperature light that states no limits gets Home Assistant's
+// defaults, 2000 K and 6535 K (phase-2 second read B1); before, it served
+// 0..0 and every reading was held at 0.
+func TestColorTemperatureLimitsAbsent(t *testing.T) {
+	for _, modes := range [][]string{{"color_temp"}, {"rgb"}, {"color_temp", "rgb"}, {"color_temp", "hs"}} {
+		r := serve(t, entity("l", hacatalog.PlatformLight, model.Description{Extra: map[string]any{"supported_color_modes": modes}}))
+		r.apply("l", on(map[string]any{"state": "on", "brightness": 100, "color_mode": "color_temp", "color_temp": 300}))
+		cc, _ := colorcontroldef.StateFrom(r.values("l", colorcontroldef.ClusterID))
+		if cc.ColorTempPhysicalMinMireds != 153 || cc.ColorTempPhysicalMaxMireds != 500 {
+			t.Errorf("%v: physical %d..%d, want 153..500", modes, cc.ColorTempPhysicalMinMireds, cc.ColorTempPhysicalMaxMireds)
+		}
+		if cc.ColorTemperatureMireds != 300 {
+			t.Errorf("%v: ColorTemperatureMireds %d, want 300", modes, cc.ColorTemperatureMireds)
+		}
+	}
+}

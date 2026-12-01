@@ -48,6 +48,7 @@ rows:
       - when: {}
         reason: "fan modes map to FanMode only where the names are off, low, medium, high or auto"
     cites:
+      - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)"
       - go-fabric cluster/thermo/presets.go:246-257 @v0.15.4 (every preset needs the setpoints of the selected Heating and Cooling features)
       - go-fabric device/room_air_conditioner_gen.go:39-86 @v0.15.4 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)
       - matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)
@@ -105,7 +106,10 @@ rows:
           # A thermostat of one family (heat only, cool only) has one
           # setpoint, and temperature is its target in every mode
           # (HM-P2-state-03).
-          - {attribute: OccupiedHeatingSetpoint, from: state.temperature, state_in: [heat, heat_cool], when: *heat, default_unit: "°C", units: *centi}
+          # A thermostat with both families sends a heating write outside
+          # heat, cool and heat_cool to temperature, so the heating setpoint
+          # reads it there too; the cooling setpoint is held.
+          - {attribute: OccupiedHeatingSetpoint, from: state.temperature, state_in: [heat, heat_cool, "off", dry, fan_only], when: *heat, default_unit: "°C", units: *centi}
           - {attribute: OccupiedHeatingSetpoint, from: state.temperature, when: {extra: {modes: {any: [heat], none: [cool, heat_cool]}}}, default_unit: "°C", units: *centi}
           - {attribute: OccupiedHeatingSetpoint, from: state.target_temp_low, state_in: [heat_cool], when: *heat, default_unit: "°C", units: *centi}
           - {attribute: OccupiedCoolingSetpoint, from: state.temperature, state_in: [cool, heat_cool], when: *cool, default_unit: "°C", units: *centi}
