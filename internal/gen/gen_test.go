@@ -72,6 +72,8 @@ func TestGenerateRefuses(t *testing.T) {
 		"event field":            {"literal: {AlarmCode: AlarmCodeLockJammed}", "literal: {Nope: 1}"},
 		"no materializer":        {"        events:\n", "        options: {list: desc.options, current: state, method: m}\n        events:\n"},
 		"no port materializer":   {"        events:\n", "        ports: host\n        events:\n"},
+		"const name":             {"{attribute: ActuatorEnabled, const: true}", "{attribute: OperatingMode, const: \"OperatingModeNormal + 0*X\"}"},
+		"event literal name":     {"literal: {AlarmCode: AlarmCodeLockJammed}", "literal: {AlarmCode: \"AlarmCodeLockJammed + 0\"}"},
 		"part type":              {"    clusters:\n      - cluster: DoorLock", "    parts: [{type: Toaster}]\n    clusters:\n      - cluster: DoorLock"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -86,6 +88,10 @@ func TestGenerateRefuses(t *testing.T) {
 	}
 	if err := generate(t, base); err != nil {
 		t.Fatalf("the base: %v", err)
+	}
+	// The constant the const case breaks is itself one.
+	if err := generate(t, strings.Replace(base, "{attribute: ActuatorEnabled, const: true}", "{attribute: OperatingMode, const: OperatingModeNormal}", 1)); err != nil {
+		t.Fatalf("const OperatingModeNormal: %v", err)
 	}
 }
 

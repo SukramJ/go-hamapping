@@ -569,7 +569,7 @@ func (c *Cluster) check() error {
 		if !valueFrom(o.Current) {
 			return fmt.Errorf("options: current %q: state, state.<key> or extra.<key>", o.Current)
 		}
-		if !ident(o.Method) {
+		if !method(o.Method) {
 			return fmt.Errorf("options: method %q", o.Method)
 		}
 	}
@@ -671,6 +671,9 @@ func (cmd *Command) check() error {
 	}
 	if cmd.Doc != "" && cmd.Method == "" {
 		return errors.New("doc documents a method")
+	}
+	if cmd.Method != "" && !method(cmd.Method) {
+		return fmt.Errorf("method %q: lower snake case", cmd.Method)
 	}
 	for _, n := range slices.Concat(cmd.Write, cmd.Change, cmd.Unless) {
 		if !ident(n) {
@@ -822,6 +825,22 @@ func ident(s string) bool {
 		case i > 0 && r >= '0' && r <= '9':
 		default:
 			return false
+		}
+	}
+	return true
+}
+
+// method reports whether s is a method name in lower snake case, the form
+// the generator's MethodConst turns into a constant name.
+func method(s string) bool {
+	for w := range strings.SplitSeq(s, "_") {
+		if w == "" || w[0] < 'a' || w[0] > 'z' {
+			return false
+		}
+		for _, r := range w {
+			if (r < 'a' || r > 'z') && (r < '0' || r > '9') {
+				return false
+			}
 		}
 	}
 	return true

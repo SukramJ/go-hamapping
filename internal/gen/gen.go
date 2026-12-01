@@ -16,6 +16,7 @@ import (
 	"errors"
 	"fmt"
 	"go/format"
+	"go/token"
 	"math"
 	"reflect"
 	"slices"
@@ -716,7 +717,7 @@ func (g *gen) literal(t reflect.Type, v any) (string, error) {
 	}
 	switch x := v.(type) {
 	case string:
-		if t.PkgPath() == "" {
+		if t.PkgPath() == "" || !token.IsIdentifier(x) {
 			return "", fmt.Errorf("%s from the name %q", t, x)
 		}
 		alias, _ := aliasOf(t.PkgPath())

@@ -159,6 +159,9 @@ func TestParseRefuses(t *testing.T) {
 		"per empty key":        {"from: state, enum", "from: state, per: \"extra.\", enum"},
 		"times empty key":      {"from: state, enum", "from: state, times: \"extra.\", enum"},
 		"platform":             {"platform: switch", "platform: \"switch|x\""},
+		"method case":          {"method: select_option", "method: Select_Option"},
+		"command method":       {"handle: Off", "handle: Off\n            method: \"m + x\""},
+		"command method words": {"handle: Off", "handle: Off\n            method: set__mode"},
 		"ports on a part":      {"    clusters:\n      - cluster: OnOff", "    parts: [{type: X, clusters: [{cluster: OnOff, ports: host}]}]\n    clusters:\n      - cluster: OnOff"},
 	} {
 		t.Run(name, func(t *testing.T) {
