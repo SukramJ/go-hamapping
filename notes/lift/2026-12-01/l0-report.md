@@ -88,3 +88,14 @@ not reachable from a real Home Assistant state (brief). Register entry for the c
 ## Questions
 
 None.
+
+## Coordinator
+
+- Cite read (Opus in the Fable role, owner rule 2026-11-24): every added or changed go-fabric cite OK at v0.31.0; the
+  port rightly does not notify on `ApplyFanSettings` (the kit server bumps once and names the changed attributes,
+  `cluster/fan/fancontrol_server.go:517-553`). Stale: `rows/climate.yaml`'s `cluster/spec/server.go:105-110,520-531`
+  → `cluster/thermo/thermostat_server.go:1149-1156` (76eb4da; `make generate`, `make ci` 0).
+- Full guard set at fb7d6fa: `make ci`, `race`, `test-386`, `cover-check fuzz-smoke`, `vuln licenses`, `generate`
+  all 0, no drift.
+- Register: **HM-P3-sup-66 CLOSED** — the v0.11.0 release run (`release-on-tag.yml`, run 46701774359,
+  2026-12-01) succeeded. **L0-r1** (note, open): FanMode outside the sequence for an unreachable state (above).
