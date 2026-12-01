@@ -52,9 +52,9 @@ type BuildError struct {
 
 func (e *BuildError) Error() string {
 	if e.Part != "" {
-		return fmt.Sprintf("hamapping: entity %q (row %s): part %s: %v", e.Key, e.Row, e.Part, e.Err)
+		return fmt.Sprintf("hamapping: entity %s (row %s): part %s: %v", quoted(e.Key), e.Row, e.Part, e.Err)
 	}
-	return fmt.Sprintf("hamapping: entity %q (row %s): %v", e.Key, e.Row, e.Err)
+	return fmt.Sprintf("hamapping: entity %s (row %s): %v", quoted(e.Key), e.Row, e.Err)
 }
 
 func (e *BuildError) Unwrap() error { return e.Err }
@@ -104,8 +104,9 @@ type Patch struct {
 	Cluster string
 	// Value is the typed <cluster>def.Patch; for a measurement source (a
 	// riding battery's PowerSource, a Measurement row's concentration)
-	// the float64 measurement, Cluster then naming the measurement kind;
-	// nil for a reachability change.
+	// the float64 measurement, Cluster then naming the measurement kind,
+	// or nil when the state holds no reading (unknown, unavailable, no
+	// number); nil for a reachability change.
 	Value any
 	// Reachable is the reachability set; nil for a cluster patch.
 	Reachable *bool
@@ -218,7 +219,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 		switch {
 		case seen[e.Key()]:
 			v = Verdict{Key: e.Key(), Row: v.Row}
-			v.State, v.Reason = eligibility.StateUnmappable, fmt.Sprintf("duplicate key %q: an earlier entity has it", e.Key())
+			v.State, v.Reason = eligibility.StateUnmappable, fmt.Sprintf("duplicate key %s: an earlier entity has it", quoted(e.Key()))
 		case tooLong != "" && v.State != eligibility.StateUnmappable:
 			v = Verdict{Key: e.Key(), Row: v.Row}
 			v.State, v.Reason = eligibility.StateUnmappable, tooLong
@@ -340,9 +341,9 @@ func verdict(e model.Entity, row *rowSpec) Verdict {
 	v := Verdict{Key: e.Key()}
 	if row == nil {
 		v.State = eligibility.StateUnmappable
-		v.Reason = fmt.Sprintf("no row for platform %q", e.Platform())
+		v.Reason = fmt.Sprintf("no row for platform %s", quoted(string(e.Platform())))
 		if dc := e.Desc().DeviceClass; dc != "" {
-			v.Reason += fmt.Sprintf(" with device_class %q", dc)
+			v.Reason += fmt.Sprintf(" with device_class %s", quoted(string(dc)))
 		}
 		return v
 	}
@@ -386,7 +387,7 @@ func unconvertible(e model.Entity, row *rowSpec) string {
 	if m := row.Measurement; m != nil && m.Value.Units != nil {
 		u := unitOf(e, &m.Value)
 		if _, ok := m.Value.Units[u]; !ok {
-			return fmt.Sprintf("unit %q of device_class %q has no conversion in row %s", u, e.Desc().DeviceClass, row.ID)
+			return fmt.Sprintf("unit %s of device_class %s has no conversion in row %s", quoted(u), quoted(string(e.Desc().DeviceClass)), row.ID)
 		}
 	}
 	for i := range row.Clusters {
@@ -397,7 +398,7 @@ func unconvertible(e model.Entity, row *rowSpec) string {
 			}
 			u := unitOf(e, &a.Value)
 			if _, ok := a.Value.Units[u]; !ok {
-				return fmt.Sprintf("unit %q of device_class %q has no conversion in row %s", u, e.Desc().DeviceClass, row.ID)
+				return fmt.Sprintf("unit %s of device_class %s has no conversion in row %s", quoted(u), quoted(string(e.Desc().DeviceClass)), row.ID)
 			}
 		}
 	}
@@ -669,7 +670,11 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		}
 		if changed {
 			kind, _ := contract.MeasurementKindFor(m.Class)
-			out = append(out, Patch{Key: key, Cluster: kind.Name, Value: v})
+			var value any // nil: the state holds no reading (decision 119)
+			if ok {
+				value = v
+			}
+			out = append(out, Patch{Key: key, Cluster: kind.Name, Value: value})
 		}
 		return out
 	}
@@ -780,6 +785,18 @@ func (p *Plan) Close() {
 	}
 }
 
-// quoted is peer text as a reason or an error carries it: Go-quoted, so a
-// control character or a line break in it cannot forge a line of its own.
-func quoted(s string) string { return strconv.Quote(s) }
+// maxQuoted is how many bytes of peer text a reason or an error quotes
+// (HM-P4-data-103).
+const maxQuoted = 128
+
+// quoted is peer text as a reason or an error carries it: cut to
+// [maxQuoted] bytes between two characters, "…" after the closing quote
+// when it was cut, so a peer's megabyte cannot make a megabyte reason;
+// Go-quoted, so a control character or a line break in it cannot forge
+// a line of its own.
+func quoted(s string) string {
+	if len(s) <= maxQuoted {
+		return strconv.Quote(s)
+	}
+	return strconv.Quote(clip(s, maxQuoted)) + "…"
+}

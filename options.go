@@ -69,12 +69,16 @@ func (b *binding) send(method, payload string) bool {
 // peer text: an invalid UTF-8 sequence becomes U+FFFD and a control,
 // format or separator character is dropped first ([clean]), so a label is
 // valid UTF-8 and prints as one line. n is not negative.
-func cut(s string, n int) string {
-	s = clean(s)
+func cut(s string, n int) string { return clip(clean(s), n) }
+
+// clip shortens s to at most n bytes, between two characters: it backs
+// off over at most three continuation bytes, so on invalid UTF-8 it
+// still keeps all but the last few bytes of n. n is not negative.
+func clip(s string, n int) string {
 	if len(s) <= n {
 		return s
 	}
-	for n > 0 && !utf8.RuneStart(s[n]) {
+	for i := 0; i < utf8.UTFMax-1 && n > 0 && !utf8.RuneStart(s[n]); i++ {
 		n--
 	}
 	return s[:n]

@@ -179,3 +179,15 @@ but decision 109.
 | 116 | Scope of the phase-3 fix wave | **Everything in phase 3** (as decisions 92, 101, 108): every confirmed low and actionable note; notes without an action accepted with a reason; consumer items to the lift wave |
 | 117 | AirQuality of the carbon_dioxide, pm25 and pm10 rows (HM-P3-pre-172, second read SR-26; I2's finding) | **Graded as go-fabric grades them** (against the recommendation to restate the reason only): the three rows serve the AirQuality go-fabric derives from the concentration by its pollutant bands (`cluster/measurement/concentration_selection.go:163-189` @v0.31.0) instead of a constant Unknown; the seven other kinds keep Unknown with go-fabric's reason (`concentration.go:121-124`); a reference read and a second read |
 | 118 | fan/fan FanControl `change: [PercentSetting]` (HM-P3-pre-175, I1's finding) | **The line is removed**: FanControl's only command is Step, the row selects no Step feature, so the line can never fire; no behaviour change |
+
+## 2026-12-01, phase 4
+
+One wizard after run 1 of the convergence (`phase-4-run1-{P,K,verify}.md`: 0 high, 0 medium; run 1 converges).
+The owner took the recommendation in all four.
+
+| # | Subject | Decision |
+| --- | --- | --- |
+| 119 | Scope of the phase-4 fix wave | **As the verifier recommends**: fixed in phase 4 api-102 (a measurement patch of an `unknown` state carries `Value` nil, not 0) with doc-180, data-103 (peer text cut before quoting in reasons and errors), test-104 (`FuzzApply` checks a float value is finite), api-140/-141/-142 (break ledger and `### What a host must do`), doc-147 (`CLAUDE.md` state line); accepted with a reason row-143, api-144, sup-146 |
+| 120 | A negative concentration on the measurement rows (HM-P4-state-101) | **Accepted**: clamped to 0 and graded as 0 (decision 94: clamp to the constraint, never null); a line in `docs/by_design.md` |
+| 121 | The legacy micro sign `µ` (U+00B5) in a pm unit (HM-P4-row-105) | **Fixed in phase 4**: the unit is mapped through go-ha-catalog's `Relations.AmbiguousUnits` (the table go-hamqtt v0.42.0 validates with, `discovery/validate.go:477`) before the lookup, as core normalises it (`sensor/const.py:908-913` @2026.11.3) |
+| 122 | Exports the one consumer does not use (HM-P4-api-145) | **Kept**: `ErrNotBuilt`, `Endpoint.Declarations`/`Features`/`Bindings`, `BuildError.Part`, `Patch.Reachable` stay part of the documented plan and patch shape |

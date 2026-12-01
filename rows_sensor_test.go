@@ -4,6 +4,7 @@
 package hamapping_test
 
 import (
+	"strings"
 	"testing"
 
 	"sukramj.dev/go-hamqtt/model"
@@ -270,5 +271,64 @@ func TestBinarySensorCold(t *testing.T) {
 	r.apply("cold", value("on"))
 	if st, _ := booleanstatedef.StateFrom(r.values("cold", booleanstatedef.ClusterID)); !st.StateValue {
 		t.Fatal("cold on: StateValue false, want true")
+	}
+}
+
+// TestSensorMeasurementPatchValue (decision 119, HM-P4-api-102): the
+// patch of a measurement row carries the reading as a float64, and nil
+// when the state holds none — an unknown state is not a reading of 0.
+func TestSensorMeasurementPatchValue(t *testing.T) {
+	r := serve(t, sensor("co2", "carbon_dioxide", "ppm"))
+	for _, c := range []struct {
+		state any
+		want  any
+	}{
+		{0.0, 0.0},
+		{"unknown", nil},
+		{612.0, 612.0},
+		{nil, nil},
+		{"0", 0.0},
+	} {
+		var got []hamapping.Patch
+		for _, p := range r.plan.Apply(r.ctx, "co2", value(c.state)) {
+			if p.Reachable == nil {
+				got = append(got, p)
+			}
+		}
+		if len(got) != 1 || got[0].Err != nil || got[0].Cluster != "Carbon Dioxide" || got[0].Value != c.want {
+			t.Fatalf("state %v: patches %+v, want one Carbon Dioxide patch with Value %v", c.state, got, c.want)
+		}
+	}
+}
+
+// TestSensorLongUnitReason (HM-P4-data-103): a reason quotes peer text
+// cut to a bound, so a megabyte unit cannot make a megabyte reason.
+func TestSensorLongUnitReason(t *testing.T) {
+	unit := strings.Repeat("\xff", 1<<20)
+	_, v := hamapping.Map(testDevice, []model.Entity{sensor("co2", strings.Repeat("carbon_dioxide", 1<<14), unit), sensor("co2b", "carbon_dioxide", unit)})
+	for _, v := range v {
+		if v.State != eligibility.StateUnmappable || len(v.Reason) > 2048 {
+			t.Errorf("%s: %v, reason of %d bytes, want Unmappable within 2048", v.Key, v.State, len(v.Reason))
+		}
+	}
+}
+
+// TestSensorLegacyMicroSign (decision 121, HM-P4-row-105): a pm unit
+// spelled with the legacy micro sign U+00B5 maps and grades as the
+// U+03BC spelling Home Assistant rewrites it to.
+func TestSensorLegacyMicroSign(t *testing.T) {
+	for _, c := range []struct {
+		key, class string
+		cluster    uint32
+	}{{"pm25", "pm25", pm25def.ClusterID}, {"pm10", "pm10", pm10def.ClusterID}} {
+		r := serve(t, sensor(c.key, c.class, "µg/m³"))
+		wantType(t, r, c.key, device.AirQualitySensorType(), eligibility.StateMappable)
+		r.apply(c.key, value(200.0))
+		if mv := measuredValue(t, r, c.key, c.cluster); mv == nil || *mv != 200 {
+			t.Errorf("%s: MeasuredValue %v, want 200", c.key, mv)
+		}
+		if aq, _ := airqualitydef.StateFrom(r.values(c.key, airqualitydef.ClusterID)); aq.AirQuality != airqualitydef.AirQualityExtremelyPoor {
+			t.Errorf("%s: AirQuality %v, want ExtremelyPoor", c.key, aq.AirQuality)
+		}
 	}
 }

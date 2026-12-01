@@ -93,7 +93,7 @@ func matches(e model.Entity, w *whenSpec) bool {
 	if w.DeviceClass != nil && !slices.Contains(w.DeviceClass, string(d.DeviceClass)) {
 		return false
 	}
-	if w.Unit != nil && !slices.Contains(w.Unit, string(d.Unit)) {
+	if w.Unit != nil && !slices.Contains(w.Unit, entityUnit(e)) {
 		return false
 	}
 	if w.StateClass != nil && !slices.Contains(w.StateClass, string(d.StateClass)) {
@@ -378,7 +378,7 @@ var traceLine func(row string, ci, k int)
 func (b *binding) undelivered(ci int, status uint8, what string) error {
 	return contract.StatusError{
 		Status:  status,
-		Message: fmt.Sprintf("%s: %s %s: %q cannot take it", b.row.ID, b.row.Clusters[ci].Name, what, b.key),
+		Message: fmt.Sprintf("%s: %s %s: %s cannot take it", b.row.ID, b.row.Clusters[ci].Name, what, quoted(b.key)),
 	}
 }
 
@@ -401,7 +401,7 @@ func (b *binding) refuse(ci, k int) error {
 	}
 	return contract.StatusError{
 		Status:  cmd.Refuse,
-		Message: fmt.Sprintf("%s: %s %s: %q has no action for the value", b.row.ID, c.Name, cmd.On[0], b.key),
+		Message: fmt.Sprintf("%s: %s %s: %s has no action for the value", b.row.ID, c.Name, cmd.On[0], quoted(b.key)),
 	}
 }
 

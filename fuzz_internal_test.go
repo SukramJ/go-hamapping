@@ -637,9 +637,10 @@ func fzPick(ids []string, which uint16, row string) string {
 	return ids[int(which)%len(ids)]
 }
 
-// FuzzApply: any state on any row's built device never panics, and every
+// FuzzApply: any state on any row's built device never panics, every
 // patch is set or names a documented error (the event of a device not yet
-// numbered).
+// numbered), and a measurement patch carries a finite float64 for a state
+// that holds a number, else nil (HM-P4-test-104, decision 119).
 func FuzzApply(f *testing.F) {
 	f.Add(uint16(0), "", []byte{})
 	f.Add(uint16(3), "", []byte{1, 1, 6, 0, 0})
@@ -655,6 +656,14 @@ func FuzzApply(f *testing.F) {
 			for _, patch := range p.Apply(context.Background(), key, st) {
 				if patch.Err != nil && !errors.Is(patch.Err, errNoEndpoint) {
 					t.Fatalf("%s: Apply(%#v): %s: %v", id, st, patch.Cluster, patch.Err)
+				}
+				if f, isFloat := patch.Value.(float64); isFloat && (math.IsNaN(f) || math.IsInf(f, 0)) {
+					t.Fatalf("%s: Apply(%#v): %s: Value %v is not finite", id, st, patch.Cluster, f)
+				}
+				if p.bindings[key].measure != nil && patch.Reachable == nil && patch.Value != nil {
+					if _, num := toFloat(st.Value); !num {
+						t.Fatalf("%s: Apply(%#v): %s: Value %v for a state without a reading", id, st, patch.Cluster, patch.Value)
+					}
 				}
 			}
 		}
@@ -685,8 +694,9 @@ func TestFuzzPlansCoverTheRows(t *testing.T) {
 }
 
 // FuzzMap: any set of described entities gets one verdict per entity,
-// in order, keyed by the entity, and a plan that builds or refuses with a
-// *BuildError; never a panic.
+// in order, keyed by the entity, with a reason no longer than
+// [fzReasonBound] (HM-P4-data-103), and a plan that builds or refuses
+// with a *BuildError; never a panic.
 func FuzzMap(f *testing.F) {
 	f.Add([]byte{})
 	f.Add([]byte{3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
@@ -697,11 +707,18 @@ func FuzzMap(f *testing.F) {
 		platforms := hacatalog.Platforms()
 		n := int(s.byte() % 6)
 		entities := make([]model.Entity, 0, n)
+		// long is x, or x repeated past maxQuoted: the text a reason quotes.
+		long := func(x string) string {
+			if s.byte()%4 == 0 {
+				return strings.Repeat(x+"\xff", 512)
+			}
+			return x
+		}
 		for i := range n {
 			var d model.Description
 			d.Name = model.L(s.str(dict))
-			d.DeviceClass = model.DeviceClass(s.str(dict))
-			d.Unit = model.Unit(s.str(dict))
+			d.DeviceClass = model.DeviceClass(long(s.str(dict)))
+			d.Unit = model.Unit(long(s.str(dict)))
 			d.StateClass = hacatalog.StateClass(s.str(dict))
 			if s.byte()%2 == 0 {
 				d.Options = &model.Enum{}
@@ -728,7 +745,7 @@ func FuzzMap(f *testing.F) {
 				}
 			}
 			p := platforms[int(s.byte())%len(platforms)]
-			key := string(p) + "." + string(rune('a'+i)) + s.str(nil)
+			key := string(p) + "." + string(rune('a'+i)) + long(s.str(nil))
 			entities = append(entities, &model.Basic{EntityKey: key, EntityPlatform: p, Description: d})
 		}
 		dev := fzDevice
@@ -747,6 +764,9 @@ func FuzzMap(f *testing.F) {
 			if v.Key != entities[i].Key() {
 				t.Fatalf("verdict %d is %q, entity %q", i, v.Key, entities[i].Key())
 			}
+			if n, bound := len(v.Reason), fzReasonBound(); n > bound {
+				t.Fatalf("verdict %d: reason of %d bytes, more than %d", i, n, bound)
+			}
 		}
 		if _, err := plan.Build(context.Background()); err != nil {
 			if be := (*BuildError)(nil); !errors.As(err, &be) {
@@ -755,6 +775,28 @@ func FuzzMap(f *testing.F) {
 		}
 	})
 }
+
+// fzReasonBound is the longest reason Map writes: a row's reason and
+// every caveat of it, each {device_class} in them a cut quote, or one of
+// Map's own formats (no row, a unit without conversion, a duplicate key,
+// a long list, a limit) with at most three cut quotes.
+var fzReasonBound = sync.OnceValue(func() int {
+	q := len(strconv.Quote(strings.Repeat("\xff", maxQuoted))) + len("…")
+	bound := 256 + 3*q
+	for i := range rows {
+		r := &rows[i]
+		texts := []string{r.Reason}
+		for _, c := range r.Caveats {
+			texts = append(texts, c.Reason)
+		}
+		n := 0
+		for _, t := range texts {
+			n += len(t) + len("; ") + strings.Count(t, "{device_class}")*q
+		}
+		bound = max(bound, n)
+	}
+	return bound
+})
 
 // fzSame is identity of two values, NaN equal to itself.
 func fzSame(a, b any) bool {

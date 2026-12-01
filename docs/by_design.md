@@ -316,3 +316,18 @@ does not). The two values have one meaning whichever way round they
 are stated, so ordering keeps them, where refusing the pair would lose
 the whole light for a misstatement of one feature (HM-P2-bound-01, owner
 decision 107, 2026-12-01).
+
+## A negative concentration reads 0 and is graded as 0
+
+A carbon dioxide, PM2.5 or PM10 sensor stating a negative concentration
+(`-50`) is served as MeasuredValue 0 and the AirQuality of 0 (Good), not
+as no reading: go-fabric holds MeasuredValue to its advertised
+[MinMeasuredValue, MaxMeasuredValue] (`cluster/measurement/measurement.go:1529-1532`
+at v0.31.0) and grades the source's value, whose first band is
+`v <= upTo` (`cluster/measurement/measurement.go:1438-1446`,
+`cluster/measurement/concentration_selection.go:218-224` at v0.31.0), so
+the grade of the negative value is the grade of the 0 served. A value out
+of range is clamped to the attribute's constraint, never made null
+(owner decision 94), and the served pair stays coherent; a negative
+concentration is no normal reading of a sensor entity (HM-P4-state-101,
+owner decision 120, 2026-12-01).

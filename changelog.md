@@ -160,6 +160,16 @@ All notable changes to this project are documented here. The format follows
   colour temperature read as 0.
 - A climate entity with heating and cooling, in off, dry or fan_only, reads
   its heating setpoint from `temperature`, where a heating write goes.
+- An entity whose unit is a spelling Home Assistant rewrites (go-ha-catalog's
+  `AmbiguousUnits`, most importantly the legacy micro sign of `µg/m³`,
+  U+00B5) is read as the canonical unit (`μg/m³`, U+03BC) everywhere — the
+  conversion, a row's unit condition, the unit a cluster declares: a PM1,
+  PM2.5, PM10, VOC, carbon monoxide, nitrogen dioxide or ozone sensor
+  spelled the old way maps, builds and grades as Home Assistant's own does;
+  before, it was Unmappable (decision 121, HM-P4-pre-190).
+- A reason or an error quotes at most 128 bytes of a peer's text (a unit,
+  a device class, a key), marked `…` when cut; before, a megabyte unit
+  made a megabyte reason (HM-P4-data-103).
 
 ### Changed
 
@@ -229,7 +239,11 @@ All notable changes to this project are documented here. The format follows
 - Expect the `sensor/carbon_dioxide`, `sensor/pm25` and `sensor/pm10`
   endpoints to be served by go-fabric's measurement source: `Apply`
   returns `Patch{Cluster: "Carbon Dioxide" | "PM2.5" | "PM10", Value:
-  float64}` instead of the concentration cluster's typed patch,
+  float64}` instead of the concentration cluster's typed patch — `Value`
+  nil when the state holds no reading (`unknown`, `unavailable`, no
+  number), never 0 (decision 119; the same now holds for a riding
+  battery's PowerSource patch, which carried 0 for no reading since
+  v0.10.1) —
   `Endpoint.Declarations` carries `device.Measurement`, and the device's
   `Server` and typed accessors answer nil for AirQuality and the
   concentration cluster.
@@ -253,6 +267,11 @@ All notable changes to this project are documented here. The format follows
   already has, or whose description carries a list or a map of more than
   1024 entries.
 - Do not `Build` after `Close`: it returns an error.
+- Map again after a failed `Build`: the plan is spent, and a second
+  `Build` returns an error (api-142).
+- Map again after an entity's description changes: `Map` keeps a
+  snapshot of each description, and a later change to the entity's
+  description has no effect on the plan (api-141).
 - Serve `color_temp` on the RGB light rows (rgb, rgbw or rgbww without hs
   or xy): a controller's colour temperature goes out as the light's JSON
   command with `color_temp`, which Home Assistant turns into a colour.
