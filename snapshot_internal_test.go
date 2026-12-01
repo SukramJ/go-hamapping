@@ -84,6 +84,16 @@ func TestMapRefuses(t *testing.T) {
 	if vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("long list: %+v", vs[0])
 	}
+	big := map[string]any{}
+	for i := range maxListEntries + 1 {
+		big[fmt.Sprint(i)] = i
+	}
+	wide := snLight("wide", 2).(*model.Basic)
+	wide.Description.Extra["nested"] = map[string]any{"m": big}
+	_, vs = Map(fzDevice, []model.Entity{wide})
+	if vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
+		t.Fatalf("large map (HM-P1-bound-13): %+v", vs[0])
+	}
 	_, vs = Map(fzDevice, []model.Entity{snLight("a", 2), snLight("a", 2)})
 	if vs[0].State == eligibility.StateUnmappable || vs[1].State != eligibility.StateUnmappable || !strings.Contains(vs[1].Reason, `duplicate key "a"`) {
 		t.Fatalf("duplicate key: %+v", vs)
@@ -132,5 +142,21 @@ func TestLockInvokeReportsAnUndeliveredCommand(t *testing.T) {
 	p.OnChange(func(model.Command) { got++ })
 	if err := s.LockInvoke(context.Background(), doorlockdef.CmdLockDoor); err != nil || got != 1 {
 		t.Fatalf("LockDoor: %v, %d commands", err, got)
+	}
+}
+
+// TestAboveInt64: a uint64 above MaxInt64 is above every bound, not below
+// (HM-P1-bound-14).
+func TestAboveInt64(t *testing.T) {
+	if !aboveInt64(uint64(1<<63)) || aboveInt64(uint64(1<<63-1)) || aboveInt64(int64(-1)) || aboveInt64(int8(5)) {
+		t.Fatal("aboveInt64")
+	}
+	b := &binding{}
+	lo, hi := int64(10), int64(20)
+	if got := atLeast(b, uint64(1<<63), 0, 0, &lo); got != 1<<63 {
+		t.Errorf("atLeast(2^63, 10) = %d, want 2^63", got)
+	}
+	if got := atMost(b, uint64(1<<63), 0, 0, &hi); got != 20 {
+		t.Errorf("atMost(2^63, 20) = %d, want 20", got)
 	}
 }
