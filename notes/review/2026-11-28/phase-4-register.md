@@ -73,3 +73,25 @@ matches. Every row has its changelog line and migration note; the ledger is clos
   "What a host must do" check).
 - **Lift wave (go-ha2fabric):** the ledger above (api-140: `TestCoverCommandGates`), consumer-152, sup-51 allow-list in
   the consumer, consumer-104/105, cmd-51 defence, cmd-55 residual, thingfabric/go-fabric#658 arm removal (decision 104).
+
+## Lift wave (2026-12-01 – 2026-12-02, done)
+
+| Stage | Consumer | Took | Pull request, merge commit |
+| --- | --- | --- | --- |
+| L0 | go-hamapping | cmd-55 residual: FanControl on the kit fan server through a row port (fan and climate/air_conditioner); sup-66 closed | #63 `e95da4c`; release v0.11.1 #64 `87e5418` |
+| L1a | go-ha2fabric | v0.11.1; the break ledger above (api-140 `TestCoverCommandGates` expects `INVALID_COMMAND`), pre-69 `OnChange` before `Build`, consumer-104/105/12/152, cmd-51, sup-51 allow-list | #89 `7fd99bc` |
+| L1b | go-ha2fabric | core pin 2026.11.3 (`has_entity_name` dropped from the entity registry list) | #90 `f85b9e2`; release 0.8.0 #91 `6c5788d` |
+
+Still open: thingfabric/go-fabric#658 was closed on 2026-12-02 by
+go-fabric#659, but no go-fabric tag carries it yet (latest v0.31.0); the
+`coupledOff` arm (decision 104) goes with the first lift past that tag.
+Notes from L0/L1a, not filed: a presets-only fan reads Medium for a
+percentage of 50 (L0-r1, unreachable from Home Assistant); whether
+`unknown` should reset non-nullable attributes.
+
+Releases of the wave, each on the owner's go: go-ha2fabric 0.8.0 (#91
+`6c5788d`), go-daikin2mqtt v0.19.0 (#120 `d2e55f5`), go-homeconnect2mqtt
+v0.21.0 (#86 `7fa0d8b`), go-keba2mqtt v0.5.0 (#20 `dd3260c`), go-mtec2mqtt
+v4.2.0 (#100 `24cf1c9`), go-unifi2mqtt v3.2.0 (#65 `cf02801`),
+go-zendure2mqtt v0.17.0 (#88 `ddcb289`). openccu-loom is merged and not
+released (owner, 2026-12-02).
