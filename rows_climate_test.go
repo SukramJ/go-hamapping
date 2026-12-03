@@ -28,7 +28,7 @@ import (
 )
 
 // TestClimatePresetsArePartial: go-fabric's Thermostat server refuses a
-// preset without setpoints (go-fabric cluster/thermo/presets.go:238-249 @v0.31.0),
+// preset without setpoints (go-fabric cluster/thermo/presets.go:238-249 @v0.32.0),
 // and a preset mode carries none, so the presets are a caveat.
 func TestClimatePresetsArePartial(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("hvac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{

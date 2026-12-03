@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- go-fabric `v0.31.0` → `v0.32.0`. go-fabric reports the OnOff switch a
+  LevelControl "with On/Off" command makes as `contract.OriginCommand`
+  (thingfabric/go-fabric#658), so the generated OnOff change hooks no
+  longer carry the workaround that also took a switch-off outside the
+  plan's own `Apply` (decision 104, HM-P2-cmd-50): the `coupledOff` arm
+  and the binding's `applying` counter are gone. What reaches Home
+  Assistant is unchanged — a level command "with On/Off" to the minimum
+  still hands out the switch-off, one to the current level the switch-on
+  (`coupled_test.go`, red against go-fabric v0.31.0 without the arm).
+
 ## [0.11.1] - 2026-12-01
 
 ### Fixed

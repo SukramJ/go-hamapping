@@ -82,9 +82,12 @@ matches. Every row has its changelog line and migration note; the ledger is clos
 | L1a | go-ha2fabric | v0.11.1; the break ledger above (api-140 `TestCoverCommandGates` expects `INVALID_COMMAND`), pre-69 `OnChange` before `Build`, consumer-104/105/12/152, cmd-51, sup-51 allow-list | #89 `7fd99bc` |
 | L1b | go-ha2fabric | core pin 2026.11.3 (`has_entity_name` dropped from the entity registry list) | #90 `f85b9e2`; release 0.8.0 #91 `6c5788d` |
 
-Still open: thingfabric/go-fabric#658 was closed on 2026-12-02 by
-go-fabric#659, but no go-fabric tag carries it yet (latest v0.31.0); the
-`coupledOff` arm (decision 104) goes with the first lift past that tag.
+thingfabric/go-fabric#658 was closed on 2026-12-02 by go-fabric#659 and
+released in go-fabric v0.32.0; the lift to v0.32.0 removed the `coupledOff`
+arm and the `applying` counter (decision 104, HM-P2-pre-164) on 2026-12-03.
+The extra `{"brightness":1,"state":"ON"}` before the switch-off of a level
+command "with On/Off" to the minimum is the LevelControl line's, unchanged
+by the lift (same output on v0.31.0 with the arm and v0.32.0 without).
 Notes from L0/L1a, not filed: a presets-only fan reads Medium for a
 percentage of 50 (L0-r1, unreachable from Home Assistant); whether
 `unknown` should reset non-nullable attributes.

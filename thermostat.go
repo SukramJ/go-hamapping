@@ -10,7 +10,7 @@ import (
 // setpointsWithinLimits clamps the setpoints p sets to the effective
 // limits go-fabric holds them to: the user limit bounded by the absolute
 // one (go-fabric cluster/thermo/setpoints.go effectiveLimits and
-// assertSetpointWithinLimits at v0.31.0, matter.js ThermostatServer
+// assertSetpointWithinLimits at v0.32.0, matter.js ThermostatServer
 // #assertSetpointWithinLimits). A limit p sets wins over the server's. A
 // reading beyond the limits (a target Home Assistant reports above its own
 // max_temp) is set at the limit it passed instead of being refused, as
