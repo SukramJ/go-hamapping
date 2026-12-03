@@ -11,8 +11,8 @@ rows:
         reason: "every event is a short press (InitialPress, ShortRelease); long and multi presses from the event type are not mapped yet"
     cites:
       - matter.js packages/model/src/standard/elements/generic-switch.element.ts:19 @862ad75f (Switch mandatory)
-      - go-fabric cluster/spec/switchcluster/definition_gen.go:30-31,38,40,52-53 @v0.31.0 (NumberOfPositions, CurrentPosition; InitialPress (MS), ShortRelease (MSR))
-      - "go-fabric cluster/spec/switchcluster/server_gen.go:181-193,227-239 @v0.31.0 (RecordInitialPress, RecordShortRelease: emitted on the endpoint the server is mounted on)"
+      - go-fabric cluster/spec/switchcluster/definition_gen.go:30-31,38,40,52-53 @v0.32.0 (NumberOfPositions, CurrentPosition; InitialPress (MS), ShortRelease (MSR))
+      - "go-fabric cluster/spec/switchcluster/server_gen.go:181-193,227-239 @v0.32.0 (RecordInitialPress, RecordShortRelease: emitted on the endpoint the server is mounted on)"
       - home-assistant/core homeassistant/components/event/entity.py:135-142 @2026.11.3 (the state is the last event's timestamp)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/event/index.ts:12-24 @664575a (GenericSwitch)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/generic-switch-server.ts:191-195 @664575a (a short press is InitialPress then ShortRelease at position 1)

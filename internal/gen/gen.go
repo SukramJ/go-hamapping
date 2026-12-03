@@ -1729,14 +1729,6 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			hook = "changedOrWritten"
 		}
 		test := fmt.Sprintf("%s(c, %s)", hook, strings.Join(ids, ", "))
-		if d.name == "OnOff" && !cmd.Writes && slices.Contains(cmd.Change, "OnOff") {
-			// HM-P2-cmd-50 (decision 104): go-fabric v0.31.0 reports the
-			// OnOff switch a LevelControl "with On/Off" command makes as
-			// OriginHostSet (thingfabric/go-fabric#658); a switch-off the
-			// plan's own Apply did not make is delivered too. Drop this
-			// arm when the go-fabric fix is lifted.
-			test = fmt.Sprintf("(%s || b.coupledOff(c, st.OnOff))", test)
-		}
 		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ci, %d, f)\n}\n", test, cond, idx[j])
 	}
 	get := ""
@@ -1783,9 +1775,9 @@ var rowPortMaterializers = map[string]string{
 // entry keeps its whole Initial (DoorLock). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
-// (go-fabric device/defaults_ports.go:59-87 @v0.31.0), and refuses a
+// (go-fabric device/defaults_ports.go:59-87 @v0.32.0), and refuses a
 // value of the source's attributes there with spec.ErrNotHeld
-// (go-fabric cluster/fan/fancontrol_server.go:1007-1026 @v0.31.0).
+// (go-fabric cluster/fan/fancontrol_server.go:1007-1026 @v0.32.0).
 var rowPortConfig = map[string][]string{
 	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }

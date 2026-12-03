@@ -16,7 +16,7 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/automation/index.ts:8-14 @664575a (PlugOnOffServer; isOn always false, On is automation.trigger)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)
-      - go-fabric cluster/onoff/server.go:759-775 @v0.31.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)
+      - go-fabric cluster/onoff/server.go:759-775 @v0.32.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)
     clusters:
       - cluster: OnOff
         attributes:

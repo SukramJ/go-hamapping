@@ -440,23 +440,23 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:430-436 @v0.31.0,
-// go-fabric device/bridged_basic_information.go:75-82 @v0.31.0,
-// go-fabric endpoint/spec.go:56-61 @v0.31.0).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:430-436 @v0.32.0,
+// go-fabric device/bridged_basic_information.go:75-82 @v0.32.0,
+// go-fabric endpoint/spec.go:56-61 @v0.32.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:542-548 @v0.31.0),
-// counted in UTF-8 bytes (go-fabric cluster/spec/write.go:405,833-835 @v0.31.0);
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:542-548 @v0.32.0),
+// counted in UTF-8 bytes (go-fabric cluster/spec/write.go:405,833-835 @v0.32.0);
 // go-fabric refuses a longer stated value instead of cutting it
-// (go-fabric device/bridged_basic_information.go:68-73 @v0.31.0).
+// (go-fabric device/bridged_basic_information.go:68-73 @v0.32.0).
 const maxSerial = 32
 
 // serial states the Home Assistant device's serial_number as the bridged
 // endpoint's SerialNumber, cut to 32 bytes between two characters: since
 // go-fabric v0.23.0 a bridged SerialNumber is served only when the host
-// states it (go-fabric endpoint/spec.go:62-70 @v0.31.0; issue #37). Every endpoint
+// states it (go-fabric endpoint/spec.go:62-70 @v0.32.0; issue #37). Every endpoint
 // of the device states the same serial — it is the physical device's
 // (docs/by_design.md, "Every endpoint of a device carries its serial
 // number"). A device without one, or with a blank one, states nothing.
@@ -560,9 +560,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:171-203,206-288 @v0.31.0;
-// go-fabric device/lifecycle.go:141-155 @v0.31.0;
-// go-fabric device/defaults_declared.go:351 @v0.31.0).
+// (go-fabric device/device.go:171-203,206-288 @v0.32.0;
+// go-fabric device/lifecycle.go:141-155 @v0.32.0;
+// go-fabric device/defaults_declared.go:351 @v0.32.0).
 func (p *Plan) owner(ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key
@@ -678,8 +678,6 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		}
 		return out
 	}
-	b.applying.Add(1)
-	defer b.applying.Add(-1)
 	for ci := range b.row.Clusters {
 		c := &b.row.Clusters[ci]
 		if c.apply == nil {

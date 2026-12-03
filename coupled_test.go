@@ -10,7 +10,9 @@ import (
 
 // HM-P2-cmd-50 (decision 104): a level command "with On/Off" that ends at the
 // minimum switches the light off, and the switch-off reaches Home Assistant;
-// the plan's own Apply hands out nothing.
+// the plan's own Apply hands out nothing. Since go-fabric v0.32.0 the switch
+// arrives as OriginCommand (thingfabric/go-fabric#658) and the plain change
+// hook delivers it; against v0.31.0 this test is red.
 func TestLevelWithOnOffToMinimumDeliversOff(t *testing.T) {
 	cases := []struct {
 		name string

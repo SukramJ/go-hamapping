@@ -11,11 +11,9 @@ import (
 	"slices"
 	"strings"
 	"sync"
-	"sync/atomic"
 
 	"sukramj.dev/go-hamqtt/model"
 	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
-	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
 )
@@ -23,12 +21,8 @@ import (
 // binding is one entity bound to its row: what the generated closures of
 // rows_gen.go read the entity, its state and its device through.
 type binding struct {
-	// applying counts the plan's own Apply calls running on this binding:
-	// the cluster Sets they make are the host's, never a controller's
-	// (coupledOff).
-	applying atomic.Int32
-	plan     *Plan
-	row      *rowSpec
+	plan *Plan
+	row  *rowSpec
 	// entity is the snapshot Map took ([snapshot]); orig the consumer's
 	// entity, which the plan hands out (commands, discards, callbacks).
 	entity model.Entity
@@ -292,8 +286,8 @@ func changed(c contract.Change, ids ...uint32) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1166-1185 @v0.31.0 and go-fabric
-// cluster/thermo/setpoints.go:180-197 @v0.31.0: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1166-1185 @v0.32.0 and go-fabric
+// cluster/thermo/setpoints.go:180-197 @v0.32.0: a setpoint write notifies
 // every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...uint32) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
@@ -314,22 +308,6 @@ func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
 	if lo != nil && hi != nil && *lo > *hi {
 		*lo, *hi = max(*hi, 1), *lo // Min's constraint starts at 1
 	}
-}
-
-// coupledOff reports whether c is an OnOff switch the server made on its
-// own, outside the plan's Apply: go-fabric v0.31.0 labels the switch a
-// LevelControl "with On/Off" command makes at the minimum OriginHostSet
-// (device/defaults.go onOffPort.SetOnOff; thingfabric/go-fabric#658),
-// although its contract names what a server does after a command
-// OriginCommand (contract/change.go). Listeners run inside the Set, so the
-// counter is the plan's own Apply when it is raised (HM-P2-cmd-50). Both
-// directions: a "with On/Off" command to the level the light already holds
-// switches it on and changes no level, so no level line fires
-// (HM-P2-pre-160); a switch-on with a new level hands out {"state":"ON"}
-// before the level line's command. A switch racing an Apply of the same
-// entity is not seen. The name stays for the arm the go-fabric fix removes.
-func (b *binding) coupledOff(c contract.Change, _ bool) bool {
-	return c.Origin == contract.OriginHostSet && b.applying.Load() == 0 && touched(c, []uint32{onoffdef.AttrOnOff})
 }
 
 func touched(c contract.Change, ids []uint32) bool {
