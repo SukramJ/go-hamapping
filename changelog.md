@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.11.2] - 2026-12-03
+
 ### Changed
 
 - go-fabric `v0.31.0` → `v0.32.0`. go-fabric reports the OnOff switch a
