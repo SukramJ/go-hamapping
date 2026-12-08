@@ -292,7 +292,7 @@ the whole patch for a value outside its constraint). A bound that names
 an attribute the row never gives a value (no `attributes` mapping, no
 `initial`; unset or `start_null`) holds vacuously and needs neither:
 go-fabric cannot evaluate a bound whose peer is unresolved, null or no
-number (`cluster/specserver/write.go:581-609` at `v0.36.0`, `boundExact`), and
+number (`cluster/specserver/write.go:581-613` at `v0.36.0`, `boundExact`), and
 a bound it cannot evaluate holds (`write.go:532-537` at `v0.36.0`). A numeric bound is
 held by the clamp, a bound naming another attribute of the cluster by a
 hold the generated code applies after every assignment of the patch, so

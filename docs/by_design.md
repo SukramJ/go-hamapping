@@ -136,7 +136,7 @@ the cluster's current state (`if: {state: OnOff, …}`, #24), so Toggle calls
 A cover without a device class whose features state tilt (OPEN_TILT,
 CLOSE_TILT or SET_TILT_POSITION) is Type TiltBlindLift with EndProductType
 InteriorBlind, both allowed under Lift and Tilt
-(`cluster/spec/windowcovering/definition_gen.go:96-120, 245-255` at
+(`cluster/spec/windowcovering/definition_gen.go:97-121, 246-256` at
 v0.36.0). home-assistant-matter-hub gives such a cover its feature-derived
 default, SheerShade (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
 at `664575a`). Tilt is the blind's trait in Home Assistant's model (the
@@ -147,7 +147,7 @@ SheerShade names one shade product. Row `cover/window_covering`; fact note
 
 ## A lift-only blind is a RollerShade
 
-A `blind` without tilt is Rollershade / RollerShade (`cluster/spec/windowcovering/definition_gen.go:96, 245`,
+A `blind` without tilt is Rollershade / RollerShade (`cluster/spec/windowcovering/definition_gen.go:97, 246`,
 LF & !TL, at v0.36.0); home-assistant-matter-hub states Rollershade /
 Unknown for it (`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:104-109`
 at `664575a`). Both build; RollerShade says more about the product than
@@ -156,9 +156,9 @@ Unknown. Row `cover/window_covering`; fact note §3.
 ## A window is a RollerShade, a tilting one TiltBlindLift
 
 A `window` cover with Lift alone is Rollershade / RollerShade, both allowed
-only under LF & !TL (`cluster/spec/windowcovering/definition_gen.go:96, 245`
-at v0.36.0); with Tilt it is TiltBlindLift / Unknown (`definition_gen.go:120,
-253` at v0.36.0), with the row's caveat. That is home-assistant-matter-hub's shape
+only under LF & !TL (`cluster/spec/windowcovering/definition_gen.go:97, 246`
+at v0.36.0); with Tilt it is TiltBlindLift / Unknown (`definition_gen.go:121,
+254` at v0.36.0), with the row's caveat. That is home-assistant-matter-hub's shape
 (`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,
 78-102` at `664575a`): for the lift-only window it names Alexa (its issue
 #312), for the tilting one that a tilting roof window is no sheer shade —
@@ -169,7 +169,7 @@ takes the Type every other tilting class has in the row. Row
 
 ## No threshold for a lift without SET_POSITION
 
-Every cover serves PositionAwareLift (`cluster/spec/windowcovering/definition_gen.go:37, 40, 51` at
+Every cover serves PositionAwareLift (`cluster/spec/windowcovering/definition_gen.go:38, 41, 52` at
 v0.36.0, as matter-hub, `packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49`
 at `664575a`), so GoToLiftPercentage is mandatory, also for a cover Home
 Assistant can only open and close (`set_cover_position` requires
@@ -203,7 +203,7 @@ SET_TILT_POSITION. Fact note 2026-11-26 review, A1–A5.
 ## A garage, gate, door or damper cover is Unknown
 
 These device classes stay Type and EndProductType Unknown, with or without
-tilt (allowed under any FeatureMap, `cluster/spec/windowcovering/definition_gen.go:120, 255` at
+tilt (allowed under any FeatureMap, `cluster/spec/windowcovering/definition_gen.go:121, 256` at
 v0.36.0), with the row's caveat; home-assistant-matter-hub gives the classes
 it does not map its default shape, a roller or a sheer shade
 (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
@@ -221,7 +221,7 @@ features for (`homeassistant/components/cover/services.py:21-33, 58-70,
 79-88` at `2026.11.3`). That is home-assistant-matter-hub's shape
 (`cover-window-covering-server.ts:242-258, 385-395` at `664575a`). A
 tilt-only FeatureMap (TiltBlindTiltOnly / TiltOnlyInteriorBlind) is
-spec-clean too (`cluster/spec/windowcovering/definition_gen.go:105, 252` at v0.36.0) but used by neither
+spec-clean too (`cluster/spec/windowcovering/definition_gen.go:106, 253` at v0.36.0) but used by neither
 bridge, and how controllers render a WindowCovering without Lift is not
 known. Row `cover/window_covering`; fact note §4; decision 47.
 
@@ -262,7 +262,7 @@ A camera without the STREAM feature has no live stream
 STREAM), and the Camera type's mandatory WebRtcTransportProvider has nothing
 to offer; a snapshot-only device type is a later wave. ON_OFF
 (`camera/const.py:81` at `2026.11.3`) stays unmapped on a streaming camera
-too: the Camera type lists no OnOff (`device/camera_gen.go:35-72` at
+too: the Camera type lists no OnOff (`device/camera_gen.go:37-74` at
 `v0.36.0`). Row `camera/unmapped`.
 
 ## A lock is served without a code
