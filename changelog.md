@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-08
+
 ### Changed
 
 - go-fabric `v0.32.0` → `v0.36.0`. go-fabric types the Matter identifiers

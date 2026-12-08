@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Home Assistant component to Matter cluster mapping for go-fabric bridges. Twin of `go-ha2fabric`; both are built on
 [go-fabric](https://github.com/thingfabric/go-fabric) and share its project
-setup. **State: v0.11.2 (go-fabric v0.32.0; `main` lifts go-fabric v0.36.0 — typed identifiers, `contract.EligibilityVerdict` — `thingfabric.dev/go-fabric`; go-hamqtt v0.42.0; go-ha-catalog v0.5.0); the review of `notes/review/2026-11-28/` is done; lift wave stage L0 (FanControl row port) is in v0.11.1, the #658 workaround is gone in v0.11.2, the consumer lift (go-ha2fabric) is next.** `CONCEPT.md` is the design,
+setup. **State: v0.12.0 (go-fabric v0.36.0, `thingfabric.dev/go-fabric`; go-hamqtt v0.42.0; go-ha-catalog v0.5.0); the review of `notes/review/2026-11-28/` is done; lift wave stage L0 (FanControl row port) is in v0.11.1, the #658 workaround is gone in v0.11.2, v0.12.0 lifts go-fabric v0.36.0 (typed identifiers, `contract.EligibilityVerdict`), the consumer lift (go-ha2fabric) is next.** `CONCEPT.md` is the design,
 `docs/rows.md` the row format. The table is `rows/*.yaml`; `rows_gen.go`
 is generated from it (`make generate`) and never hand-edited.
 
