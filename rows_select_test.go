@@ -14,9 +14,9 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	modeselectdef "thingfabric.dev/go-fabric/cluster/spec/modeselect"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -24,7 +24,7 @@ import (
 
 // statusOf is the IM status of a refused invoke, 0 for none.
 func statusOf(err error) uint8 {
-	var se *fabrictest.StatusError
+	var se *client.StatusError
 	if errors.As(err, &se) {
 		return uint8(se.Status)
 	}
@@ -36,7 +36,7 @@ func TestSelect(t *testing.T) {
 		Name: model.L("Program"), Options: &model.Enum{Codes: []string{"eco", "normal", "intensive"}},
 	})
 	r := serve(t, e)
-	wantType(t, r, "sel", device.ModeSelectType(), eligibility.StateMappable)
+	wantType(t, r, "sel", device.ModeSelectType(), contract.EligibilityMappable)
 	r.apply("sel", value("normal"))
 	st, _ := modeselectdef.StateFrom(r.values("sel", modeselectdef.ClusterID))
 	if st.CurrentMode != 1 || len(st.SupportedModes) != 3 || st.SupportedModes[2].Label != "intensive" ||
@@ -59,7 +59,7 @@ func TestSelect(t *testing.T) {
 
 func TestSelectWithoutOptions(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("sel", hacatalog.PlatformSelect, model.Description{})})
-	if v[0].State != eligibility.StateUnmappable || v[0].Reason != "a select without options has no modes" {
+	if v[0].State != contract.EligibilityUnmappable || v[0].Reason != "a select without options has no modes" {
 		t.Fatalf("verdict %+v", v[0])
 	}
 }
@@ -73,7 +73,7 @@ func options(n int, prefix string) []string {
 }
 
 // TestSelectModeLimit: SupportedModes holds at most 255 entries
-// (go-fabric cluster/spec/modeselect/definition_gen.go:252 @v0.32.0): 255 options build, 256 are
+// (go-fabric cluster/spec/modeselect/definition_gen.go:253 @v0.36.0): 255 options build, 256 are
 // unmappable with a reason (HR-P2-adpt-34). What Map calls mappable builds.
 func TestSelectModeLimit(t *testing.T) {
 	for _, n := range []int{255, 256} {
@@ -82,9 +82,9 @@ func TestSelectModeLimit(t *testing.T) {
 		_, err := p.Build(context.Background())
 		p.Close()
 		switch {
-		case n == 255 && (v[0].State != eligibility.StateMappable || err != nil):
+		case n == 255 && (v[0].State != contract.EligibilityMappable || err != nil):
 			t.Errorf("255 options: %+v, build %v", v[0], err)
-		case n == 256 && (v[0].State != eligibility.StateUnmappable || v[0].Reason != "a select with 256 options has more than ModeSelect's 255 modes"):
+		case n == 256 && (v[0].State != contract.EligibilityUnmappable || v[0].Reason != "a select with 256 options has more than ModeSelect's 255 modes"):
 			t.Errorf("256 options: %+v (build %v), want unmappable", v[0], err)
 		}
 	}

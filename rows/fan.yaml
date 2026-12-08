@@ -20,14 +20,14 @@ rows:
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Auto null; ComputeFanModeFromPercent: 0 Off, up to 33 Low, up to 66 Medium, above High for a sequence with three speeds)"
       - home-assistant-matter-hub packages/backend/src/utils/converters/fan-mode.ts:22-33 @664575a (FanMode from the speed percentage)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:359-361,385 @664575a (PercentSetting 0 while the fan is off)
-      - "go-fabric cluster/fan/fancontrol_server.go:649-682 @v0.32.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)"
-      - "go-fabric cluster/fan/fancontrol_server.go:762-773 @v0.32.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)"
-      - "go-fabric device/defaults_ports.go:59-87 @v0.32.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
-      - "go-fabric cluster/fan/fancontrol_server.go:415-459,744-760,1045-1051 @v0.32.0 (the kit's fan server reads FanMode and the settings from the port at every read; a FanMode write is resolved first, a write of the mode FanState reads reaches no veto, the row's write veto runs before the port is handed the settings, so the port's state has to follow Home Assistant)"
+      - "go-fabric cluster/fan/fancontrol_server.go:469-502 @v0.36.0 (resolveFanMode, as connectedhomeip: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a mode the sequence does not offer is CONSTRAINT_ERROR)"
+      - "go-fabric cluster/fan/fancontrol_server.go:582-593 @v0.36.0 (a RockSetting bit outside RockSupport is CONSTRAINT_ERROR)"
+      - "go-fabric device/defaults_ports.go:60-88 @v0.36.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
+      - "go-fabric cluster/fan/fancontrol_server.go:260-304,564-580,838-844 @v0.36.0 (the kit's fan server reads FanMode and the settings from the port at every read; a FanMode write is resolved first, a write of the mode FanState reads reaches no veto, the row's write veto runs before the port is handed the settings, so the port's state has to follow Home Assistant)"
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84 (ApplyFanModeSideEffects: FanMode Low is PercentSetting 33, Medium 66, High 100)"
       - "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.11.3 (set_preset_mode refuses a preset not in preset_modes)"
       - "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.11.3 (set_percentage requires SET_SPEED)"
-      - "go-fabric cluster/spec/fancontrol/definition_gen.go:107-112 @v0.32.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])"
+      - "go-fabric cluster/spec/fancontrol/definition_gen.go:108-113 @v0.36.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])"
       - "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)"
     clusters:
       - cluster: FanControl

@@ -15,6 +15,7 @@ import (
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/controller/client"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/fabrictest"
 )
 
@@ -27,7 +28,7 @@ var thermostats = []struct {
 	extra     map[string]any
 	state     map[string]any
 	modes     []thermostatdef.SystemModeEnum
-	setpoints []uint32
+	setpoints []datatype.AttributeID
 	min, max  int16
 }{
 	{
@@ -35,7 +36,7 @@ var thermostats = []struct {
 		map[string]any{"supported_features": []string{"TARGET_TEMPERATURE", "FAN_MODE", "TURN_ON", "TURN_OFF"}, "modes": []string{"off", "heat", "cool"}, "fan_modes": []string{"low", "high"}, "min_temp": 16, "max_temp": 30},
 		map[string]any{"state": "heat", "current_temperature": 20, "temperature": 21},
 		[]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool},
-		[]uint32{thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint},
+		[]datatype.AttributeID{thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint},
 		1600, 3000,
 	},
 	{
@@ -43,7 +44,7 @@ var thermostats = []struct {
 		map[string]any{"supported_features": []string{"TARGET_TEMPERATURE"}, "modes": []string{"off", "heat", "cool"}, "min_temp": 16, "max_temp": 30},
 		map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24},
 		[]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool},
-		[]uint32{thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint},
+		[]datatype.AttributeID{thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint},
 		1600, 3000,
 	},
 	{
@@ -51,7 +52,7 @@ var thermostats = []struct {
 		map[string]any{"supported_features": []string{"TARGET_TEMPERATURE"}, "modes": []string{"off", "heat"}, "min_temp": 16, "max_temp": 30},
 		map[string]any{"state": "heat", "current_temperature": 20, "temperature": 21},
 		[]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat},
-		[]uint32{thermostatdef.AttrOccupiedHeatingSetpoint},
+		[]datatype.AttributeID{thermostatdef.AttrOccupiedHeatingSetpoint},
 		1600, 3000,
 	},
 	{
@@ -59,7 +60,7 @@ var thermostats = []struct {
 		map[string]any{"supported_features": []string{"TARGET_TEMPERATURE"}, "modes": []string{"off", "cool", "dry", "fan_only"}, "min_temp": 16, "max_temp": 30},
 		map[string]any{"state": "off", "current_temperature": 26, "temperature": 24},
 		[]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeCool, thermostatdef.SystemModeDry, thermostatdef.SystemModeFanOnly},
-		[]uint32{thermostatdef.AttrOccupiedCoolingSetpoint},
+		[]datatype.AttributeID{thermostatdef.AttrOccupiedCoolingSetpoint},
 		1600, 3000,
 	},
 	{
@@ -67,7 +68,7 @@ var thermostats = []struct {
 		map[string]any{"supported_features": []string{"TARGET_TEMPERATURE", "TARGET_TEMPERATURE_RANGE"}, "modes": []string{"off", "heat", "cool", "heat_cool"}, "min_temp": 16, "max_temp": 30},
 		map[string]any{"state": "heat_cool", "current_temperature": 20, "target_temp_low": 19, "target_temp_high": 24},
 		[]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool, thermostatdef.SystemModeAuto},
-		[]uint32{thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint},
+		[]datatype.AttributeID{thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint},
 		1600, 3000,
 	},
 	{
@@ -75,14 +76,14 @@ var thermostats = []struct {
 		map[string]any{"min_temp": 40, "max_temp": 65},
 		map[string]any{"state": "eco", "current_temperature": 50, "temperature": 55},
 		[]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat},
-		[]uint32{thermostatdef.AttrOccupiedHeatingSetpoint},
+		[]datatype.AttributeID{thermostatdef.AttrOccupiedHeatingSetpoint},
 		4000, 6500,
 	},
 }
 
 // refusedWrite writes an attribute and wants the write answered with
 // status, nothing handed out.
-func (r *rig) refusedWrite(key string, cluster, attr uint32, v spec.Encodable, status uint8) {
+func (r *rig) refusedWrite(key string, cluster datatype.ClusterID, attr datatype.AttributeID, v spec.Encodable, status uint8) {
 	r.t.Helper()
 	err := fabrictest.Write(r.ctx, r.pair, client.AttributeAt(r.ep(key), cluster, attr), v)
 	if s := statusOf(err); s != status {

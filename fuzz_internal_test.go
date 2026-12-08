@@ -23,8 +23,8 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 )
 
 // The standing fuzz targets of the state and command paths. Every input
@@ -345,11 +345,11 @@ var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
 	plans, refused := map[string]*Plan{}, map[string]error{}
 	for i := range rows {
 		r := &rows[i]
-		if r.Type == nil || r.State == eligibility.StateUnmappable || r.Ride != "" {
+		if r.Type == nil || r.State == contract.EligibilityUnmappable || r.Ride != "" {
 			continue
 		}
 		e := fzEntity(r)
-		if v := verdict(e, r); v.State == eligibility.StateUnmappable {
+		if v := verdict(e, r); v.State == contract.EligibilityUnmappable {
 			refused[r.ID] = errors.New(v.Reason)
 			continue
 		}
@@ -383,7 +383,7 @@ var fzUnserved = map[string]bool{"camera/camera": true}
 func fzEligible() int {
 	n := 0
 	for i := range rows {
-		if r := &rows[i]; r.Type != nil && r.State != eligibility.StateUnmappable && r.Ride == "" {
+		if r := &rows[i]; r.Type != nil && r.State != contract.EligibilityUnmappable && r.Ride == "" {
 			n++
 		}
 	}
@@ -898,7 +898,7 @@ func FuzzMapBuilds(f *testing.F) {
 		var ids []string
 		byID := map[string]*rowSpec{}
 		for i := range rows {
-			if rows[i].Type != nil && rows[i].State != eligibility.StateUnmappable && rows[i].Ride == "" {
+			if rows[i].Type != nil && rows[i].State != contract.EligibilityUnmappable && rows[i].Ride == "" {
 				ids = append(ids, rows[i].ID)
 				byID[rows[i].ID] = &rows[i]
 			}
@@ -910,7 +910,7 @@ func FuzzMapBuilds(f *testing.F) {
 			return
 		}
 		p, v := Map(fzDevice, []model.Entity{e})
-		if v[0].State == eligibility.StateUnmappable {
+		if v[0].State == contract.EligibilityUnmappable {
 			return
 		}
 		if _, err := p.Build(context.Background()); err != nil {

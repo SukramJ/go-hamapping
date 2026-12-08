@@ -12,9 +12,10 @@ import (
 	levelcontroldef "thingfabric.dev/go-fabric/cluster/spec/levelcontrol"
 	playbackdef "thingfabric.dev/go-fabric/cluster/spec/mediaplayback"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -28,7 +29,7 @@ func player(key, class string, features ...string) model.Entity {
 
 func TestMediaPlayerSpeaker(t *testing.T) {
 	r := serve(t, player("spk", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
-	wantType(t, r, "spk", device.SpeakerType(), eligibility.StateMappable)
+	wantType(t, r, "spk", device.SpeakerType(), contract.EligibilityMappable)
 	r.apply("spk", on(map[string]any{"state": "playing", "volume_level": 0.5}))
 	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); !st.OnOff {
 		t.Fatal("OnOff false while playing")
@@ -51,7 +52,7 @@ func TestMediaPlayerSpeaker(t *testing.T) {
 
 func TestMediaPlayerMute(t *testing.T) {
 	r := serve(t, player("spk", "", "VOLUME_MUTE", "VOLUME_SET"))
-	wantType(t, r, "spk", device.SpeakerType(), eligibility.StateMappable)
+	wantType(t, r, "spk", device.SpeakerType(), contract.EligibilityMappable)
 	r.apply("spk", on(map[string]any{"state": "playing", "is_volume_muted": true, "volume_level": 0.2}))
 	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); st.OnOff {
 		t.Fatal("OnOff true while muted")
@@ -77,14 +78,14 @@ func TestMediaPlayerPredicates(t *testing.T) {
 	for _, c := range []struct {
 		features []string
 		row      string
-		state    eligibility.State
+		state    contract.EligibilityState
 	}{
-		{[]string{"VOLUME_SET"}, "media_player/speaker_volume", eligibility.StatePartial},
-		{[]string{"TURN_ON", "TURN_OFF"}, "media_player/speaker_fixed_volume", eligibility.StateMappable},
-		{[]string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}, "media_player/speaker", eligibility.StateMappable},
-		{[]string{"VOLUME_MUTE"}, "media_player/speaker_mute_fixed_volume", eligibility.StateMappable},
-		{[]string{"VOLUME_MUTE", "VOLUME_SET"}, "media_player/speaker_mute", eligibility.StateMappable},
-		{[]string{"PLAY", "PAUSE"}, "media_player/unmapped", eligibility.StateUnmappable},
+		{[]string{"VOLUME_SET"}, "media_player/speaker_volume", contract.EligibilityPartial},
+		{[]string{"TURN_ON", "TURN_OFF"}, "media_player/speaker_fixed_volume", contract.EligibilityMappable},
+		{[]string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}, "media_player/speaker", contract.EligibilityMappable},
+		{[]string{"VOLUME_MUTE"}, "media_player/speaker_mute_fixed_volume", contract.EligibilityMappable},
+		{[]string{"VOLUME_MUTE", "VOLUME_SET"}, "media_player/speaker_mute", contract.EligibilityMappable},
+		{[]string{"PLAY", "PAUSE"}, "media_player/unmapped", contract.EligibilityUnmappable},
 	} {
 		_, v := hamapping.Map(testDevice, []model.Entity{player("p", "receiver", c.features...)})
 		if v[0].Row != c.row || v[0].State != c.state {
@@ -95,7 +96,7 @@ func TestMediaPlayerPredicates(t *testing.T) {
 
 func TestMediaPlayerTV(t *testing.T) {
 	r := serve(t, player("tv", "tv", "TURN_ON", "TURN_OFF", "PLAY", "PAUSE", "STOP", "VOLUME_STEP", "VOLUME_MUTE"))
-	wantType(t, r, "tv", device.BasicVideoPlayerType(), eligibility.StatePartial)
+	wantType(t, r, "tv", device.BasicVideoPlayerType(), contract.EligibilityPartial)
 	r.apply("tv", on(map[string]any{"state": "paused"}))
 	if st, _ := playbackdef.StateFrom(r.values("tv", playbackdef.ClusterID)); st.CurrentState != playbackdef.PlaybackStatePaused {
 		t.Fatalf("CurrentState %v", st.CurrentState)
@@ -128,7 +129,7 @@ func TestMediaPlayerTV(t *testing.T) {
 	r.noMore()
 }
 
-func sendKeyStatus(t *testing.T, res fabrictest.Result) keypaddef.StatusEnum {
+func sendKeyStatus(t *testing.T, res client.Result) keypaddef.StatusEnum {
 	t.Helper()
 	var resp keypaddef.SendKeyResponse
 	if err := resp.DecodeTLV(res.Fields); err != nil {
@@ -147,7 +148,7 @@ func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 		r := serve(t, player("spk", "speaker", features...))
 		r.apply("spk", on(map[string]any{"state": "playing", "volume_level": 0.5, "is_volume_muted": false}))
 		for _, c := range []struct {
-			cmd    uint32
+			cmd    datatype.CommandID
 			fields spec.Encodable
 		}{
 			{levelcontroldef.CmdMoveToLevel, levelcontroldef.MoveToLevelRequest{Level: 200}},
@@ -175,7 +176,7 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	r := serve(t, player("tv", "tv", "PLAY"))
 	r.invoke("tv", playbackdef.ClusterID, playbackdef.CmdPlay, nil)
 	expect(t, r.command(), hamapping.MethodMediaPlay, "PLAY")
-	for _, cmd := range []uint32{playbackdef.CmdPause, playbackdef.CmdStop} {
+	for _, cmd := range []datatype.CommandID{playbackdef.CmdPause, playbackdef.CmdStop} {
 		if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), playbackdef.ClusterID, cmd), nil); statusOf(err) != 0x85 {
 			t.Errorf("MediaPlayback 0x%02X without its feature: %v, want INVALID_COMMAND", cmd, err)
 		}

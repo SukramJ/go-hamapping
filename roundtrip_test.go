@@ -15,6 +15,7 @@ import (
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
 	bdbidef "thingfabric.dev/go-fabric/cluster/spec/bridgeddevicebasicinformation"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
 	"thingfabric.dev/go-fabric/fabrictest"
 	"thingfabric.dev/go-fabric/node"
@@ -81,7 +82,7 @@ func serve(t *testing.T, entities ...model.Entity) *rig {
 }
 
 // ep is the endpoint number of the entity's device.
-func (r *rig) ep(key string) uint16 {
+func (r *rig) ep(key string) datatype.EndpointNumber {
 	r.t.Helper()
 	d := r.plan.DeviceFor(key)
 	if d == nil {
@@ -106,7 +107,7 @@ func (r *rig) apply(key string, st model.State) {
 
 // values reads one cluster of the entity's endpoint, for the cluster's
 // generated StateFrom.
-func (r *rig) values(key string, cluster uint32) spec.AttributeValues {
+func (r *rig) values(key string, cluster datatype.ClusterID) spec.AttributeValues {
 	r.t.Helper()
 	values, err := fabrictest.ReadCluster(r.ctx, r.pair, r.ep(key), cluster)
 	if err != nil {

@@ -4,6 +4,7 @@
 package hamapping
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"maps"
@@ -17,6 +18,8 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/contract"
+	"thingfabric.dev/go-fabric/datatype"
 )
 
 // Value sources of [valueSpec].From.
@@ -424,14 +427,14 @@ func clamp[T integer](v float64, lo, hi T) T { return min(max(conv[T](v), lo), h
 // same patch (or the initial values) sets it, else the server answers it.
 // A bound that is null, unset or unanswered bounds nothing; so does any
 // bound before the device is built.
-func atLeast[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
+func atLeast[T, P integer](b *binding, x T, cluster datatype.ClusterID, attr datatype.AttributeID, set *P) T {
 	if lo, ok := peerValue(b, cluster, attr, set); ok && !aboveInt64(x) && int64(x) < lo { //nolint:gosec // in int64 range: aboveInt64 is false
 		return T(lo)
 	}
 	return x
 }
 
-func atMost[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
+func atMost[T, P integer](b *binding, x T, cluster datatype.ClusterID, attr datatype.AttributeID, set *P) T {
 	if hi, ok := peerValue(b, cluster, attr, set); ok && (aboveInt64(x) || int64(x) > hi) { //nolint:gosec // as atLeast
 		return T(hi)
 	}
@@ -442,9 +445,17 @@ func atMost[T, P integer](b *binding, x T, cluster, attr uint32, set *P) T {
 // int64 conversion would compare as negative.
 func aboveInt64[T integer](x T) bool { return x > 0 && int64(x) < 0 } //nolint:gosec // the wrap is what it detects
 
+// ownRead is the context of the binding's own reads of its servers (a bound,
+// a limit): the node itself reads, no peer asked (go-fabric
+// contract/subject.go:124-129,203-213 @v0.36.0, InternalSubject and
+// SubjectOf). Nothing a read here answers depends on the reader — the
+// bounds and limits are not fabric-scoped — so no caller's context is
+// threaded through the generated code for it.
+var ownRead = contract.WithSubject(context.Background(), contract.InternalSubject())
+
 // peerValue is the value of attribute attr of the cluster: set, else the
 // server's answer.
-func peerValue[P integer](b *binding, cluster, attr uint32, set *P) (int64, bool) {
+func peerValue[P integer](b *binding, cluster datatype.ClusterID, attr datatype.AttributeID, set *P) (int64, bool) {
 	if set != nil {
 		return toInt(*set)
 	}
@@ -452,7 +463,7 @@ func peerValue[P integer](b *binding, cluster, attr uint32, set *P) (int64, bool
 	if srv == nil {
 		return 0, false
 	}
-	v, ok := srv.MatterRead(attr)
+	v, ok := srv.MatterRead(ownRead, attr)
 	if !ok {
 		return 0, false
 	}

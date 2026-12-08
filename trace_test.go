@@ -11,7 +11,7 @@ import (
 	"sync"
 	"testing"
 
-	"thingfabric.dev/go-fabric/eligibility"
+	"thingfabric.dev/go-fabric/contract"
 )
 
 // trace is the set of row lines the test run exercised (traceLine).
@@ -71,7 +71,7 @@ func unexercised() []string {
 	seen := map[string]bool{}
 	for i := range rows {
 		r := &rows[i]
-		if r.State == eligibility.StateUnmappable {
+		if r.State == contract.EligibilityUnmappable {
 			continue
 		}
 		applies, patched := r.measurement() != nil, trace.hit[traceKey(r.ID, -1, -1)]

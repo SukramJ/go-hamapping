@@ -13,9 +13,9 @@ import (
 	rvcrunmodedef "thingfabric.dev/go-fabric/cluster/spec/rvcrunmode"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	valvedef "thingfabric.dev/go-fabric/cluster/spec/valveconfigurationandcontrol"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -26,7 +26,7 @@ func TestVacuum(t *testing.T) {
 		"supported_features": []string{"START", "PAUSE", "RETURN_HOME", "STATE"},
 	}})
 	r := serve(t, e)
-	wantType(t, r, "vac", device.RoboticVacuumCleanerType(), eligibility.StatePartial)
+	wantType(t, r, "vac", device.RoboticVacuumCleanerType(), contract.EligibilityPartial)
 	r.apply("vac", value("cleaning"))
 	run, _ := rvcrunmodedef.StateFrom(r.values("vac", rvcrunmodedef.ClusterID))
 	if run.CurrentMode != 1 || len(run.SupportedModes) != 2 || run.SupportedModes[0].ModeTags[0].Value != rvcrunmodedef.ModeTagIdle {
@@ -69,12 +69,12 @@ func TestVacuum(t *testing.T) {
 
 func TestVacuumWithoutStart(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("vac", hacatalog.PlatformVacuum, model.Description{})})
-	if v[0].Row != "vacuum/unmapped" || v[0].State != eligibility.StateUnmappable {
+	if v[0].Row != "vacuum/unmapped" || v[0].State != contract.EligibilityUnmappable {
 		t.Fatalf("verdict %+v", v[0])
 	}
 }
 
-func changeToModeStatus(t *testing.T, res fabrictest.Result) rvcrunmodedef.ModeChangeStatus {
+func changeToModeStatus(t *testing.T, res client.Result) rvcrunmodedef.ModeChangeStatus {
 	t.Helper()
 	var resp rvcrunmodedef.ChangeToModeResponse
 	if err := resp.DecodeTLV(res.Fields); err != nil {
@@ -85,7 +85,7 @@ func changeToModeStatus(t *testing.T, res fabrictest.Result) rvcrunmodedef.ModeC
 
 func TestValve(t *testing.T) {
 	r := serve(t, entity("valve", "valve", model.Description{DeviceClass: "water", Extra: map[string]any{"supported_features": 3}}))
-	wantType(t, r, "valve", device.WaterValveType(), eligibility.StateMappable)
+	wantType(t, r, "valve", device.WaterValveType(), contract.EligibilityMappable)
 	r.apply("valve", value("opening"))
 	st, _ := valvedef.StateFrom(r.values("valve", valvedef.ClusterID))
 	if st.CurrentState == nil || *st.CurrentState != valvedef.ValveStateTransitioning ||
@@ -102,7 +102,7 @@ func TestValve(t *testing.T) {
 	}
 	r.noMore()
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("pos", "valve", model.Description{Extra: map[string]any{"supported_features": 7}})})
-	if v[0].State != eligibility.StatePartial {
+	if v[0].State != contract.EligibilityPartial {
 		t.Fatalf("a valve with a position: %+v", v[0])
 	}
 }
@@ -110,7 +110,7 @@ func TestValve(t *testing.T) {
 func TestWaterHeater(t *testing.T) {
 	e := entity("boiler", "water_heater", model.Description{Extra: map[string]any{"min_temp": 40, "max_temp": 65}})
 	r := serve(t, e)
-	wantType(t, r, "boiler", device.ThermostatType(), eligibility.StatePartial)
+	wantType(t, r, "boiler", device.ThermostatType(), contract.EligibilityPartial)
 	r.apply("boiler", on(map[string]any{"state": "eco", "current_temperature": 48.5, "temperature": 55}))
 	st, _ := thermostatdef.StateFrom(r.values("boiler", thermostatdef.ClusterID))
 	if st.SystemMode != thermostatdef.SystemModeHeat || st.LocalTemperature == nil || *st.LocalTemperature != 4850 ||

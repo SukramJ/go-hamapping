@@ -3,7 +3,9 @@
 
 // Package arch holds the architecture guard of the module (brief H1 hard
 // rule 1): go-fabric is used through device, contract, schema,
-// eligibility and the generated <cluster>def packages (cluster/spec/<name>)
+// eligibility, datatype (the typed Matter identifiers every facade
+// signature names since go-fabric v0.36.0) and the generated <cluster>def
+// packages (cluster/spec/<name>)
 // only — no node, no cluster/spec itself, nothing below. Tests may use
 // go-fabric's in-process test kit besides. The counterpart of go-fabric's
 // script/archcheck and of go-fabric-server's internal/arch, as a test.
@@ -34,6 +36,7 @@ var facade = map[string]bool{
 	"contract":    true,
 	"schema":      true,
 	"eligibility": true,
+	"datatype":    true,
 }
 
 // testOnly are the go-fabric packages a test may import besides: the
@@ -188,6 +191,7 @@ func TestGuardRefuses(t *testing.T) {
 		{"contract", false},
 		{"eligibility", false},
 		{"schema", false},
+		{"datatype", false},
 		{"cluster/spec/onoff", false},
 		{"fabrictest", true},
 		{"node", true},
@@ -209,10 +213,11 @@ func facadeOrDef(p string) bool {
 }
 
 // deviceOrDef is internal/gen's part of the facade: the generator reads the
-// device kit's tables and the generated definitions, nothing else.
+// device kit's tables and the generated definitions, and names their typed
+// identifiers (datatype), nothing else.
 func deviceOrDef(p string) bool {
 	dep, ok := strings.CutPrefix(p, goFabric)
-	return ok && (dep == "device" || isDef(dep))
+	return ok && (dep == "device" || dep == "datatype" || isDef(dep))
 }
 
 func oneOf(names ...string) func(string) bool {

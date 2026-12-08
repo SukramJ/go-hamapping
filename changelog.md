@@ -6,6 +6,35 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-08
+
+### Changed
+
+- go-fabric `v0.32.0` → `v0.36.0`. go-fabric types the Matter identifiers
+  (`datatype`) and removes the `eligibility` aliases of the verdict; the
+  generator and the runtime follow end to end — cluster, attribute,
+  command and event ids are `datatype.ClusterID`, `AttributeID`,
+  `CommandID` and `EventID` in the generated table and the binding, and the
+  row verdicts are `contract.EligibilityMappable`, `…Partial` and
+  `…Unmappable`. `Plan.Build` hands its context to `device.New`; the
+  binding reads a peer bound or a thermostat limit from its own server as
+  the node itself (`contract.InternalSubject`). `internal/arch` admits
+  `datatype` beside the facade. Every go-fabric citation is read again and
+  re-pinned at `v0.36.0` (the content of `cluster/spec/write.go` cited
+  there now lives in `cluster/specserver/write.go` and
+  `cluster/spec/bounds.go`). What reaches Home Assistant and what a
+  controller sees are unchanged.
+- **Breaking:** `Verdict` embeds `contract.EligibilityVerdict` (was
+  `eligibility.Verdict`, an alias go-fabric v0.36.0 removed): the embedded
+  field is named `EligibilityVerdict` instead of `Verdict`, `DeviceType` is
+  a `datatype.DeviceTypeID` (32 bits, was `uint16`) and `Clusters` a
+  `[]datatype.ClusterID`. The promoted fields (`State`, `Reason`,
+  `DeviceType`, `Clusters`) keep their names.
+  - Migration: compare `State` with `contract.EligibilityMappable`,
+    `contract.EligibilityPartial`, `contract.EligibilityUnmappable`; a
+    `v.Verdict` becomes `v.EligibilityVerdict`; drop a `uint16(…)` conversion
+    of a device type id.
+
 ## [0.11.2] - 2026-12-03
 
 ### Changed

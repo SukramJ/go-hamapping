@@ -17,8 +17,8 @@ import (
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -31,7 +31,7 @@ import (
 // binary_sensor/occupancy: the Occupancy attribute from the state.
 func TestLinesOccupancy(t *testing.T) {
 	r := serve(t, entity("occ", hacatalog.PlatformBinarySensor, model.Description{DeviceClass: "occupancy"}))
-	wantType(t, r, "occ", device.OccupancySensorType(), eligibility.StateMappable)
+	wantType(t, r, "occ", device.OccupancySensorType(), contract.EligibilityMappable)
 	r.apply("occ", value("on"))
 	if st, _ := occupancydef.StateFrom(r.values("occ", occupancydef.ClusterID)); st.Occupancy != occupancydef.OccupancyOccupied {
 		t.Fatalf("Occupancy %v, want occupied", st.Occupancy)
@@ -104,7 +104,7 @@ func TestLinesMediaPlayers(t *testing.T) {
 	})
 	t.Run("media_player/speaker_fixed_volume", func(t *testing.T) {
 		r := serve(t, player("spk", "speaker", "TURN_ON", "TURN_OFF"))
-		wantType(t, r, "spk", device.SpeakerType(), eligibility.StateMappable)
+		wantType(t, r, "spk", device.SpeakerType(), contract.EligibilityMappable)
 		r.invoke("spk", onoffdef.ClusterID, onoffdef.CmdOn, nil)
 		expect(t, r.command(), hamapping.MethodTurnOn, "ON")
 		r.invoke("spk", onoffdef.ClusterID, onoffdef.CmdOff, nil)

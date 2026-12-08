@@ -13,7 +13,7 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
-	"thingfabric.dev/go-fabric/eligibility"
+	"thingfabric.dev/go-fabric/contract"
 )
 
 // snLight is a light whose effect list and color modes list have n
@@ -51,7 +51,7 @@ func snCover(key string, n int) model.Entity {
 func TestApplyCostIsIndependentOfListLength(t *testing.T) {
 	bytesPerApply := func(n int) float64 {
 		p, vs := Map(fzDevice, []model.Entity{snCover("l", n)})
-		if len(vs) != 1 || vs[0].State == eligibility.StateUnmappable {
+		if len(vs) != 1 || vs[0].State == contract.EligibilityUnmappable {
 			t.Fatalf("n=%d: %+v", n, vs)
 		}
 		if _, err := p.Build(context.Background()); err != nil {
@@ -81,7 +81,7 @@ func TestApplyCostIsIndependentOfListLength(t *testing.T) {
 // peer text in a reason is quoted.
 func TestMapRefuses(t *testing.T) {
 	_, vs := Map(fzDevice, []model.Entity{snLight("long", maxListEntries+1)})
-	if vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
+	if vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("long list: %+v", vs[0])
 	}
 	big := map[string]any{}
@@ -91,11 +91,11 @@ func TestMapRefuses(t *testing.T) {
 	wide := snLight("wide", 2).(*model.Basic)
 	wide.Description.Extra["nested"] = map[string]any{"m": big}
 	_, vs = Map(fzDevice, []model.Entity{wide})
-	if vs[0].State != eligibility.StateUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
+	if vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("large map (HM-P1-bound-13): %+v", vs[0])
 	}
 	_, vs = Map(fzDevice, []model.Entity{snLight("a", 2), snLight("a", 2)})
-	if vs[0].State == eligibility.StateUnmappable || vs[1].State != eligibility.StateUnmappable || !strings.Contains(vs[1].Reason, `duplicate key "a"`) {
+	if vs[0].State == contract.EligibilityUnmappable || vs[1].State != contract.EligibilityUnmappable || !strings.Contains(vs[1].Reason, `duplicate key "a"`) {
 		t.Fatalf("duplicate key: %+v", vs)
 	}
 	forged := "x\nERROR forged"
@@ -129,7 +129,7 @@ func TestCloseDropsTheCallbacks(t *testing.T) {
 // when the command reaches no one, instead of success (HM-P0-cmd-20).
 func TestLockInvokeReportsAnUndeliveredCommand(t *testing.T) {
 	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
-	if vs[0].State == eligibility.StateUnmappable {
+	if vs[0].State == contract.EligibilityUnmappable {
 		t.Fatalf("lock: %+v", vs[0])
 	}
 	b := p.bindings["lk"]
