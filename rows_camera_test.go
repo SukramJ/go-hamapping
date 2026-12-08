@@ -14,8 +14,8 @@ import (
 	"thingfabric.dev/go-fabric/cluster/camera"
 	csdef "thingfabric.dev/go-fabric/cluster/spec/cameraavstreammanagement"
 	wpdef "thingfabric.dev/go-fabric/cluster/spec/webrtctransportprovider"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -95,7 +95,7 @@ func TestCamera(t *testing.T) {
 	asked := 0
 	ports := hamapping.Options{Ports: func(model.Entity) any { asked++; return cameraHost{} }}
 	p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, ports)
-	if len(v) != 1 || v[0].Row != "camera/camera" || v[0].State != eligibility.StatePartial || v[0].DeviceType != uint16(device.CameraType().ID) {
+	if len(v) != 1 || v[0].Row != "camera/camera" || v[0].State != contract.EligibilityPartial || v[0].DeviceType != device.CameraType().ID {
 		t.Fatalf("verdicts %+v", v)
 	}
 	if asked != 1 {
@@ -142,7 +142,7 @@ func TestCameraWithoutHostPorts(t *testing.T) {
 			if len(p.Endpoints) != 0 {
 				t.Fatalf("endpoints %+v", p.Endpoints)
 			}
-			if len(v) != 1 || v[0].State != eligibility.StateUnmappable || v[0].Reason != reason || v[0].Row != "camera/camera" {
+			if len(v) != 1 || v[0].State != contract.EligibilityUnmappable || v[0].Reason != reason || v[0].Row != "camera/camera" {
 				t.Fatalf("verdicts %+v", v)
 			}
 			if p.DeviceFor("camera.door") != nil {
@@ -151,7 +151,7 @@ func TestCameraWithoutHostPorts(t *testing.T) {
 		})
 	}
 	_, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(1)}, hamapping.Options{Ports: func(model.Entity) any { return cameraHost{} }})
-	if len(v) != 1 || v[0].Row != "camera/unmapped" || v[0].State != eligibility.StateUnmappable ||
+	if len(v) != 1 || v[0].Row != "camera/unmapped" || v[0].State != contract.EligibilityUnmappable ||
 		v[0].Reason != "a camera without the STREAM feature has no live stream; a SnapshotCamera row is a later wave" {
 		t.Fatalf("ON_OFF only: %+v", v)
 	}
@@ -258,7 +258,7 @@ func TestCameraSessionBounds(t *testing.T) {
 	}
 
 	p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(boundsOnlyHost{}))
-	if len(p.Endpoints) != 0 || len(v) != 1 || v[0].State != eligibility.StateUnmappable ||
+	if len(p.Endpoints) != 0 || len(v) != 1 || v[0].State != contract.EligibilityUnmappable ||
 		v[0].Reason != "camera/camera: the consumer serves no host ports for WebRtcTransportProvider" {
 		t.Fatalf("bounds without a ProviderPort: endpoints %+v, verdicts %+v", p.Endpoints, v)
 	}
@@ -314,7 +314,7 @@ func TestCameraSessionEviction(t *testing.T) {
 	}
 
 	p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(evictionNoPortHost{}))
-	if len(p.Endpoints) != 0 || len(v) != 1 || v[0].State != eligibility.StateUnmappable ||
+	if len(p.Endpoints) != 0 || len(v) != 1 || v[0].State != contract.EligibilityUnmappable ||
 		v[0].Reason != "camera/camera: the consumer serves no host ports for WebRtcTransportProvider" {
 		t.Fatalf("eviction without a ProviderPort: endpoints %+v, verdicts %+v", p.Endpoints, v)
 	}

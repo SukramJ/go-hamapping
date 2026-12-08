@@ -12,8 +12,8 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -24,12 +24,12 @@ import (
 func TestRowsNameGoFabricTypes(t *testing.T) {
 	for _, r := range hamapping.Rows() {
 		if r.Type == nil {
-			if r.State != eligibility.StateUnmappable || len(r.Clusters) > 0 {
+			if r.State != contract.EligibilityUnmappable || len(r.Clusters) > 0 {
 				t.Errorf("%s: no type but %v with %d clusters", r.ID, r.State, len(r.Clusters))
 			}
 			continue
 		}
-		if got, ok := device.Lookup(uint32(r.Type.ID)); !ok || got.ID != r.Type.ID || got.Name != r.Type.Name {
+		if got, ok := device.Lookup(r.Type.ID); !ok || got.ID != r.Type.ID || got.Name != r.Type.Name {
 			t.Errorf("%s: type %s is not go-fabric's", r.ID, r.Type.Name)
 		}
 		parts := make([]struct {
@@ -271,44 +271,44 @@ func TestPredicates(t *testing.T) {
 		platform hacatalog.Platform
 		desc     model.Description
 		row      string
-		state    eligibility.State
+		state    contract.EligibilityState
 	}{
-		{"light without modes", "light", model.Description{}, "light/onoff", eligibility.StateMappable},
-		{"onoff", "light", modes("onoff"), "light/onoff", eligibility.StateMappable},
-		{"brightness", "light", modes("brightness"), "light/dimmable", eligibility.StateMappable},
-		{"white", "light", modes("white"), "light/dimmable", eligibility.StateMappable},
-		{"color_temp", "light", modes("color_temp"), "light/color_temperature", eligibility.StateMappable},
-		{"hs", "light", modes("hs"), "light/extended_color", eligibility.StateMappable},
-		{"xy and ct", "light", modes("xy", "color_temp"), "light/extended_color", eligibility.StateMappable},
-		{"rgbw", "light", modes("rgbw"), "light/rgb", eligibility.StatePartial},
-		{"switch", "switch", model.Description{}, "switch/plug", eligibility.StateMappable},
-		{"outlet", "switch", model.Description{DeviceClass: "outlet"}, "switch/plug", eligibility.StateMappable},
-		{"sensor without class", "sensor", model.Description{}, "sensor/no_device_class", eligibility.StateUnmappable},
-		{"co2", "sensor", model.Description{DeviceClass: "carbon_dioxide", Unit: "ppm"}, "sensor/carbon_dioxide", eligibility.StateMappable},
-		{"aqi", "sensor", model.Description{DeviceClass: "aqi"}, "sensor/no_device_type", eligibility.StateUnmappable},
-		{"temperature in a unit no row converts", "sensor", model.Description{DeviceClass: "temperature", Unit: "°R"}, "sensor/temperature", eligibility.StateUnmappable},
-		{"window", "binary_sensor", model.Description{DeviceClass: "window"}, "binary_sensor/contact", eligibility.StateMappable},
-		{"presence", "binary_sensor", model.Description{DeviceClass: "presence"}, "binary_sensor/occupancy", eligibility.StateMappable},
-		{"tamper", "binary_sensor", model.Description{DeviceClass: "tamper"}, "binary_sensor/no_device_type", eligibility.StateUnmappable},
-		{"garage door", "cover", model.Description{DeviceClass: "garage"}, "cover/window_covering", eligibility.StatePartial},
-		{"blind", "cover", model.Description{DeviceClass: "blind"}, "cover/window_covering", eligibility.StateMappable},
-		{"climate with the catalog's modes", "climate", model.Description{}, "climate/thermostat", eligibility.StatePartial},
-		{"heat only", "climate", model.Description{Extra: map[string]any{"modes": []any{"off", "heat"}}}, "climate/thermostat", eligibility.StateMappable},
-		{"presets", "climate", model.Description{Extra: map[string]any{"modes": []string{"heat"}, "preset_modes": []string{"eco"}}}, "climate/thermostat", eligibility.StatePartial},
-		{"lock", "lock", model.Description{}, "lock/door_lock", eligibility.StateMappable},
-		{"fan", "fan", model.Description{}, "fan/fan", eligibility.StateMappable},
-		{"vacuum without start", "vacuum", model.Description{}, "vacuum/unmapped", eligibility.StateUnmappable},
-		{"vacuum", "vacuum", model.Description{Extra: map[string]any{"supported_features": 8192}}, "vacuum/robotic_vacuum_cleaner", eligibility.StatePartial},
+		{"light without modes", "light", model.Description{}, "light/onoff", contract.EligibilityMappable},
+		{"onoff", "light", modes("onoff"), "light/onoff", contract.EligibilityMappable},
+		{"brightness", "light", modes("brightness"), "light/dimmable", contract.EligibilityMappable},
+		{"white", "light", modes("white"), "light/dimmable", contract.EligibilityMappable},
+		{"color_temp", "light", modes("color_temp"), "light/color_temperature", contract.EligibilityMappable},
+		{"hs", "light", modes("hs"), "light/extended_color", contract.EligibilityMappable},
+		{"xy and ct", "light", modes("xy", "color_temp"), "light/extended_color", contract.EligibilityMappable},
+		{"rgbw", "light", modes("rgbw"), "light/rgb", contract.EligibilityPartial},
+		{"switch", "switch", model.Description{}, "switch/plug", contract.EligibilityMappable},
+		{"outlet", "switch", model.Description{DeviceClass: "outlet"}, "switch/plug", contract.EligibilityMappable},
+		{"sensor without class", "sensor", model.Description{}, "sensor/no_device_class", contract.EligibilityUnmappable},
+		{"co2", "sensor", model.Description{DeviceClass: "carbon_dioxide", Unit: "ppm"}, "sensor/carbon_dioxide", contract.EligibilityMappable},
+		{"aqi", "sensor", model.Description{DeviceClass: "aqi"}, "sensor/no_device_type", contract.EligibilityUnmappable},
+		{"temperature in a unit no row converts", "sensor", model.Description{DeviceClass: "temperature", Unit: "°R"}, "sensor/temperature", contract.EligibilityUnmappable},
+		{"window", "binary_sensor", model.Description{DeviceClass: "window"}, "binary_sensor/contact", contract.EligibilityMappable},
+		{"presence", "binary_sensor", model.Description{DeviceClass: "presence"}, "binary_sensor/occupancy", contract.EligibilityMappable},
+		{"tamper", "binary_sensor", model.Description{DeviceClass: "tamper"}, "binary_sensor/no_device_type", contract.EligibilityUnmappable},
+		{"garage door", "cover", model.Description{DeviceClass: "garage"}, "cover/window_covering", contract.EligibilityPartial},
+		{"blind", "cover", model.Description{DeviceClass: "blind"}, "cover/window_covering", contract.EligibilityMappable},
+		{"climate with the catalog's modes", "climate", model.Description{}, "climate/thermostat", contract.EligibilityPartial},
+		{"heat only", "climate", model.Description{Extra: map[string]any{"modes": []any{"off", "heat"}}}, "climate/thermostat", contract.EligibilityMappable},
+		{"presets", "climate", model.Description{Extra: map[string]any{"modes": []string{"heat"}, "preset_modes": []string{"eco"}}}, "climate/thermostat", contract.EligibilityPartial},
+		{"lock", "lock", model.Description{}, "lock/door_lock", contract.EligibilityMappable},
+		{"fan", "fan", model.Description{}, "fan/fan", contract.EligibilityMappable},
+		{"vacuum without start", "vacuum", model.Description{}, "vacuum/unmapped", contract.EligibilityUnmappable},
+		{"vacuum", "vacuum", model.Description{Extra: map[string]any{"supported_features": 8192}}, "vacuum/robotic_vacuum_cleaner", contract.EligibilityPartial},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			_, v := hamapping.Map(testDevice, []model.Entity{entity("e", c.platform, c.desc)})
 			if v[0].Row != c.row || v[0].State != c.state {
 				t.Fatalf("row %q %v (%s), want %q %v", v[0].Row, v[0].State, v[0].Reason, c.row, c.state)
 			}
-			if c.state != eligibility.StateMappable && v[0].Reason == "" {
+			if c.state != contract.EligibilityMappable && v[0].Reason == "" {
 				t.Fatal("no reason")
 			}
-			if c.state == eligibility.StateUnmappable && (v[0].DeviceType != 0 || len(v[0].Clusters) != 0) {
+			if c.state == contract.EligibilityUnmappable && (v[0].DeviceType != 0 || len(v[0].Clusters) != 0) {
 				t.Fatalf("unmappable with %+v", v[0])
 			}
 		})

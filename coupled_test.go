@@ -6,6 +6,7 @@ import (
 
 	"thingfabric.dev/go-fabric/cluster/spec"
 	levelcontroldef "thingfabric.dev/go-fabric/cluster/spec/levelcontrol"
+	"thingfabric.dev/go-fabric/datatype"
 )
 
 // HM-P2-cmd-50 (decision 104): a level command "with On/Off" that ends at the
@@ -16,7 +17,7 @@ import (
 func TestLevelWithOnOffToMinimumDeliversOff(t *testing.T) {
 	cases := []struct {
 		name string
-		cmd  uint32
+		cmd  datatype.CommandID
 		req  spec.Encodable
 	}{
 		{"MoveToLevelWithOnOff 0", levelcontroldef.CmdMoveToLevelWithOnOff, levelcontroldef.MoveToLevelWithOnOffRequest{Level: 0, TransitionTime: spec.ValueOf[uint16](0)}},

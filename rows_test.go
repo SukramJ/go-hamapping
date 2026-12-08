@@ -31,8 +31,8 @@ import (
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -46,7 +46,7 @@ func light(modes ...string) model.Entity {
 	})
 }
 
-func (r *rig) invoke(key string, cluster, cmd uint32, fields spec.Encodable) {
+func (r *rig) invoke(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable) {
 	r.t.Helper()
 	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
@@ -55,7 +55,7 @@ func (r *rig) invoke(key string, cluster, cmd uint32, fields spec.Encodable) {
 
 // refused invokes a command and wants it answered with status, nothing
 // handed out (decision 100: a command the entity cannot take is refused).
-func (r *rig) refused(key string, cluster, cmd uint32, fields spec.Encodable, status uint8) {
+func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable, status uint8) {
 	r.t.Helper()
 	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields)
 	if s := statusOf(err); s != status {
@@ -64,14 +64,14 @@ func (r *rig) refused(key string, cluster, cmd uint32, fields spec.Encodable, st
 	r.noMore()
 }
 
-func (r *rig) invokeTimed(key string, cluster, cmd uint32, fields spec.Encodable) {
+func (r *rig) invokeTimed(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable) {
 	r.t.Helper()
 	if _, err := fabrictest.InvokeTimed(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
 }
 
-func (r *rig) write(key string, cluster, attr uint32, v spec.Encodable) {
+func (r *rig) write(key string, cluster datatype.ClusterID, attr datatype.AttributeID, v spec.Encodable) {
 	r.t.Helper()
 	if err := fabrictest.Write(r.ctx, r.pair, client.AttributeAt(r.ep(key), cluster, attr), v); err != nil {
 		r.t.Fatalf("write 0x%04X/0x%04X: %v", cluster, attr, err)
@@ -89,10 +89,10 @@ func (r *rig) verdict(key string) hamapping.Verdict {
 	return hamapping.Verdict{}
 }
 
-func wantType(t *testing.T, r *rig, key string, typ *device.Type, state eligibility.State) {
+func wantType(t *testing.T, r *rig, key string, typ *device.Type, state contract.EligibilityState) {
 	t.Helper()
 	v := r.verdict(key)
-	if v.State != state || v.DeviceType != uint16(typ.ID) {
+	if v.State != state || v.DeviceType != typ.ID {
 		t.Fatalf("verdict %+v, want %v %s", v, state, typ.Name)
 	}
 	if got := r.plan.DeviceFor(key).Type(); got.ID != typ.ID {
@@ -102,7 +102,7 @@ func wantType(t *testing.T, r *rig, key string, typ *device.Type, state eligibil
 
 func TestLightOnOff(t *testing.T) {
 	r := serve(t, light("onoff"))
-	wantType(t, r, "light", device.OnOffLightType(), eligibility.StateMappable)
+	wantType(t, r, "light", device.OnOffLightType(), contract.EligibilityMappable)
 	r.apply("light", on(map[string]any{"state": "ON"}))
 	if st, _ := onoffdef.StateFrom(r.values("light", onoffdef.ClusterID)); !st.OnOff {
 		t.Fatalf("OnOff %+v", st)
@@ -115,7 +115,7 @@ func TestLightOnOff(t *testing.T) {
 
 func TestLightDimmable(t *testing.T) {
 	r := serve(t, light("brightness"))
-	wantType(t, r, "light", device.DimmableLightType(), eligibility.StateMappable)
+	wantType(t, r, "light", device.DimmableLightType(), contract.EligibilityMappable)
 	r.apply("light", on(map[string]any{"state": "ON", "brightness": 128}))
 	lc, _ := levelcontroldef.StateFrom(r.values("light", levelcontroldef.ClusterID))
 	if lc.CurrentLevel == nil || *lc.CurrentLevel != 127 {
@@ -147,7 +147,7 @@ func TestLightColorTemperature(t *testing.T) {
 				"min_kelvin": 2000, "max_kelvin": 6500,
 			}})
 			r := serve(t, e)
-			wantType(t, r, "light", device.ColorTemperatureLightType(), eligibility.StateMappable)
+			wantType(t, r, "light", device.ColorTemperatureLightType(), contract.EligibilityMappable)
 			temp, back := 250, `{"state":"ON","color_temp":370}`
 			if kelvin {
 				temp, back = 4000, `{"state":"ON","color_temp":2703}`
@@ -169,7 +169,7 @@ func TestLightColorTemperature(t *testing.T) {
 
 func TestLightExtendedColor(t *testing.T) {
 	r := serve(t, light("color_temp", "hs", "xy"))
-	wantType(t, r, "light", device.ExtendedColorLightType(), eligibility.StateMappable)
+	wantType(t, r, "light", device.ExtendedColorLightType(), contract.EligibilityMappable)
 	r.apply("light", on(map[string]any{
 		"state": "ON", "color_mode": "hs",
 		"color": map[string]any{"h": 180.0, "s": 50.0, "x": 0.3, "y": 0.3},
@@ -201,7 +201,7 @@ func TestLightHSWithoutXY(t *testing.T) {
 
 func TestLightRGB(t *testing.T) {
 	r := serve(t, light("rgb"))
-	wantType(t, r, "light", device.ExtendedColorLightType(), eligibility.StatePartial)
+	wantType(t, r, "light", device.ExtendedColorLightType(), contract.EligibilityPartial)
 	if v := r.verdict("light"); v.Reason == "" {
 		t.Fatal("partial without a reason")
 	}
@@ -272,7 +272,7 @@ func value(v any) model.State { return model.State{Value: v, Available: true} }
 
 func TestSensorTemperature(t *testing.T) {
 	r := serve(t, sensor("t", "temperature", "°F"))
-	wantType(t, r, "t", device.TemperatureSensorType(), eligibility.StateMappable)
+	wantType(t, r, "t", device.TemperatureSensorType(), contract.EligibilityMappable)
 	r.apply("t", value(68.0))
 	st, _ := temperaturedef.StateFrom(r.values("t", temperaturedef.ClusterID))
 	if st.MeasuredValue == nil || *st.MeasuredValue != 2000 {
@@ -286,7 +286,7 @@ func TestSensorTemperature(t *testing.T) {
 
 func TestSensorHumidity(t *testing.T) {
 	r := serve(t, sensor("h", "humidity", "%"))
-	wantType(t, r, "h", device.HumiditySensorType(), eligibility.StateMappable)
+	wantType(t, r, "h", device.HumiditySensorType(), contract.EligibilityMappable)
 	r.apply("h", value("45.5"))
 	st, _ := humiditydef.StateFrom(r.values("h", humiditydef.ClusterID))
 	if st.MeasuredValue == nil || *st.MeasuredValue != 4550 {
@@ -296,7 +296,7 @@ func TestSensorHumidity(t *testing.T) {
 
 func TestSensorPressure(t *testing.T) {
 	r := serve(t, sensor("p", "atmospheric_pressure", "kPa"))
-	wantType(t, r, "p", device.PressureSensorType(), eligibility.StateMappable)
+	wantType(t, r, "p", device.PressureSensorType(), contract.EligibilityMappable)
 	r.apply("p", value(101.3))
 	st, _ := pressuredef.StateFrom(r.values("p", pressuredef.ClusterID))
 	if st.MeasuredValue == nil || *st.MeasuredValue != 1013 {
@@ -355,7 +355,7 @@ func TestSensorPressureUnits(t *testing.T) {
 
 func TestSensorIlluminance(t *testing.T) {
 	r := serve(t, sensor("l", "illuminance", "lx"))
-	wantType(t, r, "l", device.LightSensorType(), eligibility.StateMappable)
+	wantType(t, r, "l", device.LightSensorType(), contract.EligibilityMappable)
 	for lux, want := range map[float64]uint16{1000: 30001, 1: 1, 0: 0} {
 		r.apply("l", value(lux))
 		st, _ := illuminancedef.StateFrom(r.values("l", illuminancedef.ClusterID))
@@ -369,7 +369,7 @@ func TestSensorElectrical(t *testing.T) {
 	r := serve(t, sensor("w", "power", "kW"), sensor("v", "voltage", "V"), sensor("a", "current", "mA"),
 		sensor("e", "energy", "kWh"))
 	for _, k := range []string{"w", "v", "a", "e"} {
-		wantType(t, r, k, device.ElectricalSensorType(), eligibility.StateMappable)
+		wantType(t, r, k, device.ElectricalSensorType(), contract.EligibilityMappable)
 	}
 	r.apply("w", value(-0.6))
 	r.apply("v", value(230.1))
@@ -398,7 +398,7 @@ func TestSensorBatteryRidesOnPrimary(t *testing.T) {
 	if r.plan.DeviceFor("bat") != r.plan.DeviceFor("t") {
 		t.Fatal("the battery is not on the primary's device")
 	}
-	if v := r.verdict("bat"); v.State != eligibility.StatePartial || v.DeviceType != uint16(device.TemperatureSensorID) {
+	if v := r.verdict("bat"); v.State != contract.EligibilityPartial || v.DeviceType != device.TemperatureSensorID {
 		t.Fatalf("battery verdict %+v", v)
 	}
 	r.apply("t", value(21.0))
@@ -416,7 +416,7 @@ func TestSensorBatteryRidesOnPrimary(t *testing.T) {
 
 func TestSensorBatteryAlone(t *testing.T) {
 	r := serve(t, sensor("bat", "battery", "%"))
-	wantType(t, r, "bat", device.PowerSourceType(), eligibility.StatePartial)
+	wantType(t, r, "bat", device.PowerSourceType(), contract.EligibilityPartial)
 	r.apply("bat", value(50))
 	ps, _ := powersourcedef.StateFrom(r.values("bat", powersourcedef.ClusterID))
 	if ps.BatPercentRemaining == nil || *ps.BatPercentRemaining != 100 {
@@ -431,12 +431,12 @@ func binary(key, class string) model.Entity {
 func TestBinarySensors(t *testing.T) {
 	r := serve(t, binary("door", "door"), binary("motion", "motion"), binary("leak", "moisture"),
 		binary("smoke", "smoke"), binary("co", "carbon_monoxide"), binary("plain", ""))
-	wantType(t, r, "door", device.ContactSensorType(), eligibility.StateMappable)
-	wantType(t, r, "motion", device.OccupancySensorType(), eligibility.StateMappable)
-	wantType(t, r, "leak", device.WaterLeakDetectorType(), eligibility.StateMappable)
-	wantType(t, r, "smoke", device.SmokeCoAlarmType(), eligibility.StateMappable)
-	wantType(t, r, "co", device.SmokeCoAlarmType(), eligibility.StateMappable)
-	wantType(t, r, "plain", device.ContactSensorType(), eligibility.StateMappable)
+	wantType(t, r, "door", device.ContactSensorType(), contract.EligibilityMappable)
+	wantType(t, r, "motion", device.OccupancySensorType(), contract.EligibilityMappable)
+	wantType(t, r, "leak", device.WaterLeakDetectorType(), contract.EligibilityMappable)
+	wantType(t, r, "smoke", device.SmokeCoAlarmType(), contract.EligibilityMappable)
+	wantType(t, r, "co", device.SmokeCoAlarmType(), contract.EligibilityMappable)
+	wantType(t, r, "plain", device.ContactSensorType(), contract.EligibilityMappable)
 	for _, k := range []string{"door", "motion", "leak", "smoke", "co", "plain"} {
 		r.apply(k, value(true))
 	}
@@ -472,7 +472,7 @@ func TestCover(t *testing.T) {
 		Extra:       map[string]any{"supported_features": 15}, // OPEN|CLOSE|SET_POSITION|STOP
 	})
 	r := serve(t, e)
-	wantType(t, r, "cover", device.WindowCoveringType(), eligibility.StateMappable)
+	wantType(t, r, "cover", device.WindowCoveringType(), contract.EligibilityMappable)
 	r.apply("cover", on(map[string]any{"state": "open", "current_position": 30}))
 	st, _ := windowcoveringdef.StateFrom(r.values("cover", windowcoveringdef.ClusterID))
 	if st.CurrentPositionLiftPercent100ths == nil || *st.CurrentPositionLiftPercent100ths != 7000 {
@@ -503,7 +503,7 @@ func TestCoverOpenCloseOnly(t *testing.T) {
 		Extra:       map[string]any{"supported_features": 3}, // OPEN|CLOSE
 	})
 	r := serve(t, e)
-	wantType(t, r, "cover", device.WindowCoveringType(), eligibility.StateMappable)
+	wantType(t, r, "cover", device.WindowCoveringType(), contract.EligibilityMappable)
 	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToLiftPercentage,
 		windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: 0})
 	expect(t, r.command(), "", "OPEN")
@@ -537,7 +537,7 @@ func TestClimate(t *testing.T) {
 		"modes": []string{"off", "heat", "cool", "heat_cool"}, "min_temp": 7, "max_temp": 30,
 	}})
 	r := serve(t, e)
-	wantType(t, r, "hvac", device.ThermostatType(), eligibility.StateMappable)
+	wantType(t, r, "hvac", device.ThermostatType(), contract.EligibilityMappable)
 	r.apply("hvac", on(map[string]any{"state": "heat", "current_temperature": 21.5, "temperature": 22}))
 	st, _ := thermostatdef.StateFrom(r.values("hvac", thermostatdef.ClusterID))
 	if st.LocalTemperature == nil || *st.LocalTemperature != 2150 || st.OccupiedHeatingSetpoint != 2200 ||
@@ -557,7 +557,7 @@ func TestClimate(t *testing.T) {
 func TestClimateWithoutHeatingOrCooling(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("fan_only", hacatalog.PlatformClimate,
 		model.Description{Extra: map[string]any{"modes": []string{"off", "fan_only"}}})})
-	if v[0].State != eligibility.StateUnmappable || v[0].Reason == "" {
+	if v[0].State != contract.EligibilityUnmappable || v[0].Reason == "" {
 		t.Fatalf("verdict %+v", v[0])
 	}
 }
@@ -570,7 +570,7 @@ func TestClimateWithoutHeatingOrCooling(t *testing.T) {
 // the timeout is up (brief C4 §1).
 func TestLock(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
-	wantType(t, r, "lock", device.DoorLockType(), eligibility.StateMappable)
+	wantType(t, r, "lock", device.DoorLockType(), contract.EligibilityMappable)
 	r.wantLockState("lock", nil)
 	r.apply("lock", value("LOCKED"))
 	r.wantLockState("lock", new(doorlockdef.LockStateLocked))
@@ -616,7 +616,7 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 // unknown and the transitions locking, unlocking, opening (core
 // lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
 // state: the row port's IsLocked is observed false
-// (go-fabric cluster/lock/doorlock_server.go:672-692 @v0.32.0).
+// (go-fabric cluster/lock/doorlock_server.go:601-621 @v0.36.0).
 func TestLockStateNotKnown(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {
@@ -633,7 +633,7 @@ func TestLockStateNotKnown(t *testing.T) {
 func TestLockOpenIsPartial(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("lock", hacatalog.PlatformLock,
 		model.Description{Extra: map[string]any{"supported_features": 1}})})
-	if v[0].State != eligibility.StatePartial {
+	if v[0].State != contract.EligibilityPartial {
 		t.Fatalf("verdict %+v", v[0])
 	}
 }
@@ -669,7 +669,7 @@ func TestFan(t *testing.T) {
 		"preset_modes":       []string{"low", "medium", "high", "auto"},
 	}})
 	r := serve(t, e)
-	wantType(t, r, "fan", device.FanType(), eligibility.StatePartial)
+	wantType(t, r, "fan", device.FanType(), contract.EligibilityPartial)
 	r.apply("fan", on(map[string]any{"state": "on", "percentage": 50, "oscillating": true, "direction": "reverse"}))
 	st, _ := fancontroldef.StateFrom(r.values("fan", fancontroldef.ClusterID))
 	if st.PercentCurrent != 50 || st.RockSetting != fancontroldef.RockRockLeftRight ||
@@ -705,7 +705,7 @@ func TestUnmappablePlatforms(t *testing.T) {
 		hacatalog.PlatformNumber, hacatalog.PlatformSelect, hacatalog.PlatformText,
 	} {
 		_, v := hamapping.Map(testDevice, []model.Entity{entity("x", p, model.Description{})})
-		if v[0].State != eligibility.StateUnmappable || v[0].Reason == "" {
+		if v[0].State != contract.EligibilityUnmappable || v[0].Reason == "" {
 			t.Errorf("%s: verdict %+v", p, v[0])
 		}
 	}

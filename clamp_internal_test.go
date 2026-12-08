@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/datatype"
 )
 
 // TestApplyClampsToTheConstraint: a reading beyond what go-fabric accepts
@@ -17,7 +18,9 @@ import (
 // (HM-P0-bound-07, decision 94).
 func TestApplyClampsToTheConstraint(t *testing.T) {
 	plans, refused := fzPlans()
-	type valuer interface{ AttributeValues() map[uint32]any }
+	type valuer interface {
+		AttributeValues() map[datatype.AttributeID]any
+	}
 	cases := []struct {
 		row  string
 		in   float64

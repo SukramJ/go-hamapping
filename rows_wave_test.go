@@ -15,7 +15,7 @@ import (
 	ozonedef "thingfabric.dev/go-fabric/cluster/spec/ozoneconcentrationmeasurement"
 	rvcopdef "thingfabric.dev/go-fabric/cluster/spec/rvcoperationalstate"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
-	"thingfabric.dev/go-fabric/eligibility"
+	"thingfabric.dev/go-fabric/contract"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -81,7 +81,7 @@ func TestWaveRowsServe(t *testing.T) {
 			t.Errorf("%s: %v, want %v", st, op.OperationalState, want)
 		}
 	}
-	if v := r.verdict("vol"); v.State != eligibility.StatePartial {
+	if v := r.verdict("vol"); v.State != contract.EligibilityPartial {
 		t.Errorf("a volume-only player: %+v", v)
 	}
 	r.noMore()

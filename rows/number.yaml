@@ -4,5 +4,5 @@ rows:
     when: {}
     verdict: "unmappable: no generic Matter counterpart for a number entity"
     cites:
-      - go-fabric device/types_gen.go:9-101 @v0.32.0 (the device types go-fabric generates; none of them for this entity)
+      - go-fabric device/types_gen.go:9-101 @v0.36.0 (the device types go-fabric generates; none of them for this entity)
       - home-assistant/core homeassistant/components/number/entity.py:78-79 @2026.11.3 (NumberEntity)

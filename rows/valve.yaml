@@ -14,8 +14,8 @@ rows:
         reason: "the valve's position is not mapped: the row serves the generated valve server without the Level feature"
     cites:
       - matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)
-      - go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:32-48,107-109 @v0.32.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)
-      - go-fabric device/defaults_declared.go:138-160 @v0.32.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)
+      - go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:33-49,108-110 @v0.36.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)
+      - go-fabric device/defaults_declared.go:136-158 @v0.36.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)
       - home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.11.3 (OPEN, CLOSE, SET_POSITION; the states)
       - home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.11.3 (open_valve, close_valve)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)"

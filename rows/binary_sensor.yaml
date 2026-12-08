@@ -141,5 +141,5 @@ rows:
     when: {device_class: [battery, battery_charging, connectivity, gas, glass_break, heat, light, lock, moving, plug, power, problem, running, safety, sound, tamper, update, vibration]}
     verdict: "unmappable: no Matter device type for a binary_sensor of device_class {device_class}"
     cites:
-      - go-fabric device/types_gen.go:9-101 @v0.32.0 (the device types go-fabric generates; none of them for this entity)
+      - go-fabric device/types_gen.go:9-101 @v0.36.0 (the device types go-fabric generates; none of them for this entity)
       - home-assistant/core homeassistant/components/binary_sensor/const.py:11-99 @2026.11.3 (BinarySensorDeviceClass)

@@ -20,13 +20,13 @@ rows:
         reason: "turning the camera on or off is not mapped: the Camera device type lists no OnOff"
     cites:
       - "home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.11.3 (camera_capabilities: the stream types WEB_RTC and HLS under STREAM, and two-way audio over WebRTC; no codec, resolution or frame rate)"
-      - "go-fabric device/camera_gen.go:35-72 @v0.32.0 (Camera: CameraAvStreamManagement with VDO, ADO, SNP and WebRtcTransportProvider mandatory; no OnOff)"
-      - go-fabric device/device.go:568-578 @v0.32.0 (a selection that leaves out a mandated feature is ErrConfiguration)
-      - go-fabric device/defaults_camera.go:108-122,149-168 @v0.32.0 (the kit's AvStream and Provider servers run on the Declare's ports)
-      - "go-fabric cluster/spec/webrtctransportprovider/server_gen.go:316-366 @v0.32.0 (MaxSessions over every session, MaxSessionsPerFabric over one fabric's; 0 is no bound: the optional session bounds of the host's WebRTCSessionBounds; EvictIdle and EvictAcrossFabrics, a zero EvictIdle evicts nothing and EvictAcrossFabrics only extends a positive one: the optional eviction of the host's WebRTCSessionEviction)"
-      - go-fabric cluster/camera/avstream.go:214-218 @v0.32.0 (VDO needs a VideoStreamPort, ADO an AudioStreamPort, SNP a SnapshotStreamPort and a SnapshotCapturePort)
-      - "go-fabric cluster/camera/avstream.go:279-322 @v0.32.0 (chipDefaults: the scalars only; the capability structures and lists start unset)"
-      - go-fabric cluster/spec/cameraavstreammanagement/definition_gen.go:443,617 @v0.32.0 (RequiresHardwareEncoder only with RequiresEncodedPixels; MaxHdrfps only with HDR, which the row does not select)
+      - "go-fabric device/camera_gen.go:37-74 @v0.36.0 (Camera: CameraAvStreamManagement with VDO, ADO, SNP and WebRtcTransportProvider mandatory; no OnOff)"
+      - go-fabric device/device.go:575-585 @v0.36.0 (a selection that leaves out a mandated feature is ErrConfiguration)
+      - go-fabric device/defaults_camera.go:109-123,150-169 @v0.36.0 (the kit's AvStream and Provider servers run on the Declare's ports)
+      - "go-fabric cluster/spec/webrtctransportprovider/server_gen.go:318-368 @v0.36.0 (MaxSessions over every session, MaxSessionsPerFabric over one fabric's; 0 is no bound: the optional session bounds of the host's WebRTCSessionBounds; EvictIdle and EvictAcrossFabrics, a zero EvictIdle evicts nothing and EvictAcrossFabrics only extends a positive one: the optional eviction of the host's WebRTCSessionEviction)"
+      - go-fabric cluster/camera/avstream.go:151-155 @v0.36.0 (VDO needs a VideoStreamPort, ADO an AudioStreamPort, SNP a SnapshotStreamPort and a SnapshotCapturePort)
+      - "go-fabric cluster/camera/avstream.go:216-259 @v0.36.0 (chipDefaults: the scalars only; the capability structures and lists start unset)"
+      - go-fabric cluster/spec/cameraavstreammanagement/definition_gen.go:444,618 @v0.36.0 (RequiresHardwareEncoder only with RequiresEncodedPixels; MaxHdrfps only with HDR, which the row does not select)
       - connectedhomeip data_model/1.7/clusters/CameraAVStreamManagement.xml:173-185 @6170af84 (H264 is the mandatory video codec)
       - connectedhomeip examples/camera-app/linux/include/camera-device.h:41-43,47,51-52,57-58,65-66 @6170af84 (the camera app's MaxContentBufferSize 4096, MaxNetworkBandwidth 128000000, MaxConcurrentEncoders 1, MaxEncodedPixelRate 248832000, min resolution 640x480, snapshot 30 fps, video 120 fps, sensor 1920x1080)
       - connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1501-1506,1543-1555,1582-1589,1638-1642 @6170af84 (VideoSensorParams, MinViewport, one H264 RateDistortionTradeOff point, the first JPEG SnapshotCapabilities entry, LiveView among the supported stream usages)
@@ -58,4 +58,4 @@ rows:
     verdict: "unmappable: a camera without the STREAM feature has no live stream; a SnapshotCamera row is a later wave"
     cites:
       - "home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.11.3 (camera_capabilities: a stream type only under STREAM)"
-      - "go-fabric device/camera_gen.go:35-72 @v0.32.0 (Camera: WebRtcTransportProvider mandatory)"
+      - "go-fabric device/camera_gen.go:37-74 @v0.36.0 (Camera: WebRtcTransportProvider mandatory)"

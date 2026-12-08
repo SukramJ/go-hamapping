@@ -18,9 +18,9 @@ rows:
         reason: "the volume is reached through KeypadInput's VolumeUp, VolumeDown and Mute keys only; sources and tracks are not mapped"
     cites:
       - matter.js packages/model/src/standard/elements/basic-video-player.element.ts:22,27,30 @862ad75f (OnOff, MediaPlayback and KeypadInput mandatory)
-      - go-fabric cluster/spec/mediaplayback/definition_gen.go:45-48,159-162,178-183,473-476 @v0.32.0 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)
-      - go-fabric cluster/spec/keypadinput/definition_gen.go:91-94,230-232,243-245,262-264 @v0.32.0 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)
-      - go-fabric device/defaults_media.go:63-72 @v0.32.0 (the kit's media servers need their ports; without them the generated servers)
+      - go-fabric cluster/spec/mediaplayback/definition_gen.go:46-49,160-163,179-184,474-477 @v0.36.0 (Play, Pause, Stop; PlaybackStateEnum; StatusEnum; PlaybackResponse)
+      - go-fabric cluster/spec/keypadinput/definition_gen.go:92-95,231-233,244-246,263-265 @v0.36.0 (Power, VolumeUp, VolumeDown, Mute; StatusEnum; SendKey)
+      - go-fabric device/defaults_media.go:64-73 @v0.36.0 (the kit's media servers need their ports; without them the generated servers)
       - home-assistant/core homeassistant/components/media_player/services.py:96-149 @2026.11.3 (turn_on, turn_off, toggle, volume_up, volume_down, media_play, media_pause, media_stop)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:24-39 @664575a (device_class tv is a video player)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-media-playback-server.ts:17-63 @664575a (the playback states and commands)
@@ -98,7 +98,7 @@ rows:
     verdict: mappable
     cites: &speaker_cites
       - matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)
-      - go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.32.0 (levels 0 to 254, a unit value times 254)
+      - go-fabric cluster/spec/levelcontrol/values.go:19-44 @v0.36.0 (levels 0 to 254, a unit value times 254)
       - home-assistant/core homeassistant/components/media_player/entity.py:187,215-217,232-234 @2026.11.3 (volume_level 0 to 1, is_volume_muted)
       - home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.11.3 (turn_on, turn_off, volume_set, volume_mute)
       - home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.11.3 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)

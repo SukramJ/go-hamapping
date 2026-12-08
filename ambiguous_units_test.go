@@ -10,7 +10,7 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	codef "thingfabric.dev/go-fabric/cluster/spec/carbonmonoxideconcentrationmeasurement"
-	"thingfabric.dev/go-fabric/eligibility"
+	"thingfabric.dev/go-fabric/contract"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -47,7 +47,7 @@ func TestAmbiguousUnitsBuild(t *testing.T) {
 					StateClass: hacatalog.StateClass("measurement"),
 				})
 				plan, v := hamapping.Map(testDevice, []model.Entity{e})
-				if len(v) != 1 || v[0].State != eligibility.StateMappable {
+				if len(v) != 1 || v[0].State != contract.EligibilityMappable {
 					continue
 				}
 				mappable++

@@ -6,8 +6,8 @@ package hamapping
 import (
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/contract"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 )
 
 // rowSpec is one row of the table: a Home Assistant platform entity matching
@@ -25,7 +25,7 @@ type rowSpec struct {
 	// Type is the device type; nil for an unmappable row.
 	Type *device.Type
 	// State is the row's verdict: Mappable, Partial or Unmappable.
-	State eligibility.State
+	State contract.EligibilityState
 	// Reason explains a Partial or Unmappable verdict; {device_class} is
 	// replaced with the entity's device class.
 	Reason string
@@ -93,7 +93,7 @@ type clusterSpec struct {
 	// Name is the cluster's name as go-fabric's definition states it.
 	Name string
 	// ID is the cluster id, from the generated <cluster>def package.
-	ID uint32
+	ID datatype.ClusterID
 	// Features are the feature names the row selects, with their
 	// conditions.
 	Features []featureSpec

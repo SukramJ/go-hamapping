@@ -11,9 +11,10 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -37,7 +38,7 @@ func TestCoverMappableBuilds(t *testing.T) {
 	for _, class := range coverClasses {
 		for f := range 256 {
 			p, v := hamapping.Map(testDevice, []model.Entity{cover(class, f)})
-			if v[0].State == eligibility.StateUnmappable {
+			if v[0].State == contract.EligibilityUnmappable {
 				t.Errorf("class %q features %d: unmappable: %s", class, f, v[0].Reason)
 				continue
 			}
@@ -105,7 +106,7 @@ func TestCoverTypeByTilt(t *testing.T) {
 	}
 }
 
-func (r *rig) cover(cmd uint32, fields ...any) {
+func (r *rig) cover(cmd datatype.CommandID, fields ...any) {
 	r.t.Helper()
 	switch cmd {
 	case windowcoveringdef.CmdGoToLiftPercentage:

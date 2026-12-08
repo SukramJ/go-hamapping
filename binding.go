@@ -15,6 +15,7 @@ import (
 	"sukramj.dev/go-hamqtt/model"
 	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
 	"thingfabric.dev/go-fabric/contract"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
 )
 
@@ -250,8 +251,8 @@ func (b *binding) null(st *model.State, ci, ai int) bool {
 
 // drop removes id from a patch's Null: a later mapping's value replaces
 // an earlier enum's null.
-func drop(null []uint32, id uint32) []uint32 { //nolint:unparam // generated calls name the attribute; one does today
-	return slices.DeleteFunc(null, func(x uint32) bool { return x == id })
+func drop(null []datatype.AttributeID, id datatype.AttributeID) []datatype.AttributeID { //nolint:unparam // generated calls name the attribute; one does today
+	return slices.DeleteFunc(null, func(x datatype.AttributeID) bool { return x == id })
 }
 
 // text is the mapped string of attribute mapping ai, the key the
@@ -267,7 +268,7 @@ func (b *binding) text(st *model.State, ci, ai int) string {
 }
 
 // server is the device's server of a cluster.
-func (b *binding) server(id uint32) contract.ClusterServer {
+func (b *binding) server(id datatype.ClusterID) contract.ClusterServer {
 	if b.target == nil {
 		return nil
 	}
@@ -275,7 +276,7 @@ func (b *binding) server(id uint32) contract.ClusterServer {
 }
 
 // changed reports whether a change from a command touched one of ids.
-func changed(c contract.Change, ids ...uint32) bool {
+func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand {
 		return false
 	}
@@ -286,10 +287,10 @@ func changed(c contract.Change, ids ...uint32) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1166-1185 @v0.32.0 and go-fabric
-// cluster/thermo/setpoints.go:180-197 @v0.32.0: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1129-1148 @v0.36.0 and go-fabric
+// cluster/thermo/setpoints.go:184-201 @v0.36.0: a setpoint write notifies
 // every setpoint that moved, the companion included).
-func changedOrWritten(c contract.Change, ids ...uint32) bool {
+func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
 		return false
 	}
@@ -310,8 +311,8 @@ func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
 	}
 }
 
-func touched(c contract.Change, ids []uint32) bool {
-	return slices.ContainsFunc(ids, func(id uint32) bool { return slices.Contains(c.Attributes, id) })
+func touched(c contract.Change, ids []datatype.AttributeID) bool {
+	return slices.ContainsFunc(ids, func(id datatype.AttributeID) bool { return slices.Contains(c.Attributes, id) })
 }
 
 // emit delivers command k of cluster ci, its payload rendered from the

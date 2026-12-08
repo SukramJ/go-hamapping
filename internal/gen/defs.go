@@ -45,6 +45,7 @@ import (
 	valveconfigurationandcontroldef "thingfabric.dev/go-fabric/cluster/spec/valveconfigurationandcontrol"
 	webrtctransportproviderdef "thingfabric.dev/go-fabric/cluster/spec/webrtctransportprovider"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
+	"thingfabric.dev/go-fabric/datatype"
 )
 
 // def is what the generator knows of one go-fabric <cluster>def package:
@@ -52,7 +53,7 @@ import (
 // reads field names and field types from.
 type def struct {
 	name    string
-	id      uint32
+	id      datatype.ClusterID
 	path    string
 	alias   string
 	declare reflect.Type
@@ -69,7 +70,7 @@ type def struct {
 
 const specPath = "thingfabric.dev/go-fabric/cluster/spec/"
 
-func newDef[D, P, S, V any](name string, id uint32, pkg string, definition any) def {
+func newDef[D, P, S, V any](name string, id datatype.ClusterID, pkg string, definition any) def {
 	return def{
 		name: name, id: id, path: specPath + pkg, alias: pkg + "def",
 		declare: reflect.TypeFor[D](), patch: reflect.TypeFor[P](), state: reflect.TypeFor[S](),

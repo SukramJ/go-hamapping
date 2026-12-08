@@ -12,9 +12,10 @@ import (
 	"thingfabric.dev/go-fabric/cluster/spec"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	switchdef "thingfabric.dev/go-fabric/cluster/spec/switchcluster"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
-	"thingfabric.dev/go-fabric/eligibility"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -44,14 +45,14 @@ func TestAutomation(t *testing.T) {
 func actionPlug(t *testing.T, p hacatalog.Platform, state any, method, payload string) {
 	t.Helper()
 	r := serve(t, entity("act", p, model.Description{Name: model.L("Good night")}))
-	wantType(t, r, "act", device.OnOffPlugInUnitType(), eligibility.StateMappable)
+	wantType(t, r, "act", device.OnOffPlugInUnitType(), contract.EligibilityMappable)
 	r.apply("act", value(state))
 	if st, _ := onoffdef.StateFrom(r.values("act", onoffdef.ClusterID)); st.OnOff {
 		t.Fatalf("OnOff true after state %v, want false", state)
 	}
 	for _, c := range []struct {
 		name   string
-		id     uint32
+		id     datatype.CommandID
 		fields spec.Encodable
 	}{
 		{"On", onoffdef.CmdOn, nil},
@@ -78,7 +79,7 @@ func actionPlug(t *testing.T, p hacatalog.Platform, state any, method, payload s
 
 // switchEvents are the Switch events of the entity's endpoint, by id, in
 // report order.
-func (r *rig) switchEvents(key string) []uint32 {
+func (r *rig) switchEvents(key string) []datatype.EventID {
 	r.t.Helper()
 	ep := r.ep(key)
 	got, err := fabrictest.Events(r.ctx, r.pair,
@@ -87,8 +88,8 @@ func (r *rig) switchEvents(key string) []uint32 {
 	if err != nil {
 		r.t.Fatal(err)
 	}
-	slices.SortFunc(got, func(a, b fabrictest.EventData) int { return int(a.Number) - int(b.Number) })
-	ids := make([]uint32, len(got))
+	slices.SortFunc(got, func(a, b client.EventData) int { return int(a.Number) - int(b.Number) })
+	ids := make([]datatype.EventID, len(got))
 	for i := range got {
 		ids[i] = got[i].Path.Event
 	}
@@ -97,7 +98,7 @@ func (r *rig) switchEvents(key string) []uint32 {
 
 func TestEvent(t *testing.T) {
 	r := serve(t, entity("ev", hacatalog.PlatformEvent, model.Description{Name: model.L("Doorbell")}))
-	wantType(t, r, "ev", device.GenericSwitchType(), eligibility.StatePartial)
+	wantType(t, r, "ev", device.GenericSwitchType(), contract.EligibilityPartial)
 	st, _ := switchdef.StateFrom(r.values("ev", switchdef.ClusterID))
 	if st.NumberOfPositions != 2 || st.CurrentPosition != 0 {
 		t.Fatalf("switch %+v", st)
@@ -122,7 +123,7 @@ func TestEvent(t *testing.T) {
 	if !slices.Equal(fired, []string{"InitialPress", "ShortRelease"}) {
 		t.Fatalf("Patch.Events %v", fired)
 	}
-	want := []uint32{switchdef.EventInitialPress, switchdef.EventShortRelease}
+	want := []datatype.EventID{switchdef.EventInitialPress, switchdef.EventShortRelease}
 	if got := r.switchEvents("ev"); !slices.Equal(got, want) {
 		t.Fatalf("events %v, want %v", got, want)
 	}

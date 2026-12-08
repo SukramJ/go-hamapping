@@ -95,14 +95,14 @@ rows:
     measurement: {class: co2, from: state, units: {"ppm": {scale: 1}}}
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - "go-fabric device/measurement.go:15-30,48-52 @v0.32.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)"
-      - go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.32.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)
-      - go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.32.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)
-      - go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.32.0 (a grade not selected folds towards Poor)
-      - go-fabric contract/matter.go:919-923,937-957 @v0.32.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
-      - go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.32.0 (the concentration server serves NumericMeasurement)
-      - "go-fabric cluster/measurement/measurement.go:1514-1543,1604-1616 @v0.32.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit ppm, MeasurementMedium air)"
-      - "go-fabric cluster/measurement/concentration_selection.go:163-170,178-189,193-195 @v0.32.0 (CO2 in ppm: Good up to 1000, Poor up to 2000, VeryPoor above)"
+      - "go-fabric device/measurement.go:16-31,49-53 @v0.36.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)"
+      - go-fabric cluster/measurement/materializers.go:69-91,156-176 @v0.36.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)
+      - go-fabric cluster/measurement/measurement.go:1342-1357,1376-1384 @v0.36.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)
+      - go-fabric cluster/measurement/concentration_selection.go:220-245 @v0.36.0 (a grade not selected folds towards Poor)
+      - go-fabric contract/matter.go:712-716,730-750 @v0.36.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
+      - go-fabric cluster/measurement/concentration_selection.go:62-67 @v0.36.0 (the concentration server serves NumericMeasurement)
+      - "go-fabric cluster/measurement/measurement.go:1462-1491,1551-1568 @v0.36.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit ppm, MeasurementMedium air)"
+      - "go-fabric cluster/measurement/concentration_selection.go:169-176,184-195,199-201 @v0.36.0 (CO2 in ppm: Good up to 1000, Poor up to 2000, VeryPoor above)"
       - go-ha-catalog data/sensor.json:383-385 @v0.5.0 (carbon_dioxide unit ppm)
     clusters:
       - cluster: AirQuality
@@ -115,8 +115,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:243-262 @2026.11.3 (CarbonMonoxideConcentrationConverter: ppm 1e6, ppb 1e9, mg/m³ and μg/m³ through the molar mass, 1e3 apart)"
       - go-ha-catalog data/sensor.json:386-391 @v0.5.0 (carbon_monoxide units)
     clusters:
@@ -140,8 +140,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - go-ha-catalog data/sensor.json:544-546 @v0.5.0 (pm1 unit μg/m³)
     clusters:
       - *air_quality
@@ -162,14 +162,14 @@ rows:
     measurement: {class: pm25, from: state, units: {"μg/m³": {scale: 1}}}
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - "go-fabric device/measurement.go:15-30,48-52 @v0.32.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)"
-      - go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.32.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)
-      - go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.32.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)
-      - go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.32.0 (a grade not selected folds towards Poor)
-      - go-fabric contract/matter.go:919-923,937-957 @v0.32.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
-      - go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.32.0 (the concentration server serves NumericMeasurement)
-      - "go-fabric cluster/measurement/measurement.go:1514-1543,1618-1630 @v0.32.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
-      - "go-fabric cluster/measurement/concentration_selection.go:163-166,170-189,196-203 @v0.32.0 (PM2.5 in µg/m³: Good up to 15, Fair 25, Moderate 37.5, Poor 50, VeryPoor 75, ExtremelyPoor above)"
+      - "go-fabric device/measurement.go:16-31,49-53 @v0.36.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)"
+      - go-fabric cluster/measurement/materializers.go:69-91,156-176 @v0.36.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)
+      - go-fabric cluster/measurement/measurement.go:1342-1357,1376-1384 @v0.36.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)
+      - go-fabric cluster/measurement/concentration_selection.go:220-245 @v0.36.0 (a grade not selected folds towards Poor)
+      - go-fabric contract/matter.go:712-716,730-750 @v0.36.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
+      - go-fabric cluster/measurement/concentration_selection.go:62-67 @v0.36.0 (the concentration server serves NumericMeasurement)
+      - "go-fabric cluster/measurement/measurement.go:1462-1491,1570-1587 @v0.36.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
+      - "go-fabric cluster/measurement/concentration_selection.go:169-172,176-195,202-209 @v0.36.0 (PM2.5 in µg/m³: Good up to 15, Fair 25, Moderate 37.5, Poor 50, VeryPoor 75, ExtremelyPoor above)"
       - go-ha-catalog data/sensor.json:550-552 @v0.5.0 (pm25 unit μg/m³)
     clusters:
       - cluster: AirQuality
@@ -183,14 +183,14 @@ rows:
     measurement: {class: pm10, from: state, units: {"μg/m³": {scale: 1}}}
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - "go-fabric device/measurement.go:15-30,48-52 @v0.32.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)"
-      - go-fabric cluster/measurement/materializers.go:57-73,117-129 @v0.32.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)
-      - go-fabric cluster/measurement/measurement.go:1410-1416,1438-1446 @v0.32.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)
-      - go-fabric cluster/measurement/concentration_selection.go:214-239 @v0.32.0 (a grade not selected folds towards Poor)
-      - go-fabric contract/matter.go:919-923,937-957 @v0.32.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
-      - go-fabric cluster/measurement/concentration_selection.go:59-64 @v0.32.0 (the concentration server serves NumericMeasurement)
-      - "go-fabric cluster/measurement/measurement.go:1514-1543,1632-1644 @v0.32.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
-      - "go-fabric cluster/measurement/concentration_selection.go:163-166,170-189,204-211 @v0.32.0 (PM10 in µg/m³: Good up to 45, Fair 50, Moderate 75, Poor 100, VeryPoor 150, ExtremelyPoor above)"
+      - "go-fabric device/measurement.go:16-31,49-53 @v0.36.0 (device.Measurement: the source's class names the clusters, cluster/measurement's servers serve them over the source)"
+      - go-fabric cluster/measurement/materializers.go:69-91,156-176 @v0.36.0 (CO2, PM2.5 and PM10 materialise the AirQuality server beside the concentration server)
+      - go-fabric cluster/measurement/measurement.go:1342-1357,1376-1384 @v0.36.0 (AirQuality grades the reading on the class's bands into the selected grades; Unknown without a reading)
+      - go-fabric cluster/measurement/concentration_selection.go:220-245 @v0.36.0 (a grade not selected folds towards Poor)
+      - go-fabric contract/matter.go:712-716,730-750 @v0.36.0 (the selection's AirQuality grades are AirQuality's FeatureMap bits Fair, Moderate, VeryPoor, ExtremelyPoor)
+      - go-fabric cluster/measurement/concentration_selection.go:62-67 @v0.36.0 (the concentration server serves NumericMeasurement)
+      - "go-fabric cluster/measurement/measurement.go:1462-1491,1589-1606 @v0.36.0 (the concentration server: MeasuredValue null without a reading, MinMeasuredValue 0, MaxMeasuredValue 100000, MeasurementUnit µg/m³, MeasurementMedium air)"
+      - "go-fabric cluster/measurement/concentration_selection.go:169-172,176-195,210-217 @v0.36.0 (PM10 in µg/m³: Good up to 45, Fair 50, Moderate 75, Poor 100, VeryPoor 150, ExtremelyPoor above)"
       - go-ha-catalog data/sensor.json:547-549 @v0.5.0 (pm10 unit μg/m³)
     clusters:
       - cluster: AirQuality
@@ -203,8 +203,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:495-503 @2026.11.3 (MassVolumeConcentrationConverter: 1000 μg/m³ = 1 mg/m³)"
       - go-ha-catalog data/sensor.json:643-646 @v0.5.0 (volatile_organic_compounds units)
     clusters:
@@ -225,8 +225,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: ppm 1e6, ppb 1e9)"
       - go-ha-catalog data/sensor.json:647-650 @v0.5.0 (volatile_organic_compounds_parts units)
     clusters:
@@ -247,8 +247,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:511-526 @2026.11.3 (NitrogenDioxideConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)"
       - go-ha-catalog data/sensor.json:524-528 @v0.5.0 (nitrogen_dioxide units)
     clusters:
@@ -270,8 +270,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:545-560 @2026.11.3 (OzoneConcentrationConverter: ppm 1e6, ppb 1e9, μg/m³ through the molar mass)"
       - go-ha-catalog data/sensor.json:536-540 @v0.5.0 (ozone units)
     clusters:
@@ -293,8 +293,8 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/air-quality-sensor.element.ts:19,22-34 @862ad75f (AirQuality mandatory, the concentration clusters optional)
-      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:45,79-81,96-103 @v0.32.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
-      - "go-fabric cluster/measurement/concentration.go:121-124 @v0.32.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
+      - go-fabric cluster/spec/carbondioxideconcentrationmeasurement/definition_gen.go:48,82-84,99-106 @v0.36.0 (NumericMeasurement; MeasurementMedium; MeasurementUnit, the same names in every concentration package)
+      - "go-fabric cluster/measurement/concentration.go:144-147 @v0.36.0 (the seven further concentration kinds have no guideline in airQualityBands: their AirQuality reads Unknown)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:111,623-633 @2026.11.3 (RadiationConcentrationConverter: 1 pCi/L = 37 Bq/m³)"
       - go-ha-catalog data/sensor.json:593-596 @v0.5.0 (radon units)
     clusters:
@@ -316,7 +316,7 @@ rows:
     cites: &electrical_cites
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement and ElectricalEnergyMeasurement O.a+)
       - matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:80,97,158,385-389 @862ad75f (Voltage mV, ActiveCurrent mA, ActivePower mW)
-      - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.32.0 (the ElectricalSensor declaration of the cookbook)
+      - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.36.0 (the ElectricalSensor declaration of the cookbook)
       - go-ha-catalog data/sensor.json:397-401,457-473,556-563,651-657 @v0.5.0 (current, energy, power, voltage units)
     clusters:
       - &topology
@@ -430,7 +430,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
       - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:278 @862ad75f (Frequency in millihertz, mHz)"
-      - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:659-666 @v0.32.0 (Frequency 0 to 1000000)"
+      - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:660-667 @v0.36.0 (Frequency 0 to 1000000)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:365-375 @2026.11.3 (FrequencyConverter: mHz 1e3, Hz 1, kHz 1e-3, MHz 1e-6, GHz 1e-9)"
       - "go-ha-catalog data/sensor.json:497-503 @v0.5.0 (frequency units)"
     clusters:
@@ -457,7 +457,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
       - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:328 @862ad75f (PowerFactor in +/- 1/100ths of a percent)"
-      - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:689-696 @v0.32.0 (PowerFactor -10000 to 10000)"
+      - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:690-697 @v0.36.0 (PowerFactor -10000 to 10000)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:941-956 @2026.11.3 (UnitlessRatioConverter: no unit 1, % 100)"
       - "go-ha-catalog data/sensor.json:564-567 @v0.5.0 (power_factor units %, none: the key \"\")"
     clusters:
@@ -517,7 +517,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/flow-sensor.element.ts:19 @862ad75f (FlowMeasurement mandatory)
       - matter.js packages/model/src/standard/resources/flow-measurement.resource.ts:19-24 @862ad75f (MeasuredValue = 10 x Flow in m³/h)
-      - go-fabric cluster/measurement/flow.go:34-38 @v0.32.0 (uint16, 0.1 m³/h, clamped to 0..65534)
+      - go-fabric cluster/measurement/flow.go:37-41 @v0.36.0 (uint16, 0.1 m³/h, clamped to 0..65534)
       - "home-assistant/core homeassistant/util/unit_conversion.py:44-45,66-70,88-92,986-1004 @2026.11.3 (VolumeFlowRateConverter: ratios to m³/h)"
       - go-ha-catalog data/sensor.json:668-680 @v0.5.0 (volume_flow_rate units)
     clusters:
@@ -536,7 +536,7 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/soil-sensor.element.ts:20 @862ad75f (SoilMeasurement mandatory)
       - matter.js packages/model/src/standard/resources/soil-measurement.resource.ts:20-32,36-37 @862ad75f (the limits in percent, one accuracy range with PercentMax at most 10.00 %; the measured value in percent)
-      - go-fabric cluster/spec/soilmeasurement/definition_gen.go:41-47,120,146-155 @v0.32.0 (MeasurementAccuracyStruct, MeasurementTypeSoilMoisture, the range's PercentMax in 1/100 %)
+      - go-fabric cluster/spec/soilmeasurement/definition_gen.go:36-42,115,141-150 @v0.36.0 (MeasurementAccuracyStruct, MeasurementTypeSoilMoisture, the range's PercentMax in 1/100 %)
       - go-ha-catalog data/sensor.json:521-523 @v0.5.0 (moisture unit %)
     clusters:
       - cluster: SoilMeasurement
@@ -565,7 +565,7 @@ rows:
       - matter.js packages/model/src/standard/elements/power-source-device.element.ts:18 @862ad75f (PowerSource mandatory)
       - matter.js packages/model/src/standard/elements/bridged-node.element.ts:23 @862ad75f (PowerSource under BridgedPowerSourceInfo on a bridged node)
       - matter.js packages/model/src/standard/resources/power-source-cluster.resource.ts:120-125 @862ad75f (BatPercentRemaining in half percent, 0 to 200)
-      - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.32.0 (powersourcedef.Declare on the primary endpoint)
+      - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.36.0 (powersourcedef.Declare on the primary endpoint)
       - go-ha-catalog data/sensor.json:376-378 @v0.5.0 (battery unit %)
     clusters:
       - cluster: PowerSource
@@ -586,11 +586,11 @@ rows:
       device_class: [absolute_humidity, aqi, area, blood_glucose_concentration, conductivity, data_rate, data_size, date, distance, duration, energy_distance, energy_storage, enum, gas, irradiance, monetary, nitrogen_monoxide, nitrous_oxide, ph, pm4, precipitation, precipitation_intensity, reactive_energy, signal_strength, sound_pressure, speed, sulphur_dioxide, temperature_delta, timestamp, uptime, volume, volume_storage, water, weight, wind_direction, wind_speed]
     verdict: "unmappable: no Matter device type for a sensor of device_class {device_class}"
     cites:
-      - go-fabric device/types_gen.go:9-101 @v0.32.0 (the device types go-fabric generates; none of them for this entity)
+      - go-fabric device/types_gen.go:9-101 @v0.36.0 (the device types go-fabric generates; none of them for this entity)
       - home-assistant/core homeassistant/components/sensor/const.py:105-558 @2026.11.3 (SensorDeviceClass)
   - id: no_device_class
     when: {device_class: [none]}
     verdict: "unmappable: a sensor without device_class has no Matter device type"
     cites:
-      - go-fabric device/types_gen.go:9-101 @v0.32.0 (the device types go-fabric generates; none of them for this entity)
+      - go-fabric device/types_gen.go:9-101 @v0.36.0 (the device types go-fabric generates; none of them for this entity)
       - home-assistant/core homeassistant/components/sensor/entity.py:255-261 @2026.11.3 (device_class None when the integration states none)
