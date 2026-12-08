@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.12.1] - 2026-12-08
+
+### Fixed
+
+- The release notes of `v0.12.0` gain the section What a host must do
+  (the migration of its `Verdict` change, step by step); the tag `v0.12.0`
+  carried the migration only inline, so its release job did not publish
+  it. The code is the same as `v0.12.0`; take `v0.12.1`.
+
 ## [0.12.0] - 2026-12-08
 
 ### Changed
@@ -30,10 +39,18 @@ All notable changes to this project are documented here. The format follows
   a `datatype.DeviceTypeID` (32 bits, was `uint16`) and `Clusters` a
   `[]datatype.ClusterID`. The promoted fields (`State`, `Reason`,
   `DeviceType`, `Clusters`) keep their names.
-  - Migration: compare `State` with `contract.EligibilityMappable`,
-    `contract.EligibilityPartial`, `contract.EligibilityUnmappable`; a
-    `v.Verdict` becomes `v.EligibilityVerdict`; drop a `uint16(…)` conversion
-    of a device type id.
+  - Migration: see What a host must do.
+
+### What a host must do
+
+- Require go-fabric `v0.36.0` or later (`datatype`, `contract.Eligibility*`).
+- Compare `Verdict.State` with `contract.EligibilityMappable`,
+  `contract.EligibilityPartial` and `contract.EligibilityUnmappable`
+  instead of the `eligibility` constants.
+- Write `v.EligibilityVerdict` where the code named the embedded `v.Verdict`;
+  the promoted fields keep their names.
+- Drop a `uint16(…)` conversion of `Verdict.DeviceType`, and take
+  `Verdict.Clusters` as `[]datatype.ClusterID`.
 
 ## [0.11.2] - 2026-12-03
 

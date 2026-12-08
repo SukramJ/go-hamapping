@@ -17,9 +17,9 @@ Twin of [`go-ha2fabric`](https://github.com/thingfabric/go-ha2fabric); both are 
 setup (pure Go, `CGO_ENABLED=0`, Apache-2.0 with a contributor licence
 agreement, the same guards in CI).
 
-> **Status: v0.12.0 (go-fabric v0.36.0, `thingfabric.dev/go-fabric`;
+> **Status: v0.12.1 (go-fabric v0.36.0, `thingfabric.dev/go-fabric`;
 > go-hamqtt v0.42.0; go-ha-catalog v0.5.0). What changed and what a host
-> must do: [`changelog.md`](changelog.md), `[0.12.0]`, `[0.11.2]`, `[0.11.1]` and `[0.11.0]`.**
+> must do: [`changelog.md`](changelog.md), `[0.12.1]`, `[0.12.0]`, `[0.11.2]`, `[0.11.1]` and `[0.11.0]`.**
 > The design is in [`CONCEPT.md`](CONCEPT.md), the row format and the
 > generated table of every row in [`docs/rows.md`](docs/rows.md).
 
