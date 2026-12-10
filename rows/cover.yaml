@@ -30,6 +30,7 @@ rows:
       - "go-fabric cluster/spec/windowcovering/definition_gen.go:97,121,246,254 @v0.37.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)"
       - "go-fabric cluster/spec/windowcovering/definition_gen.go:38,41,52 @v0.37.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)"
       - go-fabric device/defaults.go:454-463 @v0.37.0 (a position without an initial value reads null)
+      - "go-fabric node/nonvolatile.go:573-578 @v0.37.0 (a nonvolatile attribute's stored value is restored into a new server at the same endpoint key, so a tilt position the row leaves unset would read the one stored before)"
       - "home-assistant/core homeassistant/components/cover/entity.py:112-113,134-135 @2026.11.3 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)"
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)"
@@ -70,6 +71,12 @@ rows:
           - {attribute: TargetPositionLiftPercent100ths, from: state.current_position, offset: -100, scale: -100, min: 0, max: 10000}
           - {attribute: CurrentPositionTiltPercent100ths, from: state.current_tilt_position, offset: -100, scale: -100, min: 0, max: 10000, when: {features: {any: [SET_TILT_POSITION]}}}
           - {attribute: TargetPositionTiltPercent100ths, from: state.current_tilt_position, offset: -100, scale: -100, min: 0, max: 10000, when: {features: {any: [SET_TILT_POSITION]}}}
+          # A tilting cover without SET_TILT_POSITION has no tilt position:
+          # unknown, said null rather than left to the server's initial
+          # null, which a position the node stored for the same endpoint
+          # (the cover had SET_TILT_POSITION before) replaces.
+          - {attribute: CurrentPositionTiltPercent100ths, set_null: true, when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [SET_TILT_POSITION]}}}
+          - {attribute: TargetPositionTiltPercent100ths, set_null: true, when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [SET_TILT_POSITION]}}}
         # Lift commands: to the lift where the cover has a lift axis (any of
         # OPEN, CLOSE, SET_POSITION) or neither axis; a tilt-only cover (no
         # lift, a tilt) has neither open_cover, close_cover nor

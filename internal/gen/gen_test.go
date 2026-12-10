@@ -63,6 +63,7 @@ func TestGenerateRefuses(t *testing.T) {
 		"handler":                {"handle: LockDoor", "handle: Explode"},
 		"if field":               {"field: ActuatorEnabled, in", "field: Nope, in"},
 		"if bool constant":       {`in: ["true"]`, `in: ["LockStateLocked"]`},
+		"set_null not nullable":  {"attribute: LockState, from: state, enum: {locked: LockStateLocked}", "attribute: ActuatorEnabled, set_null: true"},
 		"enum null not nullable": {"attribute: LockState, from: state, enum: {locked: LockStateLocked}", "attribute: ActuatorEnabled, from: state, enum: {locked: null}"},
 		"number to string":       {"attribute: LockState, from: state, enum: {locked: LockStateLocked}", "attribute: Language, from: state"},
 		"command field":          {"raw: {const: LOCK}", "raw: {field: Nope}"},
@@ -335,6 +336,29 @@ func TestGenerateEnumNull(t *testing.T) {
 	s := string(out)
 	for _, want := range []string{
 		"case \"jammed\":", "p.Null = append(p.Null, doorlockdef.AttrLockState)",
+		"p.Null = drop(p.Null, doorlockdef.AttrLockState)",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("no %s:\n%s", want, s)
+		}
+	}
+}
+
+// TestGenerateSetNull: set_null appends the attribute to the patch's
+// Null, and a value line of the same attribute drops it again.
+func TestGenerateSetNull(t *testing.T) {
+	src := strings.Replace(base, "          - {attribute: LockState, from: state, enum: {locked: LockStateLocked}}\n",
+		"          - {attribute: LockState, from: state, enum: {locked: LockStateLocked}}\n          - {attribute: LockState, set_null: true, when: {options: true}}\n", 1)
+	if src == base {
+		t.Fatal("edit does not apply")
+	}
+	out, err := GenerateFiles([]rowfile.File{parse(t, src)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(out)
+	for _, want := range []string{
+		"Null: true, When:", "p.Null = append(p.Null, doorlockdef.AttrLockState)",
 		"p.Null = drop(p.Null, doorlockdef.AttrLockState)",
 	} {
 		if !strings.Contains(s, want) {
