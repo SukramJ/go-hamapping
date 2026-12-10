@@ -336,3 +336,40 @@ func TestCoverPositionAwareTiltWithTilt(t *testing.T) {
 	}
 	r.noMore()
 }
+
+// TestCoverTiltLostIsUnknownAfterReplan: a cover that loses
+// SET_TILT_POSITION (240 → 112) is re-planned at the same endpoint key,
+// where go-fabric restores the nonvolatile CurrentPositionTiltPercent100ths
+// the node stored for it (node/nonvolatile.go:573-578 @v0.37.0). The row
+// states the tilt position null without SET_TILT_POSITION, so the stored
+// 2000 is not served (go-hamapping #44 against v0.13.0).
+func TestCoverTiltLostIsUnknownAfterReplan(t *testing.T) {
+	r := serve(t, cover("blind", 240))
+	r.apply("cover", on(map[string]any{"state": "open", "current_tilt_position": 80}))
+	st, _ := windowcoveringdef.StateFrom(r.values("cover", windowcoveringdef.ClusterID))
+	if deref(st.CurrentPositionTiltPercent100ths) != any(uint16(2000)) {
+		t.Fatalf("tilt position %v, want 2000", deref(st.CurrentPositionTiltPercent100ths))
+	}
+	before := r.ep("cover")
+
+	plan, _ := hamapping.Map(testDevice, []model.Entity{cover("blind", 112)})
+	t.Cleanup(plan.Close)
+	devs, err := plan.Build(r.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.pair.Device.Node().Aggregator().Replace(r.ctx, plan.Endpoints[0].Options.StableKey, devs[0]); err != nil {
+		t.Fatal(err)
+	}
+	r.plan.Close()
+	r.plan = plan
+	if after := r.ep("cover"); after != before {
+		t.Fatalf("endpoint %d after the re-plan, %d before", after, before)
+	}
+	r.apply("cover", on(map[string]any{"state": "open"}))
+	st, _ = windowcoveringdef.StateFrom(r.values("cover", windowcoveringdef.ClusterID))
+	if st.CurrentPositionTiltPercent100ths != nil || st.TargetPositionTiltPercent100ths != nil {
+		t.Fatalf("tilt position %v %v after losing SET_TILT_POSITION, want unknown",
+			deref(st.CurrentPositionTiltPercent100ths), deref(st.TargetPositionTiltPercent100ths))
+	}
+}

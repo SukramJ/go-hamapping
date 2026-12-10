@@ -330,9 +330,12 @@ func (g *gen) matchWhen(w *rowfile.When) string {
 func enumNulls(attrs []rowfile.Attr) map[string]bool {
 	m := map[string]bool{}
 	for i := range attrs {
+		top, _, _ := strings.Cut(attrs[i].Attribute, ".")
+		if attrs[i].SetNull {
+			m[top] = true
+		}
 		for _, v := range attrs[i].Enum {
 			if v == nil {
-				top, _, _ := strings.Cut(attrs[i].Attribute, ".")
 				m[top] = true
 			}
 		}
@@ -1013,6 +1016,9 @@ func (g *gen) attrs(w *bytes.Buffer, name string, as []rowfile.Attr) error {
 	for i := range as {
 		a := &as[i]
 		fmt.Fprintf(w, "{Name: %q, Value: %s", a.Attribute, g.value(&a.Value, nil))
+		if a.SetNull {
+			w.WriteString(", Null: true")
+		}
 		if a.When != nil {
 			fmt.Fprintf(w, ", When: %s", whenp(a.When))
 		}
@@ -1173,6 +1179,13 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		}
 		target = sf.Type
 		wrap = func(expr string) (string, error) { return "&" + te + "{" + sub + ": " + expr + "}", nil }
+	}
+	if a.SetNull {
+		if stt.Kind() != reflect.Pointer || sub != "" {
+			return fmt.Errorf("attribute %s: null, but the attribute is not nullable", a.Attribute)
+		}
+		fmt.Fprintf(w, "%s.Null = append(%s.Null, %s.Attr%s)%s\n", dst, dst, d.alias, top, inc)
+		return nil
 	}
 	if a.Const != nil && len(a.Enum) == 0 {
 		lit, err := g.literal(target, a.Const)

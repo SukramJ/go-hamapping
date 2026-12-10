@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.1] - 2026-12-10
+
+### Fixed
+
+- A tilting cover without `SET_TILT_POSITION` serves its tilt position
+  unknown (null) again after a re-plan at the same endpoint key: the row
+  now states CurrentPositionTiltPercent100ths and
+  TargetPositionTiltPercent100ths null instead of leaving them to the
+  server's initial null, which go-fabric `v0.37.0` replaces with the
+  stored nonvolatile value (a cover whose `supported_features` went from
+  240 to 112 served its last tilt, a regression of #44 in `v0.13.0`).
+
+### Added
+
+- The row format's `set_null: true` on an attribute mapping: the
+  attribute is set null at every `Apply` for the entities its `when`
+  matches (`docs/rows.md`).
+
+### What a host must do
+
+- Nothing but bump to `v0.13.1`.
+
 ## [0.13.0] - 2026-12-10
 
 ### Changed

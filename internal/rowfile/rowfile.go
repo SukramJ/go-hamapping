@@ -14,6 +14,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -220,6 +221,11 @@ type Attr struct {
 	StateIn   []string `yaml:"state_in"`
 	// Literal is an initial value as it stands (a list of structures).
 	Literal any `yaml:"literal"`
+	// SetNull sets a nullable attribute null (an attribute mapping only):
+	// the value of an entity a row states no source for, said rather than
+	// left to the server's initial value, which a value the node
+	// restored replaces.
+	SetNull bool `yaml:"set_null"`
 }
 
 // Value is a value source and its conversion (hamapping.Value).
@@ -616,6 +622,9 @@ func (c *Cluster) check() error {
 		if a.Literal != nil && a.When != nil {
 			return fmt.Errorf("initial %s: a literal takes no when", a.Attribute)
 		}
+		if a.SetNull {
+			return fmt.Errorf("initial %s: set_null is start_null's", a.Attribute)
+		}
 		if err := a.check(false); err != nil {
 			return fmt.Errorf("initial %s: %w", a.Attribute, err)
 		}
@@ -629,6 +638,12 @@ func (c *Cluster) check() error {
 		a := &c.Attributes[i]
 		if !attrName(a.Attribute) || a.Literal != nil || a.Field != "" {
 			return fmt.Errorf("attribute %q", a.Attribute)
+		}
+		if a.SetNull {
+			if !a.unset() || a.StateIn != nil {
+				return fmt.Errorf("attribute %s: set_null takes no value and no state_in", a.Attribute)
+			}
+			continue
 		}
 		if a.From == "" && a.Const == nil {
 			return fmt.Errorf("attribute %s: no from", a.Attribute)
@@ -799,6 +814,11 @@ func (cmd *Command) check() error {
 		}
 	}
 	return nil
+}
+
+// unset reports a value that names no source and no conversion.
+func (v *Value) unset() bool {
+	return reflect.ValueOf(*v).IsZero()
 }
 
 func (v *Value) check(command bool) error {

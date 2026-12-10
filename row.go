@@ -167,6 +167,8 @@ type featureSpec struct {
 type attrSpec struct {
 	Name  string
 	Value valueSpec
+	// Null sets the attribute null: the row states no source for it.
+	Null bool
 	// When restricts the mapping to entities it matches (nil: every one).
 	When *whenSpec
 	// StateIn restricts the mapping to states whose primary value is one
