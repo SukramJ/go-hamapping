@@ -49,8 +49,12 @@ func TestStableKeySurvivesARename(t *testing.T) {
 	if want := testDevice.UID() + "/0f3c"; a.Options.StableKey != device.StringKey(want) {
 		t.Errorf("stable key %v; want %s (the device UID, \"/\" and the identity)", a.Options.StableKey, want)
 	}
-	if a.Key != "switch.kitchen_plug" || a.Options.ChannelAddress != "switch.kitchen_plug" || v[0].Key != "switch.kitchen_plug" {
-		t.Errorf("key %q, channel %q, verdict %q; want the new entity id", a.Key, a.Options.ChannelAddress, v[0].Key)
+	if a.Key != "switch.kitchen_plug" || v[0].Key != "switch.kitchen_plug" {
+		t.Errorf("key %q, verdict %q; want the new entity id", a.Key, v[0].Key)
+	}
+	// The device key is the Home Assistant device's: a rename keeps it.
+	if want := device.KeyOf(testDevice.UID()); a.Options.DeviceKey != want || b.Options.DeviceKey != want {
+		t.Errorf("device key %v after, %v before; want the device UID's", a.Options.DeviceKey, b.Options.DeviceKey)
 	}
 }
 

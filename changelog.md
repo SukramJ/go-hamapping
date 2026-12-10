@@ -6,6 +6,45 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-10
+
+### Changed
+
+- go-fabric `v0.36.0` → `v0.37.0`; Go 1.27.5. Every go-fabric citation
+  is read again and re-pinned at `v0.37.0` (ranges that moved follow the
+  code; the fan, door-lock and valve servers' cited ranges changed only by
+  a logger, a context argument or the status-error helper).
+- **Breaking (wire):** a bridged endpoint's `device.Options` carries
+  `DeviceKey: device.KeyOf(uid)` (the Home Assistant device's UID; every
+  endpoint and part of one device shares it, it never reaches the wire)
+  in place of `DeviceAddress` and `ChannelAddress`, which go-fabric
+  `v0.37.0` removes. go-fabric no longer derives a bridged endpoint's
+  ProductName or ProductLabel from the device address, nor takes the
+  node's VendorName, VendorID or ProductID: it serves them only when the
+  host states them (issue #71).
+
+### Added
+
+- A bridged endpoint states the Home Assistant device's `model`, else its
+  `model_id`, as BridgedDeviceBasicInformation ProductName, cut to 32
+  bytes; a device with neither states none (`docs/by_design.md`, "A
+  bridged endpoint's ProductName is the device's model"). VendorName
+  stays the manufacturer; ProductLabel, VendorID and ProductID are not
+  stated and so not served.
+
+### What a host must do
+
+- Require go-fabric `v0.37.0` or later together with this release.
+- Read the grouping of a device's endpoints from
+  `Endpoint.Options.DeviceKey` (compare with `device.KeyOf(device.UID())`)
+  where the code read `Options.DeviceAddress`; `Options.ChannelAddress`
+  is gone — the entity's address is `Endpoint.Key`.
+- Expect the wire to change on a re-commissioned or re-read bridge: a
+  bridged endpoint serves ProductName only when the device has a model,
+  and no longer serves a ProductLabel, VendorID or ProductID, nor a
+  VendorName when the device has no manufacturer. A controller that
+  cached the old values may show the new ones after its next read.
+
 ## [0.12.1] - 2026-12-08
 
 ### Fixed

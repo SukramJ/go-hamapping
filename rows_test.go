@@ -616,7 +616,7 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 // unknown and the transitions locking, unlocking, opening (core
 // lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
 // state: the row port's IsLocked is observed false
-// (go-fabric cluster/lock/doorlock_server.go:601-621 @v0.36.0).
+// (go-fabric cluster/lock/doorlock_server.go:631-651 @v0.37.0).
 func TestLockStateNotKnown(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {

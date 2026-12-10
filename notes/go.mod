@@ -4,4 +4,4 @@
 // decision 111).
 module sukramj.dev/go-hamapping/notes
 
-go 1.27.4
+go 1.27.5
