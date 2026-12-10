@@ -38,10 +38,12 @@ Since v0.37.0 go-fabric serves VendorName, VendorID, ProductName,
 ProductID and ProductLabel only when the host states them and derives
 none (`endpoint/spec.go:64-73` at v0.37.0; "max 32",
 `cluster/spec/bridgeddevicebasicinformation/definition_gen.go:446-452` at
-v0.37.0). home-assistant-matter-hub states `model_id` first and `model`
-after it as ProductName, and `model` as ProductLabel
+v0.37.0). home-assistant-matter-hub states, after a per-entity custom
+name and its node-label flag, `model_id` first and `model` after it as
+ProductName, and `model` as ProductLabel
 (`packages/backend/src/matter/behaviors/basic-information-server.ts:79-88`
-at `664575a`). Here `model` comes first: it is the name Home Assistant
+at `664575a`); since v2.0.60 its opt-in flag `productNameFromModel` puts
+`model` first, because Apple Home shows the bare id (commit `a2b8b183`). Here `model` comes first: it is the name Home Assistant
 shows for the product, where `model_id` is often a bare part number, and
 a controller that shows ProductName shows a name. ProductLabel is not
 stated (one statement of the model, not two), nor VendorID or ProductID
