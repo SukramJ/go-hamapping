@@ -18,8 +18,8 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)
       - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 100.00%)
-      - "go-fabric cluster/spec/windowcovering/definition_gen.go:97-121,246-256 @v0.36.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)"
-      - go-fabric cluster/cover/windowcovering_server.go:368-371,386-393 @v0.36.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)
+      - "go-fabric cluster/spec/windowcovering/definition_gen.go:97-121,246-256 @v0.37.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)"
+      - go-fabric cluster/cover/windowcovering_server.go:368-371,386-393 @v0.37.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)
       - "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.11.3 (set_cover_position requires SET_POSITION, stop_cover requires STOP)"
       - "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.11.3 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)"
       - home-assistant/core homeassistant/components/cover/const.py:44-54 @2026.11.3 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)
@@ -27,9 +27,9 @@ rows:
       - home-assistant/core homeassistant/components/switchbot/cover.py:176-181 @2026.11.3 (a tilt-only cover, device_class blind, features 240)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:67-111,242-258,283-297,385-395 @664575a (Type and EndProductType corrected by tilt; lift commands of a tilt-only cover go to tilt; open/close_cover_tilt without SET_TILT_POSITION)"
       - home-assistant/core homeassistant/helpers/service.py:776-786 @2026.11.3 (a call on a referenced entity without the feature raises ServiceNotSupported)
-      - "go-fabric cluster/spec/windowcovering/definition_gen.go:97,121,246,254 @v0.36.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)"
-      - "go-fabric cluster/spec/windowcovering/definition_gen.go:38,41,52 @v0.36.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)"
-      - go-fabric device/defaults.go:454-463 @v0.36.0 (a position without an initial value reads null)
+      - "go-fabric cluster/spec/windowcovering/definition_gen.go:97,121,246,254 @v0.37.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)"
+      - "go-fabric cluster/spec/windowcovering/definition_gen.go:38,41,52 @v0.37.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)"
+      - go-fabric device/defaults.go:454-463 @v0.37.0 (a position without an initial value reads null)
       - "home-assistant/core homeassistant/components/cover/entity.py:112-113,134-135 @2026.11.3 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)"
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)"

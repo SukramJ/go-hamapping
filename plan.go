@@ -157,8 +157,7 @@ type Options struct {
 	// go-fabric turns into the endpoint number) is the device's UID, "/"
 	// and this identity. Nil, or an empty result, is the entity's Key.
 	// Key stays the address of everything else: the verdict, the
-	// endpoint's Key and ChannelAddress, [Plan.Apply] and
-	// [Plan.DeviceFor].
+	// endpoint's Key, [Plan.Apply] and [Plan.DeviceFor].
 	//
 	// go-hamqtt's model has no entity identity besides Key (model.Entity:
 	// go-hamqtt model/entity.go:27-40 @v0.42.0), so the source supplies it
@@ -409,7 +408,7 @@ func (p *Plan) endpoint(b *binding) Endpoint {
 	e := b.entity
 	// Clipped: a rider's declarations appended to the endpoint's list
 	// leave the binding's own untouched.
-	b.decls = slices.Clip(append(declarations(b), p.serial()...))
+	b.decls = slices.Clip(append(declarations(b), p.bridgedInfo()...))
 	return Endpoint{
 		Key: b.key, Row: b.row.ID, Type: b.row.Type,
 		Options:      p.options(e),
@@ -439,36 +438,72 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:431-437 @v0.36.0,
-// go-fabric device/bridged_basic_information.go:76-83 @v0.36.0,
-// go-fabric endpoint/spec.go:59-64 @v0.36.0).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:431-437 @v0.37.0,
+// go-fabric device/bridged_basic_information.go:92-99 @v0.37.0,
+// go-fabric endpoint/spec.go:58-63 @v0.37.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:543-549 @v0.36.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:543-549 @v0.37.0),
 // counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:333 and
-// cluster/spec/bounds.go:49-51 @v0.36.0);
+// cluster/spec/bounds.go:49-51 @v0.37.0);
 // go-fabric refuses a longer stated value instead of cutting it
-// (go-fabric device/bridged_basic_information.go:69-74 @v0.36.0).
+// (go-fabric device/bridged_basic_information.go:69-90 @v0.37.0).
 const maxSerial = 32
 
-// serial states the Home Assistant device's serial_number as the bridged
-// endpoint's SerialNumber, cut to 32 bytes between two characters: since
-// go-fabric v0.23.0 a bridged SerialNumber is served only when the host
-// states it (go-fabric endpoint/spec.go:65-73 @v0.36.0; issue #37). Every endpoint
-// of the device states the same serial — it is the physical device's
-// (docs/by_design.md, "Every endpoint of a device carries its serial
-// number"). A device without one, or with a blank one, states nothing.
+// maxProductName is the bound of BridgedDeviceBasicInformation
+// ProductName in bytes, "max 32"
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:446-452 @v0.37.0),
+// counted as SerialNumber is; go-fabric refuses a longer stated value
+// instead of cutting it, as it refuses a SerialNumber.
+const maxProductName = 32
+
+// bridgedInfo states what the Home Assistant device says of itself as the
+// bridged endpoint's BridgedDeviceBasicInformation: go-fabric serves
+// VendorName, VendorID, ProductName, ProductID, ProductLabel and
+// SerialNumber only when the host states them, and derives none
+// (go-fabric endpoint/spec.go:64-73 @v0.37.0).
+//
+//   - SerialNumber is the device's serial_number, cut to 32 bytes between
+//     two characters (issue #37). Every endpoint of the device states the
+//     same serial — it is the physical device's (docs/by_design.md,
+//     "Every endpoint of a device carries its serial number").
+//   - ProductName is the device's model, else its model_id, cut to 32
+//     bytes between two characters (issue #71; docs/by_design.md, "A
+//     bridged endpoint's ProductName is the device's model").
+//
+// The vendor is Options.Vendor ([Plan.options]); VendorID and ProductID
+// are not stated, Home Assistant knows no CSA vendor or product id. A
+// blank value states nothing; a device stating neither declares nothing.
 // It is added in endpoint, once per endpoint: a rider's declarations go
 // to the primary's list, and a cluster declared twice is refused.
-func (p *Plan) serial() []device.Declaration {
-	if p.Device == nil || strings.TrimSpace(p.Device.SerialNumber) == "" {
+func (p *Plan) bridgedInfo() []device.Declaration {
+	if p.Device == nil {
 		return nil
 	}
-	sn := cut(strings.TrimSpace(p.Device.SerialNumber), maxSerial)
-	return []device.Declaration{bdbidef.Declare{Initial: bdbidef.Patch{SerialNumber: &sn}}}
+	var patch bdbidef.Patch
+	if sn := strings.TrimSpace(p.Device.SerialNumber); sn != "" {
+		sn = cut(sn, maxSerial)
+		patch.SerialNumber = &sn
+	}
+	product := strings.TrimSpace(p.Device.Model)
+	if product == "" {
+		product = strings.TrimSpace(p.Device.ModelID)
+	}
+	if product != "" {
+		product = cut(product, maxProductName)
+		patch.ProductName = &product
+	}
+	if patch.SerialNumber == nil && patch.ProductName == nil {
+		return nil
+	}
+	return []device.Declaration{bdbidef.Declare{Initial: patch}}
 }
+
+// ownDevice is the device key of an endpoint without a Home Assistant
+// device: its stable key, typed apart from a device UID.
+type ownDevice string
 
 // options are the device options of an entity's endpoint.
 func (p *Plan) options(e model.Entity) device.Options {
@@ -494,9 +529,17 @@ func (p *Plan) options(e model.Entity) device.Options {
 	case devName != "" && !strings.HasPrefix(name, devName):
 		name = device.ComposeNodeLabel(devName, name)
 	}
+	// The device key groups the endpoints (and their parts) of one Home
+	// Assistant device; it never reaches the wire. Without a device the
+	// endpoint and its parts are a device of their own, keyed by a type
+	// of their own so that no device UID can equal it.
+	devKey := device.KeyOf(uid)
+	if uid == "" {
+		devKey = device.KeyOf(ownDevice(stable))
+	}
 	return device.Options{
 		StableKey: device.StringKey(stable), Name: device.ComposeNodeLabel(clean(name), ""),
-		Vendor: cut(vendor, maxVendor), DeviceAddress: uid, ChannelAddress: key,
+		Vendor: cut(vendor, maxVendor), DeviceKey: devKey,
 	}
 }
 
@@ -560,9 +603,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:177-209,212-295 @v0.36.0;
-// go-fabric device/lifecycle.go:143-157 @v0.36.0;
-// go-fabric device/defaults_declared.go:349 @v0.36.0).
+// (go-fabric device/device.go:177-209,212-295 @v0.37.0;
+// go-fabric device/lifecycle.go:143-157 @v0.37.0;
+// go-fabric device/defaults_declared.go:351 @v0.37.0).
 func (p *Plan) owner(ctx context.Context, ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key
@@ -598,7 +641,6 @@ func (p *Plan) parts(ctx context.Context, d *device.Device, ep *Endpoint) error 
 		}
 		opts := ep.Options
 		opts.StableKey = device.StringKey(fmt.Sprintf("%v#%d", ep.Options.StableKey, i+1))
-		opts.ChannelAddress = fmt.Sprintf("%s#%d", ep.Options.ChannelAddress, i+1)
 		pd, err := device.New(ctx, part.Type, opts, decls...)
 		if err == nil {
 			err = d.AddPart(pd)

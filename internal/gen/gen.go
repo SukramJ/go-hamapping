@@ -1773,9 +1773,9 @@ var rowPortMaterializers = map[string]string{
 // entry keeps its whole Initial (DoorLock). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
-// (go-fabric device/defaults_ports.go:60-88 @v0.36.0), and refuses a
+// (go-fabric device/defaults_ports.go:60-88 @v0.37.0), and refuses a
 // value of the source's attributes there with specserver.ErrNotHeld
-// (go-fabric cluster/fan/fancontrol_server.go:799-819 @v0.36.0).
+// (go-fabric cluster/fan/fancontrol_server.go:809-829 @v0.37.0).
 var rowPortConfig = map[string][]string{
 	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }

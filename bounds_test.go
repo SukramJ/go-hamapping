@@ -56,6 +56,40 @@ func TestVendorCutTo32Bytes(t *testing.T) {
 	}
 }
 
+// TestBridgedProductName: the Home Assistant device's model, else its
+// model_id, is the built device's BridgedDeviceBasicInformation
+// ProductName, cut to 32 bytes between two characters; a device with
+// neither states none, which go-fabric then does not serve (issue #71).
+func TestBridgedProductName(t *testing.T) {
+	for _, tc := range []struct{ model, modelID, want string }{
+		{"", "", ""},
+		{"  ", " ", ""},
+		{"Smart Plug Mini", "ZB-42", "Smart Plug Mini"},
+		{"", "ZB-42", "ZB-42"},
+		{strings.Repeat("m", 31) + "ä" + "zz", "", strings.Repeat("m", 31)}, // a two-byte rune across the limit
+	} {
+		dev := *testDevice
+		dev.Model, dev.ModelID = tc.model, tc.modelID
+		e := entity("switch.plug", hacatalog.PlatformSwitch, model.Description{Name: model.L("Plug")})
+		p, _ := hamapping.Map(&dev, []model.Entity{e})
+		devs, err := p.Build(context.Background())
+		if err != nil || len(devs) != 1 {
+			t.Fatalf("model %q/%q: Build %v (%d devices)", tc.model, tc.modelID, err, len(devs))
+		}
+		bi := devs[0].Spec().BridgedBasicInformation
+		got := bi.ProductName
+		switch {
+		case tc.want == "" && got != nil:
+			t.Errorf("no model: stated %q", *got)
+		case tc.want != "" && (got == nil || *got != tc.want):
+			t.Errorf("model %q/%q: stated %v, want %q", tc.model, tc.modelID, got, tc.want)
+		}
+		if bi.VendorId != nil || bi.ProductId != nil || bi.ProductLabel != nil {
+			t.Errorf("model %q/%q: VendorID %v, ProductID %v, ProductLabel %v stated; want none", tc.model, tc.modelID, bi.VendorId, bi.ProductId, bi.ProductLabel)
+		}
+	}
+}
+
 // TestBridgedSerialNumber: the Home Assistant device's serial_number is the
 // built device's BridgedDeviceBasicInformation SerialNumber, cut to 32
 // bytes between two characters; a device without one states none, which

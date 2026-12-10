@@ -447,7 +447,7 @@ func aboveInt64[T integer](x T) bool { return x > 0 && int64(x) < 0 } //nolint:g
 
 // ownRead is the context of the binding's own reads of its servers (a bound,
 // a limit): the node itself reads, no peer asked (go-fabric
-// contract/subject.go:124-129,203-213 @v0.36.0, InternalSubject and
+// contract/subject.go:124-129,203-213 @v0.37.0, InternalSubject and
 // SubjectOf). Nothing a read here answers depends on the reader — the
 // bounds and limits are not fabric-scoped — so no caller's context is
 // threaded through the generated code for it.

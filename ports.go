@@ -21,9 +21,9 @@ import (
 //
 // A camera must never be built without its ports: a Declare that carries
 // some port but lacks a needed one fails the device's construction
-// (go-fabric device/device.go:499-503 @v0.36.0), and one without any
+// (go-fabric device/device.go:499-503 @v0.37.0), and one without any
 // keeps the generated server, whose commands are unimplemented
-// (go-fabric device/device.go:505-513 @v0.36.0).
+// (go-fabric device/device.go:505-513 @v0.37.0).
 
 // host is the consumer's host object for the entity, asked once per
 // binding; nil without [Options.Ports].
@@ -57,15 +57,15 @@ func unservedVerdict(b *binding) Verdict {
 // WebRTCSessionBounds is an optional interface of the consumer's host
 // object ([Options.Ports]) for a camera: the session bounds of its
 // WebRtcTransportProvider
-// (go-fabric cluster/spec/webrtctransportprovider/server_gen.go:318-343 @v0.36.0).
+// (go-fabric cluster/spec/webrtctransportprovider/server_gen.go:318-343 @v0.37.0).
 // total bounds every session of the camera, perFabric the sessions of one
 // fabric; 0 is no bound. They are copied unchanged into the declaration,
 // and only together with the host's ProviderPort: a bound without the port
-// fails the build (go-fabric device/options.go:302-329 @v0.36.0 counts a
-// non-zero bound as a port, go-fabric device/device.go:499-503 @v0.36.0
+// fails the build (go-fabric device/options.go:312-339 @v0.37.0 counts a
+// non-zero bound as a port, go-fabric device/device.go:499-503 @v0.37.0
 // refuses it). A negative bound fails [Plan.Build] with a [*BuildError]
 // wrapping go-fabric's camera.ErrNegativeMaxSessions
-// (go-fabric device/defaults_camera.go:150-154 @v0.36.0); no relation
+// (go-fabric device/defaults_camera.go:150-154 @v0.37.0); no relation
 // between the two is checked, as go-fabric checks none.
 //
 // The default is unbounded: a host object from [Options.Ports] that does
@@ -79,18 +79,18 @@ type WebRTCSessionBounds interface {
 // WebRTCSessionEviction is an optional interface of the consumer's host
 // object ([Options.Ports]) for a camera, beside [WebRTCSessionBounds]: the
 // eviction at the session bounds of its WebRtcTransportProvider
-// (go-fabric cluster/spec/webrtctransportprovider/server_gen.go:344-368 @v0.36.0).
+// (go-fabric cluster/spec/webrtctransportprovider/server_gen.go:344-368 @v0.37.0).
 // idle is Declare.EvictIdle, acrossFabrics Declare.EvictAcrossFabrics;
 // a zero idle evicts nothing, and acrossFabrics only extends a positive
 // idle. Both are copied unchanged into the
 // declaration, and only together with the host's ProviderPort, as the
 // bounds are. No relation to the bounds is checked, as go-fabric checks
 // none: idle without a bound, and acrossFabrics without idle and a total
-// bound, are inert in the kit (go-fabric cluster/camera/provider_cap.go:56-58 @v0.36.0,
-// go-fabric cluster/camera/provider.go:129 @v0.36.0). A negative idle fails
+// bound, are inert in the kit (go-fabric cluster/camera/provider_cap.go:56-58 @v0.37.0,
+// go-fabric cluster/camera/provider.go:129 @v0.37.0). A negative idle fails
 // [Plan.Build] with a [*BuildError] wrapping go-fabric's
 // camera.ErrNegativeEvictIdle
-// (go-fabric device/defaults_camera.go:155-157 @v0.36.0). Which idle time
+// (go-fabric device/defaults_camera.go:155-157 @v0.37.0). Which idle time
 // and whether fabrics cross is the host's.
 type WebRTCSessionEviction interface {
 	WebRTCSessionEviction() (idle time.Duration, acrossFabrics bool)
@@ -100,7 +100,7 @@ type WebRTCSessionEviction interface {
 // the host, its session bounds when the host also implements
 // [WebRTCSessionBounds] and its eviction when it implements
 // [WebRTCSessionEviction]; the kit's server needs the port
-// (go-fabric device/defaults_camera.go:150-169 @v0.36.0).
+// (go-fabric device/defaults_camera.go:150-169 @v0.37.0).
 func (b *binding) portsWebRTCProvider(d *webrtctransportproviderdef.Declare) bool {
 	h := b.host()
 	p, ok := h.(webrtctransportproviderdef.ProviderPort)
@@ -121,7 +121,7 @@ func (b *binding) portsWebRTCProvider(d *webrtctransportproviderdef.Declare) boo
 // host and reports false unless it serves all four: the camera row selects
 // VDO, ADO and SNP, which need a VideoStreamPort, an AudioStreamPort, a
 // SnapshotStreamPort and a SnapshotCapturePort
-// (go-fabric cluster/camera/avstream.go:151-155 @v0.36.0).
+// (go-fabric cluster/camera/avstream.go:152-156 @v0.37.0).
 func (b *binding) portsAvStream(d *cameraavstreammanagementdef.Declare) bool {
 	h := b.host()
 	video, okV := h.(cameraavstreammanagementdef.VideoStreamPort)
