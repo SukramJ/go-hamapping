@@ -39,8 +39,9 @@ notices.
   `<cluster>def` packages). This repository never reimplements a
   cluster or reaches below go-fabric's facade: each package's non-test
   imports are on its own allow-list in `internal/arch` (the root takes
-  of go-fabric only `device`, `contract`, `schema`, `eligibility`, `datatype` and the
-  `<cluster>def` packages), and a directory without an entry fails. No
+  of go-fabric only `device`, `contract`, `schema`, `eligibility`, `datatype`,
+  `cluster/spec` (`spec.Nullable`, a nullable Patch field's type since go-fabric
+  v0.38.0) and the `<cluster>def` packages), and a directory without an entry fails. No
   Matter or Home Assistant fact of
   its own: device types and clusters from go-fabric's generated packages,
   Home Assistant from go-ha-catalog's tables, each row citing its lines.

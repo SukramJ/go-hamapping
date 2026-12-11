@@ -10,6 +10,7 @@ import (
 	"slices"
 
 	"sukramj.dev/go-hamqtt/model"
+	spec "thingfabric.dev/go-fabric/cluster/spec"
 	airqualitydef "thingfabric.dev/go-fabric/cluster/spec/airquality"
 	booleanstatedef "thingfabric.dev/go-fabric/cluster/spec/booleanstate"
 	cameraavstreammanagementdef "thingfabric.dev/go-fabric/cluster/spec/cameraavstreammanagement"
@@ -204,7 +205,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -239,7 +244,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, booleanstatedef.Wrap(b.server(booleanstatedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[booleanstatedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -282,7 +291,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, occupancysensingdef.Wrap(b.server(occupancysensingdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[occupancysensingdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -325,7 +338,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, occupancysensingdef.Wrap(b.server(occupancysensingdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[occupancysensingdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -360,7 +377,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, booleanstatedef.Wrap(b.server(booleanstatedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[booleanstatedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -395,7 +416,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, booleanstatedef.Wrap(b.server(booleanstatedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[booleanstatedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -455,7 +480,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, smokecoalarmdef.Wrap(b.server(smokecoalarmdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[smokecoalarmdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -474,7 +503,7 @@ var rows = []rowSpec{
 							d.Features |= powersourcedef.FeatureBattery
 							d.Initial.Order = new(uint8(0))
 							d.Initial.BatReplacementNeeded = new(false)
-							d.Initial.Null = append(d.Initial.Null, powersourcedef.AttrBatPercentRemaining)
+							d.Initial.BatPercentRemaining = new(spec.NullOf[uint8]())
 							return d
 						},
 					},
@@ -537,7 +566,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, smokecoalarmdef.Wrap(b.server(smokecoalarmdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[smokecoalarmdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -556,7 +589,7 @@ var rows = []rowSpec{
 							d.Features |= powersourcedef.FeatureBattery
 							d.Initial.Order = new(uint8(0))
 							d.Initial.BatReplacementNeeded = new(false)
-							d.Initial.Null = append(d.Initial.Null, powersourcedef.AttrBatPercentRemaining)
+							d.Initial.BatPercentRemaining = new(spec.NullOf[uint8]())
 							return d
 						},
 					},
@@ -594,7 +627,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, booleanstatedef.Wrap(b.server(booleanstatedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[booleanstatedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -706,7 +743,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -882,7 +923,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -1063,10 +1108,10 @@ var rows = []rowSpec{
 					var p thermostatdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.LocalTemperature = new(clamp[int16](v, -32767, 32767))
+						p.LocalTemperature = new(spec.ValueOf(clamp[int16](v, -32767, 32767)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, thermostatdef.AttrLocalTemperature)
+						p.LocalTemperature = new(spec.NullOf[int16]())
 						n++
 					}
 					if b.match(when0) {
@@ -1131,11 +1176,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, thermostatdef.Wrap(b.server(thermostatdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[thermostatdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(thermostatdef.ClusterID, func(c contract.Change) {
-						st := thermostatdef.Wrap(b.server(thermostatdef.ClusterID)).Get()
+						var st thermostatdef.State
+						if s, err := device.ServerOf[thermostatdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OccupiedCoolingSetpoint":
@@ -1200,7 +1252,7 @@ var rows = []rowSpec{
 					var start fancontroldef.Patch
 					start.FanMode = new(fancontroldef.FanModeOff)
 					start.PercentCurrent = new(uint8(0))
-					start.Null = append(start.Null, fancontroldef.AttrPercentSetting)
+					start.PercentSetting = new(spec.NullOf[uint8]())
 					b.rowPortsFanControl(&d, ci, start)
 					d.OnWrite = func(_ context.Context, next fancontroldef.State, attrID datatype.AttributeID) error {
 						f := func(name string) (any, bool) {
@@ -1275,23 +1327,19 @@ var rows = []rowSpec{
 					}
 					switch b.text(&st, ci, 1) {
 					case "auto":
-						p.Null = append(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.NullOf[uint8]())
 						n++
 					case "high":
-						p.PercentSetting = new(uint8(100))
-						p.Null = drop(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.ValueOf(uint8(100)))
 						n++
 					case "low":
-						p.PercentSetting = new(uint8(33))
-						p.Null = drop(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.ValueOf(uint8(33)))
 						n++
 					case "medium":
-						p.PercentSetting = new(uint8(66))
-						p.Null = drop(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.ValueOf(uint8(66)))
 						n++
 					case "off":
-						p.PercentSetting = new(uint8(0))
-						p.Null = drop(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.ValueOf(uint8(0)))
 						n++
 					}
 					switch b.text(&st, ci, 2) {
@@ -1321,26 +1369,30 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d relativehumiditymeasurementdef.Declare
-					d.Initial.Null = append(d.Initial.Null, relativehumiditymeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[uint16]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p relativehumiditymeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(spec.ValueOf(clamp[uint16](v, 0, 65534)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, relativehumiditymeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[uint16]())
 						n++
 					}
-					if p.MeasuredValue != nil {
-						p.MeasuredValue = new(atMost(b, atLeast(b, *p.MeasuredValue, relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
+					if p.MeasuredValue != nil && !p.MeasuredValue.Null {
+						p.MeasuredValue = new(spec.ValueOf(atMost(b, atLeast(b, p.MeasuredValue.Value, relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMinMeasuredValue, valueOf(p.MinMeasuredValue)), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMaxMeasuredValue, valueOf(p.MaxMeasuredValue))))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, relativehumiditymeasurementdef.Wrap(b.server(relativehumiditymeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[relativehumiditymeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -1536,10 +1588,10 @@ var rows = []rowSpec{
 					var p thermostatdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.LocalTemperature = new(clamp[int16](v, -32767, 32767))
+						p.LocalTemperature = new(spec.ValueOf(clamp[int16](v, -32767, 32767)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, thermostatdef.AttrLocalTemperature)
+						p.LocalTemperature = new(spec.NullOf[int16]())
 						n++
 					}
 					if b.match(when0) {
@@ -1604,11 +1656,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, thermostatdef.Wrap(b.server(thermostatdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[thermostatdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(thermostatdef.ClusterID, func(c contract.Change) {
-						st := thermostatdef.Wrap(b.server(thermostatdef.ClusterID)).Get()
+						var st thermostatdef.State
+						if s, err := device.ServerOf[thermostatdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OccupiedCoolingSetpoint":
@@ -2076,87 +2135,83 @@ var rows = []rowSpec{
 					if b.match(when21) {
 						switch b.text(&st, ci, 0) {
 						case "closed":
-							p.CurrentPositionLiftPercent100ths = new(uint16(10000))
-							p.Null = drop(p.Null, windowcoveringdef.AttrCurrentPositionLiftPercent100ths)
+							p.CurrentPositionLiftPercent100ths = new(spec.ValueOf(uint16(10000)))
 							n++
 						case "closing":
-							p.Null = append(p.Null, windowcoveringdef.AttrCurrentPositionLiftPercent100ths)
+							p.CurrentPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						case "open":
-							p.CurrentPositionLiftPercent100ths = new(uint16(0))
-							p.Null = drop(p.Null, windowcoveringdef.AttrCurrentPositionLiftPercent100ths)
+							p.CurrentPositionLiftPercent100ths = new(spec.ValueOf(uint16(0)))
 							n++
 						case "opening":
-							p.Null = append(p.Null, windowcoveringdef.AttrCurrentPositionLiftPercent100ths)
+							p.CurrentPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						}
 					}
 					if b.match(when21) {
 						switch b.text(&st, ci, 1) {
 						case "closed":
-							p.TargetPositionLiftPercent100ths = new(uint16(10000))
-							p.Null = drop(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
+							p.TargetPositionLiftPercent100ths = new(spec.ValueOf(uint16(10000)))
 							n++
 						case "closing":
-							p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
+							p.TargetPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						case "open":
-							p.TargetPositionLiftPercent100ths = new(uint16(0))
-							p.Null = drop(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
+							p.TargetPositionLiftPercent100ths = new(spec.ValueOf(uint16(0)))
 							n++
 						case "opening":
-							p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
+							p.TargetPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						}
 					}
 					if v, ok := b.number(&st, ci, 2); ok {
-						p.CurrentPositionLiftPercent100ths = new(clamp[uint16](v, 0, 10000))
-						p.Null = drop(p.Null, windowcoveringdef.AttrCurrentPositionLiftPercent100ths)
+						p.CurrentPositionLiftPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 						n++
 					} else if b.null(&st, ci, 2) {
-						p.Null = append(p.Null, windowcoveringdef.AttrCurrentPositionLiftPercent100ths)
+						p.CurrentPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
 					if v, ok := b.number(&st, ci, 3); ok {
-						p.TargetPositionLiftPercent100ths = new(clamp[uint16](v, 0, 10000))
-						p.Null = drop(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
+						p.TargetPositionLiftPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 						n++
 					} else if b.null(&st, ci, 3) {
-						p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionLiftPercent100ths)
+						p.TargetPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
 					if b.match(when19) {
 						if v, ok := b.number(&st, ci, 4); ok {
-							p.CurrentPositionTiltPercent100ths = new(clamp[uint16](v, 0, 10000))
-							p.Null = drop(p.Null, windowcoveringdef.AttrCurrentPositionTiltPercent100ths)
+							p.CurrentPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 							n++
 						} else if b.null(&st, ci, 4) {
-							p.Null = append(p.Null, windowcoveringdef.AttrCurrentPositionTiltPercent100ths)
+							p.CurrentPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						}
 					}
 					if b.match(when19) {
 						if v, ok := b.number(&st, ci, 5); ok {
-							p.TargetPositionTiltPercent100ths = new(clamp[uint16](v, 0, 10000))
-							p.Null = drop(p.Null, windowcoveringdef.AttrTargetPositionTiltPercent100ths)
+							p.TargetPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 							n++
 						} else if b.null(&st, ci, 5) {
-							p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionTiltPercent100ths)
+							p.TargetPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						}
 					}
 					if b.match(when20) {
-						p.Null = append(p.Null, windowcoveringdef.AttrCurrentPositionTiltPercent100ths)
+						p.CurrentPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
 					if b.match(when20) {
-						p.Null = append(p.Null, windowcoveringdef.AttrTargetPositionTiltPercent100ths)
+						p.TargetPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, windowcoveringdef.Wrap(b.server(windowcoveringdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[windowcoveringdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -2190,7 +2245,10 @@ var rows = []rowSpec{
 					{On: "state", Emit: []string{"InitialPress", "ShortRelease"}},
 				},
 				fire: func(b *binding, ei int) error {
-					s := switchclusterdef.Wrap(b.server(switchclusterdef.ClusterID))
+					s, err := device.ServerOf[switchclusterdef.Server](b.target)
+					if err != nil {
+						return err
+					}
 					switch ei {
 					case 0:
 						if err := s.RecordInitialPress(switchclusterdef.InitialPressEvent{NewPosition: uint8(1)}); err != nil {
@@ -2293,7 +2351,7 @@ var rows = []rowSpec{
 					if b.match(when23) {
 						start.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
 					}
-					start.Null = append(start.Null, fancontroldef.AttrPercentSetting)
+					start.PercentSetting = new(spec.NullOf[uint8]())
 					b.rowPortsFanControl(&d, ci, start)
 					d.OnWrite = func(_ context.Context, next fancontroldef.State, attrID datatype.AttributeID) error {
 						f := func(name string) (any, bool) {
@@ -2428,11 +2486,10 @@ var rows = []rowSpec{
 						n++
 					}
 					if v, ok := b.number(&st, ci, 1); ok {
-						p.PercentSetting = new(clamp[uint8](v, 0, 100))
-						p.Null = drop(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.ValueOf(clamp[uint8](v, 0, 100)))
 						n++
 					} else if b.null(&st, ci, 1) {
-						p.Null = append(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.NullOf[uint8]())
 						n++
 					}
 					switch b.text(&st, ci, 2) {
@@ -2758,7 +2815,7 @@ var rows = []rowSpec{
 					}
 					switch b.text(&st, ci, 5) {
 					case "auto":
-						p.Null = append(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.NullOf[uint8]())
 						n++
 					}
 					switch b.text(&st, ci, 6) {
@@ -2768,8 +2825,7 @@ var rows = []rowSpec{
 					}
 					switch b.text(&st, ci, 7) {
 					case "off":
-						p.PercentSetting = new(uint8(0))
-						p.Null = drop(p.Null, fancontroldef.AttrPercentSetting)
+						p.PercentSetting = new(spec.ValueOf(uint8(0)))
 						n++
 					}
 					switch b.text(&st, ci, 8) {
@@ -2838,11 +2894,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OnOff":
@@ -2872,23 +2935,30 @@ var rows = []rowSpec{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -3027,11 +3097,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[colorcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(colorcontroldef.ClusterID, func(c contract.Change) {
-						st := colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Get()
+						var st colorcontroldef.State
+						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "ColorTemperatureMireds":
@@ -3101,11 +3178,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OnOff":
@@ -3135,23 +3219,30 @@ var rows = []rowSpec{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -3275,11 +3366,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[colorcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(colorcontroldef.ClusterID, func(c contract.Change) {
-						st := colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Get()
+						var st colorcontroldef.State
+						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "ColorTemperatureMireds":
@@ -3345,11 +3443,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OnOff":
@@ -3379,23 +3484,30 @@ var rows = []rowSpec{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -3465,11 +3577,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[colorcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(colorcontroldef.ClusterID, func(c contract.Change) {
-						st := colorcontroldef.Wrap(b.server(colorcontroldef.ClusterID)).Get()
+						var st colorcontroldef.State
+						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "ColorTemperatureMireds":
@@ -3521,11 +3640,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OnOff":
@@ -3555,23 +3681,30 @@ var rows = []rowSpec{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -3620,11 +3753,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OnOff":
@@ -3671,32 +3811,28 @@ var rows = []rowSpec{
 					n := 0
 					switch b.text(&st, ci, 0) {
 					case "jammed":
-						p.LockState = new(doorlockdef.LockStateNotFullyLocked)
-						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.ValueOf(doorlockdef.LockStateNotFullyLocked))
 						n++
 					case "locked":
-						p.LockState = new(doorlockdef.LockStateLocked)
-						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.ValueOf(doorlockdef.LockStateLocked))
 						n++
 					case "locking":
-						p.Null = append(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.NullOf[doorlockdef.LockStateEnum]())
 						n++
 					case "open":
-						p.LockState = new(doorlockdef.LockStateUnlatched)
-						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.ValueOf(doorlockdef.LockStateUnlatched))
 						n++
 					case "opening":
-						p.Null = append(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.NullOf[doorlockdef.LockStateEnum]())
 						n++
 					case "unknown":
-						p.Null = append(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.NullOf[doorlockdef.LockStateEnum]())
 						n++
 					case "unlocked":
-						p.LockState = new(doorlockdef.LockStateUnlocked)
-						p.Null = drop(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.ValueOf(doorlockdef.LockStateUnlocked))
 						n++
 					case "unlocking":
-						p.Null = append(p.Null, doorlockdef.AttrLockState)
+						p.LockState = new(spec.NullOf[doorlockdef.LockStateEnum]())
 						n++
 					}
 					if n == 0 {
@@ -3823,7 +3959,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -3954,7 +4094,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, mediaplaybackdef.Wrap(b.server(mediaplaybackdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[mediaplaybackdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -4142,7 +4286,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -4155,30 +4303,37 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
-					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -4289,7 +4444,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -4309,7 +4468,7 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
-					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					d.HandleMoveToLevel = func(_ context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
@@ -4412,19 +4571,23 @@ var rows = []rowSpec{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -4480,7 +4643,10 @@ var rows = []rowSpec{
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(string) (any, bool) { return nil, false }
 						failed, sent := false, false
 						if slices.Contains([]bool{true}, st.OnOff) {
@@ -4518,7 +4684,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -4531,30 +4701,37 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
-					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -4621,7 +4798,10 @@ var rows = []rowSpec{
 						return resp, err
 					}
 					d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(string) (any, bool) { return nil, false }
 						failed, sent := false, false
 						if slices.Contains([]bool{true}, st.OnOff) {
@@ -4659,7 +4839,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -4679,7 +4863,7 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
-					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					d.HandleMoveToLevel = func(_ context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
@@ -4782,19 +4966,23 @@ var rows = []rowSpec{
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -4847,7 +5035,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -4860,30 +5052,37 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d levelcontroldef.Declare
-					d.Initial.Null = append(d.Initial.Null, levelcontroldef.AttrCurrentLevel)
+					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CurrentLevel = new(clamp[uint8](v, 0, 254))
+						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, levelcontroldef.AttrCurrentLevel)
+						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
-					if p.CurrentLevel != nil {
-						p.CurrentLevel = new(atMost(b, atLeast(b, *p.CurrentLevel, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel))
+					if p.CurrentLevel != nil && !p.CurrentLevel.Null {
+						p.CurrentLevel = new(spec.ValueOf(atMost(b, atLeast(b, p.CurrentLevel.Value, levelcontroldef.ClusterID, levelcontroldef.AttrMinLevel, p.MinLevel), levelcontroldef.ClusterID, levelcontroldef.AttrMaxLevel, p.MaxLevel)))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[levelcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(levelcontroldef.ClusterID, func(c contract.Change) {
-						st := levelcontroldef.Wrap(b.server(levelcontroldef.ClusterID)).Get()
+						var st levelcontroldef.State
+						if s, err := device.ServerOf[levelcontroldef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "CurrentLevel":
@@ -5013,7 +5212,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5118,7 +5321,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5145,7 +5352,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, modeselectdef.Wrap(b.server(modeselectdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[modeselectdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5164,28 +5375,32 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d temperaturemeasurementdef.Declare
-					d.Initial.Null = append(d.Initial.Null, temperaturemeasurementdef.AttrMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, temperaturemeasurementdef.AttrMinMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, temperaturemeasurementdef.AttrMaxMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[int16]())
+					d.Initial.MinMeasuredValue = new(spec.NullOf[int16]())
+					d.Initial.MaxMeasuredValue = new(spec.NullOf[int16]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p temperaturemeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[int16](v, -32767, 32767))
+						p.MeasuredValue = new(spec.ValueOf(clamp[int16](v, -32767, 32767)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, temperaturemeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[int16]())
 						n++
 					}
-					if p.MeasuredValue != nil {
-						p.MeasuredValue = new(atMost(b, atLeast(b, *p.MeasuredValue, temperaturemeasurementdef.ClusterID, temperaturemeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), temperaturemeasurementdef.ClusterID, temperaturemeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
+					if p.MeasuredValue != nil && !p.MeasuredValue.Null {
+						p.MeasuredValue = new(spec.ValueOf(atMost(b, atLeast(b, p.MeasuredValue.Value, temperaturemeasurementdef.ClusterID, temperaturemeasurementdef.AttrMinMeasuredValue, valueOf(p.MinMeasuredValue)), temperaturemeasurementdef.ClusterID, temperaturemeasurementdef.AttrMaxMeasuredValue, valueOf(p.MaxMeasuredValue))))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, temperaturemeasurementdef.Wrap(b.server(temperaturemeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[temperaturemeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5204,28 +5419,32 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d relativehumiditymeasurementdef.Declare
-					d.Initial.Null = append(d.Initial.Null, relativehumiditymeasurementdef.AttrMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, relativehumiditymeasurementdef.AttrMinMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, relativehumiditymeasurementdef.AttrMaxMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[uint16]())
+					d.Initial.MinMeasuredValue = new(spec.NullOf[uint16]())
+					d.Initial.MaxMeasuredValue = new(spec.NullOf[uint16]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p relativehumiditymeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(spec.ValueOf(clamp[uint16](v, 0, 65534)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, relativehumiditymeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[uint16]())
 						n++
 					}
-					if p.MeasuredValue != nil {
-						p.MeasuredValue = new(atMost(b, atLeast(b, *p.MeasuredValue, relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
+					if p.MeasuredValue != nil && !p.MeasuredValue.Null {
+						p.MeasuredValue = new(spec.ValueOf(atMost(b, atLeast(b, p.MeasuredValue.Value, relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMinMeasuredValue, valueOf(p.MinMeasuredValue)), relativehumiditymeasurementdef.ClusterID, relativehumiditymeasurementdef.AttrMaxMeasuredValue, valueOf(p.MaxMeasuredValue))))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, relativehumiditymeasurementdef.Wrap(b.server(relativehumiditymeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[relativehumiditymeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5244,28 +5463,32 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d pressuremeasurementdef.Declare
-					d.Initial.Null = append(d.Initial.Null, pressuremeasurementdef.AttrMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, pressuremeasurementdef.AttrMinMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, pressuremeasurementdef.AttrMaxMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[int16]())
+					d.Initial.MinMeasuredValue = new(spec.NullOf[int16]())
+					d.Initial.MaxMeasuredValue = new(spec.NullOf[int16]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p pressuremeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[int16](v, -32767, 32767))
+						p.MeasuredValue = new(spec.ValueOf(clamp[int16](v, -32767, 32767)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, pressuremeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[int16]())
 						n++
 					}
-					if p.MeasuredValue != nil {
-						p.MeasuredValue = new(atMost(b, atLeast(b, *p.MeasuredValue, pressuremeasurementdef.ClusterID, pressuremeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), pressuremeasurementdef.ClusterID, pressuremeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
+					if p.MeasuredValue != nil && !p.MeasuredValue.Null {
+						p.MeasuredValue = new(spec.ValueOf(atMost(b, atLeast(b, p.MeasuredValue.Value, pressuremeasurementdef.ClusterID, pressuremeasurementdef.AttrMinMeasuredValue, valueOf(p.MinMeasuredValue)), pressuremeasurementdef.ClusterID, pressuremeasurementdef.AttrMaxMeasuredValue, valueOf(p.MaxMeasuredValue))))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, pressuremeasurementdef.Wrap(b.server(pressuremeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[pressuremeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5284,25 +5507,29 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d illuminancemeasurementdef.Declare
-					d.Initial.Null = append(d.Initial.Null, illuminancemeasurementdef.AttrMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, illuminancemeasurementdef.AttrMinMeasuredValue)
-					d.Initial.Null = append(d.Initial.Null, illuminancemeasurementdef.AttrMaxMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[uint16]())
+					d.Initial.MinMeasuredValue = new(spec.NullOf[uint16]())
+					d.Initial.MaxMeasuredValue = new(spec.NullOf[uint16]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p illuminancemeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(spec.ValueOf(clamp[uint16](v, 0, 65534)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, illuminancemeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[uint16]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, illuminancemeasurementdef.Wrap(b.server(illuminancemeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[illuminancemeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5364,23 +5591,27 @@ var rows = []rowSpec{
 					if b.match(when43) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
-					d.Initial.Null = append(d.Initial.Null, carbonmonoxideconcentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p carbonmonoxideconcentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, carbonmonoxideconcentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, carbonmonoxideconcentrationmeasurementdef.Wrap(b.server(carbonmonoxideconcentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[carbonmonoxideconcentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5418,23 +5649,27 @@ var rows = []rowSpec{
 					d.Features |= pm1concentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(pm1concentrationmeasurementdef.MeasurementMediumAir)
 					d.Initial.MeasurementUnit = new(pm1concentrationmeasurementdef.MeasurementUnitUgm3)
-					d.Initial.Null = append(d.Initial.Null, pm1concentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p pm1concentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, pm1concentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, pm1concentrationmeasurementdef.Wrap(b.server(pm1concentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[pm1concentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5508,23 +5743,27 @@ var rows = []rowSpec{
 					d.Features |= totalvolatileorganiccompoundsconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(totalvolatileorganiccompoundsconcentrationmeasurementdef.MeasurementMediumAir)
 					d.Initial.MeasurementUnit = new(totalvolatileorganiccompoundsconcentrationmeasurementdef.MeasurementUnitUgm3)
-					d.Initial.Null = append(d.Initial.Null, totalvolatileorganiccompoundsconcentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p totalvolatileorganiccompoundsconcentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, totalvolatileorganiccompoundsconcentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, totalvolatileorganiccompoundsconcentrationmeasurementdef.Wrap(b.server(totalvolatileorganiccompoundsconcentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[totalvolatileorganiccompoundsconcentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5562,23 +5801,27 @@ var rows = []rowSpec{
 					d.Features |= totalvolatileorganiccompoundsconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(totalvolatileorganiccompoundsconcentrationmeasurementdef.MeasurementMediumAir)
 					d.Initial.MeasurementUnit = new(totalvolatileorganiccompoundsconcentrationmeasurementdef.MeasurementUnitPpb)
-					d.Initial.Null = append(d.Initial.Null, totalvolatileorganiccompoundsconcentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p totalvolatileorganiccompoundsconcentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, totalvolatileorganiccompoundsconcentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, totalvolatileorganiccompoundsconcentrationmeasurementdef.Wrap(b.server(totalvolatileorganiccompoundsconcentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[totalvolatileorganiccompoundsconcentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5622,23 +5865,27 @@ var rows = []rowSpec{
 					if b.match(when44) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
-					d.Initial.Null = append(d.Initial.Null, nitrogendioxideconcentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p nitrogendioxideconcentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, nitrogendioxideconcentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, nitrogendioxideconcentrationmeasurementdef.Wrap(b.server(nitrogendioxideconcentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[nitrogendioxideconcentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5682,23 +5929,27 @@ var rows = []rowSpec{
 					if b.match(when44) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
-					d.Initial.Null = append(d.Initial.Null, ozoneconcentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p ozoneconcentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, ozoneconcentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, ozoneconcentrationmeasurementdef.Wrap(b.server(ozoneconcentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[ozoneconcentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5736,23 +5987,27 @@ var rows = []rowSpec{
 					d.Features |= radonconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(radonconcentrationmeasurementdef.MeasurementMediumAir)
 					d.Initial.MeasurementUnit = new(radonconcentrationmeasurementdef.MeasurementUnitBqm3)
-					d.Initial.Null = append(d.Initial.Null, radonconcentrationmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p radonconcentrationmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(float32(v))
+						p.MeasuredValue = new(spec.ValueOf(float32(v)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, radonconcentrationmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[float32]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, radonconcentrationmeasurementdef.Wrap(b.server(radonconcentrationmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[radonconcentrationmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5790,23 +6045,27 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypeActivePower, Measured: true, MinMeasuredValue: int64(-4611686018427387904), MaxMeasuredValue: int64(4611686018427387904), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(-4611686018427387904), RangeMax: int64(4611686018427387904), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.ActivePower = new(clamp[int64](v, -4611686018427387904, 4611686018427387904))
+						p.ActivePower = new(spec.ValueOf(clamp[int64](v, -4611686018427387904, 4611686018427387904)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrActivePower)
+						p.ActivePower = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5844,24 +6103,28 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypeVoltage, Measured: true, MinMeasuredValue: int64(-4611686018427387904), MaxMeasuredValue: int64(4611686018427387904), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(-4611686018427387904), RangeMax: int64(4611686018427387904), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrVoltage)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
+					d.Initial.Voltage = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.Voltage = new(clamp[int64](v, -4611686018427387904, 4611686018427387904))
+						p.Voltage = new(spec.ValueOf(clamp[int64](v, -4611686018427387904, 4611686018427387904)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrVoltage)
+						p.Voltage = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5899,24 +6162,28 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypeActiveCurrent, Measured: true, MinMeasuredValue: int64(-4611686018427387904), MaxMeasuredValue: int64(4611686018427387904), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(-4611686018427387904), RangeMax: int64(4611686018427387904), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActiveCurrent)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
+					d.Initial.ActiveCurrent = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.ActiveCurrent = new(clamp[int64](v, -4611686018427387904, 4611686018427387904))
+						p.ActiveCurrent = new(spec.ValueOf(clamp[int64](v, -4611686018427387904, 4611686018427387904)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrActiveCurrent)
+						p.ActiveCurrent = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -5954,24 +6221,28 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypeApparentPower, Measured: true, MinMeasuredValue: int64(-4611686018427387904), MaxMeasuredValue: int64(4611686018427387904), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(-4611686018427387904), RangeMax: int64(4611686018427387904), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrApparentPower)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
+					d.Initial.ApparentPower = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.ApparentPower = new(clamp[int64](v, -4611686018427387904, 4611686018427387904))
+						p.ApparentPower = new(spec.ValueOf(clamp[int64](v, -4611686018427387904, 4611686018427387904)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrApparentPower)
+						p.ApparentPower = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6009,24 +6280,28 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypeReactivePower, Measured: true, MinMeasuredValue: int64(-4611686018427387904), MaxMeasuredValue: int64(4611686018427387904), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(-4611686018427387904), RangeMax: int64(4611686018427387904), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrReactivePower)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
+					d.Initial.ReactivePower = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.ReactivePower = new(clamp[int64](v, -4611686018427387904, 4611686018427387904))
+						p.ReactivePower = new(spec.ValueOf(clamp[int64](v, -4611686018427387904, 4611686018427387904)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrReactivePower)
+						p.ReactivePower = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6064,24 +6339,28 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypeFrequency, Measured: true, MinMeasuredValue: int64(0), MaxMeasuredValue: int64(1000000), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(0), RangeMax: int64(1000000), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrFrequency)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
+					d.Initial.Frequency = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.Frequency = new(clamp[int64](v, 0, 1000000))
+						p.Frequency = new(spec.ValueOf(clamp[int64](v, 0, 1000000)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrFrequency)
+						p.Frequency = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6119,24 +6398,28 @@ var rows = []rowSpec{
 					d.Initial.PowerMode = new(electricalpowermeasurementdef.PowerModeAc)
 					d.Initial.NumberOfMeasurementTypes = new(uint8(1))
 					d.Initial.Accuracy = new([]electricalpowermeasurementdef.MeasurementAccuracyStruct{electricalpowermeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalpowermeasurementdef.MeasurementTypePowerFactor, Measured: true, MinMeasuredValue: int64(-10000), MaxMeasuredValue: int64(10000), AccuracyRanges: []electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{electricalpowermeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(-10000), RangeMax: int64(10000), FixedMax: new(uint64(1))}}}})
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrActivePower)
-					d.Initial.Null = append(d.Initial.Null, electricalpowermeasurementdef.AttrPowerFactor)
+					d.Initial.ActivePower = new(spec.NullOf[int64]())
+					d.Initial.PowerFactor = new(spec.NullOf[int64]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalpowermeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.PowerFactor = new(clamp[int64](v, -10000, 10000))
+						p.PowerFactor = new(spec.ValueOf(clamp[int64](v, -10000, 10000)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalpowermeasurementdef.AttrPowerFactor)
+						p.PowerFactor = new(spec.NullOf[int64]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalpowermeasurementdef.Wrap(b.server(electricalpowermeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalpowermeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6171,23 +6454,27 @@ var rows = []rowSpec{
 					d.Features |= electricalenergymeasurementdef.FeatureImportedEnergy
 					d.Features |= electricalenergymeasurementdef.FeatureCumulativeEnergy
 					d.Initial.Accuracy = &electricalenergymeasurementdef.MeasurementAccuracyStruct{MeasurementType: electricalenergymeasurementdef.MeasurementTypeElectricalEnergy, Measured: true, MinMeasuredValue: int64(0), MaxMeasuredValue: int64(4611686018427387904), AccuracyRanges: []electricalenergymeasurementdef.MeasurementAccuracyRangeStruct{electricalenergymeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(0), RangeMax: int64(4611686018427387904), FixedMax: new(uint64(1))}}}
-					d.Initial.Null = append(d.Initial.Null, electricalenergymeasurementdef.AttrCumulativeEnergyImported)
+					d.Initial.CumulativeEnergyImported = new(spec.NullOf[electricalenergymeasurementdef.EnergyMeasurementStruct]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p electricalenergymeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.CumulativeEnergyImported = &electricalenergymeasurementdef.EnergyMeasurementStruct{Energy: clamp[int64](v, 0, 4611686018427387904)}
+						p.CumulativeEnergyImported = new(spec.ValueOf(electricalenergymeasurementdef.EnergyMeasurementStruct{Energy: clamp[int64](v, 0, 4611686018427387904)}))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, electricalenergymeasurementdef.AttrCumulativeEnergyImported)
+						p.CumulativeEnergyImported = new(spec.NullOf[electricalenergymeasurementdef.EnergyMeasurementStruct]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, electricalenergymeasurementdef.Wrap(b.server(electricalenergymeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[electricalenergymeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6206,26 +6493,30 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d flowmeasurementdef.Declare
-					d.Initial.Null = append(d.Initial.Null, flowmeasurementdef.AttrMeasuredValue)
+					d.Initial.MeasuredValue = new(spec.NullOf[uint16]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p flowmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.MeasuredValue = new(clamp[uint16](v, 0, 65534))
+						p.MeasuredValue = new(spec.ValueOf(clamp[uint16](v, 0, 65534)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, flowmeasurementdef.AttrMeasuredValue)
+						p.MeasuredValue = new(spec.NullOf[uint16]())
 						n++
 					}
-					if p.MeasuredValue != nil {
-						p.MeasuredValue = new(atMost(b, atLeast(b, *p.MeasuredValue, flowmeasurementdef.ClusterID, flowmeasurementdef.AttrMinMeasuredValue, p.MinMeasuredValue), flowmeasurementdef.ClusterID, flowmeasurementdef.AttrMaxMeasuredValue, p.MaxMeasuredValue))
+					if p.MeasuredValue != nil && !p.MeasuredValue.Null {
+						p.MeasuredValue = new(spec.ValueOf(atMost(b, atLeast(b, p.MeasuredValue.Value, flowmeasurementdef.ClusterID, flowmeasurementdef.AttrMinMeasuredValue, valueOf(p.MinMeasuredValue)), flowmeasurementdef.ClusterID, flowmeasurementdef.AttrMaxMeasuredValue, valueOf(p.MaxMeasuredValue))))
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, flowmeasurementdef.Wrap(b.server(flowmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[flowmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6248,23 +6539,27 @@ var rows = []rowSpec{
 				declare: func(b *binding, ci int) device.Declaration {
 					var d soilmeasurementdef.Declare
 					d.Initial.SoilMoistureMeasurementLimits = &soilmeasurementdef.MeasurementAccuracyStruct{MeasurementType: soilmeasurementdef.MeasurementTypeSoilMoisture, Measured: true, MinMeasuredValue: int64(0), MaxMeasuredValue: int64(100), AccuracyRanges: []soilmeasurementdef.MeasurementAccuracyRangeStruct{soilmeasurementdef.MeasurementAccuracyRangeStruct{RangeMin: int64(0), RangeMax: int64(100), PercentMax: new(uint16(100))}}}
-					d.Initial.Null = append(d.Initial.Null, soilmeasurementdef.AttrSoilMoistureMeasuredValue)
+					d.Initial.SoilMoistureMeasuredValue = new(spec.NullOf[uint8]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p soilmeasurementdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.SoilMoistureMeasuredValue = new(clamp[uint8](v, 0, 254))
+						p.SoilMoistureMeasuredValue = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, soilmeasurementdef.AttrSoilMoistureMeasuredValue)
+						p.SoilMoistureMeasuredValue = new(spec.NullOf[uint8]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, soilmeasurementdef.Wrap(b.server(soilmeasurementdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[soilmeasurementdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6294,23 +6589,27 @@ var rows = []rowSpec{
 					d.Features |= powersourcedef.FeatureBattery
 					d.Initial.Order = new(uint8(0))
 					d.Initial.BatReplacementNeeded = new(false)
-					d.Initial.Null = append(d.Initial.Null, powersourcedef.AttrBatPercentRemaining)
+					d.Initial.BatPercentRemaining = new(spec.NullOf[uint8]())
 					return d
 				},
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p powersourcedef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.BatPercentRemaining = new(clamp[uint8](v, 0, 200))
+						p.BatPercentRemaining = new(spec.ValueOf(clamp[uint8](v, 0, 200)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, powersourcedef.AttrBatPercentRemaining)
+						p.BatPercentRemaining = new(spec.NullOf[uint8]())
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, powersourcedef.Wrap(b.server(powersourcedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[powersourcedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6363,11 +6662,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, onoffdef.Wrap(b.server(onoffdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[onoffdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(onoffdef.ClusterID, func(c contract.Change) {
-						st := onoffdef.Wrap(b.server(onoffdef.ClusterID)).Get()
+						var st onoffdef.State
+						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(string) (any, bool) { return nil, false }
 						if changed(c, onoffdef.AttrOnOff) && slices.Contains([]bool{true}, st.OnOff) {
 							b.emit(ci, 0, f)
@@ -6467,7 +6773,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, rvcrunmodedef.Wrap(b.server(rvcrunmodedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[rvcrunmodedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 			{
@@ -6567,7 +6877,11 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, rvcoperationalstatedef.Wrap(b.server(rvcoperationalstatedef.ClusterID)).Set(p)
+					s, err := device.ServerOf[rvcoperationalstatedef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6601,10 +6915,10 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d valveconfigurationandcontroldef.Declare
-					d.Initial.Null = append(d.Initial.Null, valveconfigurationandcontroldef.AttrOpenDuration)
-					d.Initial.Null = append(d.Initial.Null, valveconfigurationandcontroldef.AttrRemainingDuration)
-					d.Initial.Null = append(d.Initial.Null, valveconfigurationandcontroldef.AttrCurrentState)
-					d.Initial.Null = append(d.Initial.Null, valveconfigurationandcontroldef.AttrTargetState)
+					d.Initial.OpenDuration = new(spec.NullOf[uint32]())
+					d.Initial.RemainingDuration = new(spec.NullOf[uint32]())
+					d.Initial.CurrentState = new(spec.NullOf[valveconfigurationandcontroldef.ValveStateEnum]())
+					d.Initial.TargetState = new(spec.NullOf[valveconfigurationandcontroldef.ValveStateEnum]())
 					d.HandleOpen = func(_ context.Context, req valveconfigurationandcontroldef.OpenRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
 						failed, sent := false, false
@@ -6642,36 +6956,40 @@ var rows = []rowSpec{
 					n := 0
 					switch b.text(&st, ci, 0) {
 					case "closed":
-						p.CurrentState = new(valveconfigurationandcontroldef.ValveStateClosed)
+						p.CurrentState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateClosed))
 						n++
 					case "closing":
-						p.CurrentState = new(valveconfigurationandcontroldef.ValveStateTransitioning)
+						p.CurrentState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateTransitioning))
 						n++
 					case "open":
-						p.CurrentState = new(valveconfigurationandcontroldef.ValveStateOpen)
+						p.CurrentState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateOpen))
 						n++
 					case "opening":
-						p.CurrentState = new(valveconfigurationandcontroldef.ValveStateTransitioning)
+						p.CurrentState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateTransitioning))
 						n++
 					}
 					switch b.text(&st, ci, 1) {
 					case "closed":
-						p.TargetState = new(valveconfigurationandcontroldef.ValveStateClosed)
+						p.TargetState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateClosed))
 						n++
 					case "closing":
-						p.TargetState = new(valveconfigurationandcontroldef.ValveStateClosed)
+						p.TargetState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateClosed))
 						n++
 					case "open":
-						p.TargetState = new(valveconfigurationandcontroldef.ValveStateOpen)
+						p.TargetState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateOpen))
 						n++
 					case "opening":
-						p.TargetState = new(valveconfigurationandcontroldef.ValveStateOpen)
+						p.TargetState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateOpen))
 						n++
 					}
 					if n == 0 {
 						return nil, nil
 					}
-					return p, valveconfigurationandcontroldef.Wrap(b.server(valveconfigurationandcontroldef.ClusterID)).Set(p)
+					s, err := device.ServerOf[valveconfigurationandcontroldef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 			},
 		},
@@ -6756,10 +7074,10 @@ var rows = []rowSpec{
 					var p thermostatdef.Patch
 					n := 0
 					if v, ok := b.number(&st, ci, 0); ok {
-						p.LocalTemperature = new(clamp[int16](v, -32767, 32767))
+						p.LocalTemperature = new(spec.ValueOf(clamp[int16](v, -32767, 32767)))
 						n++
 					} else if b.null(&st, ci, 0) {
-						p.Null = append(p.Null, thermostatdef.AttrLocalTemperature)
+						p.LocalTemperature = new(spec.NullOf[int16]())
 						n++
 					}
 					if v, ok := b.number(&st, ci, 1); ok {
@@ -6798,11 +7116,18 @@ var rows = []rowSpec{
 					if n == 0 {
 						return nil, nil
 					}
-					return p, thermostatdef.Wrap(b.server(thermostatdef.ClusterID)).Set(p)
+					s, err := device.ServerOf[thermostatdef.Server](b.target)
+					if err != nil {
+						return p, err
+					}
+					return p, s.Set(p)
 				},
 				watch: func(b *binding, ci int) func() {
 					return b.target.OnChanged(thermostatdef.ClusterID, func(c contract.Change) {
-						st := thermostatdef.Wrap(b.server(thermostatdef.ClusterID)).Get()
+						var st thermostatdef.State
+						if s, err := device.ServerOf[thermostatdef.Server](b.target); err == nil {
+							st = s.Get()
+						}
 						f := func(name string) (any, bool) {
 							switch name {
 							case "OccupiedHeatingSetpoint":

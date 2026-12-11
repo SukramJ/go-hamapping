@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- go-fabric `v0.37.0` → `v0.38.0` (pre-release state; the go-fabric
+  citations are still pinned at `v0.37.0` and are read again and re-pinned
+  once go.mod names the final version).
+- **Breaking (passed through):** `Patch.Value`, the typed
+  `<cluster>def.Patch`, carries a nullable attribute as
+  `*spec.Nullable[T]` (go-fabric #46); a null is that field set to
+  `spec.NullOf`, no longer an id in `Patch.Null`, which go-fabric removes.
+  A host that reads a patch's nullable field reads `.Null` / `.Value`.
+- The generated rows set nullable attributes through `spec.ValueOf` and
+  `spec.NullOf` and reach a cluster's typed server through
+  `device.ServerOf` (go-fabric #102 removes `<cluster>def.Wrap`). An apply
+  for a cluster the device does not serve now returns
+  `device.ErrClusterNotServed` in `Patch.Err` instead of panicking.
+  `internal/arch` admits go-fabric's `cluster/spec` (the package of
+  `spec.Nullable`) to the runtime's imports.
+- The DoorLock row port implements `LockDoor`, `UnlockDoor` and
+  `UnboltDoor` in place of `LockInvoke` (go-fabric #47); the emitted
+  commands are unchanged.
+
+### What a host must do
+
+- Bump go-fabric with go-hamapping; read a nullable field of
+  `Patch.Value` as `*spec.Nullable[T]`.
+
 ## [0.13.1] - 2026-12-10
 
 ### Fixed

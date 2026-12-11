@@ -109,8 +109,7 @@ func TestMediaPlayerTV(t *testing.T) {
 	expect(t, r.command(), hamapping.MethodTurnOn, "ON")
 	r.invoke("tv", onoffdef.ClusterID, onoffdef.CmdToggle, nil)
 	expect(t, r.command(), hamapping.MethodToggle, "TOGGLE")
-	res, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeVolumeUp})
+	res, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: keypaddef.ClusterID, Command: keypaddef.CmdSendKey, Fields: keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeVolumeUp}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,8 +117,7 @@ func TestMediaPlayerTV(t *testing.T) {
 	if got := sendKeyStatus(t, res); got != keypaddef.StatusSuccess {
 		t.Fatalf("VolumeUp: %v", got)
 	}
-	res, err = fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeSelect})
+	res, err = fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: keypaddef.ClusterID, Command: keypaddef.CmdSendKey, Fields: keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeSelect}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +154,7 @@ func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 			{levelcontroldef.CmdStep, levelcontroldef.StepRequest{StepMode: levelcontroldef.StepModeUp, StepSize: 50}},
 			{levelcontroldef.CmdMove, levelcontroldef.MoveRequest{MoveMode: levelcontroldef.MoveModeUp, Rate: spec.ValueOf(uint8(50))}},
 		} {
-			_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("spk"), levelcontroldef.ClusterID, c.cmd), c.fields)
+			_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("spk"), spec.CustomRequest{Cluster: levelcontroldef.ClusterID, Command: c.cmd, Fields: c.fields})
 			if statusOf(err) != 0x85 {
 				t.Errorf("%v: LevelControl 0x%02X: %v, want INVALID_COMMAND", features, c.cmd, err)
 			}
@@ -177,13 +175,12 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	r.invoke("tv", playbackdef.ClusterID, playbackdef.CmdPlay, nil)
 	expect(t, r.command(), hamapping.MethodMediaPlay, "PLAY")
 	for _, cmd := range []datatype.CommandID{playbackdef.CmdPause, playbackdef.CmdStop} {
-		if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), playbackdef.ClusterID, cmd), nil); statusOf(err) != 0x85 {
+		if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: playbackdef.ClusterID, Command: cmd, Fields: nil}); statusOf(err) != 0x85 {
 			t.Errorf("MediaPlayback 0x%02X without its feature: %v, want INVALID_COMMAND", cmd, err)
 		}
 	}
 	for _, key := range []keypaddef.CecKeyCodeEnum{keypaddef.CecKeyCodePower, keypaddef.CecKeyCodeVolumeUp, keypaddef.CecKeyCodeVolumeDown, keypaddef.CecKeyCodeMute} {
-		_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-			keypaddef.SendKeyRequest{KeyCode: key})
+		_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: keypaddef.ClusterID, Command: keypaddef.CmdSendKey, Fields: keypaddef.SendKeyRequest{KeyCode: key}})
 		if statusOf(err) != 0x85 {
 			t.Errorf("SendKey %v without its feature: %v, want INVALID_COMMAND", key, err)
 		}
@@ -193,19 +190,16 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	// the volume keys go out, Power does not, another key is unsupported.
 	r = serve(t, player("tv", "tv", "TURN_ON", "VOLUME_STEP", "VOLUME_MUTE"))
 	for _, key := range []keypaddef.CecKeyCodeEnum{keypaddef.CecKeyCodeVolumeDown, keypaddef.CecKeyCodeMute} {
-		res, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-			keypaddef.SendKeyRequest{KeyCode: key})
+		res, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: keypaddef.ClusterID, Command: keypaddef.CmdSendKey, Fields: keypaddef.SendKeyRequest{KeyCode: key}})
 		if err != nil || sendKeyStatus(t, res) != keypaddef.StatusSuccess {
 			t.Fatalf("SendKey %v: %v", key, err)
 		}
 		r.command()
 	}
-	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodePower}); statusOf(err) != 0x85 {
+	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: keypaddef.ClusterID, Command: keypaddef.CmdSendKey, Fields: keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodePower}}); statusOf(err) != 0x85 {
 		t.Errorf("SendKey Power without TURN_OFF: %v, want INVALID_COMMAND", err)
 	}
-	res, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("tv"), keypaddef.ClusterID, keypaddef.CmdSendKey),
-		keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeSelect})
+	res, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("tv"), spec.CustomRequest{Cluster: keypaddef.ClusterID, Command: keypaddef.CmdSendKey, Fields: keypaddef.SendKeyRequest{KeyCode: keypaddef.CecKeyCodeSelect}})
 	if err != nil || sendKeyStatus(t, res) != keypaddef.StatusUnsupportedKey {
 		t.Errorf("SendKey Select: %v, want UnsupportedKey", err)
 	}

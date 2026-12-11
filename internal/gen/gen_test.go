@@ -274,7 +274,7 @@ func TestGenerateRowPortInitialSplit(t *testing.T) {
 		"start.FanMode = new(fancontroldef.FanModeOff)",
 		"start.PercentCurrent = new(uint8(0))",
 		"start.RockSetting = new(fancontroldef.RockBitmap(0))",
-		"start.Null = append(start.Null, fancontroldef.AttrPercentSetting)",
+		"start.PercentSetting = new(spec.NullOf[uint8]())",
 		"b.rowPortsFanControl(&d, ci, start)",
 		"b.rowPortsFanControlApply(ci, p)",
 	} {
@@ -282,7 +282,7 @@ func TestGenerateRowPortInitialSplit(t *testing.T) {
 			t.Errorf("no %s:\n%s", want, out)
 		}
 	}
-	for _, bad := range []string{"d.Initial.FanMode =", "d.Initial.PercentCurrent", "d.Initial.RockSetting", "d.Initial.Null"} {
+	for _, bad := range []string{"d.Initial.FanMode =", "d.Initial.PercentCurrent", "d.Initial.RockSetting", "d.Initial.PercentSetting"} {
 		if strings.Contains(s, bad) {
 			t.Errorf("%s left in Declare.Initial", bad)
 		}
@@ -298,7 +298,7 @@ func TestGenerateRowPortInitialSplit(t *testing.T) {
 	config := rowPortConfig["FanControl"]
 	for name, body := range map[string]string{
 		"value": "d.Initial.FanModeSequence = x\nd.Initial.FanMode = new(fancontroldef.FanModeOff)\n",
-		"null":  "d.Initial.Null = append(d.Initial.Null, fancontroldef.AttrPercentSetting)\n",
+		"null":  "d.Initial.PercentSetting = new(spec.NullOf[uint8]())\n",
 	} {
 		if err := heldInitial(body, "fancontroldef", config); err == nil {
 			t.Errorf("%s: a source attribute in Declare.Initial passed", name)
@@ -317,7 +317,7 @@ func TestGenerateStateIf(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{"st := doorlockdef.Wrap(b.server(doorlockdef.ClusterID)).Get()", "st.ActuatorEnabled"} {
+	for _, want := range []string{"var st doorlockdef.State", "device.ServerOf[doorlockdef.Server](b.target); err == nil {", "st = s.Get()", "st.ActuatorEnabled"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("no %s:\n%s", want, s)
 		}
@@ -335,8 +335,8 @@ func TestGenerateEnumNull(t *testing.T) {
 	}
 	s := string(out)
 	for _, want := range []string{
-		"case \"jammed\":", "p.Null = append(p.Null, doorlockdef.AttrLockState)",
-		"p.Null = drop(p.Null, doorlockdef.AttrLockState)",
+		"case \"jammed\":", "p.LockState = new(spec.NullOf[doorlockdef.LockStateEnum]())",
+		"p.LockState = new(spec.ValueOf(doorlockdef.LockStateLocked))",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("no %s:\n%s", want, s)
@@ -344,8 +344,9 @@ func TestGenerateEnumNull(t *testing.T) {
 	}
 }
 
-// TestGenerateSetNull: set_null appends the attribute to the patch's
-// Null, and a value line of the same attribute drops it again.
+// TestGenerateSetNull: set_null sets the attribute's *spec.Nullable field
+// null, and a value line of the same attribute sets it again: the later
+// line wins.
 func TestGenerateSetNull(t *testing.T) {
 	src := strings.Replace(base, "          - {attribute: LockState, from: state, enum: {locked: LockStateLocked}}\n",
 		"          - {attribute: LockState, from: state, enum: {locked: LockStateLocked}}\n          - {attribute: LockState, set_null: true, when: {options: true}}\n", 1)
@@ -358,8 +359,8 @@ func TestGenerateSetNull(t *testing.T) {
 	}
 	s := string(out)
 	for _, want := range []string{
-		"Null: true, When:", "p.Null = append(p.Null, doorlockdef.AttrLockState)",
-		"p.Null = drop(p.Null, doorlockdef.AttrLockState)",
+		"Null: true, When:", "p.LockState = new(spec.NullOf[doorlockdef.LockStateEnum]())",
+		"p.LockState = new(spec.ValueOf(doorlockdef.LockStateLocked))",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("no %s:\n%s", want, s)
@@ -592,7 +593,7 @@ rows:
 		t.Fatal(err)
 	}
 	s := string(out)
-	set, held := strings.Index(s, "p.MinLevel = "), strings.Index(s, "atLeast(b, *p.CurrentLevel")
+	set, held := strings.Index(s, "p.MinLevel = "), strings.Index(s, "atLeast(b, p.CurrentLevel.Value")
 	if set < 0 || held < set {
 		t.Errorf("the hold at %d, MinLevel set at %d", held, set)
 	}

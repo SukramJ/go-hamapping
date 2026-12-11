@@ -12,6 +12,7 @@ import (
 	"unicode/utf8"
 
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	modeselectdef "thingfabric.dev/go-fabric/cluster/spec/modeselect"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/contract"
@@ -250,7 +251,7 @@ func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
 	d.Initial.SupportedModes = &modes
 	d.Initial.Description = &desc
 	d.Initial.CurrentMode = &first
-	d.Initial.Null = append(d.Initial.Null, modeselectdef.AttrStandardNamespace)
+	d.Initial.StandardNamespace = new(spec.NullOf[modeselectdef.Namespace]())
 	d.HandleChangeToMode = func(_ context.Context, req modeselectdef.ChangeToModeRequest) (struct{}, error) {
 		if int(req.NewMode) >= len(l) {
 			return struct{}{}, contract.StatusError{Status: statusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}

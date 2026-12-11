@@ -136,7 +136,7 @@ func TestRefusedSetpointWriteIsNotDelivered(t *testing.T) {
 func TestUndeliverableCommandIsRefused(t *testing.T) {
 	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
 	r.plan.OnChange(nil)
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sw"), onoffdef.ClusterID, onoffdef.CmdOn), nil)
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("sw"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOn, Fields: nil})
 	if statusOf(err) != 0x85 {
 		t.Fatalf("On without OnChange: %v, want INVALID_COMMAND", err)
 	}
@@ -150,8 +150,7 @@ func TestUndeliverableModeChangeIsRefused(t *testing.T) {
 		Name: model.L("Program"), Options: &model.Enum{Codes: []string{"eco", "normal"}},
 	}))
 	r.plan.OnChange(nil)
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sel"), modeselectdef.ClusterID, modeselectdef.CmdChangeToMode),
-		modeselectdef.ChangeToModeRequest{NewMode: 1})
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("sel"), spec.CustomRequest{Cluster: modeselectdef.ClusterID, Command: modeselectdef.CmdChangeToMode, Fields: modeselectdef.ChangeToModeRequest{NewMode: 1}})
 	if statusOf(err) != 0x85 {
 		t.Fatalf("ChangeToMode without OnChange: %v, want INVALID_COMMAND", err)
 	}
@@ -163,7 +162,7 @@ func TestClosedPlanStaysClosed(t *testing.T) {
 	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
 	r.plan.Close()
 	r.plan.OnChange(func(model.Command) { t.Error("a command reached OnChange after Close") })
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sw"), onoffdef.ClusterID, onoffdef.CmdOn), nil)
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("sw"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOn, Fields: nil})
 	if statusOf(err) != 0x85 {
 		t.Fatalf("On after Close: %v, want INVALID_COMMAND", err)
 	}

@@ -11,7 +11,7 @@ import (
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
 	fancontroldef "thingfabric.dev/go-fabric/cluster/spec/fancontrol"
 	"thingfabric.dev/go-fabric/contract"
-	"thingfabric.dev/go-fabric/datatype"
+	"thingfabric.dev/go-fabric/device"
 )
 
 // The row ports of a row's `ports: row` clusters: the kit's server runs on
@@ -28,12 +28,15 @@ import (
 // go-fabric cluster/lock/doorlock_server.go:29-33,165-167 @v0.37.0): the server
 // reads LockState from it at every read and stores none
 // (go-fabric cluster/lock/doorlock_server.go:631-649 @v0.37.0), and
-// LockInvoke moves the lock — a controller's LockDoor or UnlockDoor once
+// the port moves the lock — a controller's LockDoor or UnlockDoor once
 // admitted, UnlockWithTimeout as UnlockDoor, and the auto-relock when the
 // timeout is up as LockDoor
 // (go-fabric cluster/lock/doorlock_server.go:824-851,965-978 @v0.37.0;
 // matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f).
-// The state is the
+// Since go-fabric v0.38.0 the port performs each command by its own
+// method — LockDoor, UnlockDoor, UnboltDoor — in place of LockInvoke
+// (go-fabric #47); UnlockWithTimeout and the auto-relock still arrive as
+// UnlockDoor and LockDoor. The state is the
 // entity's, applied; a command changes nothing until Home Assistant says
 // so.
 type lockSource struct {
@@ -56,16 +59,22 @@ func (b *binding) rowPortsDoorLock(d *doorlockdef.Declare, ci int) {
 
 // rowPortsDoorLockApply takes the LockState of an applied state and
 // reports the change: the attribute is served from the port, so no Set
-// sees it move (doorlockdef Wrap.MarkChanged).
+// sees it move (the typed server's MarkChanged, reached through
+// device.ServerOf since go-fabric #102). A null LockState is the unknown
+// state (nil), as a LockState the patch does not set.
 func (b *binding) rowPortsDoorLockApply(ci int, p doorlockdef.Patch) error {
 	src, _ := b.ports[ci].(*lockSource)
 	if src == nil {
 		return fmt.Errorf("hamapping: %s: DoorLock has no row port", quoted(b.key))
 	}
 	src.mu.Lock()
-	src.state = p.LockState
+	src.state = valueOf(p.LockState)
 	src.mu.Unlock()
-	return doorlockdef.Wrap(b.server(doorlockdef.ClusterID)).MarkChanged(doorlockdef.AttrLockState)
+	s, err := device.ServerOf[doorlockdef.Server](b.target)
+	if err != nil {
+		return err
+	}
+	return s.MarkChanged(doorlockdef.AttrLockState)
 }
 
 // IsJammed implements doorlockdef.StateSource: the entity's jammed state is
@@ -87,22 +96,22 @@ func (s *lockSource) IsLocked() (locked, observed bool) {
 	return *s.state == doorlockdef.LockStateLocked, true
 }
 
-// LockInvoke implements doorlockdef.StateSource: the row's handle command
-// named as the lock command is emitted with no fields; a command the row
-// does not name fails the operation (the server answers FAILURE and emits
-// LockOperationError).
-func (s *lockSource) LockInvoke(_ context.Context, cmdID datatype.CommandID) error {
-	var name string
-	switch cmdID {
-	case doorlockdef.CmdLockDoor:
-		name = "LockDoor"
-	case doorlockdef.CmdUnlockDoor:
-		name = "UnlockDoor"
-	case doorlockdef.CmdUnboltDoor:
-		name = "UnboltDoor"
-	default:
-		return fmt.Errorf("hamapping: %s: lock command %#x is no actuation", quoted(s.b.key), cmdID)
-	}
+// LockDoor implements doorlockdef.StateSource: the row's LockDoor
+// handle command is emitted (lockSource.invoke).
+func (s *lockSource) LockDoor(_ context.Context) error { return s.invoke("LockDoor") }
+
+// UnlockDoor implements doorlockdef.StateSource: the row's UnlockDoor
+// handle command is emitted (lockSource.invoke).
+func (s *lockSource) UnlockDoor(_ context.Context) error { return s.invoke("UnlockDoor") }
+
+// UnboltDoor implements doorlockdef.StateSource: the row's UnboltDoor
+// handle command is emitted (lockSource.invoke).
+func (s *lockSource) UnboltDoor(_ context.Context) error { return s.invoke("UnboltDoor") }
+
+// invoke emits the row's handle command named as the lock command, with no
+// fields; a command the row does not name fails the operation (the server
+// answers FAILURE and emits LockOperationError).
+func (s *lockSource) invoke(name string) error {
 	cmds := s.b.row.Clusters[s.ci].Commands
 	for k := range cmds {
 		if cmds[k].Kind == "handle" && len(cmds[k].On) == 1 && cmds[k].On[0] == name {
@@ -186,7 +195,7 @@ func (b *binding) rowPortsFanControlApply(ci int, p fancontroldef.Patch) error {
 }
 
 // merge takes the patch's values into the state: a nil field is
-// unchanged, an attribute in Null null. The configuration
+// unchanged, a nullable field set null (spec.NullOf) null. The configuration
 // (FanModeSequence, SpeedMax, RockSupport, WindSupport) is the server's
 // and not read from the port.
 func (s *fanSource) merge(p fancontroldef.Patch) {
@@ -195,13 +204,13 @@ func (s *fanSource) merge(p fancontroldef.Patch) {
 		st.FanMode = *p.FanMode
 	}
 	if p.PercentSetting != nil {
-		st.PercentSetting = new(*p.PercentSetting)
+		st.PercentSetting = valueOf(p.PercentSetting)
 	}
 	if p.PercentCurrent != nil {
 		st.PercentCurrent = *p.PercentCurrent
 	}
 	if p.SpeedSetting != nil {
-		st.SpeedSetting = new(*p.SpeedSetting)
+		st.SpeedSetting = valueOf(p.SpeedSetting)
 	}
 	if p.SpeedCurrent != nil {
 		st.SpeedCurrent = *p.SpeedCurrent
@@ -214,14 +223,6 @@ func (s *fanSource) merge(p fancontroldef.Patch) {
 	}
 	if p.AirflowDirection != nil {
 		st.AirflowDirection = *p.AirflowDirection
-	}
-	for _, id := range p.Null {
-		switch id {
-		case fancontroldef.AttrPercentSetting:
-			st.PercentSetting = nil
-		case fancontroldef.AttrSpeedSetting:
-			st.SpeedSetting = nil
-		}
 	}
 }
 

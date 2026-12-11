@@ -37,8 +37,7 @@ func TestVacuum(t *testing.T) {
 		op.OperationalError.ErrorStateId != rvcopdef.ErrorStateNoError {
 		t.Fatalf("operational state %+v", op)
 	}
-	resp, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("vac"), rvcrunmodedef.ClusterID, rvcrunmodedef.CmdChangeToMode),
-		rvcrunmodedef.ChangeToModeRequest{NewMode: 0})
+	resp, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("vac"), spec.CustomRequest{Cluster: rvcrunmodedef.ClusterID, Command: rvcrunmodedef.CmdChangeToMode, Fields: rvcrunmodedef.ChangeToModeRequest{NewMode: 0}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -46,8 +45,7 @@ func TestVacuum(t *testing.T) {
 	if got := changeToModeStatus(t, resp); got != rvcrunmodedef.ModeChangeStatusSuccess {
 		t.Fatalf("ChangeToMode 0: status %v", got)
 	}
-	resp, err = fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("vac"), rvcrunmodedef.ClusterID, rvcrunmodedef.CmdChangeToMode),
-		rvcrunmodedef.ChangeToModeRequest{NewMode: 7})
+	resp, err = fabrictest.Invoke(r.ctx, r.pair, r.ep("vac"), spec.CustomRequest{Cluster: rvcrunmodedef.ClusterID, Command: rvcrunmodedef.CmdChangeToMode, Fields: rvcrunmodedef.ChangeToModeRequest{NewMode: 7}})
 	if err != nil {
 		t.Fatal(err)
 	}

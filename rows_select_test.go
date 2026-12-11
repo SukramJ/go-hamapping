@@ -13,6 +13,7 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	modeselectdef "thingfabric.dev/go-fabric/cluster/spec/modeselect"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
@@ -45,8 +46,7 @@ func TestSelect(t *testing.T) {
 	}
 	r.invoke("sel", modeselectdef.ClusterID, modeselectdef.CmdChangeToMode, modeselectdef.ChangeToModeRequest{NewMode: 2})
 	expect(t, r.command(), hamapping.MethodSelectOption, "intensive")
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sel"), modeselectdef.ClusterID, modeselectdef.CmdChangeToMode),
-		modeselectdef.ChangeToModeRequest{NewMode: 3})
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("sel"), spec.CustomRequest{Cluster: modeselectdef.ClusterID, Command: modeselectdef.CmdChangeToMode, Fields: modeselectdef.ChangeToModeRequest{NewMode: 3}})
 	if statusOf(err) != 0x85 {
 		t.Fatalf("ChangeToMode 3: %v, want INVALID_COMMAND", err)
 	}

@@ -12,7 +12,6 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
-	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
 	"thingfabric.dev/go-fabric/contract"
 )
 
@@ -125,9 +124,11 @@ func TestCloseDropsTheCallbacks(t *testing.T) {
 	}
 }
 
-// TestLockInvokeReportsAnUndeliveredCommand: LockInvoke answers an error
-// when the command reaches no one, instead of success (HM-P0-cmd-20).
-func TestLockInvokeReportsAnUndeliveredCommand(t *testing.T) {
+// TestLockPortReportsAnUndeliveredCommand: the lock port's commands answer
+// an error when the command reaches no one, instead of success
+// (HM-P0-cmd-20); each of LockDoor and UnlockDoor emits the row's handle
+// command.
+func TestLockPortReportsAnUndeliveredCommand(t *testing.T) {
 	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
 	if vs[0].State == contract.EligibilityUnmappable {
 		t.Fatalf("lock: %+v", vs[0])
@@ -135,13 +136,16 @@ func TestLockInvokeReportsAnUndeliveredCommand(t *testing.T) {
 	b := p.bindings["lk"]
 	ci := slices.IndexFunc(b.row.Clusters, func(c clusterSpec) bool { return c.Name == "DoorLock" })
 	s := &lockSource{b: b, ci: ci}
-	if err := s.LockInvoke(context.Background(), doorlockdef.CmdLockDoor); err == nil {
+	if err := s.LockDoor(context.Background()); err == nil {
 		t.Fatal("LockDoor without OnChange: nil, want an error")
 	}
-	got := 0
-	p.OnChange(func(model.Command) { got++ })
-	if err := s.LockInvoke(context.Background(), doorlockdef.CmdLockDoor); err != nil || got != 1 {
-		t.Fatalf("LockDoor: %v, %d commands", err, got)
+	var got []string
+	p.OnChange(func(c model.Command) { got = append(got, c.Method) })
+	if err := s.LockDoor(context.Background()); err != nil || len(got) != 1 {
+		t.Fatalf("LockDoor: %v, %v", err, got)
+	}
+	if err := s.UnlockDoor(context.Background()); err != nil || len(got) != 2 {
+		t.Fatalf("UnlockDoor: %v, %v", err, got)
 	}
 }
 

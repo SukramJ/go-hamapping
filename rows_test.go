@@ -48,7 +48,7 @@ func light(modes ...string) model.Entity {
 
 func (r *rig) invoke(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable) {
 	r.t.Helper()
-	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
+	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields}); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
 }
@@ -57,7 +57,7 @@ func (r *rig) invoke(key string, cluster datatype.ClusterID, cmd datatype.Comman
 // handed out (decision 100: a command the entity cannot take is refused).
 func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable, status uint8) {
 	r.t.Helper()
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields)
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields})
 	if s := statusOf(err); s != status {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: status 0x%02X (%v), want 0x%02X", cluster, cmd, s, err, status)
 	}
@@ -66,7 +66,7 @@ func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.Comma
 
 func (r *rig) invokeTimed(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable) {
 	r.t.Helper()
-	if _, err := fabrictest.InvokeTimed(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
+	if _, err := fabrictest.InvokeTimed(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields}); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
 }

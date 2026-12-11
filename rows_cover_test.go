@@ -10,9 +10,9 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
 	"thingfabric.dev/go-fabric/contract"
-	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
 	"thingfabric.dev/go-fabric/fabrictest"
@@ -214,8 +214,7 @@ func TestCoverStopTilt(t *testing.T) {
 // refusedLift invokes GoToLiftPercentage and wants it refused with FAILURE.
 func (r *rig) refusedLift(pct uint16) {
 	r.t.Helper()
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("cover"), windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToLiftPercentage),
-		windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: pct})
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("cover"), spec.CustomRequest{Cluster: windowcoveringdef.ClusterID, Command: windowcoveringdef.CmdGoToLiftPercentage, Fields: windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: pct}})
 	if s := statusOf(err); s != 0x01 {
 		r.t.Fatalf("GoToLiftPercentage %d: status 0x%02X (%v), want FAILURE", pct, s, err)
 	}
@@ -305,8 +304,7 @@ func TestCoverGoToLiftWithoutSetPosition(t *testing.T) {
 // refusedTilt invokes GoToTiltPercentage and wants it refused with FAILURE.
 func (r *rig) refusedTilt(pct uint16) {
 	r.t.Helper()
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("cover"), windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToTiltPercentage),
-		windowcoveringdef.GoToTiltPercentageRequest{TiltPercent100thsValue: pct})
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("cover"), spec.CustomRequest{Cluster: windowcoveringdef.ClusterID, Command: windowcoveringdef.CmdGoToTiltPercentage, Fields: windowcoveringdef.GoToTiltPercentageRequest{TiltPercent100thsValue: pct}})
 	if s := statusOf(err); s != 0x01 {
 		r.t.Fatalf("GoToTiltPercentage %d: status 0x%02X (%v), want FAILURE", pct, s, err)
 	}

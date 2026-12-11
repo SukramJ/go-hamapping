@@ -249,12 +249,6 @@ func (b *binding) null(st *model.State, ci, ai int) bool {
 	return !num
 }
 
-// drop removes id from a patch's Null: a later mapping's value replaces
-// an earlier enum's null.
-func drop(null []datatype.AttributeID, id datatype.AttributeID) []datatype.AttributeID { //nolint:unparam // generated calls name the attribute; one does today
-	return slices.DeleteFunc(null, func(x datatype.AttributeID) bool { return x == id })
-}
-
 // text is the mapped string of attribute mapping ai, the key the
 // generated switch matches.
 func (b *binding) text(st *model.State, ci, ai int) string {

@@ -18,6 +18,7 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/datatype"
 )
@@ -439,6 +440,18 @@ func atMost[T, P integer](b *binding, x T, cluster datatype.ClusterID, attr data
 		return T(hi)
 	}
 	return x
+}
+
+// valueOf is the value a nullable Patch field sets: nil when the patch does
+// not set the attribute or sets it null (go-fabric #46 types the field
+// *spec.Nullable[T]), so a bound then comes from the server as for a peer
+// the patch does not name. The value is a copy: the result does not alias
+// the patch.
+func valueOf[T any](n *spec.Nullable[T]) *T {
+	if n == nil || n.Null {
+		return nil
+	}
+	return new(n.Value)
 }
 
 // aboveInt64 reports whether x is above math.MaxInt64 (a uint64): its
