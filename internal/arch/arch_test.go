@@ -4,9 +4,11 @@
 // Package arch holds the architecture guard of the module (brief H1 hard
 // rule 1): go-fabric is used through device, contract, schema,
 // eligibility, datatype (the typed Matter identifiers every facade
-// signature names since go-fabric v0.36.0) and the generated <cluster>def
-// packages (cluster/spec/<name>)
-// only — no node, no cluster/spec itself, nothing below. Tests may use
+// signature names since go-fabric v0.36.0), cluster/spec (spec.Nullable,
+// the type of a nullable attribute's Patch field since go-fabric v0.38.0,
+// #46, with its constructors spec.ValueOf and spec.NullOf) and the
+// generated <cluster>def packages (cluster/spec/<name>)
+// only — no node, no specserver, nothing below. Tests may use
 // go-fabric's in-process test kit besides. The counterpart of go-fabric's
 // script/archcheck and of go-fabric-server's internal/arch, as a test.
 //
@@ -37,17 +39,20 @@ var facade = map[string]bool{
 	"schema":      true,
 	"eligibility": true,
 	"datatype":    true,
+	// cluster/spec: spec.Nullable, the type of a nullable attribute's
+	// Patch field in every <cluster>def package since go-fabric v0.38.0
+	// (#46); the rows set a value or a null only through it.
+	"cluster/spec": true,
 }
 
 // testOnly are the go-fabric packages a test may import besides: the
-// in-process site and the node it serves, the controller's path builders,
-// the scalar encoders of a write (docs/guides/testing-in-process.md) and
-// the camera kit's server types a test asserts a device's servers are.
+// in-process site and the node it serves, the controller's client and
+// the camera kit's server types a test asserts a device's servers are
+// (the scalar encoders of a write, cluster/spec, are in the facade).
 var testOnly = map[string]bool{
 	"fabrictest":        true,
 	"node":              true,
 	"controller/client": true,
-	"cluster/spec":      true,
 	"cluster/camera":    true,
 }
 
@@ -164,7 +169,7 @@ func TestGuardRefuses(t *testing.T) {
 		test bool
 	}{
 		{"node", false},
-		{"cluster/spec", false},
+		{"cluster/specserver", false},
 		{"endpoint", false},
 		{"bridge", false},
 		{"im", false},
@@ -192,10 +197,10 @@ func TestGuardRefuses(t *testing.T) {
 		{"eligibility", false},
 		{"schema", false},
 		{"datatype", false},
+		{"cluster/spec", false},
 		{"cluster/spec/onoff", false},
 		{"fabrictest", true},
 		{"node", true},
-		{"cluster/spec", true},
 		{"cluster/camera", true},
 	} {
 		if !allowed(c.dep, c.test) {

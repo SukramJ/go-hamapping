@@ -249,12 +249,6 @@ func (b *binding) null(st *model.State, ci, ai int) bool {
 	return !num
 }
 
-// drop removes id from a patch's Null: a later mapping's value replaces
-// an earlier enum's null.
-func drop(null []datatype.AttributeID, id datatype.AttributeID) []datatype.AttributeID { //nolint:unparam // generated calls name the attribute; one does today
-	return slices.DeleteFunc(null, func(x datatype.AttributeID) bool { return x == id })
-}
-
 // text is the mapped string of attribute mapping ai, the key the
 // generated switch matches.
 func (b *binding) text(st *model.State, ci, ai int) string {
@@ -287,8 +281,8 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1129-1148 @v0.37.0 and go-fabric
-// cluster/thermo/setpoints.go:187-204 @v0.37.0: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1132-1151 @v0.38.0 and go-fabric
+// cluster/thermo/setpoints.go:187-204 @v0.38.0: a setpoint write notifies
 // every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
@@ -354,7 +348,7 @@ var traceLine func(row string, ci, k int)
 // undelivered is the answer to a controller's command or write the row
 // could not hand on (emit reported false): the status, never a silent
 // success.
-func (b *binding) undelivered(ci int, status uint8, what string) error {
+func (b *binding) undelivered(ci int, status contract.Status, what string) error {
 	return contract.StatusError{
 		Status:  status,
 		Message: fmt.Sprintf("%s: %s %s: %s cannot take it", b.row.ID, b.row.Clusters[ci].Name, what, quoted(b.key)),

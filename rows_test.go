@@ -48,16 +48,16 @@ func light(modes ...string) model.Entity {
 
 func (r *rig) invoke(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable) {
 	r.t.Helper()
-	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
+	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields}); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
 }
 
 // refused invokes a command and wants it answered with status, nothing
 // handed out (decision 100: a command the entity cannot take is refused).
-func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable, status uint8) {
+func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable, status contract.Status) {
 	r.t.Helper()
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields)
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields})
 	if s := statusOf(err); s != status {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: status 0x%02X (%v), want 0x%02X", cluster, cmd, s, err, status)
 	}
@@ -66,7 +66,7 @@ func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.Comma
 
 func (r *rig) invokeTimed(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable) {
 	r.t.Helper()
-	if _, err := fabrictest.InvokeTimed(r.ctx, r.pair, client.CommandAt(r.ep(key), cluster, cmd), fields); err != nil {
+	if _, err := fabrictest.InvokeTimed(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields}); err != nil {
 		r.t.Fatalf("invoke 0x%04X/0x%02X: %v", cluster, cmd, err)
 	}
 }
@@ -616,7 +616,7 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 // unknown and the transitions locking, unlocking, opening (core
 // lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
 // state: the row port's IsLocked is observed false
-// (go-fabric cluster/lock/doorlock_server.go:631-651 @v0.37.0).
+// (go-fabric cluster/lock/doorlock_server.go:630-650 @v0.38.0).
 func TestLockStateNotKnown(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {

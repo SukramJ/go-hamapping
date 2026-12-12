@@ -253,10 +253,6 @@ type gen struct {
 	// emitted: go-fabric's servers serve them, so they carry their name
 	// and features only and no declare or apply.
 	measured bool
-	// nulls are the attributes an enum of the mappings at hand sets
-	// null: a value assigned to one of them drops it from the patch's
-	// Null again, so the later mapping wins as for a value.
-	nulls map[string]bool
 	// whens are the conditions generated code tests with b.match, each
 	// one package-level variable (by its literal): a stable pointer the
 	// binding decides once, and no allocation per call.
@@ -285,18 +281,33 @@ func (g *gen) hold(d def, dst, attr string) {
 	if _, seen := g.holds[attr]; seen {
 		return
 	}
+	pt, _, _ := field(d, attr)
+	_, isNull := nullable(pt)
 	x := "*" + dst + "." + attr
+	if isNull {
+		x = dst + "." + attr + ".Value"
+	}
 	for _, r := range refs {
 		peer := "(*int64)(nil)"
-		if _, _, _, err := field(d, r.attr); err == nil {
+		if rt, _, err := field(d, r.attr); err == nil {
 			peer = dst + "." + r.attr
+			if _, ok := nullable(rt); ok {
+				// A null peer is no value of the patch: the bound is the
+				// server's, as for a peer the patch does not set.
+				peer = "valueOf(" + peer + ")"
+			}
 		}
 		x = fmt.Sprintf("%s(b, %s, %s.ClusterID, %s.Attr%s, %s)", r.fn, x, d.alias, d.alias, r.attr, peer)
 	}
 	if g.holds == nil {
 		g.holds = map[string]string{}
 	}
-	g.holds[attr] = fmt.Sprintf("if %s.%s != nil {\n%s.%s = new(%s)\n}\n", dst, attr, dst, attr, x)
+	if isNull {
+		g.useSpec()
+		g.holds[attr] = fmt.Sprintf("if %s.%s != nil && !%s.%s.Null {\n%s.%s = new(spec.ValueOf(%s))\n}\n", dst, attr, dst, attr, dst, attr, x)
+	} else {
+		g.holds[attr] = fmt.Sprintf("if %s.%s != nil {\n%s.%s = new(%s)\n}\n", dst, attr, dst, attr, x)
+	}
 	g.holdOrder = append(g.holdOrder, attr)
 }
 
@@ -326,23 +337,6 @@ func (g *gen) matchWhen(w *rowfile.When) string {
 	return name
 }
 
-// enumNulls is the set of attributes an enum of attrs maps to null.
-func enumNulls(attrs []rowfile.Attr) map[string]bool {
-	m := map[string]bool{}
-	for i := range attrs {
-		top, _, _ := strings.Cut(attrs[i].Attribute, ".")
-		if attrs[i].SetNull {
-			m[top] = true
-		}
-		for _, v := range attrs[i].Enum {
-			if v == nil {
-				m[top] = true
-			}
-		}
-	}
-	return m
-}
-
 func (g *gen) use(d def) string {
 	g.imports[d.path] = d.alias
 	return d.alias
@@ -353,6 +347,37 @@ func (g *gen) useStd(p string) {
 		g.std = map[string]bool{}
 	}
 	g.std[p] = true
+}
+
+// specPkg is go-fabric's cluster/spec, the package of spec.Nullable, the
+// type of a nullable attribute's Patch field (go-fabric #46).
+const specPkg = "thingfabric.dev/go-fabric/cluster/spec"
+
+// useSpec imports cluster/spec into the generated file.
+func (g *gen) useSpec() { g.imports[specPkg] = "spec" }
+
+// nullable reports whether t, a Patch field's type, is a nullable
+// attribute's *spec.Nullable[T], and returns T.
+func nullable(t reflect.Type) (reflect.Type, bool) {
+	if t == nil || t.Kind() != reflect.Pointer {
+		return nil, false
+	}
+	if n, ok := nullableStruct(t.Elem()); ok {
+		return n, true
+	}
+	return nil, false
+}
+
+// nullableStruct reports whether t is a spec.Nullable[T], and returns T.
+func nullableStruct(t reflect.Type) (reflect.Type, bool) {
+	if t.Kind() != reflect.Struct || t.PkgPath() != specPkg || !strings.HasPrefix(t.Name(), "Nullable[") {
+		return nil, false
+	}
+	f, ok := t.FieldByName("Value")
+	if !ok {
+		return nil, false
+	}
+	return f.Type, true
 }
 
 // deviceType returns the go-fabric device type named name.
@@ -766,11 +791,22 @@ func (g *gen) literal(t reflect.Type, v any) (string, error) {
 		if err != nil {
 			return "", err
 		}
+		if _, ok := nullableStruct(t.Elem()); ok {
+			return "new(" + inner + ")", nil
+		}
 		if t.Elem().Kind() == reflect.Struct {
 			return "&" + inner, nil
 		}
 		return "new(" + inner + ")", nil
 	case reflect.Struct:
+		if vt, ok := nullableStruct(t); ok {
+			inner, err := g.literal(vt, v)
+			if err != nil {
+				return "", err
+			}
+			g.useSpec()
+			return "spec.ValueOf(" + inner + ")", nil
+		}
 		m, ok := v.(map[string]any)
 		if !ok {
 			return "", fmt.Errorf("%s from %T", t, v)
@@ -901,19 +937,18 @@ func isSigned(k reflect.Kind) bool {
 	}
 }
 
-// field returns the type of a Patch field ("A" or "A.B") and of the
-// state field it shadows.
-func field(d def, name string) (patch, state reflect.Type, sub string, err error) {
+// field returns the type of a Patch field ("A" or "A.B"), refused when
+// the state has no field it shadows.
+func field(d def, name string) (patch reflect.Type, sub string, err error) {
 	top, sub, _ := strings.Cut(name, ".")
 	pf, ok := d.patch.FieldByName(top)
 	if !ok || top == "Null" {
-		return nil, nil, "", fmt.Errorf("attribute %q: %s has none", top, d.name)
+		return nil, "", fmt.Errorf("attribute %q: %s has none", top, d.name)
 	}
-	sf, ok := d.state.FieldByName(top)
-	if !ok {
-		return nil, nil, "", fmt.Errorf("attribute %q: %s state has none", top, d.name)
+	if _, ok := d.state.FieldByName(top); !ok {
+		return nil, "", fmt.Errorf("attribute %q: %s state has none", top, d.name)
 	}
-	return pf.Type, sf.Type, sub, nil
+	return pf.Type, sub, nil
 }
 
 func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
@@ -1003,8 +1038,8 @@ func (g *gen) events(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(w, "{On: %q, Emit: %s},\n", e.On, strs(names))
 	}
 	w.WriteString("},\n")
-	fmt.Fprintf(w, "fire: func(b *binding, ei int) error {\ns := %s.Wrap(b.server(%s.ClusterID))\nswitch ei {\n%s}\nreturn nil\n},\n",
-		d.alias, d.alias, body.String())
+	fmt.Fprintf(w, "fire: func(b *binding, ei int) error {\ns, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn err\n}\nswitch ei {\n%s}\nreturn nil\n},\n",
+		d.alias, body.String())
 	return nil
 }
 
@@ -1147,7 +1182,7 @@ func (g *gen) assign(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci string
 }
 
 func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci string, ai int, count bool) error {
-	pt, stt, sub, err := field(d, a.Attribute)
+	pt, sub, err := field(d, a.Attribute)
 	if err != nil {
 		return err
 	}
@@ -1156,15 +1191,31 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 	}
 	top, _, _ := strings.Cut(a.Attribute, ".")
 	target := pt.Elem()
+	vt, isNull := nullable(pt)
+	if isNull {
+		target = vt
+	}
 	inc := ""
 	if count {
 		inc = "\nn++"
 	}
 	set := inc
-	if g.nulls[top] {
-		set = fmt.Sprintf("\n%s.Null = drop(%s.Null, %s.Attr%s)%s", dst, dst, d.alias, top, inc)
+	// setNull is the assignment of the attribute's null: a nullable
+	// attribute's Patch field is a *spec.Nullable[T] (go-fabric #46), and
+	// a later mapping's value replaces it as a value does.
+	setNull := func() (string, error) {
+		te, err := g.typeExpr(vt)
+		if err != nil {
+			return "", err
+		}
+		g.useSpec()
+		return fmt.Sprintf("%s.%s = new(spec.NullOf[%s]())%s", dst, top, te, inc), nil
 	}
 	wrap := func(expr string) (string, error) { return "new(" + expr + ")", nil }
+	if isNull {
+		g.useSpec()
+		wrap = func(expr string) (string, error) { return "new(spec.ValueOf(" + expr + "))", nil }
+	}
 	if sub != "" {
 		if target.Kind() != reflect.Struct {
 			return fmt.Errorf("attribute %s: %s is no structure", a.Attribute, target)
@@ -1179,12 +1230,21 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		}
 		target = sf.Type
 		wrap = func(expr string) (string, error) { return "&" + te + "{" + sub + ": " + expr + "}", nil }
+		if isNull {
+			wrap = func(expr string) (string, error) {
+				return "new(spec.ValueOf(" + te + "{" + sub + ": " + expr + "}))", nil
+			}
+		}
 	}
 	if a.SetNull {
-		if stt.Kind() != reflect.Pointer || sub != "" {
+		if !isNull || sub != "" {
 			return fmt.Errorf("attribute %s: null, but the attribute is not nullable", a.Attribute)
 		}
-		fmt.Fprintf(w, "%s.Null = append(%s.Null, %s.Attr%s)%s\n", dst, dst, d.alias, top, inc)
+		line, err := setNull()
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(w, "%s\n", line)
 		return nil
 	}
 	if a.Const != nil && len(a.Enum) == 0 {
@@ -1201,10 +1261,14 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		keys := slices.Sorted(mapKeys(a.Enum))
 		for _, k := range keys {
 			if a.Enum[k] == nil {
-				if stt.Kind() != reflect.Pointer || sub != "" {
+				if !isNull || sub != "" {
 					return fmt.Errorf("attribute %s: enum %s: null, but the attribute is not nullable", a.Attribute, k)
 				}
-				fmt.Fprintf(w, "case %q:\n%s.Null = append(%s.Null, %s.Attr%s)%s\n", strings.ToLower(k), dst, dst, d.alias, top, inc)
+				line, err := setNull()
+				if err != nil {
+					return err
+				}
+				fmt.Fprintf(w, "case %q:\n%s\n", strings.ToLower(k), line)
 				continue
 			}
 			lit, err := g.literal(target, a.Enum[k])
@@ -1243,8 +1307,12 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 	}
 	expr, _ := wrap(conv)
 	fmt.Fprintf(w, "if v, ok := b.number(%s, %s, %d); ok {\n%s.%s = %s%s\n}", st, ci, ai, dst, top, expr, set)
-	if stt.Kind() == reflect.Pointer {
-		fmt.Fprintf(w, " else if b.null(%s, %s, %d) {\n%s.Null = append(%s.Null, %s.Attr%s)%s\n}", st, ci, ai, dst, dst, d.alias, top, inc)
+	if isNull {
+		line, err := setNull()
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(w, " else if b.null(%s, %s, %d) {\n%s\n}", st, ci, ai, line)
 	}
 	w.WriteString("\n")
 	return nil
@@ -1265,7 +1333,6 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		}
 		fmt.Fprintf(&body, "if b.match(%s) {\nd.Features |= %s.Feature%s\n}\n", g.matchWhen(f.When), alias, f.Name)
 	}
-	g.nulls = enumNulls(c.Initial)
 	config, split := rowPortConfig[d.name]
 	split = split && c.Ports == rowfile.PortsRow
 	isConfig := func(attr string) bool {
@@ -1346,7 +1413,7 @@ func (g *gen) initial(w *bytes.Buffer, c *rowfile.Cluster, d def, dst string, ta
 			continue
 		}
 		if a.Literal != nil {
-			pt, _, _, err := field(d, a.Attribute)
+			pt, _, err := field(d, a.Attribute)
 			if err != nil {
 				return err
 			}
@@ -1366,28 +1433,34 @@ func (g *gen) initial(w *bytes.Buffer, c *rowfile.Cluster, d def, dst string, ta
 		if !take(n) {
 			continue
 		}
-		if _, _, _, err := field(d, n); err != nil {
+		pt, _, err := field(d, n)
+		if err != nil {
 			return err
 		}
-		fmt.Fprintf(w, "%s.Null = append(%s.Null, %s.Attr%s)\n", dst, dst, d.alias, n)
+		vt, ok := nullable(pt)
+		if !ok {
+			return fmt.Errorf("start_null %s: the attribute is not nullable", n)
+		}
+		te, err := g.typeExpr(vt)
+		if err != nil {
+			return err
+		}
+		g.useSpec()
+		fmt.Fprintf(w, "%s.%s = new(spec.NullOf[%s]())\n", dst, n, te)
 	}
 	return nil
 }
 
 // initialRe finds an attribute the generated declaration sets in
 // Declare.Initial, a value or a null.
-var initialRe = regexp.MustCompile(`d\.Initial\.Null, \w+\.Attr(\w+)|d\.Initial\.(\w+)`)
+var initialRe = regexp.MustCompile(`d\.Initial\.(\w+)`)
 
 // heldInitial reports an attribute of the generated declaration body
 // that Declare.Initial sets although it is not one of config, the
 // attributes the kit's server takes from it.
 func heldInitial(body, alias string, config []string) error {
 	for _, m := range initialRe.FindAllStringSubmatch(body, -1) {
-		a := m[1]
-		if a == "" {
-			a = m[2]
-		}
-		if a != "Null" && !slices.Contains(config, a) {
+		if a := m[1]; !slices.Contains(config, a) {
 			return fmt.Errorf("initial %s is the port's state, not %s.Declare.Initial (the kit's server takes only %s from it)", a, alias, strings.Join(config, ", "))
 		}
 	}
@@ -1550,7 +1623,7 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			}
 			if c.Commands[i].If != nil && c.Commands[i].If.State != "" {
 				// The cluster's state at the command, as the change hook reads it.
-				get = fmt.Sprintf("st := %s.Wrap(b.server(%s.ClusterID)).Get()\n", d.alias, d.alias)
+				get = stateOf(d)
 			}
 			conds = append(conds, cond)
 		}
@@ -1662,7 +1735,7 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	for j, cmd := range cmds {
 		var ids []string
 		for _, a := range cmd.Write {
-			if _, _, _, err := field(d, a); err != nil {
+			if _, _, err := field(d, a); err != nil {
 				return err
 			}
 			ids = append(ids, d.alias+".Attr"+a)
@@ -1680,7 +1753,6 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 
 func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	var body bytes.Buffer
-	g.nulls = enumNulls(c.Attributes)
 	for i := range c.Attributes {
 		if err := g.assign(&body, d, &c.Attributes[i], "p", "&st", "ci", i, true); err != nil {
 			return err
@@ -1693,11 +1765,13 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	if fix, ok := patchFixers[d.name]; ok && c.Ports != rowfile.PortsRow {
 		fmt.Fprintf(&body, "if n > 0 {\nb.%s(&p)\n}\n", fix)
 	}
-	set := fmt.Sprintf("%s.Wrap(b.server(%s.ClusterID)).Set(p)", d.alias, d.alias)
+	// The cluster's typed server on the binding's device (go-fabric
+	// device.ServerOf, #102); a device that does not serve it is the error.
+	set := fmt.Sprintf("s, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn p, err\n}\nreturn p, s.Set(p)", d.alias)
 	if c.Ports == rowfile.PortsRow {
-		set = fmt.Sprintf("b.rowPorts%sApply(ci, p)", rowPortMaterializers[d.name])
+		set = fmt.Sprintf("return p, b.rowPorts%sApply(ci, p)", rowPortMaterializers[d.name])
 	}
-	fmt.Fprintf(w, "apply: func(b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn nil, nil\n}\nreturn p, %s\n},\n",
+	fmt.Fprintf(w, "apply: func(b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn nil, nil\n}\n%s\n},\n",
 		d.alias, body.String(), set)
 	return nil
 }
@@ -1719,7 +1793,7 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	for j, cmd := range cmds {
 		var ids []string
 		for _, a := range cmd.Change {
-			if _, _, _, err := field(d, a); err != nil {
+			if _, _, err := field(d, a); err != nil {
 				return err
 			}
 			ids = append(ids, d.alias+".Attr"+a)
@@ -1729,7 +1803,7 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return err
 		}
 		for _, a := range cmd.Unless {
-			if _, _, _, err := field(d, a); err != nil {
+			if _, _, err := field(d, a); err != nil {
 				return err
 			}
 			cond += " && !slices.Contains(c.Attributes, " + d.alias + ".Attr" + a + ")"
@@ -1744,11 +1818,18 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	}
 	get := ""
 	if strings.Contains(fn, "st.") || strings.Contains(body.String(), "st.") {
-		get = fmt.Sprintf("st := %s.Wrap(b.server(%s.ClusterID)).Get()\n", d.alias, d.alias)
+		get = stateOf(d)
 	}
 	fmt.Fprintf(w, "watch: func(b *binding, ci int) func() {\nreturn b.target.OnChanged(%s.ClusterID, func(c contract.Change) {\n%sf := %s\n%s})\n},\n",
 		d.alias, get, fn, body.String())
 	return nil
+}
+
+// stateOf is the generated statement that reads the cluster's state into
+// st from its typed server on the binding's device (go-fabric
+// device.ServerOf, #102): the zero state when the device does not serve it.
+func stateOf(d def) string {
+	return fmt.Sprintf("var st %s.State\nif s, err := device.ServerOf[%s.Server](b.target); err == nil {\nst = s.Get()\n}\n", d.alias, d.alias)
 }
 
 // materializers are the clusters whose options a Go materializer of the
@@ -1786,9 +1867,9 @@ var rowPortMaterializers = map[string]string{
 // entry keeps its whole Initial (DoorLock). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
-// (go-fabric device/defaults_ports.go:60-88 @v0.37.0), and refuses a
+// (go-fabric device/defaults_ports.go:87-115 @v0.38.0), and refuses a
 // value of the source's attributes there with specserver.ErrNotHeld
-// (go-fabric cluster/fan/fancontrol_server.go:809-829 @v0.37.0).
+// (go-fabric cluster/fan/fancontrol_server.go:806-826 @v0.38.0).
 var rowPortConfig = map[string][]string{
 	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }

@@ -65,7 +65,14 @@ func (providerPort) ProvideAnswer(context.Context, uint16, string) error { retur
 func (providerPort) ProvideIceCandidates(context.Context, uint16, []wpdef.ICECandidateStruct) error {
 	return nil
 }
-func (providerPort) EndSession(context.Context, uint16, uint8) error { return nil }
+
+func (providerPort) EndSession(context.Context, uint16, wpdef.WebRTCEndReasonEnum) error {
+	return nil
+}
+
+// The port is asserted by the runtime (ports.go), so the fixture holds the
+// interface at compile time.
+var _ wpdef.ProviderPort = providerPort{}
 
 // cameraHost serves all five ports; noAudioHost lacks the AudioStreamPort.
 type (
@@ -113,11 +120,14 @@ func TestCamera(t *testing.T) {
 	if _, ok := d.Server(wpdef.ClusterID).(*camera.Provider); !ok {
 		t.Errorf("WebRtcTransportProvider is %T, want the kit's *camera.Provider", d.Server(wpdef.ClusterID))
 	}
-	srv, ok := d.Server(csdef.ClusterID).(*camera.AvStream)
-	if !ok {
+	if _, ok := d.Server(csdef.ClusterID).(*camera.AvStream); !ok {
 		t.Fatalf("CameraAvStreamManagement is %T, want the kit's *camera.AvStream", d.Server(csdef.ClusterID))
 	}
-	st := csdef.Wrap(srv).Get()
+	cs, err := device.ServerOf[csdef.Server](d)
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := cs.Get()
 	if st.MaxEncodedPixelRate != 248832000 || len(st.SupportedStreamUsages) != 1 || st.SupportedStreamUsages[0] != csdef.StreamUsageLiveView ||
 		len(st.RateDistortionTradeOffPoints) != 1 || st.RateDistortionTradeOffPoints[0].Codec != csdef.VideoCodecH264 ||
 		len(st.SnapshotCapabilities) != 1 || st.SnapshotCapabilities[0].ImageCodec != csdef.ImageCodecJpeg ||

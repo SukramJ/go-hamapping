@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Home Assistant component to Matter cluster mapping for go-fabric bridges. Twin of `go-ha2fabric`; both are built on
 [go-fabric](https://github.com/thingfabric/go-fabric) and share its project
-setup. **State: v0.13.1 (go-fabric v0.37.0, `thingfabric.dev/go-fabric`; go-hamqtt v0.42.0; go-ha-catalog v0.5.0); the review of `notes/review/2026-11-28/` is done; lift wave stage L0 (FanControl row port) is in v0.11.1, the #658 workaround is gone in v0.11.2, v0.12.0 lifts go-fabric v0.36.0 (typed identifiers, `contract.EligibilityVerdict`) and v0.12.1 completes its release notes, v0.13.0 lifts go-fabric v0.37.0 (`device.Options.DeviceKey`, ProductName from the device model), v0.13.1 states the tilt position of a cover without SET_TILT_POSITION null (`set_null`) so a restored nonvolatile value is not served, the consumer lift (go-ha2fabric) is next.** `CONCEPT.md` is the design,
+setup. **State: v0.14.0 (go-fabric v0.38.0, `thingfabric.dev/go-fabric`; go-hamqtt v0.42.0; go-ha-catalog v0.5.0); the review of `notes/review/2026-11-28/` is done; lift wave stage L0 (FanControl row port) is in v0.11.1, the #658 workaround is gone in v0.11.2, v0.12.0 lifts go-fabric v0.36.0 (typed identifiers, `contract.EligibilityVerdict`) and v0.12.1 completes its release notes, v0.13.0 lifts go-fabric v0.37.0 (`device.Options.DeviceKey`, ProductName from the device model), v0.13.1 states the tilt position of a cover without SET_TILT_POSITION null (`set_null`) so a restored nonvolatile value is not served, the consumer lift (go-ha2fabric) is next.** `CONCEPT.md` is the design,
 `docs/rows.md` the row format. The table is `rows/*.yaml`; `rows_gen.go`
 is generated from it (`make generate`) and never hand-edited.
 
@@ -39,8 +39,9 @@ notices.
   `<cluster>def` packages). This repository never reimplements a
   cluster or reaches below go-fabric's facade: each package's non-test
   imports are on its own allow-list in `internal/arch` (the root takes
-  of go-fabric only `device`, `contract`, `schema`, `eligibility`, `datatype` and the
-  `<cluster>def` packages), and a directory without an entry fails. No
+  of go-fabric only `device`, `contract`, `schema`, `eligibility`, `datatype`,
+  `cluster/spec` (`spec.Nullable`, a nullable Patch field's type since go-fabric
+  v0.38.0) and the `<cluster>def` packages), and a directory without an entry fails. No
   Matter or Home Assistant fact of
   its own: device types and clusters from go-fabric's generated packages,
   Home Assistant from go-ha-catalog's tables, each row citing its lines.

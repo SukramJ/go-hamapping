@@ -64,7 +64,7 @@ type def struct {
 	server reflect.Type
 	// definition is the package's Definition (*spec.Cluster), read by
 	// reflection for an attribute's width, nullability and constraint:
-	// internal/arch keeps cluster/spec itself out of non-test imports.
+	// internal/arch keeps cluster/spec itself out of internal/gen's imports.
 	definition reflect.Value
 }
 

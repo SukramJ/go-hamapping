@@ -13,6 +13,7 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	modeselectdef "thingfabric.dev/go-fabric/cluster/spec/modeselect"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
@@ -23,10 +24,10 @@ import (
 )
 
 // statusOf is the IM status of a refused invoke, 0 for none.
-func statusOf(err error) uint8 {
+func statusOf(err error) contract.Status {
 	var se *client.StatusError
 	if errors.As(err, &se) {
-		return uint8(se.Status)
+		return se.Status
 	}
 	return 0
 }
@@ -45,8 +46,7 @@ func TestSelect(t *testing.T) {
 	}
 	r.invoke("sel", modeselectdef.ClusterID, modeselectdef.CmdChangeToMode, modeselectdef.ChangeToModeRequest{NewMode: 2})
 	expect(t, r.command(), hamapping.MethodSelectOption, "intensive")
-	_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("sel"), modeselectdef.ClusterID, modeselectdef.CmdChangeToMode),
-		modeselectdef.ChangeToModeRequest{NewMode: 3})
+	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("sel"), spec.CustomRequest{Cluster: modeselectdef.ClusterID, Command: modeselectdef.CmdChangeToMode, Fields: modeselectdef.ChangeToModeRequest{NewMode: 3}})
 	if statusOf(err) != 0x85 {
 		t.Fatalf("ChangeToMode 3: %v, want INVALID_COMMAND", err)
 	}
@@ -73,7 +73,7 @@ func options(n int, prefix string) []string {
 }
 
 // TestSelectModeLimit: SupportedModes holds at most 255 entries
-// (go-fabric cluster/spec/modeselect/definition_gen.go:253 @v0.37.0): 255 options build, 256 are
+// (go-fabric cluster/spec/modeselect/definition_gen.go:265 @v0.38.0): 255 options build, 256 are
 // unmappable with a reason (HR-P2-adpt-34). What Map calls mappable builds.
 func TestSelectModeLimit(t *testing.T) {
 	for _, n := range []int{255, 256} {

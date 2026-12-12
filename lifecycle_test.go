@@ -10,8 +10,8 @@ import (
 	"time"
 
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
-	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/fabrictest"
 
 	"sukramj.dev/go-hamapping"
@@ -58,7 +58,7 @@ func TestCloseInsideOnChange(t *testing.T) {
 	r.plan.OnChange(func(c model.Command) { r.plan.Close(); r.cmds <- c })
 	done := make(chan error, 1)
 	go func() {
-		_, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("light"), onoffdef.ClusterID, onoffdef.CmdOn), nil)
+		_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("light"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOn, Fields: nil})
 		done <- err
 	}()
 	select {
@@ -81,7 +81,7 @@ func TestChangeLineAfterCloseReachesNoOne(t *testing.T) {
 	r.apply("light", on(map[string]any{"state": "ON"}))
 	r.plan.Close()
 	r.plan.OnChange(func(model.Command) { t.Error("a command reached OnChange after Close") })
-	if _, err := fabrictest.Invoke(r.ctx, r.pair, client.CommandAt(r.ep("light"), onoffdef.ClusterID, onoffdef.CmdOff), nil); err != nil {
+	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("light"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOff, Fields: nil}); err != nil {
 		t.Fatalf("Off after Close: %v (a change line answers success)", err)
 	}
 }

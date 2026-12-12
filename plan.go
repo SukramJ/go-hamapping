@@ -438,23 +438,23 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:431-437 @v0.37.0,
-// go-fabric device/bridged_basic_information.go:92-99 @v0.37.0,
-// go-fabric endpoint/spec.go:58-63 @v0.37.0).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:260-266 @v0.38.0,
+// go-fabric device/bridged_basic_information.go:92-101 @v0.38.0,
+// go-fabric endpoint/spec.go:58-63 @v0.38.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:543-549 @v0.37.0),
-// counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:333 and
-// cluster/spec/bounds.go:49-51 @v0.37.0);
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.38.0),
+// counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:331 and
+// cluster/spec/bounds.go:49-51 @v0.38.0);
 // go-fabric refuses a longer stated value instead of cutting it
-// (go-fabric device/bridged_basic_information.go:69-90 @v0.37.0).
+// (go-fabric device/bridged_basic_information.go:69-90 @v0.38.0).
 const maxSerial = 32
 
 // maxProductName is the bound of BridgedDeviceBasicInformation
 // ProductName in bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:446-452 @v0.37.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281 @v0.38.0),
 // counted as SerialNumber is; go-fabric refuses a longer stated value
 // instead of cutting it, as it refuses a SerialNumber.
 const maxProductName = 32
@@ -463,7 +463,7 @@ const maxProductName = 32
 // bridged endpoint's BridgedDeviceBasicInformation: go-fabric serves
 // VendorName, VendorID, ProductName, ProductID, ProductLabel and
 // SerialNumber only when the host states them, and derives none
-// (go-fabric endpoint/spec.go:64-73 @v0.37.0).
+// (go-fabric endpoint/spec.go:64-73 @v0.38.0).
 //
 //   - SerialNumber is the device's serial_number, cut to 32 bytes between
 //     two characters (issue #37). Every endpoint of the device states the
@@ -603,9 +603,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:177-209,212-295 @v0.37.0;
-// go-fabric device/lifecycle.go:143-157 @v0.37.0;
-// go-fabric device/defaults_declared.go:351 @v0.37.0).
+// (go-fabric device/device.go:177-209,212-295 @v0.38.0;
+// go-fabric device/lifecycle.go:143-157 @v0.38.0;
+// go-fabric device/defaults_declared.go:343 @v0.38.0).
 func (p *Plan) owner(ctx context.Context, ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key
