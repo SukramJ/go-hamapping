@@ -348,7 +348,7 @@ var traceLine func(row string, ci, k int)
 // undelivered is the answer to a controller's command or write the row
 // could not hand on (emit reported false): the status, never a silent
 // success.
-func (b *binding) undelivered(ci int, status uint8, what string) error {
+func (b *binding) undelivered(ci int, status contract.Status, what string) error {
 	return contract.StatusError{
 		Status:  status,
 		Message: fmt.Sprintf("%s: %s %s: %s cannot take it", b.row.ID, b.row.Clusters[ci].Name, what, quoted(b.key)),

@@ -24,10 +24,10 @@ import (
 )
 
 // statusOf is the IM status of a refused invoke, 0 for none.
-func statusOf(err error) uint8 {
+func statusOf(err error) contract.Status {
 	var se *client.StatusError
 	if errors.As(err, &se) {
-		return uint8(se.Status)
+		return se.Status
 	}
 	return 0
 }

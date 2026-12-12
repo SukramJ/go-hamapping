@@ -29,11 +29,6 @@ import (
 // fromOptions is Options.List for Description.Options' codes.
 const fromOptions = "desc.options"
 
-// statusInvalidCommand is the Interaction Model status INVALID_COMMAND a
-// materializer answers with (contract.StatusError):
-// go-fabric im/status.go:60 @v0.37.0.
-const statusInvalidCommand uint8 = 0x85
-
 // optionList is the list o names for the entity.
 func optionList(e model.Entity, o *optionListSpec) []string {
 	if o.List == fromOptions {
@@ -254,10 +249,10 @@ func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
 	d.Initial.StandardNamespace = new(spec.NullOf[modeselectdef.Namespace]())
 	d.HandleChangeToMode = func(_ context.Context, req modeselectdef.ChangeToModeRequest) (struct{}, error) {
 		if int(req.NewMode) >= len(l) {
-			return struct{}{}, contract.StatusError{Status: statusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}
+			return struct{}{}, contract.StatusError{Status: contract.StatusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}
 		}
 		if !b.send(o.Method, l[req.NewMode]) {
-			return struct{}{}, b.undelivered(ci, statusInvalidCommand, "ChangeToMode")
+			return struct{}{}, b.undelivered(ci, contract.StatusInvalidCommand, "ChangeToMode")
 		}
 		return struct{}{}, nil
 	}

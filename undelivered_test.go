@@ -14,6 +14,7 @@ import (
 	modeselectdef "thingfabric.dev/go-fabric/cluster/spec/modeselect"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
 	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/fabrictest"
@@ -83,7 +84,7 @@ var thermostats = []struct {
 
 // refusedWrite writes an attribute and wants the write answered with
 // status, nothing handed out.
-func (r *rig) refusedWrite(key string, cluster datatype.ClusterID, attr datatype.AttributeID, v spec.Encodable, status uint8) {
+func (r *rig) refusedWrite(key string, cluster datatype.ClusterID, attr datatype.AttributeID, v spec.Encodable, status contract.Status) {
 	r.t.Helper()
 	err := fabrictest.Write(r.ctx, r.pair, client.AttributeAt(r.ep(key), cluster, attr), v)
 	if s := statusOf(err); s != status {
