@@ -9,7 +9,7 @@ Home Assistant's device `serial_number` is stated as the
 BridgedDeviceBasicInformation SerialNumber of every endpoint the device's
 entities become, cut to 32 bytes; a device without one states none, which
 go-fabric then does not serve (`endpoint/spec.go:64-73` at v0.37.0;
-"max 32" in bytes, `cluster/spec/bridgeddevicebasicinformation/definition_gen.go:543-549`,
+"max 32" in bytes, `cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378`,
 `cluster/specserver/write.go:333`, `cluster/spec/bounds.go:49-51` at v0.37.0). home-assistant-matter-hub uses the registry
 serial only behind its flag `useHaRegistrySerial`, off by default "because
 changing serialNumber after commissioning can confuse controllers"

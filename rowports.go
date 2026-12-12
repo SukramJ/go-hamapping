@@ -140,7 +140,7 @@ func (s *lockSource) invoke(name string) error {
 // is handed until Home Assistant's next state, which then wins
 // (decision L0-1). A state Home Assistant reports reaches the bridge
 // through OnMatterValueChanged, which the server forwards
-// (go-fabric cluster/fan/fancontrol_server.go:856-871 @v0.37.0).
+// (go-fabric cluster/fan/fancontrol_server.go:853-868 @v0.37.0).
 type fanSource struct {
 	b  *binding
 	ci int

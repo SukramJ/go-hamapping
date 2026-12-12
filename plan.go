@@ -445,7 +445,7 @@ const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:543-549 @v0.37.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.37.0),
 // counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:333 and
 // cluster/spec/bounds.go:49-51 @v0.37.0);
 // go-fabric refuses a longer stated value instead of cutting it
