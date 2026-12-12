@@ -18,12 +18,12 @@ rows:
       - matter.js packages/model/src/standard/elements/door-lock-device.element.ts:30 @862ad75f (DoorLock mandatory)
       - matter.js packages/model/src/standard/resources/door-lock-cluster.resource.ts:151 @862ad75f (LockState)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (UnlockWithTimeout unlocks through Home Assistant and relocks through Home Assistant when the timeout is up)
-      - go-fabric cluster/lock/doorlock_server.go:29-33,824-851,965-978 @v0.37.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and asks LockInvoke to lock, unlock or unbolt; the relock arrives as LockDoor)
-      - go-fabric cluster/lock/doorlock_server.go:631-649 @v0.37.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)
-      - go-fabric cluster/spec/doorlock/server_gen.go:879-905,1015-1016 @v0.37.0 (Declare.StateSource); device/defaults.go:539-558 @v0.37.0 (the kit hands it to lock.New)
+      - go-fabric cluster/lock/doorlock_server.go:29-33,823-855,957-977 @v0.38.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and calls LockDoor, UnlockDoor or UnboltDoor to lock, unlock or unbolt; the relock arrives as LockDoor)
+      - go-fabric cluster/lock/doorlock_server.go:630-648 @v0.38.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)
+      - go-fabric cluster/spec/doorlock/server_gen.go:888-919,1161-1162 @v0.38.0 (Declare.StateSource); device/defaults.go:548-567 @v0.38.0 (the kit hands it to lock.New)
       - matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f (unlockWithTimeout schedules the auto-relock with the request's timeout)
       - "home-assistant/core homeassistant/components/lock/const.py:27-36 @2026.11.3 (LockState: jammed, opening, locking, open, unlocking, locked, unlocked)"
-      - "go-fabric cluster/lock/doorlock_server.go:631-651 @v0.37.0 (LockState from the StateSource: NotFullyLocked while jammed, null while not observed)"
+      - "go-fabric cluster/lock/doorlock_server.go:630-650 @v0.38.0 (LockState from the StateSource: NotFullyLocked while jammed, null while not observed)"
     clusters:
       # The row is the server's actuator (ports: row): go-fabric's DoorLock
       # server runs LockDoor, UnlockDoor and UnlockWithTimeout, keeps the

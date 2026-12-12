@@ -23,15 +23,15 @@ import (
 // the patch of a state, which the port answers from.
 
 // lockSource is DoorLock's row port, doorlockdef.Declare.StateSource
-// (go-fabric cluster/spec/doorlock/server_gen.go:879-905,1016 @v0.37.0;
+// (go-fabric cluster/spec/doorlock/server_gen.go:888-919,1162 @v0.38.0;
 // cluster/lock's Config.Source takes the same type:
-// go-fabric cluster/lock/doorlock_server.go:29-33,165-167 @v0.37.0): the server
+// go-fabric cluster/lock/doorlock_server.go:29-33,164-166 @v0.38.0): the server
 // reads LockState from it at every read and stores none
-// (go-fabric cluster/lock/doorlock_server.go:631-649 @v0.37.0), and
+// (go-fabric cluster/lock/doorlock_server.go:630-648 @v0.38.0), and
 // the port moves the lock — a controller's LockDoor or UnlockDoor once
 // admitted, UnlockWithTimeout as UnlockDoor, and the auto-relock when the
 // timeout is up as LockDoor
-// (go-fabric cluster/lock/doorlock_server.go:824-851,965-978 @v0.37.0;
+// (go-fabric cluster/lock/doorlock_server.go:823-855,957-977 @v0.38.0;
 // matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f).
 // Since go-fabric v0.38.0 the port performs each command by its own
 // method — LockDoor, UnlockDoor, UnboltDoor — in place of LockInvoke
@@ -125,22 +125,22 @@ func (s *lockSource) invoke(name string) error {
 }
 
 // fanSource is FanControl's row port, fancontroldef.Declare.StateSource
-// (go-fabric cluster/spec/fancontrol/server_gen.go:259-272,309-310 @v0.37.0),
+// (go-fabric cluster/spec/fancontrol/server_gen.go:256-269,322-323 @v0.38.0),
 // on which the kit hands the cluster to its fan server
-// (go-fabric device/defaults_ports.go:60-88 @v0.37.0): the server reads
+// (go-fabric device/defaults_ports.go:87-115 @v0.38.0): the server reads
 // every attribute but its configuration from FanState at every read and
-// stores none (go-fabric cluster/fan/fancontrol_server.go:265-307 @v0.37.0).
+// stores none (go-fabric cluster/fan/fancontrol_server.go:262-304 @v0.38.0).
 // A controller's write is resolved by the server first — the deprecated
 // FanMode On to High, Smart to Auto or High, a mode the sequence does not
 // offer and a RockSetting outside RockSupport refused — then put to the
 // row's write veto (Declare.OnWrite), which emits the command, and only
 // then handed to ApplyFanSettings, the rock, wind and airflow settings
-// too (go-fabric cluster/fan/fancontrol_server.go:479-512,574-616,848-854 @v0.37.0;
-// go-fabric cluster/fan/port.go:52-86 @v0.37.0). The port holds what it
+// too (go-fabric cluster/fan/fancontrol_server.go:402-404,431-449,476-508,571-630,845-851 @v0.38.0;
+// go-fabric cluster/fan/port.go:52-62,81-94 @v0.38.0). The port holds what it
 // is handed until Home Assistant's next state, which then wins
 // (decision L0-1). A state Home Assistant reports reaches the bridge
 // through OnMatterValueChanged, which the server forwards
-// (go-fabric cluster/fan/fancontrol_server.go:853-868 @v0.37.0).
+// (go-fabric cluster/fan/fancontrol_server.go:853-868 @v0.38.0).
 type fanSource struct {
 	b  *binding
 	ci int

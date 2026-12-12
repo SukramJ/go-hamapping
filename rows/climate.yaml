@@ -17,8 +17,8 @@ cites:
   - go-ha-catalog gen_vocab.go:840-850 @v0.5.0 (HVACMode vocabulary)
   - "home-assistant/core homeassistant/components/climate/services.py:34-56,98-106,114-131,150-159 @2026.11.3 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside min_temp/max_temp, or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
   - "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.11.3 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
-  - "go-fabric cluster/thermo/thermostat_server.go:1129-1148,1724-1739 @v0.37.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)"
-  - go-fabric cluster/thermo/setpoints.go:187-204 @v0.37.0 (commitSetpoints lists every setpoint that moved, the companion included)
+  - "go-fabric cluster/thermo/thermostat_server.go:1132-1151,1698-1744 @v0.38.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)"
+  - go-fabric cluster/thermo/setpoints.go:187-204 @v0.38.0 (commitSetpoints lists every setpoint that moved, the companion included)
   - "home-assistant/core homeassistant/components/climate/entity.py:150-164,631-652 @2026.11.3 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)"
   - "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.11.3 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)"
   - "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.11.3 (show_temp converts into Home Assistant's configured temperature unit)"
@@ -26,8 +26,8 @@ cites:
   - "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.11.3 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)"
   - "home-assistant/core homeassistant/components/climate/services.py:90-106 @2026.11.3 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)"
   - "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.11.3 (set_hvac_mode refuses an hvac mode the entity does not list)"
-  - "go-fabric cluster/spec/thermostat/definition_gen.go:1983-1989 @v0.37.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)"
-  - "go-fabric cluster/thermo/thermostat_server.go:162-167 @v0.37.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)"
+  - "go-fabric cluster/spec/thermostat/definition_gen.go:1944-1950 @v0.38.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)"
+  - "go-fabric cluster/thermo/thermostat_server.go:162-167 @v0.38.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)"
   - "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)"
   - "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"
 rows:
@@ -49,15 +49,15 @@ rows:
         reason: "fan modes map to FanMode only where the names are off, low, medium, high or auto"
     cites:
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)"
-      - go-fabric cluster/thermo/presets.go:218-229 @v0.37.0 (every preset needs the setpoints of the selected Heating and Cooling features)
-      - go-fabric device/room_air_conditioner_gen.go:42-89 @v0.37.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)
+      - go-fabric cluster/thermo/presets.go:217-232 @v0.38.0 (every preset needs the setpoints of the selected Heating and Cooling features)
+      - go-fabric device/room_air_conditioner_gen.go:42-89 @v0.38.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)
       - matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)
       - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)"
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)
-      - "go-fabric device/defaults_ports.go:60-88 @v0.37.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
-      - "go-fabric cluster/fan/fancontrol_server.go:479-512,574-590 @v0.37.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)"
-      - go-fabric cluster/thermo/thermostat_server.go:1112-1119 @v0.37.0 (a write of the value the Thermostat server answers reaches no veto, so the held value has to follow Home Assistant)
+      - "go-fabric device/defaults_ports.go:87-115 @v0.38.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
+      - "go-fabric cluster/fan/fancontrol_server.go:476-508,571-587 @v0.38.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)"
+      - go-fabric cluster/thermo/thermostat_server.go:1115-1122 @v0.38.0 (a write of the value the Thermostat server answers reaches no veto, so the held value has to follow Home Assistant)
       - home-assistant/core homeassistant/components/climate/const.py:76-86,200-211 @2026.11.3 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
       - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.11.3 (current_humidity and fan_mode state attributes)
       - home-assistant/core homeassistant/components/climate/services.py:171-182,219-224 @2026.11.3 (turn_on, turn_off, set_fan_mode)
@@ -276,12 +276,12 @@ rows:
       - matter.js packages/model/src/standard/elements/thermostat-device.element.ts:25 @862ad75f (Thermostat mandatory)
       - matter.js packages/model/src/standard/resources/thermostat-cluster.resource.ts:50,163,322 @862ad75f (LocalTemperature, OccupiedHeatingSetpoint, SystemMode)
       - matter.js packages/model/src/standard/elements/temperature.element.ts:12 @862ad75f (the temperature datatype, int16 in 0.01 degC)
-      - go-fabric cluster/thermo/presets.go:218-229 @v0.37.0 (every preset needs the setpoints of the selected Heating and Cooling features)
+      - go-fabric cluster/thermo/presets.go:217-232 @v0.38.0 (every preset needs the setpoints of the selected Heating and Cooling features)
     clusters:
       - *thermostat
   - id: no_heating_or_cooling
     when: {}
     verdict: "unmappable: a climate entity without the hvac modes heat, cool or heat_cool has no Thermostat feature (Heating or Cooling)"
     cites:
-      - "go-fabric cluster/spec/thermostat/definition_gen.go:1813-1814 @v0.37.0 (Heating and Cooling are AUTO, O.a+: a Thermostat selects at least one)"
+      - "go-fabric cluster/spec/thermostat/definition_gen.go:1774-1775 @v0.38.0 (Heating and Cooling are AUTO, O.a+: a Thermostat selects at least one)"
       - home-assistant/core homeassistant/components/climate/const.py:24-37 @2026.11.3 (HVACMode heat, cool and heat_cool)

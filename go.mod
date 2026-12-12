@@ -7,7 +7,7 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 	sukramj.dev/go-ha-catalog v0.5.0
 	sukramj.dev/go-hamqtt v0.42.0
-	thingfabric.dev/go-fabric v0.37.1-0.20261212094746-ba0c3604386d
+	thingfabric.dev/go-fabric v0.38.0
 )
 
 require (

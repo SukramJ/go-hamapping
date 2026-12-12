@@ -6,11 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-12
+
 ### Changed
 
-- go-fabric `v0.37.0` → `v0.38.0` (pre-release state; the go-fabric
-  citations are still pinned at `v0.37.0` and are read again and re-pinned
-  once go.mod names the final version).
+- go-fabric `v0.37.0` → `v0.38.0`. Every go-fabric citation was read again
+  at `v0.38.0` and re-pinned: a range whose lines moved points at their new
+  place, a range whose code changed at the code it now names.
 - **Breaking (passed through):** `Patch.Value`, the typed
   `<cluster>def.Patch`, carries a nullable attribute as
   `*spec.Nullable[T]` (go-fabric #46); a null is that field set to

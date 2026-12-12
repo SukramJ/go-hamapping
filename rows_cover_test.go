@@ -338,7 +338,7 @@ func TestCoverPositionAwareTiltWithTilt(t *testing.T) {
 // TestCoverTiltLostIsUnknownAfterReplan: a cover that loses
 // SET_TILT_POSITION (240 → 112) is re-planned at the same endpoint key,
 // where go-fabric restores the nonvolatile CurrentPositionTiltPercent100ths
-// the node stored for it (node/nonvolatile.go:573-578 @v0.37.0). The row
+// the node stored for it (node/nonvolatile.go:573-578 @v0.38.0). The row
 // states the tilt position null without SET_TILT_POSITION, so the stored
 // 2000 is not served (go-hamapping #44 against v0.13.0).
 func TestCoverTiltLostIsUnknownAfterReplan(t *testing.T) {

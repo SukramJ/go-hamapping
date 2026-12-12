@@ -8,9 +8,9 @@ paragraph each, with the citations.
 Home Assistant's device `serial_number` is stated as the
 BridgedDeviceBasicInformation SerialNumber of every endpoint the device's
 entities become, cut to 32 bytes; a device without one states none, which
-go-fabric then does not serve (`endpoint/spec.go:64-73` at v0.37.0;
+go-fabric then does not serve (`endpoint/spec.go:64-73` at v0.38.0;
 "max 32" in bytes, `cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378`,
-`cluster/specserver/write.go:333`, `cluster/spec/bounds.go:49-51` at v0.37.0). home-assistant-matter-hub uses the registry
+`cluster/specserver/write.go:331`, `cluster/spec/bounds.go:49-51` at v0.38.0). home-assistant-matter-hub uses the registry
 serial only behind its flag `useHaRegistrySerial`, off by default "because
 changing serialNumber after commissioning can confuse controllers"
 (`packages/common/src/bridge-data.ts:102-110` at `664575a`), and otherwise,
@@ -20,7 +20,7 @@ anchor text
 96, 128-136` at `664575a`); with the flag on, every entity endpoint of a device carries
 the same serial, as here. Nothing asks for a per-endpoint unique serial —
 that is UniqueId, which go-fabric's assembler owns
-(`device/bridged_basic_information.go:23-27` at v0.37.0) — and Home Assistant treats the
+(`device/bridged_basic_information.go:23-27` at v0.38.0) — and Home Assistant treats the
 serial as the physical device's, fanned out over a composite's entries
 (`homeassistant/helpers/device_registry.py:939-941` at `2026.11.3`). An
 entity id dressed as a serial number states nothing true about the device;
@@ -36,9 +36,9 @@ BridgedDeviceBasicInformation ProductName of every endpoint the device's
 entities become, cut to 32 bytes; a device with neither states none.
 Since v0.37.0 go-fabric serves VendorName, VendorID, ProductName,
 ProductID and ProductLabel only when the host states them and derives
-none (`endpoint/spec.go:64-73` at v0.37.0; "max 32",
-`cluster/spec/bridgeddevicebasicinformation/definition_gen.go:446-452` at
-v0.37.0). home-assistant-matter-hub states, after a per-entity custom
+none (`endpoint/spec.go:64-73` at v0.38.0; "max 32",
+`cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281` at
+v0.38.0). home-assistant-matter-hub states, after a per-entity custom
 name and its node-label flag, `model_id` first and `model` after it as
 ProductName, and `model` as ProductLabel
 (`packages/backend/src/matter/behaviors/basic-information-server.ts:79-88`
@@ -124,9 +124,9 @@ discard reaches the daemon through `Plan.OnDiscard`, so a controller's "turn
 off <scene>" is answered with success and logged, not answered with success
 and lost. The alternative, trimming AcceptedCommandList, is not open: Off,
 On and Toggle are mandatory and the plug's Lighting feature makes the other
-three so (go-fabric `cluster/spec/onoff/definition_gen.go:291-343` at
-v0.37.0). Unbound, the commands ran in go-fabric's own OnOff server
-(`cluster/onoff/server.go:773-777` at v0.37.0), which stored Toggle's flipped OnOff
+three so (go-fabric `cluster/spec/onoff/definition_gen.go:328-380` at
+v0.38.0). Unbound, the commands ran in go-fabric's own OnOff server
+(`cluster/onoff/server.go:776-780` at v0.38.0), which stored Toggle's flipped OnOff
 without a service call. Rows `button/plug`, `script/plug`, `scene/plug`,
 `automation/plug`; the same rule closed Toggle on `climate/air_conditioner`
 and the media players' OnOff (`climate.toggle`, `media_player.toggle`:
@@ -139,13 +139,13 @@ Since v0.4.7 the lock row is the DoorLock server's actuator (`ports: row`,
 go-hamapping #23): go-fabric's server runs LockDoor, UnlockDoor and
 UnlockWithTimeout — authorization, LockOperation events, the auto-relock
 timer armed with the request's timeout — and asks the row to lock or
-unlock through its StateSource (`cluster/lock/doorlock_server.go:29-33,824-851,965-978`
-at v0.37.0; matter.js `DoorLockServer.ts:203-205,956-974` at 862ad75f); the
+unlock through its StateSource (`cluster/lock/doorlock_server.go:29-33,823-855,957-977`
+at v0.38.0; matter.js `DoorLockServer.ts:203-205,956-974` at 862ad75f); the
 relock when the timeout is up arrives as LockDoor and calls the entity's
 lock, as matter-hub relocks through Home Assistant
 (`legacy/lock/lock-unlock-with-timeout-bringup.test.ts:126-141` at
 664575a). LockState is the entity's state, read from the row at every read
-(go-fabric `cluster/lock/doorlock_server.go:631-649` at v0.37.0): a command changes nothing until Home Assistant reports it,
+(go-fabric `cluster/lock/doorlock_server.go:630-648` at v0.38.0): a command changes nothing until Home Assistant reports it,
 jammed is NotFullyLocked, an unknown state is null. Toggle on
 `media_player/speaker_mute` (and `media_player/speaker_mute_fixed_volume`,
 the same mute OnOff, since the phase-1 review) is no longer discarded: a handle may branch on
@@ -157,8 +157,8 @@ the cluster's current state (`if: {state: OnOff, …}`, #24), so Toggle calls
 A cover without a device class whose features state tilt (OPEN_TILT,
 CLOSE_TILT or SET_TILT_POSITION) is Type TiltBlindLift with EndProductType
 InteriorBlind, both allowed under Lift and Tilt
-(`cluster/spec/windowcovering/definition_gen.go:97-121, 246-256` at
-v0.37.0). home-assistant-matter-hub gives such a cover its feature-derived
+(`cluster/spec/windowcovering/definition_gen.go:104-128, 253-263` at
+v0.38.0). home-assistant-matter-hub gives such a cover its feature-derived
 default, SheerShade (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
 at `664575a`). Tilt is the blind's trait in Home Assistant's model (the
 SwitchBot Blind Tilt is `blind`, `homeassistant/components/switchbot/cover.py:176-181`
@@ -168,8 +168,8 @@ SheerShade names one shade product. Row `cover/window_covering`; fact note
 
 ## A lift-only blind is a RollerShade
 
-A `blind` without tilt is Rollershade / RollerShade (`cluster/spec/windowcovering/definition_gen.go:97, 246`,
-LF & !TL, at v0.37.0); home-assistant-matter-hub states Rollershade /
+A `blind` without tilt is Rollershade / RollerShade (`cluster/spec/windowcovering/definition_gen.go:104, 253`,
+LF & !TL, at v0.38.0); home-assistant-matter-hub states Rollershade /
 Unknown for it (`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:104-109`
 at `664575a`). Both build; RollerShade says more about the product than
 Unknown. Row `cover/window_covering`; fact note §3.
@@ -177,9 +177,9 @@ Unknown. Row `cover/window_covering`; fact note §3.
 ## A window is a RollerShade, a tilting one TiltBlindLift
 
 A `window` cover with Lift alone is Rollershade / RollerShade, both allowed
-only under LF & !TL (`cluster/spec/windowcovering/definition_gen.go:97, 246`
-at v0.37.0); with Tilt it is TiltBlindLift / Unknown (`definition_gen.go:121,
-254` at v0.37.0), with the row's caveat. That is home-assistant-matter-hub's shape
+only under LF & !TL (`cluster/spec/windowcovering/definition_gen.go:104, 253`
+at v0.38.0); with Tilt it is TiltBlindLift / Unknown (`definition_gen.go:128,
+261` at v0.38.0), with the row's caveat. That is home-assistant-matter-hub's shape
 (`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,
 78-102` at `664575a`): for the lift-only window it names Alexa (its issue
 #312), for the tilting one that a tilting roof window is no sheer shade —
@@ -190,8 +190,8 @@ takes the Type every other tilting class has in the row. Row
 
 ## No threshold for a lift without SET_POSITION
 
-Every cover serves PositionAwareLift (`cluster/spec/windowcovering/definition_gen.go:38, 41, 52` at
-v0.37.0, as matter-hub, `packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49`
+Every cover serves PositionAwareLift (`cluster/spec/windowcovering/definition_gen.go:39, 42, 53` at
+v0.38.0, as matter-hub, `packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49`
 at `664575a`), so GoToLiftPercentage is mandatory, also for a cover Home
 Assistant can only open and close (`set_cover_position` requires
 SET_POSITION, `homeassistant/components/cover/services.py:35-45` at
@@ -224,8 +224,8 @@ SET_TILT_POSITION. Fact note 2026-11-26 review, A1–A5.
 ## A garage, gate, door or damper cover is Unknown
 
 These device classes stay Type and EndProductType Unknown, with or without
-tilt (allowed under any FeatureMap, `cluster/spec/windowcovering/definition_gen.go:121, 256` at
-v0.37.0), with the row's caveat; home-assistant-matter-hub gives the classes
+tilt (allowed under any FeatureMap, `cluster/spec/windowcovering/definition_gen.go:128, 263` at
+v0.38.0), with the row's caveat; home-assistant-matter-hub gives the classes
 it does not map its default shape, a roller or a sheer shade
 (`packages/backend/src/matter/behaviors/window-covering-server.ts:359-376`
 at `664575a`). A garage door stated as a roller shade claims a product the
@@ -242,7 +242,7 @@ features for (`homeassistant/components/cover/services.py:21-33, 58-70,
 79-88` at `2026.11.3`). That is home-assistant-matter-hub's shape
 (`cover-window-covering-server.ts:242-258, 385-395` at `664575a`). A
 tilt-only FeatureMap (TiltBlindTiltOnly / TiltOnlyInteriorBlind) is
-spec-clean too (`cluster/spec/windowcovering/definition_gen.go:106, 253` at v0.37.0) but used by neither
+spec-clean too (`cluster/spec/windowcovering/definition_gen.go:113, 260` at v0.38.0) but used by neither
 bridge, and how controllers render a WindowCovering without Lift is not
 known. Row `cover/window_covering`; fact note §4; decision 47.
 
@@ -271,7 +271,7 @@ at `6170af84`), a 1920×1080 sensor at 120 fps, one JPEG snapshot capability,
 LiveView only, and a microphone of one Opus channel at 48 kHz and 24 bit —
 the app's mono stream, narrower than its 8-channel MicrophoneCapabilities.
 The Camera type mandates all three features (go-fabric
-`device/camera_gen.go:39-43` at `v0.37.0`), and the host relays the
+`device/camera_gen.go:39-43` at `v0.38.0`), and the host relays the
 controller's offer and answer without reading the stream, so a declaration
 it cannot measure is nominal by necessity; the verdict says so. Row
 `camera/camera`.
@@ -284,7 +284,7 @@ STREAM), and the Camera type's mandatory WebRtcTransportProvider has nothing
 to offer; a snapshot-only device type is a later wave. ON_OFF
 (`camera/const.py:81` at `2026.11.3`) stays unmapped on a streaming camera
 too: the Camera type lists no OnOff (`device/camera_gen.go:37-74` at
-`v0.37.0`). Row `camera/unmapped`.
+`v0.38.0`). Row `camera/unmapped`.
 
 ## A lock is served without a code
 
@@ -303,8 +303,8 @@ review.
 
 A fan without `SET_SPEED` and without a `low` or `medium` preset is served
 as a Fan whose FanModeSequence is OffHigh (OffHighAuto with the preset
-`auto`; go-fabric `cluster/spec/fancontrol/definition_gen.go:108-113` at
-v0.37.0), High turning it on (`rows/fan.yaml`). home-assistant-matter-hub
+`auto`; go-fabric `cluster/spec/fancontrol/definition_gen.go:115-120` at
+v0.38.0), High turning it on (`rows/fan.yaml`). home-assistant-matter-hub
 serves a fan without `SET_SPEED` and without a preset other than `auto` as
 an OnOffPlugInUnit instead
 (`packages/backend/src/matter/endpoints/legacy/fan/index.ts:40-72` at
@@ -343,10 +343,10 @@ decision 107, 2026-12-01).
 A carbon dioxide, PM2.5 or PM10 sensor stating a negative concentration
 (`-50`) is served as MeasuredValue 0 and the AirQuality of 0 (Good), not
 as no reading: go-fabric holds MeasuredValue to its advertised
-[MinMeasuredValue, MaxMeasuredValue] (`cluster/measurement/measurement.go:1477-1480`
-at v0.37.0) and grades the source's value, whose first band is
-`v <= upTo` (`cluster/measurement/measurement.go:1376-1384`,
-`cluster/measurement/concentration_selection.go:224-230` at v0.37.0), so
+[MinMeasuredValue, MaxMeasuredValue] (`cluster/measurement/measurement.go:1243-1246`
+at v0.38.0) and grades the source's value, whose first band is
+`v <= upTo` (`cluster/measurement/measurement.go:1140-1148`,
+`cluster/measurement/concentration_selection.go:224-230` at v0.38.0), so
 the grade of the negative value is the grade of the 0 served. A value out
 of range is clamped to the attribute's constraint, never made null
 (owner decision 94), and the served pair stays coherent; a negative
