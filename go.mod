@@ -7,7 +7,7 @@ require (
 	gopkg.in/yaml.v3 v3.0.1
 	sukramj.dev/go-ha-catalog v0.5.0
 	sukramj.dev/go-hamqtt v0.42.0
-	thingfabric.dev/go-fabric v0.37.0
+	thingfabric.dev/go-fabric v0.37.1-0.20261212094746-ba0c3604386d
 )
 
 require (
@@ -25,5 +25,3 @@ require (
 	modernc.org/memory v1.12.1 // indirect
 	modernc.org/sqlite v1.64.0 // indirect
 )
-
-replace thingfabric.dev/go-fabric => /Users/markus/Documents/GitHub/go-fabric/.claude/worktrees/charge6
