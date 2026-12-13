@@ -165,8 +165,7 @@ func TestCoverTiltRefusedEnds(t *testing.T) {
 
 // TestCoverTiltOneEnd: a tilt-only cover with SET_TILT_POSITION and only
 // one of OPEN_TILT (144) and CLOSE_TILT (160) calls that method for its
-// end and set_cover_tilt_position for the other; one with OPEN_TILT (16)
-// or CLOSE_TILT (32) alone calls open_cover_tilt and close_cover_tilt.
+// end and set_cover_tilt_position for the other.
 func TestCoverTiltOneEnd(t *testing.T) {
 	r := serve(t, cover("blind", 144))
 	r.cover(windowcoveringdef.CmdUpOrOpen)
@@ -193,15 +192,72 @@ func TestCoverTiltOneEnd(t *testing.T) {
 		expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
 	}
 	r.noMore()
+}
 
-	for _, f := range []int{16, 32} {
-		r = serve(t, cover("blind", f))
-		r.cover(windowcoveringdef.CmdUpOrOpen)
-		expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
-		r.cover(windowcoveringdef.CmdDownOrClose)
-		expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
-		r.noMore()
+// TestCoverTiltOneEndAlone: a cover with one of OPEN_TILT and CLOSE_TILT
+// and no SET_TILT_POSITION has no Home Assistant service for the other
+// end (open_cover_tilt requires OPEN_TILT, close_cover_tilt CLOSE_TILT,
+// cover/services.py:58-70 at 2026.12.2, and helpers/service.py:780-790
+// at 2026.12.2 refuses the call), so that end is refused with InvalidCommand and handed out to
+// no one: UpOrOpen / DownOrClose of a tilt-only cover, GoToLiftPercentage
+// of a tilt-only cover and GoToTiltPercentage of any. Its own end calls
+// its method; a tilt between is refused with FAILURE as before.
+func TestCoverTiltOneEndAlone(t *testing.T) {
+	const invalid = contract.StatusInvalidCommand
+	lift := func(pct uint16) spec.Encodable {
+		return windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: pct}
 	}
+	tilt := func(pct uint16) spec.Encodable {
+		return windowcoveringdef.GoToTiltPercentageRequest{TiltPercent100thsValue: pct}
+	}
+	cl := windowcoveringdef.ClusterID
+
+	// OPEN_TILT alone (16): open opens, closed is refused.
+	r := serve(t, cover("blind", 16))
+	r.cover(windowcoveringdef.CmdUpOrOpen)
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+	r.refused("cover", cl, windowcoveringdef.CmdDownOrClose, nil, invalid)
+	r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(0))
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+	r.refused("cover", cl, windowcoveringdef.CmdGoToLiftPercentage, lift(10000), invalid)
+	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(0))
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+	r.refused("cover", cl, windowcoveringdef.CmdGoToTiltPercentage, tilt(10000), invalid)
+	r.refusedLift(5000)
+	r.refusedTilt(5000)
+	r.noMore()
+
+	// CLOSE_TILT alone (32): closed closes, open is refused.
+	r = serve(t, cover("blind", 32))
+	r.refused("cover", cl, windowcoveringdef.CmdUpOrOpen, nil, invalid)
+	r.cover(windowcoveringdef.CmdDownOrClose)
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+	r.refused("cover", cl, windowcoveringdef.CmdGoToLiftPercentage, lift(0), invalid)
+	r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(10000))
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+	r.refused("cover", cl, windowcoveringdef.CmdGoToTiltPercentage, tilt(0), invalid)
+	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(10000))
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+	r.refusedLift(5000)
+	r.refusedTilt(5000)
+	r.noMore()
+
+	// With a lift (OPEN|CLOSE): the lift commands stay the lift's, the
+	// tilt end without its feature is refused.
+	r = serve(t, cover("shutter", 19)) // OPEN|CLOSE|OPEN_TILT
+	r.cover(windowcoveringdef.CmdDownOrClose)
+	expect(t, r.command(), "", "CLOSE")
+	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(0))
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+	r.refused("cover", cl, windowcoveringdef.CmdGoToTiltPercentage, tilt(10000), invalid)
+
+	r = serve(t, cover("shutter", 35)) // OPEN|CLOSE|CLOSE_TILT
+	r.cover(windowcoveringdef.CmdUpOrOpen)
+	expect(t, r.command(), "", "OPEN")
+	r.refused("cover", cl, windowcoveringdef.CmdGoToTiltPercentage, tilt(0), invalid)
+	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(10000))
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+	r.noMore()
 }
 
 // tiltCover is a tilt-only cover with SET_TILT_POSITION alone (128) whose
