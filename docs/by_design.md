@@ -122,10 +122,11 @@ discarded; matter-hub discards it too, silently (`turnOff: null`: `off()`
 only schedules the auto-reset, `on-off-server.ts:168-172` at `664575a`), while here the
 discard reaches the daemon through `Plan.OnDiscard`, so a controller's "turn
 off <scene>" is answered with success and logged, not answered with success
-and lost. The alternative, trimming AcceptedCommandList, is not open: Off,
-On and Toggle are mandatory and the plug's Lighting feature makes the other
-three so (go-fabric `cluster/spec/onoff/definition_gen.go:328-380` at
-v0.38.1). Unbound, the commands ran in go-fabric's own OnOff server
+and lost. The alternative, trimming AcceptedCommandList, is not open: Off
+is mandatory, On and Toggle are mandatory unless the OffOnly feature is
+set (`!OFFONLY`), which the plug's Lighting feature excludes (`[!OFFONLY]`),
+and Lighting makes the other three mandatory (go-fabric
+`cluster/spec/onoff/definition_gen.go:288-291,328-380` at v0.38.1). Unbound, the commands ran in go-fabric's own OnOff server
 (`cluster/onoff/server.go:776-780` at v0.38.1), which stored Toggle's flipped OnOff
 without a service call. Rows `button/plug`, `script/plug`, `scene/plug`,
 `automation/plug`; the same rule closed Toggle on `climate/air_conditioner`
