@@ -80,7 +80,7 @@ cite: ## fail on a citation that does not hold at go.mod's version or names anot
 	$(GO) run ./script/cite
 
 # The four exported references, read locally: CORE is the directory that
-# holds a core 2026.11.3 export's homeassistant/, MATTERJS, HUB and CHIP
+# holds a core 2026.12.2 export's homeassistant/, MATTERJS, HUB and CHIP
 # are git clones, read at the pin with git show. Not in CI.
 cite-check: ## file and range of every citation at the pins: make cite-check CORE=… MATTERJS=… HUB=… CHIP=…
 	$(GO) run ./script/cite -core "$(CORE)" -matterjs "$(MATTERJS)" -hub "$(HUB)" -chip "$(CHIP)"

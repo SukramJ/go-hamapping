@@ -215,7 +215,7 @@ func TestLightRGB(t *testing.T) {
 
 // TestLightRGBColorTemperature: a colour temperature to an RGB light goes
 // out as color_temp, which Home Assistant's light.turn_on emulates on a
-// light without color_temp (core light/helper.py:239-262 at 2026.11.3),
+// light without color_temp (core light/helper.py:253-276 at 2026.12.2),
 // as home-assistant-matter-hub sends it (HM-P2-cmd-52, decision 105).
 func TestLightRGBColorTemperature(t *testing.T) {
 	for _, c := range []struct {
@@ -305,12 +305,12 @@ func TestSensorPressure(t *testing.T) {
 }
 
 // TestSensorPressureUnits (HM-P1-row-100): every pressure unit of the
-// catalog (go-ha-catalog data/sensor.json:579-592 at v0.5.0) is served as
+// catalog (go-ha-catalog data/sensor.json:579-592 at v0.6.1) is served as
 // MeasuredValue in 0.1 kPa (= 1 hPa; matter.js
 // pressure-measurement.resource.ts:24-27 at 862ad75f) by Home Assistant's
 // own factors: Pa per unit, the inverse of PressureConverter's
-// _UNIT_CONVERSION (core homeassistant/util/unit_conversion.py:41,45,83-85,
-// 587-604 at 2026.11.3). One hPa of slack for the rows' rounded constants.
+// _UNIT_CONVERSION (core homeassistant/util/unit_conversion.py:40,44,82-84,
+// 586-603 at 2026.12.2). One hPa of slack for the rows' rounded constants.
 func TestSensorPressureUnits(t *testing.T) {
 	const (
 		standardGravity = 9.80665 // _STANDARD_GRAVITY
@@ -614,9 +614,9 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 
 // TestLockStateNotKnown (HM-P1-state-03): a state that is no lock state —
 // unknown and the transitions locking, unlocking, opening (core
-// lock/const.py:27-36 at 2026.11.3) — makes LockState null, not the last
+// lock/const.py:27-36 at 2026.12.2) — makes LockState null, not the last
 // state: the row port's IsLocked is observed false
-// (go-fabric cluster/lock/doorlock_server.go:630-650 @v0.38.0).
+// (go-fabric cluster/lock/doorlock_server.go:630-650 @v0.38.1).
 func TestLockStateNotKnown(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {
@@ -715,7 +715,7 @@ func TestUnmappablePlatforms(t *testing.T) {
 // FanMode the fan row's FanModeSequence declares, for every combination
 // of SET_SPEED and preset_modes, is a command or a refusal — never a
 // silent success. Low, Medium and High go to a preset of the same name
-// where there is one (core fan/entity.py:126-136 at 2026.11.3 refuses
+// where there is one (core fan/entity.py:126-136 at 2026.12.2 refuses
 // another), else with SET_SPEED to the percentage 33, 66 or 100
 // (connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84).
 func TestFanModeEveryValueAnswered(t *testing.T) {

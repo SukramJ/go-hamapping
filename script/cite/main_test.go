@@ -98,7 +98,7 @@ func TestForms(t *testing.T) {
 		},
 		{
 			"a second core pin", "x.md", "`homeassistant/components/light/entity.py:1-2` at 2026.10.3.",
-			[]string{"homeassistant/components/light/entity.py:1-2: names 2026.10.3, the pin of home-assistant/core is 2026.11.3"},
+			[]string{"homeassistant/components/light/entity.py:1-2: names 2026.10.3, the pin of home-assistant/core is 2026.12.2"},
 		},
 		{
 			// HM-P3-cite-107: a follow-on cites the last path before it.

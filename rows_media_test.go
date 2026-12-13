@@ -137,7 +137,7 @@ func sendKeyStatus(t *testing.T, res client.Result) keypaddef.StatusEnum {
 }
 
 // TestMediaPlayerSpeakerFixedVolume (HM-P1-cmd-108): without VOLUME_SET
-// (core media_player/services.py:168-182 at 2026.11.3) the Speaker's
+// (core media_player/services.py:168-182 at 2026.12.2) the Speaker's
 // mandatory LevelControl (matter.js speaker.element.ts:18-19 at 862ad75f)
 // shows the volume and refuses every command: none moves the level
 // silently.
@@ -168,7 +168,7 @@ func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 
 // TestMediaPlayerTVWithoutFeatures (HM-P1-cmd-107): a tv's Play, Pause,
 // Stop and keys go to the entity only with the feature their service
-// needs (core media_player/services.py:108-149,183-197 at 2026.11.3);
+// needs (core media_player/services.py:108-149,183-197 at 2026.12.2);
 // without it the command is refused with INVALID_COMMAND, never a silent success.
 func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	r := serve(t, player("tv", "tv", "PLAY"))

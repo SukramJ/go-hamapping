@@ -281,8 +281,8 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1132-1151 @v0.38.0 and go-fabric
-// cluster/thermo/setpoints.go:187-204 @v0.38.0: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1132-1151 @v0.38.1 and go-fabric
+// cluster/thermo/setpoints.go:187-204 @v0.38.1: a setpoint write notifies
 // every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
@@ -295,7 +295,7 @@ func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 // pair (HM-P2-bound-01, decision 107): Home Assistant passes the limits as
 // the integration states them, unordered, and a limit the entity states
 // may cross the other's default (light/const.py DEFAULT_MIN_KELVIN,
-// DEFAULT_MAX_KELVIN @2026.11.3); go-fabric refuses every colour
+// DEFAULT_MAX_KELVIN @2026.12.2); go-fabric refuses every colour
 // temperature against a crossed physical range.
 // home-assistant-matter-hub orders them the same way (docs/by_design.md).
 func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
@@ -426,17 +426,21 @@ func setPath(obj map[string]any, key string, v any) {
 	obj[parts[len(parts)-1]] = v
 }
 
-// out is one payload value: a constant, the entity's value (a catalog
-// default), or a command field converted for the entity.
+// out is one payload value: a constant (a number with a func converted for
+// the entity), the entity's value (a catalog default), or a command field
+// converted for the entity.
 func (b *binding) out(v *valueSpec, f func(string) (any, bool)) (any, bool) {
-	if v.HasConst {
+	if v.HasConst && v.Func == "" {
 		return v.Const, true
 	}
 	var raw any
 	var ok bool
-	if v.Field != "" {
+	switch {
+	case v.HasConst:
+		raw, ok = v.Const, true
+	case v.Field != "":
 		raw, ok = f(v.Field)
-	} else {
+	default:
 		raw, ok = describe(b.entity, v.From)
 	}
 	if !ok || isNil(raw) {

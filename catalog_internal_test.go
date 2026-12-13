@@ -14,7 +14,7 @@ import (
 )
 
 // TestCatalogIsDecodedOnce: the runtime reads go-ha-catalog's tables from
-// one decode per process. go-ha-catalog v0.5.0's Load* deep-copies a whole
+// one decode per process. go-ha-catalog v0.6.0's Load* deep-copies a whole
 // table per call (thousands of allocations), so a per-call load shows here.
 func TestCatalogIsDecodedOnce(t *testing.T) {
 	cover := &model.Basic{
