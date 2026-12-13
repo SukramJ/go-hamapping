@@ -6,6 +6,28 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-13
+
+### Fixed
+
+- A cover with no lift and no tilt feature (none of `OPEN`, `CLOSE`,
+  `SET_POSITION`, `OPEN_TILT`, `CLOSE_TILT`, `SET_TILT_POSITION`, e.g.
+  features 0 or `STOP` alone) no longer hands out a lift end Home
+  Assistant rejects (`cover/services.py:21-45` and
+  `helpers/service.py:780-790` at `2026.12.2`): UpOrOpen and
+  GoToLiftPercentage 0 % are refused with `INVALID_COMMAND` instead of
+  sending `payload_open`, DownOrClose and GoToLiftPercentage 100 % instead
+  of sending `payload_close`; a position between stays refused with
+  `FAILURE` (docs/by_design.md, "No threshold for a lift without
+  SET_POSITION"). Lift covers, tilt-only covers and the tilt commands are
+  unchanged.
+
+### What a host must do
+
+- Nothing but bump; a host no longer receives the open command
+  (`payload_open`) or the close command (`payload_close`) for a cover
+  without any lift or tilt feature.
+
 ## [0.15.2] - 2026-12-13
 
 ### Fixed

@@ -210,14 +210,17 @@ CLOSE, else to `set_cover_position` 100 / 0 where it has SET_POSITION
 (UpOrOpen and 0 % the open end, DownOrClose and 100 % the closed end; with
 SET_POSITION GoToLiftPercentage stays `set_cover_position` at every
 percentage). An end the cover has neither the service nor SET_POSITION for
-(CLOSE alone asked to open, OPEN alone asked to close) is refused with
-INVALID_COMMAND and handed out to no one: `open_cover` requires OPEN,
+(CLOSE alone asked to open, OPEN alone asked to close, either end of a cover
+with no lift and no tilt feature, such as features 0) is refused with
+INVALID_COMMAND and handed out to no one, and a position between of the
+featureless cover with FAILURE as above: `open_cover` requires OPEN,
 `close_cover` CLOSE, `set_cover_position` SET_POSITION
 (`homeassistant/components/cover/services.py:21-45` at `2026.12.2`), and
 Home Assistant rejects the call on the entity
 (`homeassistant/helpers/service.py:780-790` at `2026.12.2`), so the
 controller learns it at once instead of a success the host cannot carry
-out; as the tilt ends ("A tilt-only cover keeps Lift"; owner, 2026-12-13).
+out; as the tilt ends ("A tilt-only cover keeps Lift"; owner, 2026-12-13,
+the featureless cover by the owner on the same day).
 
 Tilt follows the same rule: every tilting cover serves PositionAwareTilt,
 so GoToTiltPercentage carries a target (matter.js
