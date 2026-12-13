@@ -1738,12 +1738,16 @@ var rows = []rowSpec{
 					{Name: "EndProductType", Value: valueSpec{From: "device_class"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
 				},
 				Commands: []commandSpec{
-					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "set_position", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_POSITION"}, None: []string{"OPEN"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"OPEN", "SET_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "tilt", Raw: &valueSpec{Const: float64(0), HasConst: true, Func: "tilt_position"}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "open_tilt", Raw: &valueSpec{Const: "OPEN", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, Method: "set_position", Raw: &valueSpec{Const: float64(0), HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_POSITION"}, None: []string{"CLOSE"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"CLOSE", "SET_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
 					{Kind: "handle", On: []string{"DownOrClose"}, Method: "tilt", Raw: &valueSpec{Const: float64(10000), HasConst: true, Func: "tilt_position"}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT"}}}},
 					{Kind: "handle", On: []string{"DownOrClose"}, Method: "close_tilt", Raw: &valueSpec{Const: "CLOSE", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
@@ -1751,8 +1755,10 @@ var rows = []rowSpec{
 					{Kind: "handle", On: []string{"StopMotion"}, Raw: &valueSpec{From: "extra.payload_stop", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"STOP"}}}},
 					{Kind: "handle", On: []string{"StopMotion"}, Method: "stop_tilt", Raw: &valueSpec{Const: "STOP", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "set_position", Raw: &valueSpec{Field: "LiftPercent100thsValue", Linear: linearSpec{Offset: 0, Scale: -0.01, Add: 100}}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"SET_POSITION", "OPEN"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"SET_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"SET_POSITION", "CLOSE"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}, Refuse: contract.StatusFailure},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
@@ -1894,7 +1900,7 @@ var rows = []rowSpec{
 							d.Initial.EndProductType = new(windowcoveringdef.EndProductTypeUnknown)
 						}
 					}
-					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) || b.match(when15) {
+					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) || b.match(when15) || b.match(when16) || b.match(when17) {
 						d.HandleUpOrOpen = func(_ context.Context, req windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -1913,10 +1919,8 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if b.emit(ci, 2, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 2); e != nil {
+									err = e
 								}
 							}
 							if true {
@@ -1927,7 +1931,21 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if e := b.refuse(ci, 4); e != nil {
+								if b.emit(ci, 4, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if b.emit(ci, 5, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if e := b.refuse(ci, 6); e != nil {
 									err = e
 								}
 							}
@@ -1941,24 +1959,10 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "UpOrOpen")
 						}
 					}
-					if b.match(when11) || b.match(when12) || b.match(when16) || b.match(when17) || b.match(when18) {
+					if b.match(when18) || b.match(when19) || b.match(when20) || b.match(when14) || b.match(when21) || b.match(when22) || b.match(when23) {
 						d.HandleDownOrClose = func(_ context.Context, req windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
-							if true {
-								if b.emit(ci, 5, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if true {
-								if b.emit(ci, 6, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
 							if true {
 								if b.emit(ci, 7, f) {
 									sent = true
@@ -1978,6 +1982,32 @@ var rows = []rowSpec{
 									err = e
 								}
 							}
+							if true {
+								if b.emit(ci, 10, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if b.emit(ci, 11, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if b.emit(ci, 12, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if e := b.refuse(ci, 13); e != nil {
+									err = e
+								}
+							}
 							if failed && !sent && err == nil {
 								err = b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
 							}
@@ -1988,19 +2018,19 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
 						}
 					}
-					if b.match(when19) || b.match(when20) {
+					if b.match(when24) || b.match(when25) {
 						d.HandleStopMotion = func(_ context.Context, req windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
 							if true {
-								if b.emit(ci, 10, f) {
+								if b.emit(ci, 14, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
 							if true {
-								if b.emit(ci, 11, f) {
+								if b.emit(ci, 15, f) {
 									sent = true
 								} else {
 									failed = true
@@ -2016,7 +2046,7 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "StopMotion")
 						}
 					}
-					if b.match(when21) || b.match(when22) || b.match(when12) || b.match(when23) || b.match(when24) || b.match(when25) || b.match(when26) || b.match(when27) || b.match(when28) || b.match(when29) || b.match(when30) || b.match(when31) || b.match(when32) || b.match(when33) {
+					if b.match(when26) || b.match(when27) || b.match(when28) || b.match(when29) || b.match(when30) || b.match(when31) || b.match(when14) || b.match(when32) || b.match(when33) || b.match(when34) || b.match(when35) || b.match(when36) || b.match(when37) || b.match(when38) || b.match(when39) || b.match(when40) || b.match(when41) || b.match(when42) {
 						d.HandleGoToLiftPercentage = func(_ context.Context, req windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -2027,51 +2057,25 @@ var rows = []rowSpec{
 							}
 							failed, sent := false, false
 							if true {
-								if b.emit(ci, 12, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if b.emit(ci, 13, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ci, 14, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 15); e != nil {
-									err = e
-								}
-							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
 								if b.emit(ci, 16, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
 								if b.emit(ci, 17, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
 								if e := b.refuse(ci, 18); e != nil {
 									err = e
 								}
 							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
 								if b.emit(ci, 19, f) {
 									sent = true
 								} else {
@@ -2079,38 +2083,32 @@ var rows = []rowSpec{
 								}
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ci, 20, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 20); e != nil {
+									err = e
 								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ci, 21, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 21); e != nil {
+									err = e
 								}
 							}
-							if !slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
 								if b.emit(ci, 22, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
-							if !slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
 								if b.emit(ci, 23, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
-							if true {
-								if b.emit(ci, 24, f) {
-									sent = true
-								} else {
-									failed = true
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
+								if e := b.refuse(ci, 24); e != nil {
+									err = e
 								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
@@ -2120,25 +2118,67 @@ var rows = []rowSpec{
 									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 26); e != nil {
-									err = e
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+								if b.emit(ci, 26, f) {
+									sent = true
+								} else {
+									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
 								if b.emit(ci, 27, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
+							if !slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+								if b.emit(ci, 28, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if !slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+								if b.emit(ci, 29, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if b.emit(ci, 30, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+								if b.emit(ci, 31, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+								if e := b.refuse(ci, 32); e != nil {
+									err = e
+								}
+							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 28); e != nil {
+								if b.emit(ci, 33, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+								if e := b.refuse(ci, 34); e != nil {
 									err = e
 								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 29); e != nil {
+								if e := b.refuse(ci, 35); e != nil {
 									err = e
 								}
 							}
@@ -2152,7 +2192,7 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
 						}
 					}
-					if b.match(when34) || b.match(when35) || b.match(when36) || b.match(when37) || b.match(when38) || b.match(when39) || b.match(when40) || b.match(when41) || b.match(when42) || b.match(when43) || b.match(when44) {
+					if b.match(when43) || b.match(when44) || b.match(when45) || b.match(when46) || b.match(when47) || b.match(when48) || b.match(when49) || b.match(when50) || b.match(when51) || b.match(when52) || b.match(when53) {
 						d.HandleGoToTiltPercentage = func(_ context.Context, req windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -2163,73 +2203,73 @@ var rows = []rowSpec{
 							}
 							failed, sent := false, false
 							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if b.emit(ci, 30, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ci, 31, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ci, 32, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if b.emit(ci, 33, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if !slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ci, 34, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if true {
-								if b.emit(ci, 35, f) {
-									sent = true
-								} else {
-									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
 								if b.emit(ci, 36, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if e := b.refuse(ci, 37); e != nil {
-									err = e
+							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
+								if b.emit(ci, 37, f) {
+									sent = true
+								} else {
+									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
 								if b.emit(ci, 38, f) {
 									sent = true
 								} else {
 									failed = true
 								}
 							}
+							if !slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
+								if b.emit(ci, 39, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if !slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
+								if b.emit(ci, 40, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if true {
+								if b.emit(ci, 41, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
+								if b.emit(ci, 42, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
+								if e := b.refuse(ci, 43); e != nil {
+									err = e
+								}
+							}
 							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if e := b.refuse(ci, 39); e != nil {
+								if b.emit(ci, 44, f) {
+									sent = true
+								} else {
+									failed = true
+								}
+							}
+							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
+								if e := b.refuse(ci, 45); e != nil {
 									err = e
 								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
-								if e := b.refuse(ci, 40); e != nil {
+								if e := b.refuse(ci, 46); e != nil {
 									err = e
 								}
 							}
@@ -2248,7 +2288,7 @@ var rows = []rowSpec{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p windowcoveringdef.Patch
 					n := 0
-					if b.match(when45) {
+					if b.match(when54) {
 						switch b.text(&st, ci, 0) {
 						case "closed":
 							p.CurrentPositionLiftPercent100ths = new(spec.ValueOf(uint16(10000)))
@@ -2264,7 +2304,7 @@ var rows = []rowSpec{
 							n++
 						}
 					}
-					if b.match(when45) {
+					if b.match(when54) {
 						switch b.text(&st, ci, 1) {
 						case "closed":
 							p.TargetPositionLiftPercent100ths = new(spec.ValueOf(uint16(10000)))
@@ -2294,7 +2334,7 @@ var rows = []rowSpec{
 						p.TargetPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
-					if b.match(when46) {
+					if b.match(when55) {
 						if v, ok := b.number(&st, ci, 4); ok {
 							p.CurrentPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 							n++
@@ -2303,7 +2343,7 @@ var rows = []rowSpec{
 							n++
 						}
 					}
-					if b.match(when46) {
+					if b.match(when55) {
 						if v, ok := b.number(&st, ci, 5); ok {
 							p.TargetPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 							n++
@@ -2312,11 +2352,11 @@ var rows = []rowSpec{
 							n++
 						}
 					}
-					if b.match(when44) {
+					if b.match(when53) {
 						p.CurrentPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
-					if b.match(when44) {
+					if b.match(when53) {
 						p.TargetPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
@@ -2436,35 +2476,35 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
-					if b.match(when47) {
+					if b.match(when56) {
 						d.Features |= fancontroldef.FeatureRocking
 					}
-					if b.match(when48) {
+					if b.match(when57) {
 						d.Features |= fancontroldef.FeatureAirflowDirection
 					}
-					if b.match(when49) {
+					if b.match(when58) {
 						d.Features |= fancontroldef.FeatureAuto
 					}
 					d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHigh)
-					if b.match(when49) {
+					if b.match(when58) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffLowMedHighAuto)
 					}
-					if b.match(when50) {
+					if b.match(when59) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHigh)
 					}
-					if b.match(when51) {
+					if b.match(when60) {
 						d.Initial.FanModeSequence = new(fancontroldef.FanModeSequenceOffHighAuto)
 					}
-					if b.match(when47) {
+					if b.match(when56) {
 						d.Initial.RockSupport = new(fancontroldef.RockRockLeftRight)
 					}
 					var start fancontroldef.Patch
 					start.FanMode = new(fancontroldef.FanModeOff)
 					start.PercentCurrent = new(uint8(0))
-					if b.match(when47) {
+					if b.match(when56) {
 						start.RockSetting = new(fancontroldef.RockBitmap(0))
 					}
-					if b.match(when48) {
+					if b.match(when57) {
 						start.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
 					}
 					start.PercentSetting = new(spec.NullOf[uint8]())
@@ -2949,7 +2989,7 @@ var rows = []rowSpec{
 						p.FanMode = new(fancontroldef.FanModeOff)
 						n++
 					}
-					if b.match(when47) {
+					if b.match(when56) {
 						switch b.text(&st, ci, 9) {
 						case "off":
 							p.RockSetting = new(fancontroldef.RockBitmap(0))
@@ -2959,7 +2999,7 @@ var rows = []rowSpec{
 							n++
 						}
 					}
-					if b.match(when48) {
+					if b.match(when57) {
 						switch b.text(&st, ci, 10) {
 						case "forward":
 							p.AirflowDirection = new(fancontroldef.AirflowDirectionForward)
@@ -3118,7 +3158,7 @@ var rows = []rowSpec{
 					var d colorcontroldef.Declare
 					d.Features |= colorcontroldef.FeatureXy
 					d.Features |= colorcontroldef.FeatureColorTemperature
-					if b.match(when52) {
+					if b.match(when61) {
 						d.Features |= colorcontroldef.FeatureHueSaturation
 					}
 					if v, ok := b.number(nil, ci, 0); ok {
@@ -3139,13 +3179,13 @@ var rows = []rowSpec{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when53) {
+					if b.match(when62) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when54) {
+					if b.match(when63) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3420,13 +3460,13 @@ var rows = []rowSpec{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when53) {
+					if b.match(when62) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when54) {
+					if b.match(when63) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3675,13 +3715,13 @@ var rows = []rowSpec{
 				apply: func(b *binding, ci int, st model.State) (any, error) {
 					var p colorcontroldef.Patch
 					n := 0
-					if b.match(when53) {
+					if b.match(when62) {
 						if v, ok := b.number(&st, ci, 0); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
 						}
 					}
-					if b.match(when54) {
+					if b.match(when63) {
 						if v, ok := b.number(&st, ci, 1); ok {
 							p.ColorTemperatureMireds = new(conv[uint16](v))
 							n++
@@ -3981,7 +4021,7 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
-					if b.match(when55) {
+					if b.match(when64) {
 						d.HandleOn = func(_ context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -4002,7 +4042,7 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "On")
 						}
 					}
-					if b.match(when55) {
+					if b.match(when64) {
 						d.HandleOff = func(_ context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -4023,7 +4063,7 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Off")
 						}
 					}
-					if b.match(when55) {
+					if b.match(when64) {
 						d.HandleToggle = func(_ context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -4101,7 +4141,7 @@ var rows = []rowSpec{
 				declare: func(b *binding, ci int) device.Declaration {
 					var d mediaplaybackdef.Declare
 					d.Initial.CurrentState = new(mediaplaybackdef.PlaybackStateNotPlaying)
-					if b.match(when56) || b.match(when57) {
+					if b.match(when65) || b.match(when66) {
 						d.HandlePlay = func(_ context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -4127,7 +4167,7 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Play")
 						}
 					}
-					if b.match(when58) || b.match(when59) {
+					if b.match(when67) || b.match(when68) {
 						d.HandlePause = func(_ context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -4153,7 +4193,7 @@ var rows = []rowSpec{
 							return resp, b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
 						}
 					}
-					if b.match(when19) || b.match(when60) {
+					if b.match(when24) || b.match(when69) {
 						d.HandleStop = func(_ context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -4230,7 +4270,7 @@ var rows = []rowSpec{
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d keypadinputdef.Declare
-					if b.match(when55) || b.match(when61) || b.match(when62) || b.match(when63) || b.match(when64) || b.match(when65) || b.match(when66) {
+					if b.match(when64) || b.match(when70) || b.match(when71) || b.match(when72) || b.match(when73) || b.match(when74) || b.match(when75) {
 						d.HandleSendKey = func(_ context.Context, req keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
 							f := func(name string) (any, bool) {
 								switch name {
@@ -5701,10 +5741,10 @@ var rows = []rowSpec{
 					var d carbonmonoxideconcentrationmeasurementdef.Declare
 					d.Features |= carbonmonoxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(carbonmonoxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when67) {
+					if b.match(when76) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitPpm)
 					}
-					if b.match(when68) {
+					if b.match(when77) {
 						d.Initial.MeasurementUnit = new(carbonmonoxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
@@ -5975,10 +6015,10 @@ var rows = []rowSpec{
 					var d nitrogendioxideconcentrationmeasurementdef.Declare
 					d.Features |= nitrogendioxideconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(nitrogendioxideconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when67) {
+					if b.match(when76) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when69) {
+					if b.match(when78) {
 						d.Initial.MeasurementUnit = new(nitrogendioxideconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
@@ -6039,10 +6079,10 @@ var rows = []rowSpec{
 					var d ozoneconcentrationmeasurementdef.Declare
 					d.Features |= ozoneconcentrationmeasurementdef.FeatureNumericMeasurement
 					d.Initial.MeasurementMedium = new(ozoneconcentrationmeasurementdef.MeasurementMediumAir)
-					if b.match(when67) {
+					if b.match(when76) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitPpb)
 					}
-					if b.match(when69) {
+					if b.match(when78) {
 						d.Initial.MeasurementUnit = new(ozoneconcentrationmeasurementdef.MeasurementUnitUgm3)
 					}
 					d.Initial.MeasuredValue = new(spec.NullOf[float32]())
@@ -6916,7 +6956,7 @@ var rows = []rowSpec{
 					d.Initial.OperationalStateList = new([]rvcoperationalstatedef.OperationalStateStruct{rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateStopped}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateRunning}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStatePaused}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateError}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateSeekingCharger}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateCharging}, rvcoperationalstatedef.OperationalStateStruct{OperationalStateId: rvcoperationalstatedef.OperationalStateDocked}})
 					d.Initial.OperationalState = new(rvcoperationalstatedef.OperationalStateStopped)
 					d.Initial.OperationalError = &rvcoperationalstatedef.ErrorStateStruct{ErrorStateId: rvcoperationalstatedef.ErrorStateNoError}
-					if b.match(when58) {
+					if b.match(when67) {
 						d.HandlePause = func(_ context.Context, req rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -6948,7 +6988,7 @@ var rows = []rowSpec{
 						}
 						return resp, err
 					}
-					if b.match(when70) {
+					if b.match(when79) {
 						d.HandleGoHome = func(_ context.Context, req rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
@@ -7274,64 +7314,73 @@ var (
 	when8  = &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"auto"}}}}
 	when9  = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
 	when10 = &whenSpec{Features: &setSpec{None: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when11 = &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when12 = &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when13 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT"}}}
-	when14 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when15 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "SET_TILT_POSITION"}}}
-	when16 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT"}}}
-	when17 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when18 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT", "SET_TILT_POSITION"}}}
-	when19 = &whenSpec{Features: &setSpec{Any: []string{"STOP"}}}
-	when20 = &whenSpec{Features: &setSpec{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
-	when21 = &whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}
-	when22 = &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
-	when23 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when24 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when25 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
-	when26 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"CLOSE_TILT", "OPEN", "CLOSE", "SET_POSITION"}}}
-	when27 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN_TILT", "OPEN", "CLOSE", "SET_POSITION"}}}
-	when28 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN_TILT", "CLOSE_TILT", "OPEN", "CLOSE", "SET_POSITION"}}}
-	when29 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
-	when30 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION", "OPEN_TILT"}}}
-	when31 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
-	when32 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION", "CLOSE_TILT"}}}
-	when33 = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
-	when34 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}}}
-	when35 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}}}
-	when36 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT", "CLOSE_TILT"}}}
-	when37 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"CLOSE_TILT"}}}
-	when38 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN_TILT"}}}
-	when39 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN_TILT", "CLOSE_TILT"}}}
-	when40 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"SET_TILT_POSITION"}}}
-	when41 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"SET_TILT_POSITION", "OPEN_TILT"}}}
-	when42 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
-	when43 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"SET_TILT_POSITION", "CLOSE_TILT"}}}
-	when44 = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
-	when45 = &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}
-	when46 = &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}
-	when47 = &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}
-	when48 = &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}
-	when49 = &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}
-	when50 = &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium"}}}}
-	when51 = &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
-	when52 = &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs"}}}}
-	when53 = &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}
-	when54 = &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}
-	when55 = &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}
-	when56 = &whenSpec{Features: &setSpec{Any: []string{"PLAY"}}}
-	when57 = &whenSpec{Features: &setSpec{None: []string{"PLAY"}}}
-	when58 = &whenSpec{Features: &setSpec{Any: []string{"PAUSE"}}}
-	when59 = &whenSpec{Features: &setSpec{None: []string{"PAUSE"}}}
-	when60 = &whenSpec{Features: &setSpec{None: []string{"STOP"}}}
-	when61 = &whenSpec{Features: &setSpec{None: []string{"TURN_ON"}}}
-	when62 = &whenSpec{Features: &setSpec{None: []string{"TURN_OFF"}}}
-	when63 = &whenSpec{Features: &setSpec{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when64 = &whenSpec{Features: &setSpec{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
-	when65 = &whenSpec{Features: &setSpec{Any: []string{"VOLUME_MUTE"}}}
-	when66 = &whenSpec{Features: &setSpec{None: []string{"VOLUME_MUTE"}}}
-	when67 = &whenSpec{Unit: []string{"ppb", "ppm"}}
-	when68 = &whenSpec{Unit: []string{"mg/m³", "μg/m³"}}
-	when69 = &whenSpec{Unit: []string{"μg/m³"}}
-	when70 = &whenSpec{Features: &setSpec{Any: []string{"RETURN_HOME"}}}
+	when11 = &whenSpec{Features: &setSpec{All: []string{"OPEN"}}}
+	when12 = &whenSpec{Features: &setSpec{All: []string{"SET_POSITION"}, None: []string{"OPEN"}}}
+	when13 = &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"OPEN", "SET_POSITION"}}}
+	when14 = &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when15 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT"}}}
+	when16 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when17 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "SET_TILT_POSITION"}}}
+	when18 = &whenSpec{Features: &setSpec{All: []string{"CLOSE"}}}
+	when19 = &whenSpec{Features: &setSpec{All: []string{"SET_POSITION"}, None: []string{"CLOSE"}}}
+	when20 = &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"CLOSE", "SET_POSITION"}}}
+	when21 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT"}}}
+	when22 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when23 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT", "SET_TILT_POSITION"}}}
+	when24 = &whenSpec{Features: &setSpec{Any: []string{"STOP"}}}
+	when25 = &whenSpec{Features: &setSpec{All: []string{"STOP_TILT"}, None: []string{"STOP"}}}
+	when26 = &whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}
+	when27 = &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"SET_POSITION"}}}
+	when28 = &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"SET_POSITION", "OPEN"}}}
+	when29 = &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"SET_POSITION"}}}
+	when30 = &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"SET_POSITION", "CLOSE"}}}
+	when31 = &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}
+	when32 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when33 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when34 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}
+	when35 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"CLOSE_TILT", "OPEN", "CLOSE", "SET_POSITION"}}}
+	when36 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN_TILT", "OPEN", "CLOSE", "SET_POSITION"}}}
+	when37 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN_TILT", "CLOSE_TILT", "OPEN", "CLOSE", "SET_POSITION"}}}
+	when38 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
+	when39 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION", "OPEN_TILT"}}}
+	when40 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
+	when41 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION", "CLOSE_TILT"}}}
+	when42 = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "SET_TILT_POSITION"}}}
+	when43 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}}}
+	when44 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}}}
+	when45 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT", "CLOSE_TILT"}}}
+	when46 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"CLOSE_TILT"}}}
+	when47 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN_TILT"}}}
+	when48 = &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN_TILT", "CLOSE_TILT"}}}
+	when49 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"SET_TILT_POSITION"}}}
+	when50 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"SET_TILT_POSITION", "OPEN_TILT"}}}
+	when51 = &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
+	when52 = &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"SET_TILT_POSITION", "CLOSE_TILT"}}}
+	when53 = &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}
+	when54 = &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}
+	when55 = &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}
+	when56 = &whenSpec{Features: &setSpec{Any: []string{"OSCILLATE"}}}
+	when57 = &whenSpec{Features: &setSpec{Any: []string{"DIRECTION"}}}
+	when58 = &whenSpec{Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}}}}
+	when59 = &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{None: []string{"low", "medium"}}}}
+	when60 = &whenSpec{Features: &setSpec{None: []string{"SET_SPEED"}}, Extra: map[string]setSpec{"preset_modes": setSpec{Any: []string{"auto"}, None: []string{"low", "medium"}}}}
+	when61 = &whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs"}}}}
+	when62 = &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(false)}}}
+	when63 = &whenSpec{Extra: map[string]setSpec{"color_temp_kelvin": setSpec{True: new(true)}}}
+	when64 = &whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}}
+	when65 = &whenSpec{Features: &setSpec{Any: []string{"PLAY"}}}
+	when66 = &whenSpec{Features: &setSpec{None: []string{"PLAY"}}}
+	when67 = &whenSpec{Features: &setSpec{Any: []string{"PAUSE"}}}
+	when68 = &whenSpec{Features: &setSpec{None: []string{"PAUSE"}}}
+	when69 = &whenSpec{Features: &setSpec{None: []string{"STOP"}}}
+	when70 = &whenSpec{Features: &setSpec{None: []string{"TURN_ON"}}}
+	when71 = &whenSpec{Features: &setSpec{None: []string{"TURN_OFF"}}}
+	when72 = &whenSpec{Features: &setSpec{Any: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when73 = &whenSpec{Features: &setSpec{None: []string{"VOLUME_SET", "VOLUME_STEP"}}}
+	when74 = &whenSpec{Features: &setSpec{Any: []string{"VOLUME_MUTE"}}}
+	when75 = &whenSpec{Features: &setSpec{None: []string{"VOLUME_MUTE"}}}
+	when76 = &whenSpec{Unit: []string{"ppb", "ppm"}}
+	when77 = &whenSpec{Unit: []string{"mg/m³", "μg/m³"}}
+	when78 = &whenSpec{Unit: []string{"μg/m³"}}
+	when79 = &whenSpec{Features: &setSpec{Any: []string{"RETURN_HOME"}}}
 )

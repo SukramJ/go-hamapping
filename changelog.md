@@ -6,6 +6,32 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-13
+
+### Fixed
+
+- A lift cover (any of `OPEN`, `CLOSE`, `SET_POSITION`) no longer hands
+  out a lift end Home Assistant rejects (`cover/services.py:21-45` and
+  `helpers/service.py:780-790` at `2026.12.2`): an end goes to the open
+  or close command where the cover has `OPEN` / `CLOSE`, else to
+  `set_position` 100 / 0 where it has `SET_POSITION`, else it is refused
+  with `INVALID_COMMAND`. With `CLOSE` alone, UpOrOpen and
+  GoToLiftPercentage 0 % are refused instead of sending `payload_open`;
+  with `OPEN` alone, DownOrClose and GoToLiftPercentage 100 % instead of
+  sending `payload_close`; with `SET_POSITION` but not `OPEN` (`CLOSE`),
+  UpOrOpen (DownOrClose) is `set_position` 100 (0) instead of
+  `payload_open` (`payload_close`) (docs/by_design.md, "No threshold for a
+  lift without SET_POSITION"). Tilt-only covers, the tilt commands and
+  GoToLiftPercentage of a cover with `SET_POSITION` are unchanged.
+
+### What a host must do
+
+- Nothing but bump; a host no longer receives the open command
+  (`payload_open`) for a cover without `OPEN`, nor the close command
+  (`payload_close`) for one without `CLOSE`; a cover with `SET_POSITION`
+  but without `OPEN` (`CLOSE`) now receives `set_position` 100 (0) for
+  UpOrOpen (DownOrClose), a method it already handles.
+
 ## [0.15.1] - 2026-12-13
 
 ### Fixed

@@ -204,6 +204,20 @@ open or close, a move the user did not ask for; refusing it tells the
 controller the position is not reachable. Row
 `cover/window_covering` (`refuse: FAILURE`); fact note 2026-11-26 Q4b.
 
+An end goes to `open_cover` / `close_cover` where the cover has OPEN /
+CLOSE, else to `set_cover_position` 100 / 0 where it has SET_POSITION
+(UpOrOpen and 0 % the open end, DownOrClose and 100 % the closed end; with
+SET_POSITION GoToLiftPercentage stays `set_cover_position` at every
+percentage). An end the cover has neither the service nor SET_POSITION for
+(CLOSE alone asked to open, OPEN alone asked to close) is refused with
+INVALID_COMMAND and handed out to no one: `open_cover` requires OPEN,
+`close_cover` CLOSE, `set_cover_position` SET_POSITION
+(`homeassistant/components/cover/services.py:21-45` at `2026.12.2`), and
+Home Assistant rejects the call on the entity
+(`homeassistant/helpers/service.py:780-790` at `2026.12.2`), so the
+controller learns it at once instead of a success the host cannot carry
+out; as the tilt ends ("A tilt-only cover keeps Lift"; owner, 2026-12-13).
+
 Tilt follows the same rule: every tilting cover serves PositionAwareTilt,
 so GoToTiltPercentage carries a target (matter.js
 `packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:601-606`
