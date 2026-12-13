@@ -16,7 +16,6 @@ import (
 	occupancydef "thingfabric.dev/go-fabric/cluster/spec/occupancysensing"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
-	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
 
@@ -154,17 +153,6 @@ func TestLinesMediaPlayers(t *testing.T) {
 		expect(t, r.command(), hamapping.MethodKey, "64")
 		r.noMore()
 	})
-}
-
-// cover/window_covering lines 1 and 5: a cover stating no feature opens
-// and closes through its command binding.
-func TestLinesCoverWithoutFeatures(t *testing.T) {
-	r := serve(t, cover("", 0))
-	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdUpOrOpen, nil)
-	expect(t, r.command(), "", "OPEN")
-	r.invoke("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdDownOrClose, nil)
-	expect(t, r.command(), "", "CLOSE")
-	r.noMore()
 }
 
 // fan/fan line 0: a PercentSetting of 0 is the payload_off.

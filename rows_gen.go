@@ -1741,14 +1741,14 @@ var rows = []rowSpec{
 					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "set_position", Raw: &valueSpec{Const: float64(100), HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_POSITION"}, None: []string{"OPEN"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"OPEN", "SET_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"UpOrOpen"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"UpOrOpen"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "tilt", Raw: &valueSpec{Const: float64(0), HasConst: true, Func: "tilt_position"}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, Method: "open_tilt", Raw: &valueSpec{Const: "OPEN", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
 					{Kind: "handle", On: []string{"UpOrOpen"}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}}}},
 					{Kind: "handle", On: []string{"DownOrClose"}, Method: "set_position", Raw: &valueSpec{Const: float64(0), HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_POSITION"}, None: []string{"CLOSE"}}}},
 					{Kind: "handle", On: []string{"DownOrClose"}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"CLOSE", "SET_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
-					{Kind: "handle", On: []string{"DownOrClose"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"DownOrClose"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"DownOrClose"}, Method: "tilt", Raw: &valueSpec{Const: float64(10000), HasConst: true, Func: "tilt_position"}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT"}}}},
 					{Kind: "handle", On: []string{"DownOrClose"}, Method: "close_tilt", Raw: &valueSpec{Const: "CLOSE", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
 					{Kind: "handle", On: []string{"DownOrClose"}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
@@ -1760,8 +1760,8 @@ var rows = []rowSpec{
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{All: []string{"CLOSE"}, None: []string{"SET_POSITION"}}}},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{All: []string{"OPEN"}, None: []string{"SET_POSITION", "CLOSE"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN", "CLOSE"}, None: []string{"SET_POSITION"}}}, Refuse: contract.StatusFailure},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_open", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
-					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Raw: &valueSpec{From: "extra.payload_close", Catalog: true}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
+					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusInvalidCommand},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, When: &whenSpec{Features: &setSpec{None: []string{"OPEN", "CLOSE", "SET_POSITION", "OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}, Refuse: contract.StatusFailure},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "open_tilt", Raw: &valueSpec{Const: "OPEN", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "OPEN_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
 					{Kind: "handle", On: []string{"GoToLiftPercentage"}, Method: "close_tilt", Raw: &valueSpec{Const: "CLOSE", HasConst: true}, When: &whenSpec{Features: &setSpec{All: []string{"SET_TILT_POSITION", "CLOSE_TILT"}, None: []string{"OPEN", "CLOSE", "SET_POSITION"}}}},
@@ -1924,10 +1924,8 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if b.emit(ci, 3, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 3); e != nil {
+									err = e
 								}
 							}
 							if true {
@@ -1983,10 +1981,8 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if b.emit(ci, 10, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 10); e != nil {
+									err = e
 								}
 							}
 							if true {
@@ -2093,17 +2089,13 @@ var rows = []rowSpec{
 								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if b.emit(ci, 22, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 22); e != nil {
+									err = e
 								}
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ci, 23, f) {
-									sent = true
-								} else {
-									failed = true
+								if e := b.refuse(ci, 23); e != nil {
+									err = e
 								}
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
