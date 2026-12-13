@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-12-13
+
 ### Fixed
 
 - A cover with one of `CLOSE_TILT` and `OPEN_TILT` but neither the other
@@ -21,8 +23,9 @@ All notable changes to this project are documented here. The format follows
 
 ### What a host must do
 
-- Nothing but bump; a host no longer receives `open_tilt` / `close_tilt`
-  commands for these covers.
+- Nothing but bump; a host no longer receives `open_tilt` for a cover
+  without `OPEN_TILT` and `SET_TILT_POSITION`, nor `close_tilt` for one
+  without `CLOSE_TILT` and `SET_TILT_POSITION`.
 
 ## [0.15.0] - 2026-12-13
 
