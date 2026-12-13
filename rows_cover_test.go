@@ -260,6 +260,83 @@ func TestCoverTiltOneEndAlone(t *testing.T) {
 	r.noMore()
 }
 
+// TestCoverLiftEnds: every lift cover (any of OPEN 1, CLOSE 2,
+// SET_POSITION 4), with no tilt and with no tilt and with the tilt sets 16, 32, 48, 128, 240, opens with
+// open_cover where it has OPEN, else with set_cover_position 100 where it
+// has SET_POSITION, and refuses the open end with InvalidCommand where it
+// has neither (open_cover requires OPEN, set_cover_position SET_POSITION,
+// cover/services.py:21-45 at 2026.12.2; helpers/service.py:780-790 at
+// 2026.12.2 refuses the call); the closed end symmetrically with CLOSE.
+// UpOrOpen and GoToLiftPercentage 0 are the open end, DownOrClose and
+// GoToLiftPercentage 10000 the closed end; GoToLiftPercentage with
+// SET_POSITION stays set_cover_position at every percentage, and a
+// position between without it is refused with FAILURE.
+func TestCoverLiftEnds(t *testing.T) {
+	const invalid = contract.StatusInvalidCommand
+	cl := windowcoveringdef.ClusterID
+	lift := func(pct uint16) spec.Encodable {
+		return windowcoveringdef.GoToLiftPercentageRequest{LiftPercent100thsValue: pct}
+	}
+	const open, closeF, setPos = 1, 2, 4
+	for liftF := 1; liftF <= 7; liftF++ {
+		for _, tiltF := range []int{0, 16, 32, 48, 128, 240} {
+			t.Run(fmt.Sprintf("%d", liftF|tiltF), func(t *testing.T) {
+				r := serve(t, cover("blind", liftF|tiltF))
+				// The open end.
+				switch {
+				case liftF&setPos != 0:
+					r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(0))
+					expect(t, r.command(), hamapping.MethodSetPosition, "100")
+				case liftF&open != 0:
+					r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(0))
+					expect(t, r.command(), "", "OPEN")
+				default:
+					r.refused("cover", cl, windowcoveringdef.CmdGoToLiftPercentage, lift(0), invalid)
+				}
+				switch {
+				case liftF&open != 0:
+					r.cover(windowcoveringdef.CmdUpOrOpen)
+					expect(t, r.command(), "", "OPEN")
+				case liftF&setPos != 0:
+					r.cover(windowcoveringdef.CmdUpOrOpen)
+					expect(t, r.command(), hamapping.MethodSetPosition, "100")
+				default:
+					r.refused("cover", cl, windowcoveringdef.CmdUpOrOpen, nil, invalid)
+				}
+				// The closed end.
+				switch {
+				case liftF&setPos != 0:
+					r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(10000))
+					expect(t, r.command(), hamapping.MethodSetPosition, "0")
+				case liftF&closeF != 0:
+					r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(10000))
+					expect(t, r.command(), "", "CLOSE")
+				default:
+					r.refused("cover", cl, windowcoveringdef.CmdGoToLiftPercentage, lift(10000), invalid)
+				}
+				switch {
+				case liftF&closeF != 0:
+					r.cover(windowcoveringdef.CmdDownOrClose)
+					expect(t, r.command(), "", "CLOSE")
+				case liftF&setPos != 0:
+					r.cover(windowcoveringdef.CmdDownOrClose)
+					expect(t, r.command(), hamapping.MethodSetPosition, "0")
+				default:
+					r.refused("cover", cl, windowcoveringdef.CmdDownOrClose, nil, invalid)
+				}
+				// A position between.
+				if liftF&setPos != 0 {
+					r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(2500))
+					expect(t, r.command(), hamapping.MethodSetPosition, "75")
+				} else {
+					r.refusedLift(2500)
+				}
+				r.noMore()
+			})
+		}
+	}
+}
+
 // tiltCover is a tilt-only cover with SET_TILT_POSITION alone (128) whose
 // slats are open at open and closed at closed; extra holds further keys.
 func tiltCover(open int, closed []any, extra map[string]any) model.Entity {

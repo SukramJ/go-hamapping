@@ -97,10 +97,23 @@ rows:
         # has them; else and between, set_cover_tilt_position with the
         # position func tilt_position computes from open_tilt_position and
         # the first of closed_tilt_positions.
+        # A lift end goes to open_cover / close_cover where the cover has
+        # OPEN / CLOSE, else to set_cover_position 100 / 0 where it has
+        # SET_POSITION; a lift cover with neither for an end (CLOSE alone
+        # asked to open, OPEN alone asked to close) has no Home Assistant
+        # service for it, so that end is refused with INVALID_COMMAND
+        # (docs/by_design.md).
         commands:
           - handle: UpOrOpen
-            when: {features: {any: [OPEN, CLOSE, SET_POSITION]}}
+            when: {features: {all: [OPEN]}}
             raw: {from: extra.payload_open, catalog: true}
+          - handle: UpOrOpen
+            when: {features: {all: [SET_POSITION], none: [OPEN]}}
+            method: set_position
+            raw: {const: 100}
+          - handle: UpOrOpen
+            when: {features: {all: [CLOSE], none: [OPEN, SET_POSITION]}}
+            refuse: INVALID_COMMAND
           - handle: UpOrOpen
             when: {features: {none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, CLOSE_TILT, SET_TILT_POSITION]}}
             raw: {from: extra.payload_open, catalog: true}
@@ -120,8 +133,15 @@ rows:
             when: {features: {all: [CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, SET_TILT_POSITION]}}
             refuse: INVALID_COMMAND
           - handle: DownOrClose
-            when: {features: {any: [OPEN, CLOSE, SET_POSITION]}}
+            when: {features: {all: [CLOSE]}}
             raw: {from: extra.payload_close, catalog: true}
+          - handle: DownOrClose
+            when: {features: {all: [SET_POSITION], none: [CLOSE]}}
+            method: set_position
+            raw: {const: 0}
+          - handle: DownOrClose
+            when: {features: {all: [OPEN], none: [CLOSE, SET_POSITION]}}
+            refuse: INVALID_COMMAND
           - handle: DownOrClose
             when: {features: {none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, CLOSE_TILT, SET_TILT_POSITION]}}
             raw: {from: extra.payload_close, catalog: true}
@@ -147,17 +167,27 @@ rows:
             when: {features: {any: [SET_POSITION]}}
             method: set_position
             raw: {field: LiftPercent100thsValue, scale: -0.01, add: 100}
-          # Without SET_POSITION: fully open (0) opens, fully closed
-          # (10000) closes, a position between is refused with FAILURE and
-          # handed out to no one (docs/by_design.md).
+          # Without SET_POSITION: fully open (0) opens where the cover has
+          # OPEN, fully closed (10000) closes where it has CLOSE, an end
+          # without its feature is refused with INVALID_COMMAND and a
+          # position between with FAILURE; handed out to no one
+          # (docs/by_design.md).
           - handle: GoToLiftPercentage
-            when: {features: {any: [OPEN, CLOSE], none: [SET_POSITION]}}
+            when: {features: {all: [OPEN], none: [SET_POSITION]}}
             if: {field: LiftPercent100thsValue, in: [0]}
             raw: {from: extra.payload_open, catalog: true}
           - handle: GoToLiftPercentage
-            when: {features: {any: [OPEN, CLOSE], none: [SET_POSITION]}}
+            when: {features: {all: [CLOSE], none: [SET_POSITION, OPEN]}}
+            if: {field: LiftPercent100thsValue, in: [0]}
+            refuse: INVALID_COMMAND
+          - handle: GoToLiftPercentage
+            when: {features: {all: [CLOSE], none: [SET_POSITION]}}
             if: {field: LiftPercent100thsValue, in: [10000]}
             raw: {from: extra.payload_close, catalog: true}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [OPEN], none: [SET_POSITION, CLOSE]}}
+            if: {field: LiftPercent100thsValue, in: [10000]}
+            refuse: INVALID_COMMAND
           - handle: GoToLiftPercentage
             when: {features: {any: [OPEN, CLOSE], none: [SET_POSITION]}}
             if: {field: LiftPercent100thsValue, not_in: [0, 10000]}
