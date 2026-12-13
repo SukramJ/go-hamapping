@@ -2,9 +2,9 @@
 # is the closed share in hundredths of a percent, 10000 fully closed.
 platform: cover
 cites:
-  - go-ha-catalog data/mqtt.json:1805-2071 @v0.5.0 (cover schema; payload_open/close/stop :1915-1934, set_position_topic :1975, tilt_command_topic :2020)
-  - go-ha-catalog data/features.json:25-35 @v0.5.0 (cover feature flags)
-  - go-ha-catalog data/device_classes.json:38-49 @v0.5.0 (cover device classes)
+  - go-ha-catalog data/mqtt.json:1809-2099 @v0.6.1 (cover schema; payload_open/close/stop :1933-1952, set_position_topic :1993, tilt_command_topic :2038)
+  - go-ha-catalog data/features.json:25-35 @v0.6.1 (cover feature flags)
+  - go-ha-catalog data/device_classes.json:38-49 @v0.6.1 (cover device classes)
 rows:
   - id: window_covering
     when: {}
@@ -18,25 +18,30 @@ rows:
     cites:
       - matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)
       - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 100.00%)
-      - "go-fabric cluster/spec/windowcovering/definition_gen.go:104-128,253-263 @v0.38.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)"
-      - go-fabric cluster/cover/windowcovering_server.go:369-372,387-394 @v0.38.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)
-      - "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.11.3 (set_cover_position requires SET_POSITION, stop_cover requires STOP)"
-      - "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.11.3 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)"
-      - home-assistant/core homeassistant/components/cover/const.py:44-54 @2026.11.3 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)
-      - "home-assistant/core homeassistant/components/cover/services.py:21-33,58-70,79-88 @2026.11.3 (open_cover requires OPEN, close_cover CLOSE, open_cover_tilt OPEN_TILT, close_cover_tilt CLOSE_TILT, set_cover_tilt_position SET_TILT_POSITION)"
-      - home-assistant/core homeassistant/components/switchbot/cover.py:176-181 @2026.11.3 (a tilt-only cover, device_class blind, features 240)
+      - "go-fabric cluster/spec/windowcovering/definition_gen.go:104-128,253-263 @v0.38.1 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)"
+      - go-fabric cluster/cover/windowcovering_server.go:369-372,387-394 @v0.38.1 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)
+      - "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.12.2 (set_cover_position requires SET_POSITION, stop_cover requires STOP)"
+      - "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.12.2 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)"
+      - home-assistant/core homeassistant/components/cover/const.py:48-58 @2026.12.2 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)
+      - "home-assistant/core homeassistant/components/cover/services.py:21-33,58-70,79-88 @2026.12.2 (open_cover requires OPEN, close_cover CLOSE, open_cover_tilt OPEN_TILT, close_cover_tilt CLOSE_TILT, set_cover_tilt_position SET_TILT_POSITION)"
+      - home-assistant/core homeassistant/components/switchbot/cover.py:189-194 @2026.12.2 (a tilt-only cover, device_class blind, features 240)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:67-111,242-258,283-297,385-395 @664575a (Type and EndProductType corrected by tilt; lift commands of a tilt-only cover go to tilt; open/close_cover_tilt without SET_TILT_POSITION)"
-      - home-assistant/core homeassistant/helpers/service.py:776-786 @2026.11.3 (a call on a referenced entity without the feature raises ServiceNotSupported)
-      - "go-fabric cluster/spec/windowcovering/definition_gen.go:104,128,253,261 @v0.38.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)"
-      - "go-fabric cluster/spec/windowcovering/definition_gen.go:39,42,53 @v0.38.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)"
-      - go-fabric device/defaults.go:462-472 @v0.38.0 (a position without an initial value reads null)
-      - "go-fabric node/nonvolatile.go:573-578 @v0.38.0 (a nonvolatile attribute's stored value is restored into a new server at the same endpoint key, so a tilt position the row leaves unset would read the one stored before)"
-      - "home-assistant/core homeassistant/components/cover/entity.py:112-113,134-135 @2026.11.3 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)"
+      - home-assistant/core homeassistant/helpers/service.py:780-790 @2026.12.2 (a call on a referenced entity without the feature raises ServiceNotSupported)
+      - "go-fabric cluster/spec/windowcovering/definition_gen.go:104,128,253,261 @v0.38.1 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)"
+      - "go-fabric cluster/spec/windowcovering/definition_gen.go:39,42,53 @v0.38.1 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)"
+      - go-fabric device/defaults.go:462-472 @v0.38.1 (a position without an initial value reads null)
+      - "go-fabric node/nonvolatile.go:573-578 @v0.38.1 (a nonvolatile attribute's stored value is restored into a new server at the same endpoint key, so a tilt position the row leaves unset would read the one stored before)"
+      - "home-assistant/core homeassistant/components/cover/entity.py:132-133,154-155 @2026.12.2 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)"
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)"
       - "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:579-584 @862ad75f (with positionAwareLift the requested LiftPercent100thsValue becomes the target; the row hands out only 0 and 10000 and refuses the rest, docs/by_design.md)"
       - "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:598-614 @862ad75f (with positionAwareTilt the requested TiltPercent100thsValue becomes the target, :601-606; without it 0 opens, else closes, :607-613 — the rule the row leaves by declaring PositionAwareTilt on every tilting cover)"
       - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (without the PositionAware feature a zero tilt percentage is UpOrOpen, a non-zero one DownOrClose)
+      - "home-assistant/core homeassistant/components/cover/entity.py:190-208,220-282,300-309 @2026.12.2 (open_tilt_position and closed_tilt_positions: open_cover_tilt moves to the first, close_cover_tilt to one of the second; their defaults from the angles, else open 100 and closed [0] or [100]; capability attributes with SET_TILT_POSITION only)"
+      - home-assistant/core homeassistant/helpers/entity.py:1152-1167 @2026.12.2 (capability attributes are in the state attributes)
+      - home-assistant/core homeassistant/components/cover/reproduce_state.py:234-236 @2026.12.2 (a tilt closes to the first of closed_tilt_positions)
+      - "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,147-157,180-190 @862ad75f (tilt 0 % open by UpOrOpen, 100 % closed by DownOrClose; folded by func tilt_closed / tilt_position, docs/by_design.md)"
+      - go-ha-catalog data/mqtt.json:1838-1846,1914-1918 @v0.6.1 (MQTT cover closed_tilt_positions, open_tilt_position)
     clusters:
       - cluster: WindowCovering
         features:
@@ -69,8 +74,12 @@ rows:
           - {attribute: TargetPositionLiftPercent100ths, from: state, enum: {open: 0, closed: 10000, opening: null, closing: null}, when: {features: {none: [SET_POSITION]}}}
           - {attribute: CurrentPositionLiftPercent100ths, from: state.current_position, offset: -100, scale: -100, min: 0, max: 10000}
           - {attribute: TargetPositionLiftPercent100ths, from: state.current_position, offset: -100, scale: -100, min: 0, max: 10000}
-          - {attribute: CurrentPositionTiltPercent100ths, from: state.current_tilt_position, offset: -100, scale: -100, min: 0, max: 10000, when: {features: {any: [SET_TILT_POSITION]}}}
-          - {attribute: TargetPositionTiltPercent100ths, from: state.current_tilt_position, offset: -100, scale: -100, min: 0, max: 10000, when: {features: {any: [SET_TILT_POSITION]}}}
+          # The tilt position folds onto Matter's one axis: the distance
+          # from open_tilt_position towards the closed end on the position's
+          # side (func tilt_closed, docs/by_design.md); 100 open and [0]
+          # closed by default, which is 100 - position.
+          - {attribute: CurrentPositionTiltPercent100ths, from: state.current_tilt_position, func: tilt_closed, min: 0, max: 10000, when: {features: {any: [SET_TILT_POSITION]}}}
+          - {attribute: TargetPositionTiltPercent100ths, from: state.current_tilt_position, func: tilt_closed, min: 0, max: 10000, when: {features: {any: [SET_TILT_POSITION]}}}
           # A tilting cover without SET_TILT_POSITION has no tilt position:
           # unknown, said null rather than left to the server's initial
           # null, which a position the node stored for the same endpoint
@@ -83,6 +92,11 @@ rows:
         # set_cover_position, so they go to its tilt, as matter-hub does:
         # set_cover_tilt_position where it has SET_TILT_POSITION, else
         # open_cover_tilt / close_cover_tilt (methods open_tilt, close_tilt).
+        # A tilt fully open (UpOrOpen, 0) goes to open_cover_tilt and fully
+        # closed (DownOrClose, 10000) to close_cover_tilt where the cover
+        # has them; else and between, set_cover_tilt_position with the
+        # position func tilt_position computes from open_tilt_position and
+        # the first of closed_tilt_positions.
         commands:
           - handle: UpOrOpen
             when: {features: {any: [OPEN, CLOSE, SET_POSITION]}}
@@ -91,11 +105,15 @@ rows:
             when: {features: {none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, CLOSE_TILT, SET_TILT_POSITION]}}
             raw: {from: extra.payload_open, catalog: true}
           - handle: UpOrOpen
-            when: {features: {all: [SET_TILT_POSITION], none: [OPEN, CLOSE, SET_POSITION]}}
+            when: {features: {all: [SET_TILT_POSITION], none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT]}}
             method: tilt
-            raw: {const: 100}
+            raw: {const: 0, func: tilt_position}
           - handle: UpOrOpen
-            when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
+            when: {features: {all: [OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION]}}
+            method: open_tilt
+            raw: {const: OPEN}
+          - handle: UpOrOpen
+            when: {features: {all: [CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, SET_TILT_POSITION]}}
             method: open_tilt
             raw: {const: OPEN}
           - handle: DownOrClose
@@ -105,11 +123,15 @@ rows:
             when: {features: {none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, CLOSE_TILT, SET_TILT_POSITION]}}
             raw: {from: extra.payload_close, catalog: true}
           - handle: DownOrClose
-            when: {features: {all: [SET_TILT_POSITION], none: [OPEN, CLOSE, SET_POSITION]}}
+            when: {features: {all: [SET_TILT_POSITION], none: [OPEN, CLOSE, SET_POSITION, CLOSE_TILT]}}
             method: tilt
-            raw: {const: 0}
+            raw: {const: 10000, func: tilt_position}
           - handle: DownOrClose
-            when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
+            when: {features: {all: [CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION]}}
+            method: close_tilt
+            raw: {const: CLOSE}
+          - handle: DownOrClose
+            when: {features: {all: [OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION, CLOSE_TILT, SET_TILT_POSITION]}}
             method: close_tilt
             raw: {const: CLOSE}
           - handle: StopMotion
@@ -151,9 +173,34 @@ rows:
             if: {field: LiftPercent100thsValue, not_in: [0, 10000]}
             refuse: FAILURE
           - handle: GoToLiftPercentage
-            when: {features: {all: [SET_TILT_POSITION], none: [OPEN, CLOSE, SET_POSITION]}}
+            when: {features: {all: [SET_TILT_POSITION, OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION]}}
+            if: {field: LiftPercent100thsValue, in: [0]}
+            method: open_tilt
+            raw: {const: OPEN}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [SET_TILT_POSITION, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION]}}
+            if: {field: LiftPercent100thsValue, in: [10000]}
+            method: close_tilt
+            raw: {const: CLOSE}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [SET_TILT_POSITION, OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION]}}
+            if: {field: LiftPercent100thsValue, not_in: [0, 10000]}
             method: tilt
-            raw: {field: LiftPercent100thsValue, scale: -0.01, add: 100}
+            raw: {field: LiftPercent100thsValue, func: tilt_position}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [SET_TILT_POSITION, OPEN_TILT], none: [CLOSE_TILT, OPEN, CLOSE, SET_POSITION]}}
+            if: {field: LiftPercent100thsValue, not_in: [0]}
+            method: tilt
+            raw: {field: LiftPercent100thsValue, func: tilt_position}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [SET_TILT_POSITION, CLOSE_TILT], none: [OPEN_TILT, OPEN, CLOSE, SET_POSITION]}}
+            if: {field: LiftPercent100thsValue, not_in: [10000]}
+            method: tilt
+            raw: {field: LiftPercent100thsValue, func: tilt_position}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [SET_TILT_POSITION], none: [OPEN_TILT, CLOSE_TILT, OPEN, CLOSE, SET_POSITION]}}
+            method: tilt
+            raw: {field: LiftPercent100thsValue, func: tilt_position}
           - handle: GoToLiftPercentage
             when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
             if: {field: LiftPercent100thsValue, in: [0]}
@@ -169,9 +216,34 @@ rows:
             if: {field: LiftPercent100thsValue, not_in: [0, 10000]}
             refuse: FAILURE
           - handle: GoToTiltPercentage
-            when: {features: {any: [SET_TILT_POSITION]}}
+            when: {features: {all: [SET_TILT_POSITION, OPEN_TILT]}}
+            if: {field: TiltPercent100thsValue, in: [0]}
+            method: open_tilt
+            raw: {const: OPEN}
+          - handle: GoToTiltPercentage
+            when: {features: {all: [SET_TILT_POSITION, CLOSE_TILT]}}
+            if: {field: TiltPercent100thsValue, in: [10000]}
+            method: close_tilt
+            raw: {const: CLOSE}
+          - handle: GoToTiltPercentage
+            when: {features: {all: [SET_TILT_POSITION, OPEN_TILT, CLOSE_TILT]}}
+            if: {field: TiltPercent100thsValue, not_in: [0, 10000]}
             method: tilt
-            raw: {field: TiltPercent100thsValue, scale: -0.01, add: 100}
+            raw: {field: TiltPercent100thsValue, func: tilt_position}
+          - handle: GoToTiltPercentage
+            when: {features: {all: [SET_TILT_POSITION, OPEN_TILT], none: [CLOSE_TILT]}}
+            if: {field: TiltPercent100thsValue, not_in: [0]}
+            method: tilt
+            raw: {field: TiltPercent100thsValue, func: tilt_position}
+          - handle: GoToTiltPercentage
+            when: {features: {all: [SET_TILT_POSITION, CLOSE_TILT], none: [OPEN_TILT]}}
+            if: {field: TiltPercent100thsValue, not_in: [10000]}
+            method: tilt
+            raw: {field: TiltPercent100thsValue, func: tilt_position}
+          - handle: GoToTiltPercentage
+            when: {features: {all: [SET_TILT_POSITION], none: [OPEN_TILT, CLOSE_TILT]}}
+            method: tilt
+            raw: {field: TiltPercent100thsValue, func: tilt_position}
           # Without SET_TILT_POSITION: fully open (0) opens, fully closed
           # (10000) closes, a tilt between is refused with FAILURE
           # (docs/by_design.md).

@@ -6,6 +6,7 @@ package hamapping_test
 import (
 	"context"
 	"fmt"
+	"maps"
 	"testing"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
@@ -121,18 +122,159 @@ func (r *rig) cover(cmd datatype.CommandID, fields ...any) {
 // TestCoverTiltOnlyPositional: a tilt-only cover with SET_TILT_POSITION
 // (SwitchBot Blind Tilt, features 240) has no open_cover, close_cover or
 // set_cover_position; its lift commands go to the tilt axis, as
-// matter-hub does (decision 47).
+// matter-hub does (decision 47). Fully open and fully closed go to
+// open_cover_tilt and close_cover_tilt, which it has; a position between
+// to set_cover_tilt_position.
 func TestCoverTiltOnlyPositional(t *testing.T) {
 	r := serve(t, cover("blind", 240))
 	r.cover(windowcoveringdef.CmdUpOrOpen)
-	expect(t, r.command(), hamapping.MethodTilt, "100")
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
 	r.cover(windowcoveringdef.CmdDownOrClose)
-	expect(t, r.command(), hamapping.MethodTilt, "0")
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
 	r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(2500))
 	expect(t, r.command(), hamapping.MethodTilt, "75")
+	r.cover(windowcoveringdef.CmdGoToLiftPercentage, uint16(0))
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
 	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(2500))
 	expect(t, r.command(), hamapping.MethodTilt, "75")
+	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(0))
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+	r.cover(windowcoveringdef.CmdGoToTiltPercentage, uint16(10000))
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
 	r.noMore()
+}
+
+// TestCoverTiltRefusedEnds: an open_tilt_position Home Assistant refuses
+// (a string, a fraction; cover/entity.py:244 at 2026.12.2) converts
+// nothing: the tilt position is not set and a command is answered
+// InvalidCommand, handing out nothing.
+func TestCoverTiltRefusedEnds(t *testing.T) {
+	for _, open := range []any{"50", 50.5} {
+		t.Run(fmt.Sprint(open), func(t *testing.T) {
+			r := serve(t, tiltCover(0, nil, map[string]any{"open_tilt_position": open}))
+			r.apply("cover", on(map[string]any{"state": "open", "current_tilt_position": 25}))
+			st, _ := windowcoveringdef.StateFrom(r.values("cover", windowcoveringdef.ClusterID))
+			if st.CurrentPositionTiltPercent100ths != nil {
+				t.Errorf("tilt position %v, want none", *st.CurrentPositionTiltPercent100ths)
+			}
+			r.refused("cover", windowcoveringdef.ClusterID, windowcoveringdef.CmdGoToTiltPercentage, windowcoveringdef.GoToTiltPercentageRequest{TiltPercent100thsValue: 2500}, contract.StatusInvalidCommand)
+			r.noMore()
+		})
+	}
+}
+
+// TestCoverTiltOneEnd: a tilt-only cover with SET_TILT_POSITION and only
+// one of OPEN_TILT (144) and CLOSE_TILT (160) calls that method for its
+// end and set_cover_tilt_position for the other; one with OPEN_TILT (16)
+// or CLOSE_TILT (32) alone calls open_cover_tilt and close_cover_tilt.
+func TestCoverTiltOneEnd(t *testing.T) {
+	r := serve(t, cover("blind", 144))
+	r.cover(windowcoveringdef.CmdUpOrOpen)
+	expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+	r.cover(windowcoveringdef.CmdDownOrClose)
+	expect(t, r.command(), hamapping.MethodTilt, "0")
+	for _, cmd := range []datatype.CommandID{windowcoveringdef.CmdGoToLiftPercentage, windowcoveringdef.CmdGoToTiltPercentage} {
+		r.cover(cmd, uint16(0))
+		expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+		r.cover(cmd, uint16(10000))
+		expect(t, r.command(), hamapping.MethodTilt, "0")
+	}
+	r.noMore()
+
+	r = serve(t, cover("blind", 160))
+	r.cover(windowcoveringdef.CmdUpOrOpen)
+	expect(t, r.command(), hamapping.MethodTilt, "100")
+	r.cover(windowcoveringdef.CmdDownOrClose)
+	expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+	for _, cmd := range []datatype.CommandID{windowcoveringdef.CmdGoToLiftPercentage, windowcoveringdef.CmdGoToTiltPercentage} {
+		r.cover(cmd, uint16(0))
+		expect(t, r.command(), hamapping.MethodTilt, "100")
+		r.cover(cmd, uint16(10000))
+		expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+	}
+	r.noMore()
+
+	for _, f := range []int{16, 32} {
+		r = serve(t, cover("blind", f))
+		r.cover(windowcoveringdef.CmdUpOrOpen)
+		expect(t, r.command(), hamapping.MethodOpenTilt, "OPEN")
+		r.cover(windowcoveringdef.CmdDownOrClose)
+		expect(t, r.command(), hamapping.MethodCloseTilt, "CLOSE")
+		r.noMore()
+	}
+}
+
+// tiltCover is a tilt-only cover with SET_TILT_POSITION alone (128) whose
+// slats are open at open and closed at closed; extra holds further keys.
+func tiltCover(open int, closed []any, extra map[string]any) model.Entity {
+	x := map[string]any{"supported_features": 128}
+	if closed != nil {
+		x["open_tilt_position"] = open
+		x["closed_tilt_positions"] = closed
+	}
+	maps.Copy(x, extra)
+	return entity("cover", hacatalog.PlatformCover, model.Description{DeviceClass: "blind", Extra: x})
+}
+
+// TestCoverTiltFolds: the tilt position folds onto Matter's one axis by
+// open_tilt_position and closed_tilt_positions (docs/by_design.md, "A
+// two-sided tilt folds onto one axis"): the state is the distance from
+// open towards the closed end on the position's side, at most 10000; a
+// command goes from open towards the first closed end; UpOrOpen and
+// DownOrClose of a cover without OPEN_TILT and CLOSE_TILT go to open and
+// the first closed end.
+func TestCoverTiltFolds(t *testing.T) {
+	for _, c := range []struct {
+		name   string
+		open   int
+		closed []any
+		extra  map[string]any
+		state  map[int]uint16 // Home Assistant position -> closed share
+		cmd    map[uint16]string
+		up     string
+		down   string
+	}{
+		{name: "default", closed: nil, state: map[int]uint16{25: 7500, 0: 10000, 100: 0}, cmd: map[uint16]string{2500: "75"}, up: "100", down: "0"},
+		{name: "100/[0]", open: 100, closed: []any{0}, state: map[int]uint16{25: 7500}, cmd: map[uint16]string{2500: "75"}, up: "100", down: "0"},
+		{name: "0/[100]", open: 0, closed: []any{100}, state: map[int]uint16{25: 2500}, cmd: map[uint16]string{2500: "25"}, up: "0", down: "100"},
+		{name: "50/[0,100]", open: 50, closed: []any{100, 0}, state: map[int]uint16{0: 10000, 25: 5000, 50: 0, 75: 5000, 100: 10000}, cmd: map[uint16]string{2000: "40"}, up: "50", down: "0"},
+		{name: "30/[0,100]", open: 30, closed: []any{0, 100}, state: map[int]uint16{15: 5000, 65: 5000}, up: "30", down: "0"},
+		{name: "60/[0]", open: 60, closed: []any{0}, state: map[int]uint16{30: 5000, 100: 6667}, cmd: map[uint16]string{5000: "30"}, up: "60", down: "0"},
+		{name: "40/[0] beyond open", open: 40, closed: []any{0}, state: map[int]uint16{100: 10000, 20: 5000}},
+		// Angles without open_tilt_position: open where the angle is 0
+		// (round(90*100/180) = 50), closed at both flat ends.
+		{name: "angles", closed: nil, extra: map[string]any{"tilt_start_angle": -90, "tilt_end_angle": 90}, state: map[int]uint16{25: 5000, 75: 5000}, up: "50", down: "0"},
+		// Half to even: -start*100/(end-start) = 62.5 rounds to 62.
+		{name: "angles half to even", closed: nil, extra: map[string]any{"tilt_start_angle": -50, "tilt_end_angle": 30}, up: "62"},
+		// A whole float64 (a host's JSON decoding) and an []int are taken.
+		{name: "float and []int", closed: nil, extra: map[string]any{"open_tilt_position": 50.0, "closed_tilt_positions": []int{100, 0}}, state: map[int]uint16{25: 5000, 75: 5000}, up: "50", down: "0"},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := serve(t, tiltCover(c.open, c.closed, c.extra))
+			for p, want := range c.state {
+				r.apply("cover", on(map[string]any{"state": "open", "current_tilt_position": p}))
+				st, _ := windowcoveringdef.StateFrom(r.values("cover", windowcoveringdef.ClusterID))
+				if deref(st.CurrentPositionTiltPercent100ths) != any(want) || deref(st.TargetPositionTiltPercent100ths) != any(want) {
+					t.Errorf("position %d: current %v target %v, want %d", p, deref(st.CurrentPositionTiltPercent100ths), deref(st.TargetPositionTiltPercent100ths), want)
+				}
+			}
+			for x, want := range c.cmd {
+				r.cover(windowcoveringdef.CmdGoToTiltPercentage, x)
+				expect(t, r.command(), hamapping.MethodTilt, want)
+				r.cover(windowcoveringdef.CmdGoToLiftPercentage, x)
+				expect(t, r.command(), hamapping.MethodTilt, want)
+			}
+			if c.up != "" {
+				r.cover(windowcoveringdef.CmdUpOrOpen)
+				expect(t, r.command(), hamapping.MethodTilt, c.up)
+			}
+			if c.down != "" {
+				r.cover(windowcoveringdef.CmdDownOrClose)
+				expect(t, r.command(), hamapping.MethodTilt, c.down)
+			}
+			r.noMore()
+		})
+	}
 }
 
 // TestCoverTiltOnlyBinary: a tilt-only cover without SET_TILT_POSITION
@@ -338,7 +480,7 @@ func TestCoverPositionAwareTiltWithTilt(t *testing.T) {
 // TestCoverTiltLostIsUnknownAfterReplan: a cover that loses
 // SET_TILT_POSITION (240 → 112) is re-planned at the same endpoint key,
 // where go-fabric restores the nonvolatile CurrentPositionTiltPercent100ths
-// the node stored for it (node/nonvolatile.go:573-578 @v0.38.0). The row
+// the node stored for it (node/nonvolatile.go:573-578 @v0.38.1). The row
 // states the tilt position null without SET_TILT_POSITION, so the stored
 // 2000 is not served (go-hamapping #44 against v0.13.0).
 func TestCoverTiltLostIsUnknownAfterReplan(t *testing.T) {

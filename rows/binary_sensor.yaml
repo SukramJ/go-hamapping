@@ -3,8 +3,8 @@
 # a device class of the catalog has no row.
 platform: binary_sensor
 cites:
-  - go-ha-catalog data/mqtt.json:927-1083 @v0.5.0 (binary_sensor schema; payload_on/payload_off :1047-1056)
-  - go-ha-catalog data/device_classes.json:2-32 @v0.5.0 (binary_sensor device classes)
+  - go-ha-catalog data/mqtt.json:931-1087 @v0.6.1 (binary_sensor schema; payload_on/payload_off :1051-1060)
+  - go-ha-catalog data/device_classes.json:2-32 @v0.6.1 (binary_sensor device classes)
 rows:
   - id: contact
     when: {device_class: [door, window, opening, garage_door]}
@@ -66,7 +66,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/water-freeze-detector.element.ts:19-23 @862ad75f (BooleanState mandatory, CHGEVENT)
-      - home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.11.3 (cold, on means cold)
+      - home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.12.2 (cold, on means cold)
     clusters:
       - cluster: BooleanState
         attributes:
@@ -141,5 +141,5 @@ rows:
     when: {device_class: [battery, battery_charging, connectivity, gas, glass_break, heat, light, lock, moving, plug, power, problem, running, safety, sound, tamper, update, vibration]}
     verdict: "unmappable: no Matter device type for a binary_sensor of device_class {device_class}"
     cites:
-      - go-fabric device/types_gen.go:9-101 @v0.38.0 (the device types go-fabric generates; none of them for this entity)
-      - home-assistant/core homeassistant/components/binary_sensor/const.py:11-99 @2026.11.3 (BinarySensorDeviceClass)
+      - go-fabric device/types_gen.go:9-101 @v0.38.1 (the device types go-fabric generates; none of them for this entity)
+      - home-assistant/core homeassistant/components/binary_sensor/const.py:11-99 @2026.12.2 (BinarySensorDeviceClass)

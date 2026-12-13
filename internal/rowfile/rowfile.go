@@ -354,7 +354,7 @@ const (
 )
 
 // Funcs are the conversion functions a value may name.
-var Funcs = []string{"", "log10", "pow10", "reciprocal"}
+var Funcs = []string{"", "log10", "pow10", "reciprocal", "tilt_closed", "tilt_position"}
 
 // Load reads every rows/*.yaml of dir, by name. A *.yml file in dir is
 // an error: it would otherwise be skipped without a word.
@@ -861,6 +861,16 @@ func (v *Value) check(command bool) error {
 			}
 		}
 	}
+	if v.Func != "" && v.Const != nil {
+		switch v.Const.(type) {
+		case int, int64, uint64, float64:
+			if !command {
+				return errors.New("const with a func: a command value's")
+			}
+		default:
+			return fmt.Errorf("const %v with a func: a number", v.Const)
+		}
+	}
 	switch c := v.Const.(type) {
 	case nil, string, bool, int, int64, uint64:
 	case float64:
@@ -905,10 +915,10 @@ func (v *Value) check(command bool) error {
 func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
 // catalogPlatform reports whether p is a platform the catalog knows: an
-// MQTT platform (go-ha-catalog gen_vocab.go:11-46,54 @v0.5.0, Platform.Valid), or a Home
-// Assistant domain of its icon table (hacatalog.go:317-323 @v0.5.0,
+// MQTT platform (go-ha-catalog gen_vocab.go:11-46,54 @v0.6.1, Platform.Valid), or a Home
+// Assistant domain of its icon table (hacatalog.go:317-323 @v0.6.1,
 // LoadIcons, keyed by domain; data/icons.json:32 automation, :542
-// media_player, :787 script @v0.5.0 — domains without an MQTT platform).
+// media_player, :787 script @v0.6.1 — domains without an MQTT platform).
 func catalogPlatform(p string) bool {
 	if hacatalog.Platform(p).Valid() {
 		return true

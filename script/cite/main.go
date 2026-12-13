@@ -15,7 +15,7 @@
 //     re-pinned;
 //   - a citation of home-assistant/core, matter.js,
 //     home-assistant-matter-hub or connectedhomeip names that reference's
-//     one pin: 2026.11.3, 862ad75f, 664575a, 6170af84;
+//     one pin: 2026.12.2, 862ad75f, 664575a, 6170af84;
 //   - a citation of this repository (a path the working tree has, cited
 //     with lines and without a pin of its own) has every range inside the
 //     file as it is now.
@@ -99,7 +99,7 @@ var references = []reference{
 	{name: "go-fabric", mentions: []string{"go-fabric"}, module: "thingfabric.dev/go-fabric"},
 	{name: "go-ha-catalog", mentions: []string{"go-ha-catalog"}, module: "sukramj.dev/go-ha-catalog"},
 	{name: "go-hamqtt", mentions: []string{"go-hamqtt"}, module: "sukramj.dev/go-hamqtt"},
-	{name: "home-assistant/core", mentions: []string{"home-assistant/core"}, pin: "2026.11.3", prefixes: []string{"homeassistant/components/", "homeassistant/"}},
+	{name: "home-assistant/core", mentions: []string{"home-assistant/core"}, pin: "2026.12.2", prefixes: []string{"homeassistant/components/", "homeassistant/"}},
 	{name: "matter.js", mentions: []string{"matter.js"}, pin: "862ad75f"},
 	{name: "home-assistant-matter-hub", mentions: []string{"home-assistant-matter-hub", "matter-hub"}, pin: "664575a"},
 	{name: "connectedhomeip", mentions: []string{"connectedhomeip"}, pin: "6170af84"},

@@ -234,7 +234,9 @@ type valueSpec struct {
 	DefaultUnit string
 	// Linear is the conversion of a value without Units.
 	Linear linearSpec
-	// Func is "" (identity), "log10", "pow10" or "reciprocal".
+	// Func is "" (identity), "log10", "pow10", "reciprocal", or a cover's
+	// tilt: "tilt_closed" (a Home Assistant tilt position to the closed
+	// share) and "tilt_position" (a closed share to the position).
 	Func     string
 	Min, Max *float64
 	// Digits is the number of decimals a numeric payload value keeps.

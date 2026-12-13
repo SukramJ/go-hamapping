@@ -28,7 +28,7 @@ import (
 )
 
 // TestClimatePresetsArePartial: go-fabric's Thermostat server refuses a
-// preset without setpoints (go-fabric cluster/thermo/presets.go:217-232 @v0.38.0),
+// preset without setpoints (go-fabric cluster/thermo/presets.go:217-232 @v0.38.1),
 // and a preset mode carries none, so the presets are a caveat.
 func TestClimatePresetsArePartial(t *testing.T) {
 	_, v := hamapping.Map(testDevice, []model.Entity{entity("hvac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
@@ -385,7 +385,7 @@ func TestClimateDeadbandZero(t *testing.T) {
 
 // heatCoolNoRange is a climate in heat_cool without
 // TARGET_TEMPERATURE_RANGE: one temperature in every mode (core
-// climate/entity.py:219-239 at 2026.11.3 states target_temp_low and
+// climate/entity.py:219-239 at 2026.12.2 states target_temp_low and
 // target_temp_high only with the feature).
 func heatCoolNoRange(t *testing.T) *rig {
 	t.Helper()
@@ -410,7 +410,7 @@ func (r *rig) wantSetpoints(key string, heat, cool int16) {
 // stays; both setpoints follow temperature, and a setpoint write or a
 // SetpointRaiseLower in Auto is temperature with the setpoint that moved
 // — never temperature_range, which Home Assistant refuses without the
-// feature (core climate/services.py:98-106 at 2026.11.3).
+// feature (core climate/services.py:99-107 at 2026.12.2).
 func TestClimateHeatCoolWithoutRange(t *testing.T) {
 	r := heatCoolNoRange(t)
 	th, _ := thermostatdef.StateFrom(r.values("ac", thermostatdef.ClusterID))
@@ -444,7 +444,7 @@ func TestClimateHeatCoolWithoutRange(t *testing.T) {
 
 // TestClimateRangeOnlyInHeatCool (HM-P1-row-102): an entity with both
 // features states target_temp_low and target_temp_high in every mode
-// (core climate/entity.py:219-239 at 2026.11.3); outside heat_cool the
+// (core climate/entity.py:219-239 at 2026.12.2); outside heat_cool the
 // setpoint is temperature.
 func TestClimateRangeOnlyInHeatCool(t *testing.T) {
 	r := heatCoolClimate(t)
@@ -465,7 +465,7 @@ func TestClimateRangeOnlyInHeatCool(t *testing.T) {
 // TestClimateWriteOfTheOtherMode (HM-P1-cmd-103): a write of the setpoint
 // of the mode the entity is not in is held by the server and hands out
 // nothing — Home Assistant's temperature is the current mode's target
-// (core climate/services.py:86-163 at 2026.11.3).
+// (core climate/services.py:87-180 at 2026.12.2).
 func TestClimateWriteOfTheOtherMode(t *testing.T) {
 	r := heatCoolNoRange(t)
 	r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24}))
@@ -484,7 +484,7 @@ func TestClimateWriteOfTheOtherMode(t *testing.T) {
 
 // TestClimateSystemModeOfTheEntity (HM-P1-cmd-109): a SystemMode write
 // goes to mode only for an hvac mode the entity lists; Home Assistant
-// refuses another (core climate/entity.py:448-466,500-503 at 2026.11.3,
+// refuses another (core climate/entity.py:448-466,500-503 at 2026.12.2,
 // _valid_mode_or_raise), so the write is refused with CONSTRAINT_ERROR.
 func TestClimateSystemModeOfTheEntity(t *testing.T) {
 	r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
@@ -543,7 +543,7 @@ func TestClimateDualOtherSetpointHeld(t *testing.T) {
 
 // TestClimateOneFamilySetpointOutsideMode: a heat-only or cool-only
 // thermostat has one setpoint, and Home Assistant states temperature in
-// every mode (core climate/entity.py:219-239 at 2026.11.3), so the
+// every mode (core climate/entity.py:219-239 at 2026.12.2), so the
 // setpoint follows it outside the thermostat's own mode too
 // (HM-P2-state-03).
 func TestClimateOneFamilySetpointOutsideMode(t *testing.T) {

@@ -107,7 +107,7 @@ type tables struct {
 }
 
 // catalogTables decodes the catalog once per process. go-ha-catalog's
-// Load* functions return a deep copy per call (v0.5.0), which Apply and
+// Load* functions return a deep copy per call (v0.6.0), which Apply and
 // every command would otherwise pay through extra and features. A table
 // that fails to load leaves its part empty, as a failed load did before.
 var catalogTables = sync.OnceValue(func() tables {
@@ -310,10 +310,10 @@ func unitOf(e model.Entity, v *valueSpec) string {
 }
 
 // entityUnit is the entity's unit as Home Assistant stores it: a spelling
-// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202 @v0.5.0)
+// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202 @v0.6.1)
 // lists is read as the canonical form it maps to — the legacy micro sign
 // U+00B5 of "µg/m³" as U+03BC, as core's sensor AMBIGUOUS_UNITS rewrites
-// it (sensor/const.py:908-913 at 2026.11.3) — so an entity spelled the old
+// it (sensor/const.py:908-913 at 2026.12.2) — so an entity spelled the old
 // way converts, matches a row's unit and declares its unit as Home
 // Assistant's own does (decision 121). Every read of the entity's unit goes
 // through it (HM-P4-pre-190).
@@ -363,6 +363,16 @@ func convertIn(e model.Entity, v *valueSpec, x float64, unit string) (float64, b
 			return 0, false
 		}
 		y = 1 / y
+	case "tilt_closed", "tilt_position":
+		open, closed, ok := tiltEnds(e)
+		if !ok {
+			return 0, false
+		}
+		if v.Func == "tilt_closed" {
+			y = tiltClosed(open, closed, y)
+		} else {
+			y = float64(open) + float64(closed[0]-open)*y/10000
+		}
 	default:
 		return 0, false
 	}
@@ -387,6 +397,144 @@ func convertIn(e model.Entity, v *valueSpec, x float64, unit string) (float64, b
 		return 0, false
 	}
 	return y, true
+}
+
+// tiltClosed is the closed share, in hundredths of a percent, of Home
+// Assistant tilt position p for a cover whose slats are open at open and
+// closed at the ends closed: the distance from open towards the end on p's
+// side, measured against that end when it is closed and against the
+// closed end otherwise, at most 10000 (docs/by_design.md, "A two-sided tilt
+// folds onto one axis").
+func tiltClosed(open int, closed []int, p float64) float64 {
+	end := 0
+	if p > float64(open) {
+		end = 100
+	}
+	if !slices.Contains(closed, end) {
+		end = closed[0]
+	}
+	d := math.Abs(float64(end - open))
+	return math.Min(1, math.Abs(p-float64(open))/d) * 10000
+}
+
+// tiltEnds is a cover's open tilt position and its closed tilt positions,
+// sorted, as Home Assistant resolves them (cover/entity.py:240-282 at
+// 2026.12.2): extra.open_tilt_position and extra.closed_tilt_positions
+// where the entity states them, else from extra.tilt_start_angle and
+// extra.tilt_end_angle, else open 100 and closed [100] when open is 0,
+// [0] otherwise, each resolved on its own. A value Home Assistant refuses
+// with a ValueError (no integer, out of range, the open position among the
+// closed ones) is not converted; a whole float64 counts as an integer.
+func tiltEnds(e model.Entity) (open int, closed []int, ok bool) {
+	angles, hasAngles, valid := tiltAngles(e)
+	if !valid {
+		return 0, nil, false
+	}
+	open = 100
+	if raw, set := extra(e, "open_tilt_position"); set && raw != nil {
+		n, isInt := tiltInt(raw)
+		if !isInt || n < 0 || n > 100 {
+			return 0, nil, false
+		}
+		open = n
+	} else if hasAngles {
+		start, end := float64(angles[0]), float64(angles[1])
+		open = int(min(max(math.RoundToEven(-start*100/(end-start)), 0), 100))
+	}
+	if raw, set := extra(e, "closed_tilt_positions"); set && raw != nil {
+		l, isList := tiltList(raw)
+		if !isList || len(l) == 0 || len(l) > 2 {
+			return 0, nil, false
+		}
+		for _, x := range l {
+			n, isInt := tiltInt(x)
+			if !isInt || n != 0 && n != 100 || slices.Contains(closed, n) {
+				return 0, nil, false
+			}
+			closed = append(closed, n)
+		}
+		slices.Sort(closed)
+	} else if hasAngles {
+		flattest := max(abs(angles[0]), abs(angles[1]))
+		for i, a := range angles {
+			if abs(a) == flattest {
+				closed = append(closed, i*100)
+			}
+		}
+	} else if open == 0 {
+		closed = []int{100}
+	} else {
+		closed = []int{0}
+	}
+	if slices.Contains(closed, open) {
+		return 0, nil, false
+	}
+	return open, closed, true
+}
+
+// tiltAngles is a cover's extra.tilt_start_angle and extra.tilt_end_angle,
+// whether it states them, and whether they are valid: neither, or two
+// different integers from -90 to 90 (cover/entity.py:220-238 at
+// 2026.12.2).
+func tiltAngles(e model.Entity) (angles [2]int, has, ok bool) {
+	stated := 0
+	for i, key := range []string{"tilt_start_angle", "tilt_end_angle"} {
+		raw, set := extra(e, key)
+		if !set || raw == nil {
+			continue
+		}
+		stated++
+		n, isInt := tiltInt(raw)
+		if !isInt || n < -90 || n > 90 {
+			return angles, true, false
+		}
+		angles[i] = n
+	}
+	switch {
+	case stated == 0:
+		return angles, false, true
+	case stated == 1 || angles[0] == angles[1]:
+		return angles, true, false
+	}
+	return angles, true, true
+}
+
+// tiltInt is an integer of a tilt capability: Home Assistant takes an int
+// only (cover/entity.py:244 at 2026.12.2), so a string or a fraction is
+// refused. A whole float64 is taken, since a host's JSON decoding turns 50
+// into 50.0 and the two cannot be told apart.
+func tiltInt(v any) (int, bool) {
+	switch v.(type) {
+	case string, bool:
+		return 0, false
+	}
+	f, ok := toFloat(v)
+	if !ok || f != math.Trunc(f) || math.Abs(f) > 1000 {
+		return 0, false
+	}
+	return int(f), true
+}
+
+// tiltList is closed_tilt_positions as a list, from []any or []int.
+func tiltList(v any) ([]any, bool) {
+	switch l := v.(type) {
+	case []any:
+		return l, true
+	case []int:
+		out := make([]any, len(l))
+		for i, n := range l {
+			out[i] = n
+		}
+		return out, true
+	}
+	return nil, false
+}
+
+func abs(n int) int {
+	if n < 0 {
+		return -n
+	}
+	return n
 }
 
 // integer is the Go type of an integer attribute.
@@ -460,7 +608,7 @@ func aboveInt64[T integer](x T) bool { return x > 0 && int64(x) < 0 } //nolint:g
 
 // ownRead is the context of the binding's own reads of its servers (a bound,
 // a limit): the node itself reads, no peer asked (go-fabric
-// contract/subject.go:75-80,154-164 @v0.38.0, InternalSubject and
+// contract/subject.go:75-80,154-164 @v0.38.1, InternalSubject and
 // SubjectOf). Nothing a read here answers depends on the reader — the
 // bounds and limits are not fabric-scoped — so no caller's context is
 // threaded through the generated code for it.

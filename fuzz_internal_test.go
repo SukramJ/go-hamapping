@@ -486,7 +486,7 @@ func FuzzConvert(f *testing.F) {
 		if math.IsNaN(x) || math.IsInf(x, 0) {
 			return
 		}
-		funcs := []string{"", "log10", "pow10", "reciprocal", "unknown"}
+		funcs := []string{"", "log10", "pow10", "reciprocal", "tilt_closed", "tilt_position", "unknown"}
 		v := &valueSpec{Linear: linearSpec{Offset: offset, Scale: scale, Add: add}, Func: funcs[int(fn)%len(funcs)]}
 		refs := []string{"", fromMin, fromMax, fromStep, "extra.x"}
 		switch ref % 4 {

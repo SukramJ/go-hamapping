@@ -6,6 +6,38 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-13
+
+### Changed
+
+- go-hamqtt `v0.43.0` → `v0.44.0`; go-ha-catalog `v0.5.0` → `v0.6.1`
+  (Home Assistant snapshot 2026.12.2); go-fabric `v0.38.0` → `v0.38.1`.
+  Every go-hamqtt and go-ha-catalog citation is pinned at the new
+  version: the cited ranges of go-hamqtt `model/device.go` and
+  `model/entity.go` and of go-ha-catalog's `data/*.json`, `gen_vocab.go` and
+  `hacatalog.go` are at the same lines, so only the pin changed.
+- Home Assistant core citations are pinned at `2026.12.2` (the catalog's
+  snapshot; `2026.12.0` before). Every cited range reads the same in both
+  exports.
+- A cover's tilt follows its `open_tilt_position` and
+  `closed_tilt_positions`, each resolved on its own where the cover states
+  it not: from `tilt_start_angle` / `tilt_end_angle`, else open 100,
+  closed `[0]` (`[100]` when open is 0): the tilt position is the closed share from open towards the
+  closed end on its side (row func `tilt_closed`), a GoToTiltPercentage —
+  and a tilt-only cover's GoToLiftPercentage, UpOrOpen and DownOrClose —
+  goes from open towards the first closed end (`tilt_position`); fully
+  open and fully closed call `open_cover_tilt` / `close_cover_tilt` where
+  the cover has OPEN_TILT / CLOSE_TILT. The default ends map as before
+  (100 − position). A command value's numeric `const` with a `func` is
+  converted (docs/by_design.md, "A two-sided tilt folds onto one axis").
+
+### What a host must do
+
+- Bump go-fabric, go-hamqtt and go-ha-catalog with go-hamapping (go-fabric `v0.38.1`, go-hamqtt `v0.44.0`, go-ha-catalog `v0.6.1`).
+- To fold a cover's tilt onto its own ends, put the cover's `open_tilt_position`, `closed_tilt_positions`,
+  `tilt_start_angle` and `tilt_end_angle` state attributes into `Description.Extra`, as the other `extra.*` keys.
+  A host that does not keeps the default ends, and with them the mapping of v0.14.0.
+
 ## [0.14.0] - 2026-12-12
 
 ### Changed

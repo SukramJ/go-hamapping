@@ -11,12 +11,12 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)
-      - home-assistant/core homeassistant/components/automation/services.yaml:22-30 @2026.11.3 (trigger, skip_condition default true)
-      - home-assistant/core homeassistant/components/automation/entity.py:320-324 @2026.11.3 (is_on means enabled, not running)
+      - home-assistant/core homeassistant/components/automation/services.yaml:22-30 @2026.12.2 (trigger, skip_condition default true)
+      - home-assistant/core homeassistant/components/automation/entity.py:322-326 @2026.12.2 (is_on means enabled, not running)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/automation/index.ts:8-14 @664575a (PlugOnOffServer; isOn always false, On is automation.trigger)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:121-125,168-172 @664575a (turnOff null — Off only schedules the auto-reset, no action)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/on-off-server.ts:275-299 @664575a (PlugOnOffServer — OnWithTimedOff and OnWithRecallGlobalScene turn on from off; matter.js's Toggle from off is on)
-      - go-fabric cluster/onoff/server.go:772-790 @v0.38.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)
+      - go-fabric cluster/onoff/server.go:772-790 @v0.38.1 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)
     clusters:
       - cluster: OnOff
         attributes:
