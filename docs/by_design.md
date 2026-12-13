@@ -210,7 +210,9 @@ so GoToTiltPercentage carries a target (matter.js
 at `862ad75f`). Without SET_TILT_POSITION 0 % is `open_cover_tilt`, 100 %
 `close_cover_tilt` (0 is fully open, 10000 fully closed:
 `packages/model/src/standard/resources/window-covering-cluster.resource.ts:157,
-190` at `862ad75f`), and a tilt between is refused with FAILURE. Without
+190` at `862ad75f`), an end the cover lacks the service for is refused
+with INVALID_COMMAND ("A tilt-only cover keeps Lift"), and a tilt between is refused with
+FAILURE. Without
 PositionAwareTilt the specification would require a non-zero percentage to
 be treated as DownOrClose (`window-covering-cluster.resource.ts:265-266`;
 matter.js `WindowCoveringServer.ts:607-613` at `862ad75f`), which a refusal would break;
@@ -242,7 +244,14 @@ where it has OPEN_TILT / CLOSE_TILT, else and between
 folded as the next entry says), which Home Assistant requires the features
 for (`homeassistant/components/cover/services.py:21-33, 58-70, 79-88` at
 `2026.12.2`). That is home-assistant-matter-hub's shape
-(`cover-window-covering-server.ts:242-258, 385-395` at `664575a`). A
+(`cover-window-covering-server.ts:242-258, 385-395` at `664575a`). An end
+the cover has neither the service nor SET_TILT_POSITION for (CLOSE_TILT
+alone asked to open, OPEN_TILT alone asked to close) is refused with
+INVALID_COMMAND and handed out to no one, as is a GoToTiltPercentage to
+that end of any cover: Home Assistant rejects the call on the entity
+(`homeassistant/helpers/service.py:780-790` at `2026.12.2`, the feature
+check of an entity service), so the controller learns it at once instead
+of a success the host cannot carry out (owner, 2026-12-13). A
 tilt-only FeatureMap (TiltBlindTiltOnly / TiltOnlyInteriorBlind) is
 spec-clean too (`cluster/spec/windowcovering/definition_gen.go:113, 260` at v0.38.1) but used by neither
 bridge, and how controllers render a WindowCovering without Lift is not

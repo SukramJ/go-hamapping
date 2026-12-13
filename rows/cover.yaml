@@ -112,10 +112,13 @@ rows:
             when: {features: {all: [OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION]}}
             method: open_tilt
             raw: {const: OPEN}
+          # CLOSE_TILT without OPEN_TILT and SET_TILT_POSITION: Home
+          # Assistant refuses open_cover_tilt without OPEN_TILT, so the
+          # open end is refused with INVALID_COMMAND (docs/by_design.md);
+          # the same for the closed end with OPEN_TILT alone.
           - handle: UpOrOpen
             when: {features: {all: [CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, OPEN_TILT, SET_TILT_POSITION]}}
-            method: open_tilt
-            raw: {const: OPEN}
+            refuse: INVALID_COMMAND
           - handle: DownOrClose
             when: {features: {any: [OPEN, CLOSE, SET_POSITION]}}
             raw: {from: extra.payload_close, catalog: true}
@@ -132,8 +135,7 @@ rows:
             raw: {const: CLOSE}
           - handle: DownOrClose
             when: {features: {all: [OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION, CLOSE_TILT, SET_TILT_POSITION]}}
-            method: close_tilt
-            raw: {const: CLOSE}
+            refuse: INVALID_COMMAND
           - handle: StopMotion
             when: {features: {any: [STOP]}}
             raw: {from: extra.payload_stop, catalog: true}
@@ -202,15 +204,23 @@ rows:
             method: tilt
             raw: {field: LiftPercent100thsValue, func: tilt_position}
           - handle: GoToLiftPercentage
-            when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
+            when: {features: {all: [OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
             if: {field: LiftPercent100thsValue, in: [0]}
             method: open_tilt
             raw: {const: OPEN}
           - handle: GoToLiftPercentage
-            when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
+            when: {features: {all: [CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION, OPEN_TILT]}}
+            if: {field: LiftPercent100thsValue, in: [0]}
+            refuse: INVALID_COMMAND
+          - handle: GoToLiftPercentage
+            when: {features: {all: [CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
             if: {field: LiftPercent100thsValue, in: [10000]}
             method: close_tilt
             raw: {const: CLOSE}
+          - handle: GoToLiftPercentage
+            when: {features: {all: [OPEN_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION, CLOSE_TILT]}}
+            if: {field: LiftPercent100thsValue, in: [10000]}
+            refuse: INVALID_COMMAND
           - handle: GoToLiftPercentage
             when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [OPEN, CLOSE, SET_POSITION, SET_TILT_POSITION]}}
             if: {field: LiftPercent100thsValue, not_in: [0, 10000]}
@@ -244,19 +254,29 @@ rows:
             when: {features: {all: [SET_TILT_POSITION], none: [OPEN_TILT, CLOSE_TILT]}}
             method: tilt
             raw: {field: TiltPercent100thsValue, func: tilt_position}
-          # Without SET_TILT_POSITION: fully open (0) opens, fully closed
-          # (10000) closes, a tilt between is refused with FAILURE
+          # Without SET_TILT_POSITION: fully open (0) opens where the cover
+          # has OPEN_TILT, fully closed (10000) closes where it has
+          # CLOSE_TILT, an end without its feature is refused with
+          # INVALID_COMMAND and a tilt between with FAILURE
           # (docs/by_design.md).
           - handle: GoToTiltPercentage
-            when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [SET_TILT_POSITION]}}
+            when: {features: {all: [OPEN_TILT], none: [SET_TILT_POSITION]}}
             if: {field: TiltPercent100thsValue, in: [0]}
             method: open_tilt
             raw: {const: OPEN}
           - handle: GoToTiltPercentage
-            when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [SET_TILT_POSITION]}}
+            when: {features: {all: [CLOSE_TILT], none: [SET_TILT_POSITION, OPEN_TILT]}}
+            if: {field: TiltPercent100thsValue, in: [0]}
+            refuse: INVALID_COMMAND
+          - handle: GoToTiltPercentage
+            when: {features: {all: [CLOSE_TILT], none: [SET_TILT_POSITION]}}
             if: {field: TiltPercent100thsValue, in: [10000]}
             method: close_tilt
             raw: {const: CLOSE}
+          - handle: GoToTiltPercentage
+            when: {features: {all: [OPEN_TILT], none: [SET_TILT_POSITION, CLOSE_TILT]}}
+            if: {field: TiltPercent100thsValue, in: [10000]}
+            refuse: INVALID_COMMAND
           - handle: GoToTiltPercentage
             when: {features: {any: [OPEN_TILT, CLOSE_TILT], none: [SET_TILT_POSITION]}}
             if: {field: TiltPercent100thsValue, not_in: [0, 10000]}

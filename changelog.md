@@ -6,6 +6,24 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- A cover with one of `CLOSE_TILT` and `OPEN_TILT` but neither the other
+  nor `SET_TILT_POSITION` no longer hands out a tilt end Home Assistant
+  rejects (`helpers/service.py:780-790` at `2026.12.2`): with `CLOSE_TILT`
+  alone, a tilt-only cover's UpOrOpen and GoToLiftPercentage 0 % and any
+  such cover's GoToTiltPercentage 0 % are refused with `INVALID_COMMAND`
+  instead of calling `open_cover_tilt`; with `OPEN_TILT` alone,
+  DownOrClose, GoToLiftPercentage 100 % and GoToTiltPercentage 100 % in
+  the same way instead of calling `close_cover_tilt`
+  (docs/by_design.md, "A tilt-only cover keeps Lift"). A cover with
+  `SET_TILT_POSITION` is unchanged.
+
+### What a host must do
+
+- Nothing but bump; a host no longer receives `open_tilt` / `close_tilt`
+  commands for these covers.
+
 ## [0.15.0] - 2026-12-13
 
 ### Changed
