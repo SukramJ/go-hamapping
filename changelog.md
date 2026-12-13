@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.2] - 2026-12-13
+
 ### Fixed
 
 - A lift cover (any of `OPEN`, `CLOSE`, `SET_POSITION`) no longer hands
