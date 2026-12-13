@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.15.3] - 2026-12-13
+
 ### Fixed
 
 - A cover with no lift and no tilt feature (none of `OPEN`, `CLOSE`,
