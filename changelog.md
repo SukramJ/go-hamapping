@@ -24,6 +24,11 @@ All notable changes to this project are documented here. The format follows
   entity id, its name, the endpoint's label and the device's name are in
   attributes the public variant hashes (`entity`, `name`, `label`,
   `device`); the source name is `SectionSource` (`go-hamapping`).
+  An entity in two live plans (a host's earlier plan kept while the node
+  still serves its device) is listed and counted once, from the plan the
+  node serves. A command report's window is measured on the report's own
+  clock. go-fabric scrubs hashed values only from 3 characters up, so a
+  name shorter than that can stay in a public report's free text.
 
 ### Changed
 

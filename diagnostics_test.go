@@ -5,6 +5,7 @@ package hamapping_test
 
 import (
 	"context"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -30,6 +31,7 @@ const (
 	diagBlind  = "cover.study_blind_42"
 	diagLabel  = "Desk lamp 42"
 	diagDevice = "Test device" // testDevice's name
+	diagBlindN = "Study blind 42"
 )
 
 // diagRig serves a light, a scene, a tilt-only blind and an unmappable
@@ -42,7 +44,7 @@ func diagRig(t *testing.T) (*rig, *node.Node) {
 		entity(diagScene, hacatalog.PlatformScene, model.Description{Name: model.L("Good night")}),
 		entity(diagText, hacatalog.PlatformText, model.Description{Name: model.L("Memo")}),
 		// OPEN_TILT alone (16): DownOrClose is refused (TestCoverTiltOneEndAlone).
-		entity(diagBlind, hacatalog.PlatformCover, model.Description{DeviceClass: "blind", Extra: map[string]any{"supported_features": 16}}),
+		entity(diagBlind, hacatalog.PlatformCover, model.Description{Name: model.L(diagBlindN), DeviceClass: "blind", Extra: map[string]any{"supported_features": 16}}),
 	)
 	n := r.pair.Device.Node()
 	plans := func() []*hamapping.Plan { return []*hamapping.Plan{r.plan} }
@@ -135,7 +137,7 @@ func TestDiagnosticCommandSection(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, secret := range []string{diagBlind, diagDevice} {
+		for _, secret := range []string{diagBlind, diagDevice, diagBlindN} {
 			if strings.Contains(string(b), secret) {
 				t.Errorf("public JSON names %q", secret)
 			}
@@ -164,7 +166,17 @@ func TestDiagnosticCommandSectionDiscard(t *testing.T) {
 	if attr(secs[0], "refusal.1.age") == "" {
 		t.Error("no refusal.1.age")
 	}
-	later, err := n.DiagnoseCommand(r.ctx, r.ep(diagScene), time.Now().Add(time.Second))
+	// The window is measured on the report's clock (fabrictest's, not the
+	// wall clock): one that starts after the cut holds nothing, one an hour
+	// back holds the discard.
+	back, err := n.DiagnoseCommand(r.ctx, r.ep(diagScene), rep.End.Add(-time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s := sectionsOf(back); len(s) != 1 || attr(s[0], "refusal.1.kind") != "discarded" {
+		t.Fatalf("a window an hour back: %+v", s)
+	}
+	later, err := n.DiagnoseCommand(r.ctx, r.ep(diagScene), rep.End.Add(time.Second))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -233,5 +245,104 @@ func TestDiagnosticSectionKinds(t *testing.T) {
 		if got := src(context.Background(), &diagreport.Report{Kind: k}); got != nil {
 			t.Errorf("%s: sections %+v without plans", k, got)
 		}
+	}
+}
+
+// TestDiagnosticCommandSectionRiderAndPart: a rider's entity has its own
+// section on its primary's endpoint (after the primary's), and a part's endpoint (the smoke
+// alarm's PowerSource) names its owner's entity with the part.
+func TestDiagnosticCommandSectionRiderAndPart(t *testing.T) {
+	r := serve(t,
+		sensor("sensor.t_42", "temperature", "°C"), sensor("sensor.t_42_battery", "battery", "%"),
+		entity("binary_sensor.smoke_42", hacatalog.PlatformBinarySensor, model.Description{DeviceClass: "smoke"}),
+	)
+	n := r.pair.Device.Node()
+	plans := func() []*hamapping.Plan { return []*hamapping.Plan{r.plan} }
+	t.Cleanup(n.AddDiagnosticSection(diagreport.KindCommand, hamapping.DiagnosticSection(diagreport.KindCommand, plans)))
+	// The battery rides on the primary endpoint: the smallest stable key
+	// among the entities that do not ride, the smoke alarm's.
+	rep, err := n.DiagnoseCommand(r.ctx, r.ep("binary_sensor.smoke_42"), time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	secs := sectionsOf(rep)
+	if len(secs) != 2 || attr(secs[0], "role") != "primary" || attr(secs[1], "role") != "rider" ||
+		attr(secs[1], "entity") != "sensor.t_42_battery" || !strings.HasSuffix(secs[1].Title, "(riding entity)") {
+		t.Fatalf("rider sections %+v", secs)
+	}
+	parts := r.plan.DeviceFor("binary_sensor.smoke_42").Parts()
+	if len(parts) != 1 {
+		t.Fatalf("%d parts", len(parts))
+	}
+	pn, ok := parts[0].EndpointNumber()
+	if !ok {
+		t.Fatal("the part has no endpoint")
+	}
+	rep, err = n.DiagnoseCommand(r.ctx, pn, time.Time{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if secs := sectionsOf(rep); len(secs) != 2 || attr(secs[0], "entity") != "binary_sensor.smoke_42" || attr(secs[0], "part") != "1" || attr(secs[1], "part") != "1" {
+		t.Fatalf("part sections %+v", secs)
+	}
+}
+
+// TestDiagnosticCompositionStalePlan: an entity in two live plans — the
+// one the node serves and a later one it does not serve yet — is listed
+// and counted once, from the served plan.
+func TestDiagnosticCompositionStalePlan(t *testing.T) {
+	r, n := diagRig(t)
+	again, _ := hamapping.Map(testDevice, []model.Entity{
+		entity(diagLamp, hacatalog.PlatformLight, model.Description{Name: model.L(diagLabel), Extra: map[string]any{"supported_color_modes": []string{"onoff"}}}),
+	})
+	t.Cleanup(again.Close)
+	src := hamapping.DiagnosticSection(diagreport.KindComposition, func() []*hamapping.Plan { return []*hamapping.Plan{again, r.plan} })
+	rep, err := n.DiagnoseComposition(r.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secs := src(r.ctx, rep)
+	if len(secs) != 5 || attr(secs[0], "devices") != "1" || attr(secs[0], "mapped") != "3" || attr(secs[0], "endpoints") != "3" {
+		t.Fatalf("summary %+v (%d sections)", secs[0], len(secs))
+	}
+	lamps := 0
+	for _, s := range secs[1:] {
+		if attr(s, "entity") == diagLamp {
+			lamps++
+			if !strings.HasPrefix(s.Title, "Mapping of endpoint ") {
+				t.Errorf("the lamp from the unserved plan: %q", s.Title)
+			}
+		}
+	}
+	if lamps != 1 {
+		t.Fatalf("the lamp listed %d times", lamps)
+	}
+}
+
+// TestDiagnosticCompositionCap: past 256 entities the summary names how
+// many were left out, and the entities not fully mapped come first, by
+// entity id.
+func TestDiagnosticCompositionCap(t *testing.T) {
+	es := make([]model.Entity, 0, 290)
+	for i := range 270 {
+		es = append(es, entity(fmt.Sprintf("light.l_%03d", i), hacatalog.PlatformLight, model.Description{Extra: map[string]any{"supported_color_modes": []string{"onoff"}}}))
+	}
+	for i := range 20 {
+		es = append(es, entity(fmt.Sprintf("text.t_%03d", 19-i), hacatalog.PlatformText, model.Description{}))
+	}
+	p, _ := hamapping.Map(testDevice, es)
+	t.Cleanup(p.Close)
+	src := hamapping.DiagnosticSection(diagreport.KindComposition, func() []*hamapping.Plan { return []*hamapping.Plan{p} })
+	secs := src(context.Background(), &diagreport.Report{Kind: diagreport.KindComposition})
+	if len(secs) != 1+256 || attr(secs[0], "dropped") != "34" || attr(secs[0], "unmapped") != "20" || attr(secs[0], "mapped") != "270" {
+		t.Fatalf("%d sections, summary %+v", len(secs), secs[0])
+	}
+	for i := range 20 {
+		if want := fmt.Sprintf("text.t_%03d", i); attr(secs[1+i], "entity") != want {
+			t.Fatalf("section %d: %q, want %q", 1+i, attr(secs[1+i], "entity"), want)
+		}
+	}
+	if attr(secs[21], "result") != "mappable" {
+		t.Fatalf("section 21: %+v", secs[21])
 	}
 }

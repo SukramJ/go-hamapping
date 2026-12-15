@@ -165,7 +165,7 @@ func commandSections(ctx context.Context, r *diagreport.Report, plans func() []*
 			if part != "" {
 				s.Attrs = append(s.Attrs, diagreport.Attr{Key: "part", Value: part})
 			}
-			s.Attrs = append(s.Attrs, refusalAttrs(p.bindingOf(k), r.Command.Since)...)
+			s.Attrs = append(s.Attrs, refusalAttrs(p.bindingOf(k), window(r))...)
 			out = append(out, s)
 		}
 		return out
@@ -201,17 +201,17 @@ func compositionSections(ctx context.Context, r *diagreport.Report, plans func()
 		hasNum  bool
 		touched bool
 	}
+	// An entity can be in two plans: a host keeps an earlier plan live
+	// while the node still serves its device (go-ha2fabric's stale groups
+	// after a refused Replace). It is listed and counted once: from the
+	// plan whose device the node serves, else from the first plan.
 	var entries []entry
-	served := plans()
-	counts := map[contract.EligibilityState]int{}
-	endpoints := 0
-	for _, p := range served {
+	at := map[string]int{}
+	for _, p := range plans() {
 		if ctx.Err() != nil {
 			return nil
 		}
-		endpoints += len(p.Endpoints)
 		for _, v := range p.verdicts {
-			counts[v.State]++
 			en := entry{p: p, v: v}
 			if ep, rider := p.endpointFor(v.Key); ep != nil {
 				en.ep, en.rider = ep, rider
@@ -220,11 +220,32 @@ func compositionSections(ctx context.Context, r *diagreport.Report, plans func()
 				}
 				en.touched = en.hasNum && touched[en.number]
 			}
+			if i, dup := at[v.Key]; dup {
+				if en.hasNum && !entries[i].hasNum {
+					entries[i] = en
+				}
+				continue
+			}
+			at[v.Key] = len(entries)
 			entries = append(entries, en)
 		}
 	}
 	if len(entries) == 0 {
 		return nil
+	}
+	counts := map[contract.EligibilityState]int{}
+	endpoints := 0
+	devices := map[any]bool{}
+	for _, e := range entries {
+		counts[e.v.State]++
+		if e.ep != nil && !e.rider {
+			endpoints++
+		}
+		if d := e.p.Device; d != nil && d.UID() != "" {
+			devices[d.UID()] = true
+		} else {
+			devices[e.p] = true
+		}
 	}
 	rank := func(e entry) int {
 		switch {
@@ -236,7 +257,7 @@ func compositionSections(ctx context.Context, r *diagreport.Report, plans func()
 		return 2
 	}
 	slices.SortStableFunc(entries, func(a, b entry) int {
-		return cmp.Or(cmp.Compare(rank(a), rank(b)), cmp.Compare(a.number, b.number))
+		return cmp.Or(cmp.Compare(rank(a), rank(b)), cmp.Compare(a.number, b.number), strings.Compare(a.v.Key, b.v.Key))
 	})
 	dropped := max(0, len(entries)-maxCompositionEntities)
 	entries = entries[:len(entries)-dropped]
@@ -244,7 +265,7 @@ func compositionSections(ctx context.Context, r *diagreport.Report, plans func()
 		Source: SectionSource,
 		Title:  "Mapping summary",
 		Attrs: []diagreport.Attr{
-			{Key: "devices", Value: strconv.Itoa(len(served))},
+			{Key: "devices", Value: strconv.Itoa(len(devices))},
 			{Key: "endpoints", Value: strconv.Itoa(endpoints)},
 			{Key: "mapped", Value: strconv.Itoa(counts[contract.EligibilityMappable])},
 			{Key: "partial", Value: strconv.Itoa(counts[contract.EligibilityPartial])},
@@ -411,13 +432,25 @@ func (p *Plan) section(title, key string, ep *Endpoint, rider bool) diagreport.S
 	return s
 }
 
-// refusalAttrs are b's refusals at or after since (zero: all), oldest
+// window is how far back a command report's window reaches, measured on
+// the report's own clock: from the window's start (Command.Since) to the
+// report's cut (End); 0 for the whole record. The refusals are stamped on
+// the mapping's clock, which need not be the node's, so a refusal is
+// compared by its age against this span, never by its time against
+// Since.
+func window(r *diagreport.Report) time.Duration {
+	if r.Command.Since.IsZero() || r.End.IsZero() {
+		return 0
+	}
+	return max(r.End.Sub(r.Command.Since), time.Nanosecond)
+}
+
+// refusalAttrs are b's refusals no older than within (0: all), oldest
 // first, each as "refusal.N.…" attributes: the cluster and the command,
 // the kind, the status answered and its age — how long before the
 // section was made, which is when go-fabric cut the report. The age is
-// measured on the mapping's own clock, the one that stamped the refusal,
-// so it holds whatever clock the node's report runs on.
-func refusalAttrs(b *binding, since time.Time) []diagreport.Attr {
+// measured on the mapping's own clock, the one that stamped the refusal.
+func refusalAttrs(b *binding, within time.Duration) []diagreport.Attr {
 	if b == nil {
 		return nil
 	}
@@ -425,7 +458,7 @@ func refusalAttrs(b *binding, since time.Time) []diagreport.Attr {
 	n := 0
 	at := now()
 	for _, r := range b.refused() {
-		if !since.IsZero() && r.at.Before(since) {
+		if within > 0 && at.Sub(r.at) > within {
 			continue
 		}
 		n++
