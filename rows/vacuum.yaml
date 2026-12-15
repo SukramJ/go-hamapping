@@ -16,9 +16,9 @@ rows:
         reason: "the clean modes (fan speed) and the service areas are not mapped"
     cites:
       - matter.js packages/model/src/standard/elements/robotic-vacuum-cleaner.element.ts:19-25 @862ad75f (RvcRunMode and RvcOperationalState mandatory)
-      - go-fabric cluster/spec/rvcrunmode/definition_gen.go:60-75,97-101,147-150,194-206,229,253-256 @v0.38.1 (ModeChangeStatus, ModeOptionStruct, ModeTagStruct, ModeTag Idle and Cleaning, ChangeToMode)
-      - go-fabric cluster/spec/rvcoperationalstate/definition_gen.go:44-49,63-81,168-178,199-202 @v0.38.1 (Pause, Resume, GoHome; ErrorStateEnum; OperationalStateEnum; OperationalStateStruct)
-      - go-fabric device/defaults_ports.go:33-35 @v0.38.1 (without its port a cluster keeps the generated server)
+      - go-fabric cluster/spec/rvcrunmode/definition_gen.go:60-75,97-101,147-150,194-206,229,253-256 @v0.41.0 (ModeChangeStatus, ModeOptionStruct, ModeTagStruct, ModeTag Idle and Cleaning, ChangeToMode)
+      - go-fabric cluster/spec/rvcoperationalstate/definition_gen.go:44-49,63-81,168-178,199-202 @v0.41.0 (Pause, Resume, GoHome; ErrorStateEnum; OperationalStateEnum; OperationalStateStruct)
+      - go-fabric device/defaults_ports.go:33-35 @v0.41.0 (without its port a cluster keeps the generated server)
       - home-assistant/core homeassistant/components/vacuum/const.py:32-40,55-71 @2026.12.2 (activities; PAUSE, RETURN_HOME, START)
       - home-assistant/core homeassistant/components/vacuum/services.py:94-111 @2026.12.2 (start, pause, return_to_base)
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/rvc-run-mode-server.ts:20-23 @664575a (Idle 0, Cleaning 1)

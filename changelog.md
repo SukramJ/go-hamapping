@@ -6,6 +6,39 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-15
+
+### Added
+
+- Sections for go-fabric's diagnostic reports (concept v14, wave H):
+  `DiagnosticSection(kind, plans)` returns the section source of a report
+  kind, and `DiagnosticKinds()` the kinds it serves — `command` and
+  `composition`. A host registers it on its node
+  (`node.Node.AddDiagnosticSection`). A command report gets one section
+  per entity on the endpoint: the row (`entry`), device type (`kind`),
+  clusters, verdict, the options Map applied (`detail`) and the last
+  eight commands the mapping refused or discarded (`refusal.N.cluster`,
+  `command`, `kind` — `no-action`, `not-delivered`, `no-consumer`,
+  `out-of-range`, `discarded` — `status`, `age`), the "why" go-fabric's
+  public variant drops with the host's error text. A composition report
+  gets a summary and one section per entity the plans decided on (changed
+  endpoints first, then the entities not fully mapped; at most 256). The
+  entity id, its name, the endpoint's label and the device's name are in
+  attributes the public variant hashes (`entity`, `name`, `label`,
+  `device`); the source name is `SectionSource` (`go-hamapping`).
+  An entity in two live plans (a host's earlier plan kept while the node
+  still serves its device) is listed and counted once, from the plan the
+  node serves. A command report's window is measured on the report's own
+  clock. go-fabric scrubs hashed values only from 3 characters up, so a
+  name shorter than that can stay in a public report's free text.
+
+### Changed
+
+- go-fabric `v0.38.1` → `v0.41.0` (no break for this module). Every
+  go-fabric citation is re-pinned at `v0.41.0`: no cited file changed
+  between the two tags. The architecture guard admits go-fabric's
+  `diagreport` (the section types `node.AddDiagnosticSection` takes).
+
 ## [0.15.3] - 2026-12-13
 
 ### Fixed

@@ -3,7 +3,8 @@
 
 // Package arch holds the architecture guard of the module (brief H1 hard
 // rule 1): go-fabric is used through device, contract, schema,
-// eligibility, datatype (the typed Matter identifiers every facade
+// eligibility, diagreport (the section types of its diagnostic reports),
+// datatype (the typed Matter identifiers every facade
 // signature names since go-fabric v0.36.0), cluster/spec (spec.Nullable,
 // the type of a nullable attribute's Patch field since go-fabric v0.38.0,
 // #46, with its constructors spec.ValueOf and spec.NullOf) and the
@@ -43,6 +44,11 @@ var facade = map[string]bool{
 	// Patch field in every <cluster>def package since go-fabric v0.38.0
 	// (#46); the rows set a value or a null only through it.
 	"cluster/spec": true,
+	// diagreport: the section types of go-fabric's diagnostic reports
+	// (diagreport.Section, SectionSource, Kind), which the node facade's
+	// AddDiagnosticSection takes (node.DiagnosticSectionSource aliases
+	// diagreport.SectionSource) — the mapping's sections (diagnostics.go).
+	"diagreport": true,
 }
 
 // testOnly are the go-fabric packages a test may import besides: the
@@ -198,6 +204,7 @@ func TestGuardRefuses(t *testing.T) {
 		{"schema", false},
 		{"datatype", false},
 		{"cluster/spec", false},
+		{"diagreport", false},
 		{"cluster/spec/onoff", false},
 		{"fabrictest", true},
 		{"node", true},
