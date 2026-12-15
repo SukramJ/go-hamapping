@@ -128,6 +128,9 @@ type Plan struct {
 
 	opts     Options
 	bindings map[string]*binding
+	// verdicts are Map's verdicts, as Map returned them: the diagnostic
+	// sections' record of every entity's decision (diagnostics.go).
+	verdicts []Verdict
 	devices  map[string]*device.Device
 
 	mu        sync.Mutex
@@ -228,6 +231,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 			continue
 		}
 		b := &binding{plan: p, row: row, entity: e, orig: orig, key: e.Key(), stable: stableKey(dev, e, p.opts)}
+		b.verbatim, b.ownStable = p.verbatim(orig), p.ownStable(orig)
 		if row.Ride == rideOnPrimary {
 			p.bindings[b.key] = b
 			riders = append(riders, pending{b, len(verdicts) - 1})
@@ -276,6 +280,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 		primary.Riders = append(primary.Riders, r.b.key)
 		verdicts[r.v].DeviceType = primary.Type.ID
 	}
+	p.verdicts = slices.Clone(verdicts)
 	return p, verdicts
 }
 
@@ -438,23 +443,23 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:260-266 @v0.38.1,
-// go-fabric device/bridged_basic_information.go:92-101 @v0.38.1,
-// go-fabric endpoint/spec.go:58-63 @v0.38.1).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:260-266 @v0.41.0,
+// go-fabric device/bridged_basic_information.go:92-101 @v0.41.0,
+// go-fabric endpoint/spec.go:58-63 @v0.41.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.38.1),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.41.0),
 // counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:331 and
-// cluster/spec/bounds.go:49-51 @v0.38.1);
+// cluster/spec/bounds.go:49-51 @v0.41.0);
 // go-fabric refuses a longer stated value instead of cutting it
-// (go-fabric device/bridged_basic_information.go:69-90 @v0.38.1).
+// (go-fabric device/bridged_basic_information.go:69-90 @v0.41.0).
 const maxSerial = 32
 
 // maxProductName is the bound of BridgedDeviceBasicInformation
 // ProductName in bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281 @v0.38.1),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281 @v0.41.0),
 // counted as SerialNumber is; go-fabric refuses a longer stated value
 // instead of cutting it, as it refuses a SerialNumber.
 const maxProductName = 32
@@ -463,7 +468,7 @@ const maxProductName = 32
 // bridged endpoint's BridgedDeviceBasicInformation: go-fabric serves
 // VendorName, VendorID, ProductName, ProductID, ProductLabel and
 // SerialNumber only when the host states them, and derives none
-// (go-fabric endpoint/spec.go:64-73 @v0.38.1).
+// (go-fabric endpoint/spec.go:64-73 @v0.41.0).
 //
 //   - SerialNumber is the device's serial_number, cut to 32 bytes between
 //     two characters (issue #37). Every endpoint of the device states the
@@ -504,6 +509,22 @@ func (p *Plan) bridgedInfo() []device.Declaration {
 // ownDevice is the device key of an endpoint without a Home Assistant
 // device: its stable key, typed apart from a device UID.
 type ownDevice string
+
+// verbatim reports whether the source names entity e verbatim
+// (Options.Name), as [Plan.options] takes the name.
+func (p *Plan) verbatim(e model.Entity) bool {
+	if p.opts.Name == nil {
+		return false
+	}
+	n, v := p.opts.Name(outer(e))
+	return v && n != ""
+}
+
+// ownStable reports whether the source gives entity e an identity of its
+// own (Options.StableKey), as [stableKey] takes it.
+func (p *Plan) ownStable(e model.Entity) bool {
+	return p.opts.StableKey != nil && p.opts.StableKey(outer(e)) != ""
+}
 
 // options are the device options of an entity's endpoint.
 func (p *Plan) options(e model.Entity) device.Options {
@@ -603,9 +624,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:177-209,212-295 @v0.38.1;
-// go-fabric device/lifecycle.go:143-157 @v0.38.1;
-// go-fabric device/defaults_declared.go:343 @v0.38.1).
+// (go-fabric device/device.go:177-209,212-295 @v0.41.0;
+// go-fabric device/lifecycle.go:143-157 @v0.41.0;
+// go-fabric device/defaults_declared.go:343 @v0.41.0).
 func (p *Plan) owner(ctx context.Context, ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key

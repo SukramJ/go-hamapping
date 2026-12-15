@@ -11,7 +11,7 @@ import (
 )
 
 // applicabilityMandatory is go-fabric's spec.ApplicabilityMandatory
-// (go-fabric cluster/spec/conformance.go:40-53 @v0.38.1: None, Optional,
+// (go-fabric cluster/spec/conformance.go:40-53 @v0.41.0: None, Optional,
 // Conditional, Mandatory), read by value: the generator imports no
 // cluster/spec package beyond the <cluster>def ones.
 const applicabilityMandatory = 3

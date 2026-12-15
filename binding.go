@@ -59,6 +59,14 @@ type binding struct {
 	mu    sync.Mutex
 	last  map[[2]int]string
 	whens map[*whenSpec]bool
+	// refusals are the last commands the binding refused or discarded,
+	// oldest first (diagnostics.go); guarded by mu.
+	refusals []refusal
+
+	// verbatim and ownStable record the options Map applied: the source
+	// named the entity verbatim (Options.Name), and gave it an identity
+	// of its own (Options.StableKey).
+	verbatim, ownStable bool
 }
 
 // match reports whether the entity satisfies w. A condition reads only
@@ -281,8 +289,8 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1132-1151 @v0.38.1 and go-fabric
-// cluster/thermo/setpoints.go:187-204 @v0.38.1: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1132-1151 @v0.41.0 and go-fabric
+// cluster/thermo/setpoints.go:187-204 @v0.41.0: a setpoint write notifies
 // every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
@@ -349,6 +357,13 @@ var traceLine func(row string, ci, k int)
 // could not hand on (emit reported false): the status, never a silent
 // success.
 func (b *binding) undelivered(ci int, status contract.Status, what string) error {
+	kind := refusalNotDelivered
+	b.plan.mu.Lock()
+	if b.plan.fn == nil {
+		kind = refusalNoConsumer
+	}
+	b.plan.mu.Unlock()
+	b.note(refusal{cluster: b.row.Clusters[ci].Name, command: what, status: status, kind: kind})
 	return contract.StatusError{
 		Status:  status,
 		Message: fmt.Sprintf("%s: %s %s: %s cannot take it", b.row.ID, b.row.Clusters[ci].Name, what, quoted(b.key)),
@@ -359,6 +374,7 @@ func (b *binding) undelivered(ci int, status contract.Status, what string) error
 // cluster's success, handed to no one but the plan's OnDiscard.
 func (b *binding) discard(ci, k int) {
 	c := &b.row.Clusters[ci]
+	b.note(refusal{cluster: c.Name, command: c.Commands[k].On[0], status: contract.StatusSuccess, kind: refusalDiscarded})
 	b.plan.deliverDiscard(Discard{Entity: b.orig, Cluster: c.Name, Command: c.Commands[k].On[0]})
 }
 
@@ -372,6 +388,7 @@ func (b *binding) refuse(ci, k int) error {
 	if cmd.When != nil && !b.match(cmd.When) {
 		return nil
 	}
+	b.note(refusal{cluster: c.Name, command: cmd.On[0], status: cmd.Refuse, kind: refusalNoAction})
 	return contract.StatusError{
 		Status:  cmd.Refuse,
 		Message: fmt.Sprintf("%s: %s %s: %s has no action for the value", b.row.ID, c.Name, cmd.On[0], quoted(b.key)),

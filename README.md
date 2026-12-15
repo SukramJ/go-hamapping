@@ -20,6 +20,7 @@ agreement, the same guards in CI).
 > **Status: v0.15.3 (go-fabric v0.38.1, `thingfabric.dev/go-fabric`;
 > go-hamqtt v0.44.0; go-ha-catalog v0.6.1). What changed and what a host
 > must do: [`changelog.md`](changelog.md), `[0.15.3]`, `[0.15.2]`, `[0.15.1]`, `[0.15.0]`, `[0.14.0]`, `[0.13.1]`, `[0.13.0]`, `[0.12.1]`, `[0.12.0]`, `[0.11.2]`, `[0.11.1]` and `[0.11.0]`.**
+> Unreleased: go-fabric v0.41.0 and the diagnostic report sections.
 > The design is in [`CONCEPT.md`](CONCEPT.md), the row format and the
 > generated table of every row in [`docs/rows.md`](docs/rows.md).
 
@@ -56,6 +57,16 @@ reason. The table generated from the rows, with each row's predicate,
 clusters, verdict and citations, is in
 [`docs/rows.md`](docs/rows.md#the-rows); the deliberate choices are in
 [`docs/by_design.md`](docs/by_design.md).
+
+go-fabric's diagnostic reports (concept v14) carry the mapping's view:
+`DiagnosticSection(kind, plans)` is the section source a host registers
+on its node (`node.Node.AddDiagnosticSection`) for each of
+`DiagnosticKinds()` — `command` (the entities on the endpoint, their row,
+device type and clusters, and the last commands the mapping refused or
+discarded, with the reason class and the status answered) and
+`composition` (a summary and every entity's verdict, at most 256). The
+entity id, its name, the endpoint's label and the device's name sit in
+attributes go-fabric hashes in the public variant.
 
 A lock is served without a PIN: the door-lock row does not serve
 `RequirePINforRemoteOperation` and forwards no `code` to Home Assistant

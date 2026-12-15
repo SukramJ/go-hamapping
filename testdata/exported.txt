@@ -7,6 +7,8 @@ BuildError.Part
 BuildError.Riders
 BuildError.Row
 BuildError.Unwrap
+DiagnosticKinds
+DiagnosticSection
 Discard
 Discard.Cluster
 Discard.Command
@@ -74,6 +76,7 @@ Plan.DeviceFor
 Plan.Endpoints
 Plan.OnChange
 Plan.OnDiscard
+SectionSource
 StableKey
 Verdict
 Verdict.Key

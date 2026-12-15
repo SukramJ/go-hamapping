@@ -115,11 +115,11 @@ const (
 )
 
 // The limits a list must fit: SupportedModes holds at most 255 entries
-// (go-fabric cluster/spec/modeselect/definition_gen.go:265 @v0.38.1,
+// (go-fabric cluster/spec/modeselect/definition_gen.go:265 @v0.41.0,
 // "max 255"), so every mode 0..254 is a uint8 (ModeOptionStruct.Mode:
-// go-fabric cluster/spec/modeselect/definition_gen.go:62 @v0.38.1); a
+// go-fabric cluster/spec/modeselect/definition_gen.go:62 @v0.41.0); a
 // label and the description at most 64 bytes
-// (go-fabric cluster/spec/modeselect/definition_gen.go:61,248 @v0.38.1).
+// (go-fabric cluster/spec/modeselect/definition_gen.go:61,248 @v0.41.0).
 const (
 	maxModes     = 255
 	maxLabel     = 64
@@ -151,7 +151,7 @@ func unmaterializable(e model.Entity, row *rowSpec) string {
 // SetpointLimit mappings of cluster ci, a missing min_temp or max_temp
 // read as Home Assistant's default for it (the mapping's Absent), each
 // compared as the int16 go-fabric is given. go-fabric refuses the device
-// (go-fabric cluster/thermo/setpoints.go:327-362 @v0.38.1) when, on a served
+// (go-fabric cluster/thermo/setpoints.go:327-362 @v0.41.0) when, on a served
 // side, the lower limit is above the upper — the bounds are not swapped,
 // which one is wrong is the source's to say. A row that selects AutoMode
 // declares MinSetpointDeadBand 0 (rows/climate.yaml), so the deadband
@@ -227,7 +227,7 @@ func checkOptions(cluster datatype.ClusterID, l []string) string {
 // mode-select-server.ts:10-16 at 664575a), the label the option; the
 // description the entity's name; ChangeToMode for a known mode delivers
 // the option, for another answers INVALID_COMMAND. The kit's server needs
-// a live ModeSource (go-fabric device/defaults_declared.go:154-162 @v0.38.1);
+// a live ModeSource (go-fabric device/defaults_declared.go:154-162 @v0.41.0);
 // without one the declaration keeps the generated server, which the
 // handler and the Initial serve.
 func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
@@ -249,6 +249,7 @@ func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
 	d.Initial.StandardNamespace = new(spec.NullOf[modeselectdef.Namespace]())
 	d.HandleChangeToMode = func(_ context.Context, req modeselectdef.ChangeToModeRequest) (struct{}, error) {
 		if int(req.NewMode) >= len(l) {
+			b.note(refusal{cluster: b.row.Clusters[ci].Name, command: "ChangeToMode", status: contract.StatusInvalidCommand, kind: refusalOutOfRange})
 			return struct{}{}, contract.StatusError{Status: contract.StatusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}
 		}
 		if !b.send(o.Method, l[req.NewMode]) {
