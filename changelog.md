@@ -12,10 +12,11 @@ All notable changes to this project are documented here. The format follows
   `speaker_mute_fixed_volume`) states OnOff at every `Apply`: without
   `is_volume_muted`, which Home Assistant leaves out while the player is
   off, it is "not muted" (true), as home-assistant-matter-hub reads it.
-  The row left OnOff unwritten before, so after a re-plan at the same
-  endpoint key from a power row (a speaker that lost `TURN_ON` and
-  `TURN_OFF`) the endpoint served the power state go-fabric restored as
-  the stored nonvolatile OnOff as the mute state (#75).
+  The row left OnOff unwritten before, so the endpoint served what the
+  server held as the mute state: false ("muted") on a fresh endpoint, and
+  after a re-plan at the same endpoint key from a power row (a speaker
+  that lost `TURN_ON` and `TURN_OFF`) the power state go-fabric restored
+  as the stored nonvolatile OnOff (#75).
 
 ### What a host must do
 
