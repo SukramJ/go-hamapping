@@ -106,6 +106,10 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)
+      - home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)
+      - go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.41.0 (OnOff is nonvolatile)
+      - go-fabric node/nonvolatile.go:573-578 @v0.41.0 (a nonvolatile attribute is restored at the same endpoint key)
+      - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)
       - "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)"
     clusters:
       - &power
@@ -163,6 +167,12 @@ rows:
       - &mute
         cluster: OnOff
         attributes:
+          # OnOff is stated at every Apply: Home Assistant drops
+          # is_volume_muted while the player is off, and go-fabric restores
+          # the nonvolatile OnOff a power row stored at the same endpoint
+          # key. Without the key it is "not muted", as
+          # home-assistant-matter-hub reads it (go-hamapping #75).
+          - {attribute: OnOff, const: true}
           - {attribute: OnOff, from: state.is_volume_muted, enum: {"on": false, "off": true}}
         commands:
           - handle: "On"

@@ -205,3 +205,57 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	}
 	r.noMore()
 }
+
+// TestMediaPlayerMuteAfterReplanIsStated: a speaker that loses TURN_ON and
+// TURN_OFF is re-planned at the same endpoint key from the power row
+// (speaker: OnOff is power) to the mute row (speaker_mute: OnOff is "not
+// muted"), where go-fabric restores the nonvolatile OnOff the node stored
+// for it (cluster/spec/onoff/definition_gen.go:295-299, node/nonvolatile.go:
+// 573-578 @v0.41.0). Home Assistant drops is_volume_muted while the player
+// is off (core media_player/entity.py:734-739 at 2026.12.2), so the mute
+// row states OnOff without it as home-assistant-matter-hub does (not muted,
+// media-player-on-off-server.ts:8-10 at 664575a) and the stored power state
+// is not served as the mute state (go-hamapping #75).
+func TestMediaPlayerMuteAfterReplanIsStated(t *testing.T) {
+	r := serve(t, player("spk", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_MUTE", "VOLUME_SET"))
+	r.apply("spk", on(map[string]any{"state": "off"}))
+	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); st.OnOff {
+		t.Fatal("OnOff true while off")
+	}
+	before := r.ep("spk")
+
+	plan, _ := hamapping.Map(testDevice, []model.Entity{player("spk", "speaker", "VOLUME_MUTE", "VOLUME_SET")})
+	t.Cleanup(plan.Close)
+	devs, err := plan.Build(r.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := r.pair.Device.Node().Aggregator().Replace(r.ctx, plan.Endpoints[0].Options.StableKey, devs[0]); err != nil {
+		t.Fatal(err)
+	}
+	r.plan.Close()
+	r.plan = plan
+	if after := r.ep("spk"); after != before {
+		t.Fatalf("endpoint %d after the re-plan, %d before", after, before)
+	}
+	r.apply("spk", on(map[string]any{"state": "off"}))
+	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); !st.OnOff {
+		t.Fatal("OnOff false after the re-plan without is_volume_muted, want true (not muted)")
+	}
+	r.apply("spk", on(map[string]any{"state": "playing", "is_volume_muted": true}))
+	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); st.OnOff {
+		t.Fatal("OnOff true while muted")
+	}
+}
+
+// TestMediaPlayerMuteFreshOffIsStated: a fresh mute endpoint whose player
+// is off carries no is_volume_muted (core media_player/entity.py:734-739 at
+// 2026.12.2); the row states "not muted" instead of serving the server's
+// initial OnOff false as "muted" (go-hamapping #75).
+func TestMediaPlayerMuteFreshOffIsStated(t *testing.T) {
+	r := serve(t, player("spk", "speaker", "VOLUME_MUTE", "VOLUME_SET"))
+	r.apply("spk", on(map[string]any{"state": "off"}))
+	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); !st.OnOff {
+		t.Fatal("OnOff false on a fresh mute endpoint while off, want true (not muted)")
+	}
+}
