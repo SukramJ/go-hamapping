@@ -17,7 +17,7 @@ diagnostic reports) and the generated `<cluster>def`
 packages the rows are typed by; in tests its in-process controller
 (`fabrictest`).
 
-- Source: <https://github.com/thingfabric/go-fabric>, module `thingfabric.dev/go-fabric`, pinned `v0.41.0`.
+- Source: <https://github.com/thingfabric/go-fabric>, module `thingfabric.dev/go-fabric`, pinned `v0.43.1-0.20261218213911-100cb0a4228a`.
 - Copyright (C) 2026 SukramJ. Apache License 2.0; its own notices
   (matter.js, filippo.io/nistec, modernc.org/sqlite, …) travel in its
   `THIRD-PARTY-NOTICES.md` and `licenses/`.

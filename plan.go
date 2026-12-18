@@ -134,8 +134,8 @@ type Plan struct {
 	devices  map[string]*device.Device
 
 	mu        sync.Mutex
-	fn        func(model.Command)
-	discardFn func(Discard)
+	fn        func(context.Context, model.Command)
+	discardFn func(context.Context, Discard)
 	unsub     []func()
 	built     bool
 	closed    bool
@@ -443,23 +443,23 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:260-266 @v0.41.0,
-// go-fabric device/bridged_basic_information.go:92-101 @v0.41.0,
-// go-fabric endpoint/spec.go:58-63 @v0.41.0).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:260-266 @v0.44.0,
+// go-fabric device/bridged_basic_information.go:92-101 @v0.44.0,
+// go-fabric endpoint/spec.go:58-63 @v0.44.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.41.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.44.0),
 // counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:331 and
-// cluster/spec/bounds.go:49-51 @v0.41.0);
+// cluster/spec/bounds.go:49-51 @v0.44.0);
 // go-fabric refuses a longer stated value instead of cutting it
-// (go-fabric device/bridged_basic_information.go:69-90 @v0.41.0).
+// (go-fabric device/bridged_basic_information.go:69-90 @v0.44.0).
 const maxSerial = 32
 
 // maxProductName is the bound of BridgedDeviceBasicInformation
 // ProductName in bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281 @v0.41.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281 @v0.44.0),
 // counted as SerialNumber is; go-fabric refuses a longer stated value
 // instead of cutting it, as it refuses a SerialNumber.
 const maxProductName = 32
@@ -468,7 +468,7 @@ const maxProductName = 32
 // bridged endpoint's BridgedDeviceBasicInformation: go-fabric serves
 // VendorName, VendorID, ProductName, ProductID, ProductLabel and
 // SerialNumber only when the host states them, and derives none
-// (go-fabric endpoint/spec.go:64-73 @v0.41.0).
+// (go-fabric endpoint/spec.go:64-73 @v0.44.0).
 //
 //   - SerialNumber is the device's serial_number, cut to 32 bytes between
 //     two characters (issue #37). Every endpoint of the device states the
@@ -624,9 +624,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:177-209,212-295 @v0.41.0;
-// go-fabric device/lifecycle.go:143-157 @v0.41.0;
-// go-fabric device/defaults_declared.go:343 @v0.41.0).
+// (go-fabric device/device.go:177-209,212-295 @v0.44.0;
+// go-fabric device/lifecycle.go:144-158 @v0.44.0;
+// go-fabric device/defaults_declared.go:344 @v0.44.0).
 func (p *Plan) owner(ctx context.Context, ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key
@@ -727,7 +727,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 	if b.measure != nil {
 		m := b.row.measurement()
 		v, ok := b.number(&st, -1, -1)
-		changed := b.measure.set(v, ok)
+		changed := b.measure.set(ctx, v, ok)
 		if changed && traceLine != nil {
 			traceLine(b.row.ID, -1, -1)
 		}
@@ -746,7 +746,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		if c.apply == nil {
 			continue
 		}
-		v, err := c.apply(b, ci, st)
+		v, err := c.apply(ctx, b, ci, st)
 		if v == nil && err == nil {
 			continue
 		}
@@ -758,7 +758,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 	for ci := range b.row.Clusters {
 		c := &b.row.Clusters[ci]
 		for ei := range c.Events {
-			if names, err := b.event(ci, ei, &st); names != nil || err != nil {
+			if names, err := b.event(ctx, ci, ei, &st); names != nil || err != nil {
 				out = append(out, Patch{Key: key, Cluster: c.Name, Events: names, Err: err})
 			}
 		}
@@ -771,7 +771,9 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // the command role and slot (or the named method) and the payload in the
 // entity's command form. fn runs inline, in the controller's request (the
 // command handler, the write veto, the change a command made), so it must
-// not block: hand the command to the daemon's own queue. After
+// not block: hand the command to the daemon's own queue. ctx is the
+// context go-fabric handed that callback (go-fabric issue 811), so the
+// host's values and a span reach the daemon's work through it. After
 // [Plan.Close] it sets nothing.
 //
 // While no function is set (before OnChange, after OnChange(nil) or after
@@ -782,7 +784,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // it — so it is answered success, reaches no one, and the device keeps
 // the controller's value until the next Apply. Set it before the devices
 // are served (before the node adds them).
-func (p *Plan) OnChange(fn func(model.Command)) {
+func (p *Plan) OnChange(fn func(ctx context.Context, c model.Command)) {
 	p.mu.Lock()
 	if !p.closed {
 		p.fn = fn
@@ -791,21 +793,22 @@ func (p *Plan) OnChange(fn func(model.Command)) {
 }
 
 // deliver hands c to the OnChange function; false when none is set.
-func (p *Plan) deliver(c model.Command) bool {
+func (p *Plan) deliver(ctx context.Context, c model.Command) bool {
 	p.mu.Lock()
 	fn := p.fn
 	p.mu.Unlock()
 	if fn == nil {
 		return false
 	}
-	fn(c)
+	fn(ctx, c)
 	return true
 }
 
 // OnDiscard sets the function a discarded command ([Discard]) reaches the
-// daemon through. fn runs inline, in the controller's request, so it must
+// daemon through, with the context of the controller's request as
+// [Plan.OnChange] has it. fn runs inline, in that request, so it must
 // not block. nil drops the discards. After [Plan.Close] it sets nothing.
-func (p *Plan) OnDiscard(fn func(Discard)) {
+func (p *Plan) OnDiscard(fn func(ctx context.Context, d Discard)) {
 	p.mu.Lock()
 	if !p.closed {
 		p.discardFn = fn
@@ -813,12 +816,12 @@ func (p *Plan) OnDiscard(fn func(Discard)) {
 	p.mu.Unlock()
 }
 
-func (p *Plan) deliverDiscard(d Discard) {
+func (p *Plan) deliverDiscard(ctx context.Context, d Discard) {
 	p.mu.Lock()
 	fn := p.discardFn
 	p.mu.Unlock()
 	if fn != nil {
-		fn(d)
+		fn(ctx, d)
 	}
 }
 

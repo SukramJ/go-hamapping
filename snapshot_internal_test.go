@@ -114,11 +114,11 @@ func TestMapRefuses(t *testing.T) {
 func TestCloseDropsTheCallbacks(t *testing.T) {
 	p, _ := Map(fzDevice, []model.Entity{snLight("l", 2)})
 	called := 0
-	p.OnChange(func(model.Command) { called++ })
-	p.OnDiscard(func(Discard) { called++ })
+	p.OnChange(func(context.Context, model.Command) { called++ })
+	p.OnDiscard(func(context.Context, Discard) { called++ })
 	p.Close()
-	p.deliver(model.Command{})
-	p.deliverDiscard(Discard{})
+	p.deliver(t.Context(), model.Command{})
+	p.deliverDiscard(t.Context(), Discard{})
 	if called != 0 {
 		t.Fatalf("%d callbacks after Close", called)
 	}
@@ -140,7 +140,7 @@ func TestLockPortReportsAnUndeliveredCommand(t *testing.T) {
 		t.Fatal("LockDoor without OnChange: nil, want an error")
 	}
 	var got []string
-	p.OnChange(func(c model.Command) { got = append(got, c.Method) })
+	p.OnChange(func(_ context.Context, c model.Command) { got = append(got, c.Method) })
 	if err := s.LockDoor(context.Background()); err != nil || len(got) != 1 {
 		t.Fatalf("LockDoor: %v, %v", err, got)
 	}
@@ -162,5 +162,30 @@ func TestAboveInt64(t *testing.T) {
 	}
 	if got := atMost(b, uint64(1<<63), 0, 0, &hi); got != 20 {
 		t.Errorf("atMost(2^63, 20) = %d, want 20", got)
+	}
+}
+
+// TestCallbacksReceiveTheContext: OnChange and OnDiscard receive the
+// context of the call that delivered the command (go-fabric issue 811),
+// so a host's values reach the daemon's work: the lock port's LockDoor
+// and a discarded command each hand on the context they were given.
+func TestCallbacksReceiveTheContext(t *testing.T) {
+	type key struct{}
+	ctx := context.WithValue(t.Context(), key{}, "request")
+	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
+	if vs[0].State == contract.EligibilityUnmappable {
+		t.Fatalf("lock: %+v", vs[0])
+	}
+	b := p.bindings["lk"]
+	ci := slices.IndexFunc(b.row.Clusters, func(c clusterSpec) bool { return c.Name == "DoorLock" })
+	var got []any
+	p.OnChange(func(ctx context.Context, _ model.Command) { got = append(got, ctx.Value(key{})) })
+	p.OnDiscard(func(ctx context.Context, _ Discard) { got = append(got, ctx.Value(key{})) })
+	if err := (&lockSource{b: b, ci: ci}).LockDoor(ctx); err != nil {
+		t.Fatal(err)
+	}
+	p.deliverDiscard(ctx, Discard{})
+	if len(got) != 2 || got[0] != "request" || got[1] != "request" {
+		t.Fatalf("the callbacks' context values: %v, want [request request]", got)
 	}
 }

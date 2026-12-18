@@ -20,7 +20,7 @@ agreement, the same guards in CI).
 > **Status: v0.16.0 (go-fabric v0.41.0, `thingfabric.dev/go-fabric`;
 > go-hamqtt v0.44.0; go-ha-catalog v0.6.1). What changed and what a host
 > must do: [`changelog.md`](changelog.md), `[0.16.0]`, `[0.15.3]`, `[0.15.2]`, `[0.15.1]`, `[0.15.0]`, `[0.14.0]`, `[0.13.1]`, `[0.13.0]`, `[0.12.1]`, `[0.12.0]`, `[0.11.2]`, `[0.11.1]` and `[0.11.0]`.**
-> Unreleased: go-fabric v0.41.0 and the diagnostic report sections.
+> Unreleased: go-fabric v0.44.0, whose host callbacks take a context; `Plan.OnChange` and `Plan.OnDiscard` take it too (a break).
 > The design is in [`CONCEPT.md`](CONCEPT.md), the row format and the
 > generated table of every row in [`docs/rows.md`](docs/rows.md).
 
@@ -88,7 +88,7 @@ devices, err := plan.Build(ctx)
 if err != nil {
 	return err
 }
-plan.OnChange(func(c model.Command) { commands <- c }) // to the daemon's model.Commander, before the devices are served
+plan.OnChange(func(ctx context.Context, c model.Command) { commands <- c }) // to the daemon's model.Commander, before the devices are served
 for _, d := range devices {
 	if err := n.Aggregator().Add(ctx, d); err != nil { // n: the daemon's *node.Node
 		return err
@@ -143,7 +143,10 @@ module bounds and converts it, and does not trust it.
 - The description is read at `Map`, as a snapshot. Do not mutate it
   after `Map`; to change it, map again.
 - The callbacks (`OnChange`, `OnDiscard`) run inline on go-fabric's
-  goroutine; a slow callback holds that goroutine.
+  goroutine; a slow callback holds that goroutine. Their `ctx` is the
+  context go-fabric handed the mapping for the request (the handler, the
+  write veto, the change hook, the lock port): the values of the host's
+  `HandlerContext` and a span reach the daemon's own work through it.
 - Attribute lists (options, modes and the like) are bounded at `Map`.
 - Set `OnChange` before the devices are served. A command or write a
   `handle` or `write` line hands on is refused while no `OnChange` is set

@@ -230,7 +230,7 @@ func TestPlanLifecycle(t *testing.T) {
 		t.Fatal("built twice")
 	}
 	p.OnChange(nil)
-	p.deliver(model.Command{})
+	p.deliver(t.Context(), model.Command{})
 	p.Close()
 	for _, c := range []struct{ dev, ent, want string }{
 		{"", "", "l"}, {"Hall", "Lamp", "Hall (Lamp)"}, {"Hall", "Hall lamp", "Hall lamp"}, {"", "Lamp", "Lamp"},

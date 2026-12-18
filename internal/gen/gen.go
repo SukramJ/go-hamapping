@@ -1013,6 +1013,7 @@ func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 // through the typed server's Record<Event>, on the endpoint the server
 // is mounted on.
 func (g *gen) events(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
+	g.useStd("context")
 	var body bytes.Buffer
 	w.WriteString("Events: []eventSpec{\n")
 	for i := range c.Events {
@@ -1021,24 +1022,24 @@ func (g *gen) events(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(&body, "case %d:\n", i)
 		for _, x := range e.Emit {
 			m, ok := d.server.MethodByName("Record" + x.Event)
-			if !ok || m.Type.NumIn() != 2 || m.Type.NumOut() != 1 {
+			if !ok || m.Type.NumIn() != 3 || m.Type.NumOut() != 1 {
 				return fmt.Errorf("event %q: %s has none", x.Event, d.name)
 			}
 			lit := map[string]any{}
 			for k, v := range x.Literal {
 				lit[k] = v
 			}
-			data, err := g.literal(m.Type.In(1), lit)
+			data, err := g.literal(m.Type.In(2), lit)
 			if err != nil {
 				return fmt.Errorf("event %s: %w", x.Event, err)
 			}
-			fmt.Fprintf(&body, "if err := s.Record%s(%s); err != nil {\nreturn err\n}\n", x.Event, data)
+			fmt.Fprintf(&body, "if err := s.Record%s(ctx, %s); err != nil {\nreturn err\n}\n", x.Event, data)
 			names = append(names, x.Event)
 		}
 		fmt.Fprintf(w, "{On: %q, Emit: %s},\n", e.On, strs(names))
 	}
 	w.WriteString("},\n")
-	fmt.Fprintf(w, "fire: func(b *binding, ei int) error {\ns, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn err\n}\nswitch ei {\n%s}\nreturn nil\n},\n",
+	fmt.Fprintf(w, "fire: func(ctx context.Context, b *binding, ei int) error {\ns, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn err\n}\nswitch ei {\n%s}\nreturn nil\n},\n",
 		d.alias, body.String())
 	return nil
 }
@@ -1584,7 +1585,7 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 				return fmt.Errorf("handle %s: a discard is the handler's only command", h)
 			}
 			g.useStd("context")
-			fmt.Fprintf(w, "d.Handle%s = func(_ context.Context, _ %s) (resp %s, err error) {\nb.discard(ci, %d)\nreturn resp, err\n}\n", h, req, resp, byName[h][0])
+			fmt.Fprintf(w, "d.Handle%s = func(ctx context.Context, _ %s) (resp %s, err error) {\nb.discard(ctx, ci, %d)\nreturn resp, err\n}\n", h, req, resp, byName[h][0])
 			continue
 		}
 		fn, err := fieldsFn(d, cmds, "req")
@@ -1631,7 +1632,7 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		if !allRefuse(cmds) {
 			fdecl = "f := " + fn + "\n"
 		}
-		fmt.Fprintf(w, "d.Handle%s = func(_ context.Context, req %s) (resp %s, err error) {\n%s%s", h, req, resp, get, fdecl)
+		fmt.Fprintf(w, "d.Handle%s = func(ctx context.Context, req %s) (resp %s, err error) {\n%s%s", h, req, resp, get, fdecl)
 		w.WriteString("failed, sent := false, false\n")
 		if otherwise != "" {
 			w.WriteString("handled := false\n")
@@ -1645,7 +1646,7 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 				fmt.Fprintf(w, "if %s {\nif e := b.refuse(ci, %d); e != nil {\nerr = e\n}%s\n}\n", conds[j], i, mark)
 				continue
 			}
-			fmt.Fprintf(w, "if %s {\nif b.emit(ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}%s\n}\n", conds[j], i, mark)
+			fmt.Fprintf(w, "if %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}%s\n}\n", conds[j], i, mark)
 		}
 		if otherwise != "" {
 			fmt.Fprintf(w, "if !handled {\nresp = %s\n}\n", otherwise)
@@ -1731,7 +1732,7 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	}
 	g.useStd("context")
 	g.datatype = true
-	fmt.Fprintf(w, "d.OnWrite = func(_ context.Context, next %s.State, attrID datatype.AttributeID) error {\nf := %s\nfailed, sent := false, false\n", d.alias, fn)
+	fmt.Fprintf(w, "d.OnWrite = func(ctx context.Context, next %s.State, attrID datatype.AttributeID) error {\nf := %s\nfailed, sent := false, false\n", d.alias, fn)
 	for j, cmd := range cmds {
 		var ids []string
 		for _, a := range cmd.Write {
@@ -1745,13 +1746,14 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return err
 		}
 		g.useStd("slices")
-		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif b.emit(ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
+		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
 	}
 	w.WriteString("if failed && !sent {\nreturn b.undelivered(ci, contract.StatusConstraintError, \"write\")\n}\nreturn nil\n}\n")
 	return nil
 }
 
 func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
+	g.useStd("context")
 	var body bytes.Buffer
 	for i := range c.Attributes {
 		if err := g.assign(&body, d, &c.Attributes[i], "p", "&st", "ci", i, true); err != nil {
@@ -1767,16 +1769,17 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	}
 	// The cluster's typed server on the binding's device (go-fabric
 	// device.ServerOf, #102); a device that does not serve it is the error.
-	set := fmt.Sprintf("s, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn p, err\n}\nreturn p, s.Set(p)", d.alias)
+	set := fmt.Sprintf("s, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn p, err\n}\nreturn p, s.Set(ctx, p)", d.alias)
 	if c.Ports == rowfile.PortsRow {
-		set = fmt.Sprintf("return p, b.rowPorts%sApply(ci, p)", rowPortMaterializers[d.name])
+		set = fmt.Sprintf("return p, b.rowPorts%sApply(ctx, ci, p)", rowPortMaterializers[d.name])
 	}
-	fmt.Fprintf(w, "apply: func(b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn nil, nil\n}\n%s\n},\n",
+	fmt.Fprintf(w, "apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn nil, nil\n}\n%s\n},\n",
 		d.alias, body.String(), set)
 	return nil
 }
 
 func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
+	g.useStd("context")
 	var cmds []*rowfile.Command
 	var idx []int
 	for i := range c.Commands {
@@ -1814,13 +1817,13 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			hook = "changedOrWritten"
 		}
 		test := fmt.Sprintf("%s(c, %s)", hook, strings.Join(ids, ", "))
-		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ci, %d, f)\n}\n", test, cond, idx[j])
+		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ctx, ci, %d, f)\n}\n", test, cond, idx[j])
 	}
 	get := ""
 	if strings.Contains(fn, "st.") || strings.Contains(body.String(), "st.") {
 		get = stateOf(d)
 	}
-	fmt.Fprintf(w, "watch: func(b *binding, ci int) func() {\nreturn b.target.OnChanged(%s.ClusterID, func(c contract.Change) {\n%sf := %s\n%s})\n},\n",
+	fmt.Fprintf(w, "watch: func(b *binding, ci int) func() {\nreturn b.target.OnChanged(%s.ClusterID, func(ctx context.Context, c contract.Change) {\n%sf := %s\n%s})\n},\n",
 		d.alias, get, fn, body.String())
 	return nil
 }
@@ -1829,7 +1832,7 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 // st from its typed server on the binding's device (go-fabric
 // device.ServerOf, #102): the zero state when the device does not serve it.
 func stateOf(d def) string {
-	return fmt.Sprintf("var st %s.State\nif s, err := device.ServerOf[%s.Server](b.target); err == nil {\nst = s.Get()\n}\n", d.alias, d.alias)
+	return fmt.Sprintf("var st %s.State\nif s, err := device.ServerOf[%s.Server](b.target); err == nil {\nst = s.Get(ctx)\n}\n", d.alias, d.alias)
 }
 
 // materializers are the clusters whose options a Go materializer of the
@@ -1867,9 +1870,9 @@ var rowPortMaterializers = map[string]string{
 // entry keeps its whole Initial (DoorLock). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
-// (go-fabric device/defaults_ports.go:87-115 @v0.41.0), and refuses a
+// (go-fabric device/defaults_ports.go:87-115 @v0.44.0), and refuses a
 // value of the source's attributes there with specserver.ErrNotHeld
-// (go-fabric cluster/fan/fancontrol_server.go:806-826 @v0.41.0).
+// (go-fabric cluster/fan/fancontrol_server.go:806-826 @v0.44.0).
 var rowPortConfig = map[string][]string{
 	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }

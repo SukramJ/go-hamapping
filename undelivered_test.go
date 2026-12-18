@@ -4,6 +4,7 @@
 package hamapping_test
 
 import (
+	"context"
 	"math"
 	"slices"
 	"testing"
@@ -162,7 +163,7 @@ func TestUndeliverableModeChangeIsRefused(t *testing.T) {
 func TestClosedPlanStaysClosed(t *testing.T) {
 	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
 	r.plan.Close()
-	r.plan.OnChange(func(model.Command) { t.Error("a command reached OnChange after Close") })
+	r.plan.OnChange(func(context.Context, model.Command) { t.Error("a command reached OnChange after Close") })
 	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("sw"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOn, Fields: nil})
 	if statusOf(err) != 0x85 {
 		t.Fatalf("On after Close: %v, want INVALID_COMMAND", err)

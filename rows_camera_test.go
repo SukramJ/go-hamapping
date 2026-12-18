@@ -127,7 +127,7 @@ func TestCamera(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	st := cs.Get()
+	st := cs.Get(t.Context())
 	if st.MaxEncodedPixelRate != 248832000 || len(st.SupportedStreamUsages) != 1 || st.SupportedStreamUsages[0] != csdef.StreamUsageLiveView ||
 		len(st.RateDistortionTradeOffPoints) != 1 || st.RateDistortionTradeOffPoints[0].Codec != csdef.VideoCodecH264 ||
 		len(st.SnapshotCapabilities) != 1 || st.SnapshotCapabilities[0].ImageCodec != csdef.ImageCodecJpeg ||

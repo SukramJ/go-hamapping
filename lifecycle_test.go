@@ -55,7 +55,7 @@ func TestPlanOrderingHolds(t *testing.T) {
 // refused.
 func TestCloseInsideOnChange(t *testing.T) {
 	r := serve(t, light("onoff"))
-	r.plan.OnChange(func(c model.Command) { r.plan.Close(); r.cmds <- c })
+	r.plan.OnChange(func(_ context.Context, c model.Command) { r.plan.Close(); r.cmds <- c })
 	done := make(chan error, 1)
 	go func() {
 		_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("light"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOn, Fields: nil})
@@ -80,7 +80,7 @@ func TestChangeLineAfterCloseReachesNoOne(t *testing.T) {
 	r := serve(t, light("onoff"))
 	r.apply("light", on(map[string]any{"state": "ON"}))
 	r.plan.Close()
-	r.plan.OnChange(func(model.Command) { t.Error("a command reached OnChange after Close") })
+	r.plan.OnChange(func(context.Context, model.Command) { t.Error("a command reached OnChange after Close") })
 	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("light"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOff, Fields: nil}); err != nil {
 		t.Fatalf("Off after Close: %v (a change line answers success)", err)
 	}
