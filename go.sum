@@ -62,5 +62,5 @@ sukramj.dev/go-ha-catalog v0.6.1 h1:pEdMgbkVcf8AkZzkYNnrvw4qnr2OuRquBBxsg+Zhaio=
 sukramj.dev/go-ha-catalog v0.6.1/go.mod h1:o4qBxSX9hXftwIv9Jmf0GTbJDM3ELoycRs+OoOzvcPM=
 sukramj.dev/go-hamqtt v0.44.0 h1:Bv81egN/4BgLcINHvmS5G6S6DNqWvPmtVcxlYrq9au8=
 sukramj.dev/go-hamqtt v0.44.0/go.mod h1:paoS20q9cXq3hC9x/ygofkyDYLu6ByNk2kJeYBT8a5w=
-thingfabric.dev/go-fabric v0.43.1-0.20261218213911-100cb0a4228a h1:6KSm6tSzRFkyLGYiuiy7Bo5QW7JD2EPLjOCUL7ZgpF4=
-thingfabric.dev/go-fabric v0.43.1-0.20261218213911-100cb0a4228a/go.mod h1:Fk4LubzrYZhE9Smh9sITnbG8VWTprf11R29eJtwvv9I=
+thingfabric.dev/go-fabric v0.44.0 h1:twhSLF/rJjun2jF6IPp5eMJ7st2dfktciGobTpopjyM=
+thingfabric.dev/go-fabric v0.44.0/go.mod h1:Fk4LubzrYZhE9Smh9sITnbG8VWTprf11R29eJtwvv9I=
