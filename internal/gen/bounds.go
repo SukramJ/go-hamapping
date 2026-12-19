@@ -230,9 +230,9 @@ func (d def) refBounds(attr string) []refBound {
 // false: no attributes mapping, no initial value; unset or start_null)
 // holds vacuously: go-fabric cannot evaluate a bound whose peer is
 // unresolved, null or no number (boundExact:
-// go-fabric cluster/specserver/write.go:576-608 @v0.41.0), and a bound it cannot
+// go-fabric cluster/specserver/write.go:576-608 @v0.44.0), and a bound it cannot
 // evaluate holds (satisfiesInt, "as in satisfies":
-// go-fabric cluster/specserver/write.go:527-532 @v0.41.0).
+// go-fabric cluster/specserver/write.go:527-532 @v0.44.0).
 func (d def) unheld(attr string, t reflect.Type, given func(string) bool) (lo, hi bool, why string) {
 	if !d.definition.IsValid() {
 		return false, false, ""

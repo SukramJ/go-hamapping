@@ -4,6 +4,8 @@
 package hamapping
 
 import (
+	"context"
+
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/datatype"
@@ -118,9 +120,9 @@ type clusterSpec struct {
 	Ports string
 
 	declare func(b *binding, ci int) device.Declaration
-	apply   func(b *binding, ci int, st model.State) (any, error)
+	apply   func(ctx context.Context, b *binding, ci int, st model.State) (any, error)
 	watch   func(b *binding, ci int) func()
-	fire    func(b *binding, ei int) error
+	fire    func(ctx context.Context, b *binding, ei int) error
 }
 
 // optionListSpec is a list of strings of the entity — a select's options, a

@@ -4,6 +4,7 @@
 package hamapping
 
 import (
+	"context"
 	"sync"
 
 	"thingfabric.dev/go-fabric/contract"
@@ -16,8 +17,8 @@ import (
 // (docs/guides/embed-in-a-daemon.md section 3, v0.11.0) — and a
 // Measurement row's on its own endpoint, the kit serving a CO2, PM2.5 or
 // PM10 source as go-fabric's concentration server and the AirQuality
-// server that grades its reading (go-fabric device/measurement.go:16-31,49-53 @v0.41.0;
-// go-fabric cluster/measurement/materializers.go:72-94,179-199 @v0.41.0).
+// server that grades its reading (go-fabric device/measurement.go:16-31,49-53 @v0.44.0;
+// go-fabric cluster/measurement/materializers.go:72-94,179-199 @v0.44.0).
 type measure struct {
 	class contract.MeasurementClass
 	// grades are the AirQuality grades a concentration source selects.
@@ -27,7 +28,7 @@ type measure struct {
 	value    float64
 	observed bool
 	next     int
-	notify   map[int]func()
+	notify   map[int]func(context.Context)
 }
 
 var (
@@ -40,27 +41,27 @@ func (m *measure) MatterMeasurementClass() contract.MeasurementClass { return m.
 
 // MatterConcentrationSelection implements
 // contract.ConcentrationSelectionSource: the numeric reading alone, and
-// the AirQuality grades of the row (go-fabric contract/matter.go:715-719,733-753 @v0.41.0); go-fabric's AirQuality server beside a
+// the AirQuality grades of the row (go-fabric contract/matter.go:729-733,747-767 @v0.44.0); go-fabric's AirQuality server beside a
 // CO2, PM2.5 or PM10 concentration grades the reading on its pollutant
 // bands into them, folding a grade not selected towards Poor
-// (go-fabric cluster/measurement/measurement.go:1106-1121,1140-1148 @v0.41.0;
-// go-fabric cluster/measurement/concentration_selection.go:169-218,220-245 @v0.41.0).
+// (go-fabric cluster/measurement/measurement.go:1108-1123,1142-1151 @v0.44.0;
+// go-fabric cluster/measurement/concentration_selection.go:170-219,221-246 @v0.44.0).
 // A battery source has no concentration server that asks.
 func (m *measure) MatterConcentrationSelection() contract.ConcentrationSelection {
 	return contract.ConcentrationSelection{AirQuality: m.grades}
 }
 
-func (m *measure) MatterFloatValue() (float64, bool) {
+func (m *measure) MatterFloatValue(_ context.Context) (float64, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	return m.value, m.observed
 }
 
-func (m *measure) OnMatterValueChanged(cb func()) (unsubscribe func()) {
+func (m *measure) OnMatterValueChanged(cb func(context.Context)) (unsubscribe func()) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if m.notify == nil {
-		m.notify = map[int]func(){}
+		m.notify = map[int]func(context.Context){}
 	}
 	id := m.next
 	m.next++
@@ -76,20 +77,20 @@ func (m *measure) OnMatterValueChanged(cb func()) (unsubscribe func()) {
 }
 
 // set stores a value (observed false: unknown) and notifies a change.
-func (m *measure) set(value float64, observed bool) bool {
+func (m *measure) set(ctx context.Context, value float64, observed bool) bool {
 	m.mu.Lock()
 	if m.observed == observed && m.value == value {
 		m.mu.Unlock()
 		return false
 	}
 	m.value, m.observed = value, observed
-	cbs := make([]func(), 0, len(m.notify))
+	cbs := make([]func(context.Context), 0, len(m.notify))
 	for _, cb := range m.notify {
 		cbs = append(cbs, cb)
 	}
 	m.mu.Unlock()
 	for _, cb := range cbs {
-		cb()
+		cb(ctx)
 	}
 	return true
 }

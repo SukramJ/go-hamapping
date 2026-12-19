@@ -65,8 +65,8 @@ func serve(t *testing.T, entities ...model.Entity) *rig {
 		t.Fatal(err)
 	}
 	r := &rig{t: t, ctx: ctx, plan: plan, devs: devs, cmds: make(chan model.Command, 16), disc: make(chan hamapping.Discard, 16), verdct: verdicts}
-	plan.OnChange(func(c model.Command) { r.cmds <- c })
-	plan.OnDiscard(func(d hamapping.Discard) { r.disc <- d })
+	plan.OnChange(func(_ context.Context, c model.Command) { r.cmds <- c })
+	plan.OnDiscard(func(_ context.Context, d hamapping.Discard) { r.disc <- d })
 	eps := make([]node.Endpoint, len(devs))
 	for i, d := range devs {
 		eps[i] = d

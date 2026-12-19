@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-19
+
 ### Fixed
 
 - A speaker served through a mute row (`media_player/speaker_mute`,
@@ -18,9 +20,41 @@ All notable changes to this project are documented here. The format follows
   that lost `TURN_ON` and `TURN_OFF`) the power state go-fabric restored
   as the stored nonvolatile OnOff (#75).
 
+### Changed
+
+- go-fabric `v0.41.0` → `v0.44.0`. go-fabric's host callbacks and host
+  entry points take a `context.Context` first (go-fabric issue 811); the
+  generator and the runtime follow end to end — a generated command
+  handler, write veto and change hook pass the context go-fabric hands
+  them on to the consumer's callback, `Plan.Apply` passes its context to
+  every typed `Set`, `MarkChanged` and `Record<Event>`, the row ports
+  (DoorLock, FanControl) and the measurement source take the new port
+  signatures, and the change notifications they raise carry the applying
+  call's context. Every go-fabric citation is read again and re-pinned at
+  `v0.44.0` (where go-fabric issue 811 moved a cited construct, the range
+  follows it). What reaches Home Assistant and what a
+  controller sees are unchanged.
+- **Breaking:** `Plan.OnChange` and `Plan.OnDiscard` take a callback with
+  the request's context first, as go-fabric's own callbacks do:
+  - `func (p *Plan) OnChange(fn func(model.Command))` →
+    `func (p *Plan) OnChange(fn func(ctx context.Context, c model.Command))`
+  - `func (p *Plan) OnDiscard(fn func(Discard))` →
+    `func (p *Plan) OnDiscard(fn func(ctx context.Context, d Discard))`
+
+  `ctx` is the context go-fabric handed the mapping for the controller's
+  request (the command handler, the write veto, the change hook, the lock
+  port): the values of the node's `HandlerContext` and a tracing span
+  reach the daemon's own work through it.
+  - Migration: see What a host must do.
+
 ### What a host must do
 
-- Nothing.
+- Require go-fabric `v0.44.0` or later and migrate to its context-first
+  callbacks (its changelog, `[0.44.0]`).
+- Give the functions passed to `Plan.OnChange` and `Plan.OnDiscard` a
+  first parameter `ctx context.Context`, and pass it on to the work the
+  callback starts (the daemon's command queue, its log calls), not
+  `context.Background()`.
 
 ## [0.16.0] - 2026-12-15
 

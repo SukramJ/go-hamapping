@@ -4,6 +4,7 @@
 package hamapping
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"math"
@@ -289,8 +290,8 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1132-1151 @v0.41.0 and go-fabric
-// cluster/thermo/setpoints.go:187-204 @v0.41.0: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1157-1177 @v0.44.0 and go-fabric
+// cluster/thermo/setpoints.go:187-204 @v0.44.0: a setpoint write notifies
 // every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {
@@ -322,7 +323,7 @@ func touched(c contract.Change, ids []datatype.AttributeID) bool {
 // does not when the command does not apply to the entity, a value has no
 // payload (an enum value the row does not map), or no [Plan.OnChange]
 // function is set.
-func (b *binding) emit(ci, k int, f func(name string) (any, bool)) bool {
+func (b *binding) emit(ctx context.Context, ci, k int, f func(name string) (any, bool)) bool {
 	cmd := &b.row.Clusters[ci].Commands[k]
 	if cmd.When != nil && !b.match(cmd.When) {
 		return false
@@ -338,7 +339,7 @@ func (b *binding) emit(ci, k int, f func(name string) (any, bool)) bool {
 			mc.Slot = bd.Slot
 		}
 	}
-	if !b.plan.deliver(mc) {
+	if !b.plan.deliver(ctx, mc) {
 		return false
 	}
 	if traceLine != nil {
@@ -372,10 +373,10 @@ func (b *binding) undelivered(ci int, status contract.Status, what string) error
 
 // discard reports command k of cluster ci as discarded: answered with the
 // cluster's success, handed to no one but the plan's OnDiscard.
-func (b *binding) discard(ci, k int) {
+func (b *binding) discard(ctx context.Context, ci, k int) {
 	c := &b.row.Clusters[ci]
 	b.note(refusal{cluster: c.Name, command: c.Commands[k].On[0], status: contract.StatusSuccess, kind: refusalDiscarded})
-	b.plan.deliverDiscard(Discard{Entity: b.orig, Cluster: c.Name, Command: c.Commands[k].On[0]})
+	b.plan.deliverDiscard(ctx, Discard{Entity: b.orig, Cluster: c.Name, Command: c.Commands[k].On[0]})
 }
 
 // refuse is the refusal of command k of cluster ci, a

@@ -212,7 +212,7 @@ func TestGenerateRowPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{"b.rowPortsDoorLock(&d, ci)", "b.rowPortsDoorLockApply(ci, p)", `Ports: "row"`} {
+	for _, want := range []string{"b.rowPortsDoorLock(&d, ci)", "b.rowPortsDoorLockApply(ctx, ci, p)", `Ports: "row"`} {
 		if !strings.Contains(strings.Join(strings.Fields(s), " "), want) { // gofmt aligns the literal's values
 			t.Errorf("no %s:\n%s", want, s)
 		}
@@ -276,7 +276,7 @@ func TestGenerateRowPortInitialSplit(t *testing.T) {
 		"start.RockSetting = new(fancontroldef.RockBitmap(0))",
 		"start.PercentSetting = new(spec.NullOf[uint8]())",
 		"b.rowPortsFanControl(&d, ci, start)",
-		"b.rowPortsFanControlApply(ci, p)",
+		"b.rowPortsFanControlApply(ctx, ci, p)",
 	} {
 		if !strings.Contains(s, want) {
 			t.Errorf("no %s:\n%s", want, out)
@@ -317,7 +317,7 @@ func TestGenerateStateIf(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{"var st doorlockdef.State", "device.ServerOf[doorlockdef.Server](b.target); err == nil {", "st = s.Get()", "st.ActuatorEnabled"} {
+	for _, want := range []string{"var st doorlockdef.State", "device.ServerOf[doorlockdef.Server](b.target); err == nil {", "st = s.Get(ctx)", "st.ActuatorEnabled"} {
 		if !strings.Contains(s, want) {
 			t.Errorf("no %s:\n%s", want, s)
 		}
@@ -374,7 +374,7 @@ func TestGenerateDiscard(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s := string(out); !strings.Contains(s, "b.discard(ci, ") || !strings.Contains(s, "Discard: true") {
+	if s := string(out); !strings.Contains(s, "b.discard(ctx, ci, ") || !strings.Contains(s, "Discard: true") {
 		t.Fatalf("no discard handler:\n%s", s)
 	}
 	twice := strings.Replace(base, lock, lock+"\n          - handle: LockDoor\n            discard: true", 1)

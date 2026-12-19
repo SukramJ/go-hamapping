@@ -23,15 +23,15 @@ import (
 // the patch of a state, which the port answers from.
 
 // lockSource is DoorLock's row port, doorlockdef.Declare.StateSource
-// (go-fabric cluster/spec/doorlock/server_gen.go:888-919,1162 @v0.41.0;
+// (go-fabric cluster/spec/doorlock/server_gen.go:901-937,1185 @v0.44.0;
 // cluster/lock's Config.Source takes the same type:
-// go-fabric cluster/lock/doorlock_server.go:29-33,164-166 @v0.41.0): the server
+// go-fabric cluster/lock/doorlock_server.go:29-33,165-167 @v0.44.0): the server
 // reads LockState from it at every read and stores none
-// (go-fabric cluster/lock/doorlock_server.go:630-648 @v0.41.0), and
+// (go-fabric cluster/lock/doorlock_server.go:655-674 @v0.44.0), and
 // the port moves the lock — a controller's LockDoor or UnlockDoor once
 // admitted, UnlockWithTimeout as UnlockDoor, and the auto-relock when the
 // timeout is up as LockDoor
-// (go-fabric cluster/lock/doorlock_server.go:823-855,957-977 @v0.41.0;
+// (go-fabric cluster/lock/doorlock_server.go:856-888,990-1010 @v0.44.0;
 // matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f).
 // Since go-fabric v0.38.0 the port performs each command by its own
 // method — LockDoor, UnlockDoor, UnboltDoor — in place of LockInvoke
@@ -62,7 +62,7 @@ func (b *binding) rowPortsDoorLock(d *doorlockdef.Declare, ci int) {
 // sees it move (the typed server's MarkChanged, reached through
 // device.ServerOf since go-fabric #102). A null LockState is the unknown
 // state (nil), as a LockState the patch does not set.
-func (b *binding) rowPortsDoorLockApply(ci int, p doorlockdef.Patch) error {
+func (b *binding) rowPortsDoorLockApply(ctx context.Context, ci int, p doorlockdef.Patch) error {
 	src, _ := b.ports[ci].(*lockSource)
 	if src == nil {
 		return fmt.Errorf("hamapping: %s: DoorLock has no row port", quoted(b.key))
@@ -74,12 +74,12 @@ func (b *binding) rowPortsDoorLockApply(ci int, p doorlockdef.Patch) error {
 	if err != nil {
 		return err
 	}
-	return s.MarkChanged(doorlockdef.AttrLockState)
+	return s.MarkChanged(ctx, doorlockdef.AttrLockState)
 }
 
 // IsJammed implements doorlockdef.StateSource: the entity's jammed state is
 // NotFullyLocked.
-func (s *lockSource) IsJammed() bool {
+func (s *lockSource) IsJammed(_ context.Context) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.state != nil && *s.state == doorlockdef.LockStateNotFullyLocked
@@ -87,7 +87,7 @@ func (s *lockSource) IsJammed() bool {
 
 // IsLocked implements doorlockdef.StateSource: observed false while the
 // entity's state is not known (a null LockState); Unlatched is not locked.
-func (s *lockSource) IsLocked() (locked, observed bool) {
+func (s *lockSource) IsLocked(_ context.Context) (locked, observed bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.state == nil {
@@ -98,24 +98,24 @@ func (s *lockSource) IsLocked() (locked, observed bool) {
 
 // LockDoor implements doorlockdef.StateSource: the row's LockDoor
 // handle command is emitted (lockSource.invoke).
-func (s *lockSource) LockDoor(_ context.Context) error { return s.invoke("LockDoor") }
+func (s *lockSource) LockDoor(ctx context.Context) error { return s.invoke(ctx, "LockDoor") }
 
 // UnlockDoor implements doorlockdef.StateSource: the row's UnlockDoor
 // handle command is emitted (lockSource.invoke).
-func (s *lockSource) UnlockDoor(_ context.Context) error { return s.invoke("UnlockDoor") }
+func (s *lockSource) UnlockDoor(ctx context.Context) error { return s.invoke(ctx, "UnlockDoor") }
 
 // UnboltDoor implements doorlockdef.StateSource: the row's UnboltDoor
 // handle command is emitted (lockSource.invoke).
-func (s *lockSource) UnboltDoor(_ context.Context) error { return s.invoke("UnboltDoor") }
+func (s *lockSource) UnboltDoor(ctx context.Context) error { return s.invoke(ctx, "UnboltDoor") }
 
 // invoke emits the row's handle command named as the lock command, with no
 // fields; a command the row does not name fails the operation (the server
 // answers FAILURE and emits LockOperationError).
-func (s *lockSource) invoke(name string) error {
+func (s *lockSource) invoke(ctx context.Context, name string) error {
 	cmds := s.b.row.Clusters[s.ci].Commands
 	for k := range cmds {
 		if cmds[k].Kind == "handle" && len(cmds[k].On) == 1 && cmds[k].On[0] == name {
-			if !s.b.emit(s.ci, k, func(string) (any, bool) { return nil, false }) {
+			if !s.b.emit(ctx, s.ci, k, func(string) (any, bool) { return nil, false }) {
 				return fmt.Errorf("hamapping: %s: %s was not delivered (the row's command does not apply, or no OnChange is set)", quoted(s.b.key), name)
 			}
 			return nil
@@ -125,29 +125,29 @@ func (s *lockSource) invoke(name string) error {
 }
 
 // fanSource is FanControl's row port, fancontroldef.Declare.StateSource
-// (go-fabric cluster/spec/fancontrol/server_gen.go:256-269,322-323 @v0.41.0),
+// (go-fabric cluster/spec/fancontrol/server_gen.go:273-291,349-350 @v0.44.0),
 // on which the kit hands the cluster to its fan server
-// (go-fabric device/defaults_ports.go:87-115 @v0.41.0): the server reads
+// (go-fabric device/defaults_ports.go:87-115 @v0.44.0): the server reads
 // every attribute but its configuration from FanState at every read and
-// stores none (go-fabric cluster/fan/fancontrol_server.go:262-304 @v0.41.0).
+// stores none (go-fabric cluster/fan/fancontrol_server.go:262-304 @v0.44.0).
 // A controller's write is resolved by the server first — the deprecated
 // FanMode On to High, Smart to Auto or High, a mode the sequence does not
 // offer and a RockSetting outside RockSupport refused — then put to the
 // row's write veto (Declare.OnWrite), which emits the command, and only
 // then handed to ApplyFanSettings, the rock, wind and airflow settings
-// too (go-fabric cluster/fan/fancontrol_server.go:402-404,431-449,476-508,571-630,845-851 @v0.41.0;
-// go-fabric cluster/fan/port.go:52-62,81-94 @v0.41.0). The port holds what it
+// too (go-fabric cluster/fan/fancontrol_server.go:402-404,431-449,476-508,571-630,846-852 @v0.44.0;
+// go-fabric cluster/fan/port.go:52-62,81-94 @v0.44.0). The port holds what it
 // is handed until Home Assistant's next state, which then wins
 // (decision L0-1). A state Home Assistant reports reaches the bridge
 // through OnMatterValueChanged, which the server forwards
-// (go-fabric cluster/fan/fancontrol_server.go:853-868 @v0.41.0).
+// (go-fabric cluster/fan/fancontrol_server.go:854-870 @v0.44.0).
 type fanSource struct {
 	b  *binding
 	ci int
 
 	mu    sync.Mutex
 	state fancontroldef.State
-	subs  map[int]func()
+	subs  map[int]func(context.Context)
 	next  int
 }
 
@@ -172,7 +172,7 @@ func (b *binding) rowPortsFanControl(d *fancontroldef.Declare, ci int, start fan
 // port and, where it moved the state, reports the change to the
 // subscribers: the attributes are served from the port, so no Set sees
 // them move.
-func (b *binding) rowPortsFanControlApply(ci int, p fancontroldef.Patch) error {
+func (b *binding) rowPortsFanControlApply(ctx context.Context, ci int, p fancontroldef.Patch) error {
 	src, _ := b.ports[ci].(*fanSource)
 	if src == nil {
 		return fmt.Errorf("hamapping: %s: FanControl has no row port", quoted(b.key))
@@ -181,14 +181,14 @@ func (b *binding) rowPortsFanControlApply(ci int, p fancontroldef.Patch) error {
 	before := src.state.Clone()
 	src.merge(p)
 	moved := !sameFan(before, src.state)
-	subs := make([]func(), 0, len(src.subs))
+	subs := make([]func(context.Context), 0, len(src.subs))
 	for _, cb := range src.subs {
 		subs = append(subs, cb)
 	}
 	src.mu.Unlock()
 	if moved {
 		for _, cb := range subs {
-			cb()
+			cb(ctx)
 		}
 	}
 	return nil
@@ -236,7 +236,7 @@ func sameFan(a, b fancontroldef.State) bool {
 
 // FanState implements fancontroldef.StateSource: the state Home Assistant
 // last reported, with the settings accepted since.
-func (s *fanSource) FanState() fancontroldef.State {
+func (s *fanSource) FanState(_ context.Context) fancontroldef.State {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	return s.state.Clone()
@@ -256,14 +256,14 @@ func (s *fanSource) ApplyFanSettings(_ context.Context, p fancontroldef.Patch) e
 
 // OnMatterValueChanged implements contract.ChangeNotifier: cb runs after
 // an applied state moved the port's state.
-func (s *fanSource) OnMatterValueChanged(cb func()) (unsubscribe func()) {
+func (s *fanSource) OnMatterValueChanged(cb func(context.Context)) (unsubscribe func()) {
 	if cb == nil {
 		return func() {}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if s.subs == nil {
-		s.subs = map[int]func(){}
+		s.subs = map[int]func(context.Context){}
 	}
 	id := s.next
 	s.next++

@@ -4,6 +4,7 @@
 package hamapping
 
 import (
+	"context"
 	"errors"
 	"strings"
 	"time"
@@ -28,7 +29,7 @@ const (
 // value to another; it returns the events emitted (nil for none) and the
 // first error of an emission. An unknown value clears the baseline, so
 // the next known value only sets it.
-func (b *binding) event(ci, ei int, st *model.State) ([]string, error) {
+func (b *binding) event(ctx context.Context, ci, ei int, st *model.State) ([]string, error) {
 	c := &b.row.Clusters[ci]
 	ev := &c.Events[ei]
 	var raw any
@@ -61,7 +62,7 @@ func (b *binding) event(ci, ei int, st *model.State) ([]string, error) {
 	if _, numbered := b.target.EndpointNumber(); !numbered {
 		return ev.Emit, errNoEndpoint
 	}
-	return ev.Emit, c.fire(b, ei)
+	return ev.Emit, c.fire(ctx, b, ei)
 }
 
 // notLater reports whether s and prev are both RFC 3339 timestamps (an
