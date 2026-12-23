@@ -10,13 +10,13 @@ import (
 	"strings"
 )
 
-// applicabilityMandatory is go-fabric's spec.ApplicabilityMandatory
-// (go-fabric cluster/spec/conformance.go:40-53 @v0.44.0: None, Optional,
-// Conditional, Mandatory), read by value: the generator imports no
-// cluster/spec package beyond the <cluster>def ones.
+// applicabilityMandatory is go-fabric's schema.ApplicabilityMandatory
+// (go-fabric schema/conformance.go:76-90 @v0.46.0: None, Optional,
+// Conditional, Mandatory), read by value: the generator imports neither
+// schema nor a cluster/spec package beyond the <cluster>def ones.
 const applicabilityMandatory = 3
 
-// featureSet is the spec.FeatureContext the generator judges a command's
+// featureSet is the schema.FeatureContext the generator judges a command's
 // conformance by: the cluster's feature names are defined, the ones in on
 // are supported.
 type featureSet struct {
