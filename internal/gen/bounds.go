@@ -4,7 +4,6 @@
 package gen
 
 import (
-	"encoding/json"
 	"math/big"
 	"reflect"
 	"strings"
@@ -93,6 +92,31 @@ func byName(l reflect.Value, name string) (reflect.Value, bool) {
 	return reflect.Value{}, false
 }
 
+// The operators of go-fabric's spec.BoundOp the generator tells apart, read
+// by value (go-fabric cluster/spec/model.go, held by TestBoundOps): the
+// generator imports no cluster/spec package beyond the <cluster>def ones.
+const (
+	boundNumber = 2
+	boundRef    = 3
+	boundAdd    = 4
+	boundSub    = 5
+	boundMul    = 6
+	boundDiv    = 7
+	boundPow    = 8
+)
+
+// boundExpr is the expression of a constraint bound (spec.Bound), a
+// *spec.BoundExpr, nil for a bound without one. A go-fabric that states it
+// in another form panics here: read as "no expression", every such bound
+// would pass for the number 0.
+func boundExpr(b reflect.Value) reflect.Value {
+	e := b.FieldByName("Expr")
+	if !e.IsValid() || e.Kind() != reflect.Pointer || e.Type().Elem().Kind() != reflect.Struct {
+		panic("gen: go-fabric's spec.Bound.Expr is no expression tree")
+	}
+	return e
+}
+
 // boundValue is the value of a constraint bound (*spec.Bound): its
 // number, or its expression evaluated when it uses numbers only.
 func boundValue(p reflect.Value) (*big.Int, bool) {
@@ -103,78 +127,68 @@ func boundValue(p reflect.Value) (*big.Int, bool) {
 	if b.FieldByName("Ref").String() != "" {
 		return nil, false
 	}
-	expr := b.FieldByName("Expr").String()
-	if expr == "" {
+	expr := boundExpr(b)
+	if expr.IsNil() {
 		return big.NewInt(b.FieldByName("Int").Int()), true
 	}
-	r, ok := evalBound(json.RawMessage(expr))
+	r, ok := evalBound(expr.Elem())
 	if !ok || !r.IsInt() {
 		return nil, false
 	}
 	return new(big.Int).Set(r.Num()), true
 }
 
-// evalBound evaluates a bound expression as matter.js encodes it: a
-// number, or {"type": op, "lhs": …, "rhs": …} with + - * / ^ (a negative
-// base negates the power). A reference, maxOf/minOf or any other node is
-// not a number here: its bound is left to the width.
-func evalBound(raw json.RawMessage) (*big.Rat, bool) {
-	var num json.Number
-	if err := json.Unmarshal(raw, &num); err == nil {
-		r, ok := new(big.Rat).SetString(num.String())
-		return r, ok
+// evalBound evaluates a bound's expression (spec.BoundExpr) as go-fabric
+// does: a number, or an operator of two operands. A reference, the larger or
+// the smaller of several and any other node is not a number here: its bound
+// is left to the width.
+func evalBound(e reflect.Value) (*big.Rat, bool) {
+	op := e.FieldByName("Op").Uint()
+	if op == boundNumber {
+		r := new(big.Rat).SetFloat64(e.FieldByName("Num").Float())
+		return r, r != nil
 	}
-	var n struct {
-		Type     string
-		LHS, RHS json.RawMessage
-	}
-	if err := json.Unmarshal(raw, &n); err != nil || n.LHS == nil || n.RHS == nil {
+	args := e.FieldByName("Args")
+	if op < boundAdd || op > boundPow || args.Len() != 2 {
 		return nil, false
 	}
-	l, ok := evalBound(n.LHS)
+	l, ok := evalBound(args.Index(0))
 	if !ok {
 		return nil, false
 	}
-	r, ok := evalBound(n.RHS)
+	r, ok := evalBound(args.Index(1))
 	if !ok {
 		return nil, false
 	}
-	switch n.Type {
-	case "+":
+	switch op {
+	case boundAdd:
 		return new(big.Rat).Add(l, r), true
-	case "-":
+	case boundSub:
 		return new(big.Rat).Sub(l, r), true
-	case "*":
+	case boundMul:
 		return new(big.Rat).Mul(l, r), true
-	case "/":
+	case boundDiv:
 		if r.Sign() == 0 {
 			return nil, false
 		}
 		return new(big.Rat).Quo(l, r), true
-	case "^":
-		// Exactly for an integer base and a whole exponent up to 256, as
-		// go-fabric's exactOp (maxExactExponent); it computes any other
-		// power in float64, which is not a bound here.
-		if !l.IsInt() || !r.IsInt() || r.Sign() < 0 || r.Num().Cmp(big.NewInt(maxExactExponent)) > 0 {
-			return nil, false
-		}
-		// A negative base is the negated power of its magnitude: "-2^62"
-		// is -(2^62), as matter.js and go-fabric evaluate it
-		// (cluster/spec/bound_expr.go, evalBound).
-		out := big.NewRat(1, 1)
-		base := new(big.Rat).Abs(l)
-		for range r.Num().Int64() {
-			out.Mul(out, base)
-		}
-		if l.Sign() < 0 {
-			out.Neg(out)
-		}
-		return out, true
 	}
-	return nil, false
+	// A power, exactly for an integer base and a whole exponent up to 256, as
+	// go-fabric's applyExact; it computes any other in float64, which is not
+	// a bound here.
+	if !l.IsInt() || !r.IsInt() || r.Sign() < 0 || r.Num().Cmp(big.NewInt(maxExactExponent)) > 0 {
+		return nil, false
+	}
+	// A negative base is the negated power of its magnitude: "-2^62" is
+	// -(2^62), as go-fabric evaluates it.
+	out := new(big.Int).Exp(new(big.Int).Abs(l.Num()), r.Num(), nil)
+	if l.Sign() < 0 {
+		out.Neg(out)
+	}
+	return new(big.Rat).SetInt(out), true
 }
 
-// maxExactExponent is go-fabric's (cluster/spec/bound_expr.go).
+// maxExactExponent is go-fabric's (cluster/specserver/bound_expr.go).
 const maxExactExponent = 256
 
 // refBound is a constraint bound naming another attribute of the cluster:
@@ -287,33 +301,21 @@ func boundRefs(b reflect.Value) []string {
 	if ref := b.FieldByName("Ref").String(); ref != "" {
 		return []string{ref}
 	}
-	expr := b.FieldByName("Expr").String()
-	if expr == "" {
-		return nil
-	}
-	var tree any
-	if err := json.Unmarshal([]byte(expr), &tree); err != nil {
+	expr := boundExpr(b)
+	if expr.IsNil() {
 		return nil
 	}
 	var out []string
-	var walk func(any)
-	walk = func(n any) {
-		switch x := n.(type) {
-		case map[string]any:
-			if x["type"] == "reference" {
-				if name, ok := x["name"].(string); ok {
-					out = append(out, name)
-				}
-			}
-			for _, v := range x {
-				walk(v)
-			}
-		case []any:
-			for _, v := range x {
-				walk(v)
-			}
+	var walk func(e reflect.Value)
+	walk = func(e reflect.Value) {
+		if e.FieldByName("Op").Uint() == boundRef {
+			out = append(out, e.FieldByName("Ref").String())
+		}
+		args := e.FieldByName("Args")
+		for i := range args.Len() {
+			walk(args.Index(i))
 		}
 	}
-	walk(tree)
+	walk(expr.Elem())
 	return out
 }

@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- go-fabric `v0.44.0` → `v0.46.0`. The generator reads the constraint
+  bounds of go-fabric's definitions as the expression trees they are now;
+  up to v0.45.0 they were text. The generated rows are the same, but the
+  generator itself needs v0.46.0. What reaches Home Assistant is unchanged;
+  a controller sees go-fabric's own changes, of which one meets every
+  dimmable light and speaker: a Step of size 0 is refused, and so is a
+  Move or Step with a rate while the level is not known.
+- The `camera/camera` row states the Viewport: the whole sensor, as
+  connectedhomeip's camera app does. A controller read an empty one until
+  go-fabric v0.45.0.
+
 ## [0.17.0] - 2026-12-19
 
 ### Fixed

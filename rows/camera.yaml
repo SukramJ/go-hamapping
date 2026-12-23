@@ -28,7 +28,7 @@ rows:
       - "go-fabric cluster/camera/avstream.go:221-264 @v0.44.0 (chipDefaults: the scalars only; the capability structures and lists start unset)"
       - go-fabric cluster/spec/cameraavstreammanagement/definition_gen.go:451,625 @v0.44.0 (RequiresHardwareEncoder only with RequiresEncodedPixels; MaxHdrfps only with HDR, which the row does not select)
       - connectedhomeip data_model/1.7/clusters/CameraAVStreamManagement.xml:173-185 @6170af84 (H264 is the mandatory video codec)
-      - connectedhomeip examples/camera-app/linux/include/camera-device.h:41-43,47,51-52,57-58,65-66 @6170af84 (the camera app's MaxContentBufferSize 4096, MaxNetworkBandwidth 128000000, MaxConcurrentEncoders 1, MaxEncodedPixelRate 248832000, min resolution 640x480, snapshot 30 fps, video 120 fps, sensor 1920x1080)
+      - connectedhomeip examples/camera-app/linux/include/camera-device.h:41-43,47,51-52,57-58,65-66,422 @6170af84 (the camera app's MaxContentBufferSize 4096, MaxNetworkBandwidth 128000000, MaxConcurrentEncoders 1, MaxEncodedPixelRate 248832000, min resolution 640x480, snapshot 30 fps, video 120 fps, sensor 1920x1080, viewport the whole sensor)
       - connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1501-1506,1543-1555,1582-1589,1638-1642 @6170af84 (VideoSensorParams, MinViewport, one H264 RateDistortionTradeOff point, the first JPEG SnapshotCapabilities entry, LiveView among the supported stream usages)
       - "connectedhomeip examples/camera-app/linux/src/camera-device.cpp:1971-1972 @6170af84 (the app's mono LiveView audio stream: Opus, one channel, 48000 Hz, 24 bit; its MicrophoneCapabilities :1562-1570 offer 8 channels, Opus and AAC-LC)"
     clusters:
@@ -43,6 +43,7 @@ rows:
           - {attribute: MaxContentBufferSize, const: 4096}
           - {attribute: VideoSensorParams, literal: {SensorWidth: 1920, SensorHeight: 1080, MaxFps: 120}}
           - {attribute: MinViewportResolution, literal: {Width: 640, Height: 480}}
+          - {attribute: Viewport, literal: {X1: 0, Y1: 0, X2: 1920, Y2: 1080}}
           - attribute: RateDistortionTradeOffPoints
             literal:
               - {Codec: VideoCodecH264, Resolution: {Width: 640, Height: 480}, MinBitRate: 10000}
