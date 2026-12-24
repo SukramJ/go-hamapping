@@ -115,8 +115,9 @@ flips. Rows `script/plug`, `scene/plug`, `automation/plug`.
 Every command of the plug's OnOff is bound (go-ha2fabric #51). The on family
 — On, Toggle, OnWithTimedOff, OnWithRecallGlobalScene — activates: the plug
 is always off, so each of them means "turn on", as matter-hub's
-PlugOnOffServer, which its scripts, scenes and automations use, turns on from
-off for OnWithTimedOff and OnWithRecallGlobalScene
+PlugOnOffServer, which its scripts, scenes and automations use, turns on for
+an OnWithTimedOff from off, and for an OnWithRecallGlobalScene while
+GlobalSceneControl is not set
 (`packages/backend/src/matter/behaviors/on-off-server.ts:275-299` at
 `664575a`) and matter.js's Toggle from off is `on()`
 (`packages/node/src/behaviors/on-off/OnOffServer.ts:146-152` at `862ad75f`).

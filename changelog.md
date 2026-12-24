@@ -234,18 +234,18 @@ All notable changes to this project are documented here. The format follows
   place, a range whose code changed at the code it now names.
 - **Breaking (passed through):** `Patch.Value`, the typed
   `<cluster>def.Patch`, carries a nullable attribute as
-  `*spec.Nullable[T]` (go-fabric #46); a null is that field set to
+  `*spec.Nullable[T]`; a null is that field set to
   `spec.NullOf`, no longer an id in `Patch.Null`, which go-fabric removes.
   A host that reads a patch's nullable field reads `.Null` / `.Value`.
 - The generated rows set nullable attributes through `spec.ValueOf` and
   `spec.NullOf` and reach a cluster's typed server through
-  `device.ServerOf` (go-fabric #102 removes `<cluster>def.Wrap`). An apply
+  `device.ServerOf` (go-fabric removes `<cluster>def.Wrap`). An apply
   for a cluster the device does not serve now returns
   `device.ErrClusterNotServed` in `Patch.Err` instead of panicking.
   `internal/arch` admits go-fabric's `cluster/spec` (the package of
   `spec.Nullable`) to the runtime's imports.
 - The DoorLock row port implements `LockDoor`, `UnlockDoor` and
-  `UnboltDoor` in place of `LockInvoke` (go-fabric #47); the emitted
+  `UnboltDoor` in place of `LockInvoke`; the emitted
   commands are unchanged.
 
 ### What a host must do
@@ -650,10 +650,10 @@ All notable changes to this project are documented here. The format follows
   1024 entries.
 - Do not `Build` after `Close`: it returns an error.
 - Map again after a failed `Build`: the plan is spent, and a second
-  `Build` returns an error (api-142).
+  `Build` returns an error.
 - Map again after an entity's description changes: `Map` keeps a
   snapshot of each description, and a later change to the entity's
-  description has no effect on the plan (api-141).
+  description has no effect on the plan.
 - Serve `color_temp` on the RGB light rows (rgb, rgbw or rgbww without hs
   or xy): a controller's colour temperature goes out as the light's JSON
   command with `color_temp`, which Home Assistant turns into a colour.
@@ -941,8 +941,7 @@ All notable changes to this project are documented here. The format follows
 
 - Built with Go 1.27.4: `GO-2026-6859` (`net/http`, fixed in 1.27.4); `go.mod`, the workflows and the Dockerfiles move together.
 - go-fabric `v0.22.1` (was `v0.21.0`). What `v0.22.0` carries for a host: BLE and
-  Wi-Fi commissioning on the device side (milestone 7, phase 28 —
-  `contract.BLEPeripheral`, `node.Network.BLE`, `node.Network.WiFi.Driver`,
+  Wi-Fi commissioning on the device side (`contract.BLEPeripheral`, `node.Network.BLE`, `node.Network.WiFi.Driver`,
   the nested `wifi/wpasupplicant` module); `fabrictest.UseWiFiCommissioning`
   is removed; the mDNS responder joins interfaces that come up after start;
   the controller's pairing timeout bounds the search only. None touches a
@@ -1071,7 +1070,7 @@ Every command of an entity-run cluster is bound; a discard is visible
 
 - A cover without `SET_POSITION` or `STOP` no longer gets
   `set_cover_position` or `stop_cover` calls, which Home Assistant refuses
-  with `ServiceNotSupported` (go-ha2fabric #40). `StopMotion` is handed
+  with `ServiceNotSupported` (go-ha2fabric #42). `StopMotion` is handed
   out only with `STOP`; without `SET_POSITION`, `GoToLiftPercentage` follows
   matter.js's fallback for Lift without PositionAwareLift: 0 opens the
   cover, any other value closes it (`rows/cover.yaml`).

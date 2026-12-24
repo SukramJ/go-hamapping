@@ -5,7 +5,7 @@
 // through device, contract, schema, eligibility, diagreport (the section types
 // of its diagnostic reports), datatype (the typed Matter identifiers every
 // facade signature names since go-fabric v0.36.0), cluster/spec (spec.Nullable,
-// the type of a nullable attribute's Patch field since go-fabric v0.38.0, #46,
+// the type of a nullable attribute's Patch field since go-fabric v0.38.0,
 // with its constructors spec.ValueOf and spec.NullOf) and the generated
 // <cluster>def packages (cluster/spec/<name>) only — no node, no specserver,
 // nothing below. Tests may use go-fabric's in-process test kit besides. The
@@ -40,8 +40,8 @@ var facade = map[string]bool{
 	"eligibility": true,
 	"datatype":    true,
 	// cluster/spec: spec.Nullable, the type of a nullable attribute's
-	// Patch field in every <cluster>def package since go-fabric v0.38.0
-	// (#46); the rows set a value or a null only through it.
+	// Patch field in every <cluster>def package since go-fabric v0.38.0;
+	// the rows set a value or a null only through it.
 	"cluster/spec": true,
 	// diagreport: the section types of go-fabric's diagnostic reports
 	// (diagreport.Section, SectionSource, Kind), which the node facade's

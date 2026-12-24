@@ -368,7 +368,8 @@ func (g *gen) useStd(p string) {
 }
 
 // specPkg is go-fabric's cluster/spec, the package of spec.Nullable, the
-// type of a nullable attribute's Patch field (go-fabric #46).
+// type of a nullable attribute's Patch field (go-fabric
+// cluster/spec/codec.go:333-336 @v0.46.0).
 const specPkg = "thingfabric.dev/go-fabric/cluster/spec"
 
 // useSpec imports cluster/spec into the generated file.
@@ -1219,9 +1220,9 @@ func (g *gen) assignValue(w *bytes.Buffer, d def, a *rowfile.Attr, dst, st, ci s
 		inc = "\nn++"
 	}
 	set := inc
-	// setNull is the assignment of the attribute's null: a nullable
-	// attribute's Patch field is a *spec.Nullable[T] (go-fabric #46), and
-	// a later mapping's value replaces it as a value does.
+	// setNull is the assignment of the attribute's null: a nullable attribute's
+	// Patch field is a *spec.Nullable[T], and a later mapping's value replaces it
+	// as a value does.
 	setNull := func() (string, error) {
 		te, err := g.typeExpr(vt)
 		if err != nil {
@@ -1786,7 +1787,7 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		fmt.Fprintf(&body, "if n > 0 {\nb.%s(&p)\n}\n", fix)
 	}
 	// The cluster's typed server on the binding's device (go-fabric
-	// device.ServerOf, #102); a device that does not serve it is the error.
+	// device.ServerOf); a device that does not serve it is the error.
 	set := fmt.Sprintf("s, err := device.ServerOf[%s.Server](b.target)\nif err != nil {\nreturn p, err\n}\nreturn p, s.Set(ctx, p)", d.alias)
 	if c.Ports == rowfile.PortsRow {
 		set = fmt.Sprintf("return p, b.rowPorts%sApply(ctx, ci, p)", rowPortMaterializers[d.name])
@@ -1848,7 +1849,7 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 
 // stateOf is the generated statement that reads the cluster's state into
 // st from its typed server on the binding's device (go-fabric
-// device.ServerOf, #102): the zero state when the device does not serve it.
+// device.ServerOf): the zero state when the device does not serve it.
 func stateOf(d def) string {
 	return fmt.Sprintf("var st %s.State\nif s, err := device.ServerOf[%s.Server](b.target); err == nil {\nst = s.Get(ctx)\n}\n", d.alias, d.alias)
 }

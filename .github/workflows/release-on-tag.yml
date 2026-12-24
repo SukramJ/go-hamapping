@@ -94,6 +94,8 @@ jobs:
           # checkout needs it in .git/config.
           persist-credentials: false
 
+      # The program that cuts the section began in go-mqtt's workflow of the same
+      # name (at 4399e4f), of the same owner.
       - name: Extract release notes from changelog.md
         run: |
           VERSION="${GITHUB_REF_NAME#v}"

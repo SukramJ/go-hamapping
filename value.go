@@ -591,10 +591,10 @@ func atMost[T, P integer](b *binding, x T, cluster datatype.ClusterID, attr data
 }
 
 // valueOf is the value a nullable Patch field sets: nil when the patch does
-// not set the attribute or sets it null (go-fabric #46 types the field
-// *spec.Nullable[T]), so a bound then comes from the server as for a peer
-// the patch does not name. The value is a copy: the result does not alias
-// the patch.
+// not set the attribute or sets it null (the field is a *spec.Nullable[T],
+// go-fabric cluster/spec/codec.go:333-336 @v0.46.0), so a bound then comes
+// from the server as for a peer the patch does not name. The value is a copy:
+// the result does not alias the patch.
 func valueOf[T any](n *spec.Nullable[T]) *T {
 	if n == nil || n.Null {
 		return nil
