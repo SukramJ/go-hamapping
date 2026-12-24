@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's select: its options become ModeSelect's modes, its
 # state the current mode, a controller's ChangeToMode the select_option
 # service with the chosen option.
@@ -7,10 +10,10 @@ rows:
     when: {}
     type: ModeSelect
     verdict: mappable
-    # A state that names no option (unknown, an option not in the list) is
-    # served as the first mode: ModeSelect's CurrentMode is not nullable
-    # (the last two cites). Not a caveat: it would make every select
-    # Partial for a state, not for what the entity is (HM-P1-state-11).
+    # A state that names no option (unknown, an option not in the list) is served
+    # as the first mode: ModeSelect's CurrentMode is not nullable (the last two
+    # cites). Not a caveat: it would make every select Partial for a state, not
+    # for what the entity is.
     cites:
       - matter.js packages/model/src/standard/elements/mode-select-device.element.ts:18 @862ad75f (ModeSelect mandatory)
       - go-fabric cluster/spec/modeselect/definition_gen.go:32-42,60-64 @v0.46.0 (SupportedModes, CurrentMode, ChangeToMode; ModeOptionStruct)

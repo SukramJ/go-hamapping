@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's event entity: its state is the timestamp of its last
 # event. A new timestamp is a press of a momentary GenericSwitch.
 platform: event

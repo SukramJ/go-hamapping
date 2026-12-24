@@ -1,0 +1,3 @@
+# path	work	what was read
+script/cite/main.go	go-ha2fabric	the same owner's repository, Apache-2.0; functions compared, both histories
+script/cite/main_test.go	matter.js	names it as a source whose citations the check reads

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -637,10 +637,10 @@ func fzPick(ids []string, which uint16, row string) string {
 	return ids[int(which)%len(ids)]
 }
 
-// FuzzApply: any state on any row's built device never panics, every
-// patch is set or names a documented error (the event of a device not yet
-// numbered), and a measurement patch carries a finite float64 for a state
-// that holds a number, else nil (HM-P4-test-104, decision 119).
+// FuzzApply: any state on any row's built device never panics, every patch is
+// set or names a documented error (the event of a device not yet numbered), and
+// a measurement patch carries a finite float64 for a state that holds a number,
+// else nil.
 func FuzzApply(f *testing.F) {
 	f.Add(uint16(0), "", []byte{})
 	f.Add(uint16(3), "", []byte{1, 1, 6, 0, 0})
@@ -693,10 +693,9 @@ func TestFuzzPlansCoverTheRows(t *testing.T) {
 	t.Logf("%d rows built", len(plans))
 }
 
-// FuzzMap: any set of described entities gets one verdict per entity,
-// in order, keyed by the entity, with a reason no longer than
-// [fzReasonBound] (HM-P4-data-103), and a plan that builds or refuses
-// with a *BuildError; never a panic.
+// FuzzMap: any set of described entities gets one verdict per entity, in order,
+// keyed by the entity, with a reason no longer than [fzReasonBound], and a plan
+// that builds or refuses with a *BuildError; never a panic.
 func FuzzMap(f *testing.F) {
 	f.Add([]byte{})
 	f.Add([]byte{3, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9})
@@ -811,9 +810,8 @@ func fzSame(a, b any) bool {
 }
 
 // FuzzCut: cut's result is valid UTF-8, at most n bytes, and carries no
-// control, format or separator character but the kept ones (U+200C,
-// U+200D, the TAG characters), whatever the peer's
-// text (HM-P0-data-21, HM-P2-data-04).
+// control, format or separator character but the kept ones (U+200C, U+200D, the
+// TAG characters), whatever the peer's text.
 func FuzzCut(f *testing.F) {
 	f.Add("Living room", uint8(64))
 	f.Add("a\x00b\x1b[31mc\u0085d", uint8(4))
@@ -885,10 +883,9 @@ func fzMutated(r *rowSpec, s *fzSrc) model.Entity {
 	return e
 }
 
-// FuzzMapBuilds: an entity with a mutated description that Map does not
-// refuse builds (the verdict is what the consumer acts on), and Apply of an
-// arbitrary state returns no Patch.Err but errNoEndpoint (HM-P2-test-07;
-// the class of HM-P2-bound-01 and HM-P2-state-02).
+// FuzzMapBuilds: an entity with a mutated description that Map does not refuse
+// builds (the verdict is what the consumer acts on), and Apply of an arbitrary
+// state returns no Patch.Err but errNoEndpoint.
 func FuzzMapBuilds(f *testing.F) {
 	f.Add(uint16(0), "", []byte{})
 	f.Add(uint16(5), "", []byte{3, 7, 0, 2, 7, 1, 6, 0})

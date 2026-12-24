@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0.
 
 package hamapping_test
 
@@ -30,10 +30,9 @@ func cover(class string, features int) model.Entity {
 	})
 }
 
-// TestCoverMappableBuilds is the standing guard of HR-P2-adpt-33: every
-// cover Map calls mappable (or partial) builds against go-fabric, for
-// every device class and every set of the eight feature flags the row
-// reads.
+// TestCoverMappableBuilds: every cover Map calls mappable (or partial) builds
+// against go-fabric, for every device class and every set of the eight feature
+// flags the row reads.
 func TestCoverMappableBuilds(t *testing.T) {
 	bad := 0
 	for _, class := range coverClasses {
@@ -58,9 +57,8 @@ func TestCoverMappableBuilds(t *testing.T) {
 }
 
 // TestCoverTypeByTilt: Type and EndProductType follow the device class and,
-// with tilt, take the LF&TL members (fact note 2026-11-24 §3); a window is
-// Rollershade / RollerShade with Lift alone, TiltBlindLift / Unknown with
-// Tilt (fact note 2026-11-26 Q4a).
+// with tilt, take the LF&TL members; a window is Rollershade / RollerShade with
+// Lift alone, TiltBlindLift / Unknown with Tilt.
 func TestCoverTypeByTilt(t *testing.T) {
 	type te struct {
 		typ windowcoveringdef.TypeEnum
@@ -122,9 +120,9 @@ func (r *rig) cover(cmd datatype.CommandID, fields ...any) {
 // TestCoverTiltOnlyPositional: a tilt-only cover with SET_TILT_POSITION
 // (SwitchBot Blind Tilt, features 240) has no open_cover, close_cover or
 // set_cover_position; its lift commands go to the tilt axis, as
-// matter-hub does (decision 47). Fully open and fully closed go to
-// open_cover_tilt and close_cover_tilt, which it has; a position between
-// to set_cover_tilt_position.
+// home-assistant-matter-hub does. Fully open and fully closed go to
+// open_cover_tilt and close_cover_tilt, which it has; a position between to
+// set_cover_tilt_position.
 func TestCoverTiltOnlyPositional(t *testing.T) {
 	r := serve(t, cover("blind", 240))
 	r.cover(windowcoveringdef.CmdUpOrOpen)
@@ -260,17 +258,17 @@ func TestCoverTiltOneEndAlone(t *testing.T) {
 	r.noMore()
 }
 
-// TestCoverLiftEnds: every lift cover (any of OPEN 1, CLOSE 2,
-// SET_POSITION 4), with no tilt and with no tilt and with the tilt sets 16, 32, 48, 128, 240, opens with
-// open_cover where it has OPEN, else with set_cover_position 100 where it
-// has SET_POSITION, and refuses the open end with InvalidCommand where it
-// has neither (open_cover requires OPEN, set_cover_position SET_POSITION,
-// cover/services.py:21-45 at 2026.12.2; helpers/service.py:780-790 at
-// 2026.12.2 refuses the call); the closed end symmetrically with CLOSE.
-// UpOrOpen and GoToLiftPercentage 0 are the open end, DownOrClose and
-// GoToLiftPercentage 10000 the closed end; GoToLiftPercentage with
-// SET_POSITION stays set_cover_position at every percentage, and a
-// position between without it is refused with FAILURE.
+// TestCoverLiftEnds: every lift cover (any of OPEN 1, CLOSE 2, SET_POSITION 4),
+// with no tilt and with the tilt sets 16, 32, 48, 128, 240, opens with
+// open_cover where it has OPEN, else with set_cover_position 100 where it has
+// SET_POSITION, and refuses the open end with InvalidCommand where it has
+// neither (open_cover requires OPEN, set_cover_position SET_POSITION,
+// cover/services.py:21-45 at 2026.12.2; helpers/service.py:780-790 at 2026.12.2
+// refuses the call); the closed end symmetrically with CLOSE. UpOrOpen and
+// GoToLiftPercentage 0 are the open end, DownOrClose and GoToLiftPercentage
+// 10000 the closed end; GoToLiftPercentage with SET_POSITION stays
+// set_cover_position at every percentage, and a position between without it is
+// refused with FAILURE.
 func TestCoverLiftEnds(t *testing.T) {
 	const invalid = contract.StatusInvalidCommand
 	cl := windowcoveringdef.ClusterID
@@ -426,8 +424,8 @@ func TestCoverTiltFolds(t *testing.T) {
 		{name: "30/[0,100]", open: 30, closed: []any{0, 100}, state: map[int]uint16{15: 5000, 65: 5000}, up: "30", down: "0"},
 		{name: "60/[0]", open: 60, closed: []any{0}, state: map[int]uint16{30: 5000, 100: 6667}, cmd: map[uint16]string{5000: "30"}, up: "60", down: "0"},
 		{name: "40/[0] beyond open", open: 40, closed: []any{0}, state: map[int]uint16{100: 10000, 20: 5000}},
-		// Angles without open_tilt_position: open where the angle is 0
-		// (round(90*100/180) = 50), closed at both flat ends.
+		// Angles without open_tilt_position: open at the level slat
+		// (round(90*100/180) = 50), closed at both ends.
 		{name: "angles", closed: nil, extra: map[string]any{"tilt_start_angle": -90, "tilt_end_angle": 90}, state: map[int]uint16{25: 5000, 75: 5000}, up: "50", down: "0"},
 		// Half to even: -start*100/(end-start) = 62.5 rounds to 62.
 		{name: "angles half to even", closed: nil, extra: map[string]any{"tilt_start_angle": -50, "tilt_end_angle": 30}, up: "62"},
@@ -547,8 +545,8 @@ func (r *rig) refusedLift(pct uint16) {
 	}
 }
 
-// TestCoverPositionAwareLiftAlways: every cover serves PositionAwareLift,
-// with or without SET_POSITION (fact note 2026-11-26 Q4b).
+// TestCoverPositionAwareLiftAlways: every cover serves PositionAwareLift, with
+// or without SET_POSITION.
 func TestCoverPositionAwareLiftAlways(t *testing.T) {
 	for _, f := range []int{0, 3, 4, 15, 48, 240, 255} {
 		p, _ := hamapping.Map(testDevice, []model.Entity{cover("shutter", f)})

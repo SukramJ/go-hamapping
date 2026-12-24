@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -15,13 +15,12 @@ import (
 	"sukramj.dev/go-hamapping"
 )
 
-// TestAmbiguousUnitsBuild (decision 121, HM-P4-pre-190): an entity whose
-// unit is a spelling go-ha-catalog's AmbiguousUnits rewrites is read as
-// the canonical unit everywhere — conversion, a row's unit predicate, a
-// value taken from the unit — so for every row and every such spelling,
-// a Mappable verdict builds. The standing guard of the class: a unit read
-// that bypasses the canonical form makes Map say Mappable and Build
-// refuse.
+// TestAmbiguousUnitsBuild: an entity whose unit is a spelling go-ha-catalog's
+// AmbiguousUnits rewrites is read as the canonical unit everywhere —
+// conversion, a row's unit predicate, a value taken from the unit — so for
+// every row and every such spelling, a Mappable verdict builds. The standing
+// guard of the class: a unit read that bypasses the canonical form makes Map
+// say Mappable and Build refuse.
 func TestAmbiguousUnitsBuild(t *testing.T) {
 	rel, err := hacatalog.LoadRelations()
 	if err != nil {
@@ -63,8 +62,8 @@ func TestAmbiguousUnitsBuild(t *testing.T) {
 	}
 }
 
-// TestSensorLegacyMicroSignUnitValue (HM-P4-pre-190): carbon monoxide in
-// "µg/m³" (U+00B5) declares the MeasurementUnit of the U+03BC spelling.
+// TestSensorLegacyMicroSignUnitValue: carbon monoxide in "µg/m³" (U+00B5)
+// declares the MeasurementUnit of the U+03BC spelling.
 func TestSensorLegacyMicroSignUnitValue(t *testing.T) {
 	r := serve(t, sensor("co", "carbon_monoxide", "µg/m³"))
 	st, _ := codef.StateFrom(r.values("co", codef.ClusterID))

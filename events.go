@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -65,14 +65,14 @@ func (b *binding) event(ctx context.Context, ci, ei int, st *model.State) ([]str
 	return ev.Emit, c.fire(ctx, b, ei)
 }
 
-// notLater reports whether s and prev are both RFC 3339 timestamps (an
-// event entity's state, core event/entity.py) and s is not after prev: a
-// state replayed by a resync or a reconnect is no new press
-// (HM-P2-conc-05). A text that is no timestamp compares by inequality
-// alone, as before. Both are toText's lower-cased form, so the "T" and
-// "Z" of RFC 3339 are upper-cased again. A Home Assistant clock that steps
-// back fires no press until its timestamps pass the last one seen, or the
-// entity becomes unavailable (which forgets the baseline; HM-P2-pre-165).
+// notLater reports whether s and prev are both RFC 3339 timestamps (an event
+// entity's state, core event/entity.py) and s is not after prev: a state
+// replayed by a resync or a reconnect is no new press. A text that is no
+// timestamp compares by inequality alone, as before. Both are toText's
+// lower-cased form, so the "T" and "Z" of RFC 3339 are upper-cased again. A
+// Home Assistant clock that steps back fires no press until its timestamps pass
+// the last one seen, or the entity becomes unavailable (which forgets the
+// baseline).
 func notLater(s, prev string) bool {
 	t, err := time.Parse(time.RFC3339Nano, strings.ToUpper(s))
 	if err != nil {

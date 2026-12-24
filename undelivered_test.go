@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -94,11 +94,10 @@ func (r *rig) refusedWrite(key string, cluster datatype.ClusterID, attr datatype
 	r.noMore()
 }
 
-// TestUndeliverableWriteIsRefused: a write the row cannot hand on (a
-// SystemMode Home Assistant has no mode for, or one the entity does not
-// list) is refused with CONSTRAINT_ERROR instead of answered with success
-// and dropped, on every thermostat row (HM-P0-cmd-20, decision 95;
-// HM-P2-cmd-54, the water heater).
+// TestUndeliverableWriteIsRefused: a write the row cannot hand on (a SystemMode
+// Home Assistant has no mode for, or one the entity does not list) is refused
+// with CONSTRAINT_ERROR instead of answered with success and dropped, on every
+// thermostat row .
 func TestUndeliverableWriteIsRefused(t *testing.T) {
 	for _, c := range thermostats {
 		t.Run(c.name, func(t *testing.T) {
@@ -114,10 +113,9 @@ func TestUndeliverableWriteIsRefused(t *testing.T) {
 	}
 }
 
-// TestRefusedSetpointWriteIsNotDelivered: a setpoint write outside the
-// limits is refused by the server and hands nothing out — the setpoint
-// lines are change lines that writes reach, after the server's limit
-// check (HM-P2-cmd-51, decision 106).
+// TestRefusedSetpointWriteIsNotDelivered: a setpoint write outside the limits
+// is refused by the server and hands nothing out — the setpoint lines are
+// change lines that writes reach, after the server's limit check.
 func TestRefusedSetpointWriteIsNotDelivered(t *testing.T) {
 	for _, c := range thermostats {
 		t.Run(c.name, func(t *testing.T) {
@@ -132,9 +130,9 @@ func TestRefusedSetpointWriteIsNotDelivered(t *testing.T) {
 	}
 }
 
-// TestUndeliverableCommandIsRefused: a command handler whose command
-// reaches no one (no OnChange) answers INVALID_COMMAND instead of success
-// (HM-P0-cmd-20; the handlers' half of the write test above).
+// TestUndeliverableCommandIsRefused: a command handler whose command reaches no
+// one (no OnChange) answers INVALID_COMMAND instead of success (the handlers'
+// half of the write test above).
 func TestUndeliverableCommandIsRefused(t *testing.T) {
 	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
 	r.plan.OnChange(nil)
@@ -145,8 +143,8 @@ func TestUndeliverableCommandIsRefused(t *testing.T) {
 }
 
 // TestUndeliverableModeChangeIsRefused: the select's ChangeToMode (a
-// hand-written handler) refuses a choice that reaches no one, as the
-// generated handlers do (HM-P1-cmd-02).
+// hand-written handler) refuses a choice that reaches no one, as the generated
+// handlers do.
 func TestUndeliverableModeChangeIsRefused(t *testing.T) {
 	r := serve(t, entity("sel", hacatalog.PlatformSelect, model.Description{
 		Name: model.L("Program"), Options: &model.Enum{Codes: []string{"eco", "normal"}},
@@ -158,8 +156,8 @@ func TestUndeliverableModeChangeIsRefused(t *testing.T) {
 	}
 }
 
-// TestClosedPlanStaysClosed: OnChange after Close sets nothing, so a
-// command after Close is refused (HM-P1-conc-09).
+// TestClosedPlanStaysClosed: OnChange after Close sets nothing, so a command
+// after Close is refused.
 func TestClosedPlanStaysClosed(t *testing.T) {
 	r := serve(t, player("sw", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
 	r.plan.Close()

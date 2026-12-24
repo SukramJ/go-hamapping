@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 // Command cmd writes rows_gen.go from rows/*.yaml. Run it from the module
 // root: go run ./internal/gen/cmd (or go generate ./...).

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors. Portions derived from matter.js, Copyright 2022-2026 Matter.js Authors, Apache-2.0. Portions derived from connectedhomeip, Copyright 2020-2026 Project CHIP Authors, Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0.
 
 package hamapping_test
 
@@ -54,8 +54,8 @@ func (r *rig) invoke(key string, cluster datatype.ClusterID, cmd datatype.Comman
 	}
 }
 
-// refused invokes a command and wants it answered with status, nothing
-// handed out (decision 100: a command the entity cannot take is refused).
+// refused invokes a command and wants it answered with status, nothing handed
+// out (a command the entity cannot take is refused).
 func (r *rig) refused(key string, cluster datatype.ClusterID, cmd datatype.CommandID, fields spec.Encodable, status contract.Status) {
 	r.t.Helper()
 	_, err := fabrictest.Invoke(r.ctx, r.pair, r.ep(key), spec.CustomRequest{Cluster: cluster, Command: cmd, Fields: fields})
@@ -214,10 +214,10 @@ func TestLightRGB(t *testing.T) {
 		math.Round(red*255), math.Round(green*255), math.Round(blue*255)))
 }
 
-// TestLightRGBColorTemperature: a colour temperature to an RGB light goes
-// out as color_temp, which Home Assistant's light.turn_on emulates on a
-// light without color_temp (core light/helper.py:253-276 at 2026.12.2),
-// as home-assistant-matter-hub sends it (HM-P2-cmd-52, decision 105).
+// TestLightRGBColorTemperature: a colour temperature to an RGB light goes out
+// as color_temp, which Home Assistant's light.turn_on emulates on a light
+// without color_temp (core light/helper.py:253-276 at 2026.12.2), as
+// home-assistant-matter-hub sends it.
 func TestLightRGBColorTemperature(t *testing.T) {
 	for _, c := range []struct {
 		modes  []string
@@ -245,9 +245,9 @@ func TestLightRGBColorTemperature(t *testing.T) {
 	}
 }
 
-// TestLightRGBReadsColorTemperature: a [color_temp, rgb] light lands on
-// the rgb row and serves its colour temperature (HM-P2-cmd-150). Home
-// Assistant states the limits of a light with color_temp.
+// TestLightRGBReadsColorTemperature: a [color_temp, rgb] light lands on the rgb
+// row and serves its colour temperature. Home Assistant states the limits of a
+// light with color_temp.
 func TestLightRGBReadsColorTemperature(t *testing.T) {
 	r := serve(t, entity("light", hacatalog.PlatformLight, model.Description{Extra: map[string]any{
 		"supported_color_modes": []string{"color_temp", "rgb"}, "min_mireds": 153, "max_mireds": 500,
@@ -305,11 +305,10 @@ func TestSensorPressure(t *testing.T) {
 	}
 }
 
-// TestSensorPressureUnits (HM-P1-row-100): every pressure unit of the
-// catalog (go-ha-catalog data/sensor.json:579-592 at v0.6.1) is served as
-// MeasuredValue in 0.1 kPa (= 1 hPa; matter.js
-// pressure-measurement.resource.ts:24-27 at 862ad75f) by Home Assistant's
-// own factors: Pa per unit, the inverse of PressureConverter's
+// TestSensorPressureUnits: every pressure unit of the catalog (go-ha-catalog
+// data/sensor.json:579-592 at v0.6.1) is served as MeasuredValue in 0.1 kPa (=
+// 1 hPa; matter.js pressure-measurement.resource.ts:24-27 at 862ad75f) by Home
+// Assistant's own factors: Pa per unit, the inverse of PressureConverter's
 // _UNIT_CONVERSION (core homeassistant/util/unit_conversion.py:40,44,82-84,
 // 586-603 at 2026.12.2). One hPa of slack for the rows' rounded constants.
 func TestSensorPressureUnits(t *testing.T) {
@@ -492,12 +491,11 @@ func TestCover(t *testing.T) {
 	r.noMore()
 }
 
-// TestCoverOpenCloseOnly: a cover without SET_POSITION and STOP is served
-// GoToLiftPercentage as matter.js serves Lift without PositionAwareLift (0
-// opens, else closes) and refuses StopMotion with INVALID_COMMAND: Home
-// Assistant refuses set_cover_position and stop_cover for it
-// (rows/cover.yaml cites), and a command the entity cannot take is refused
-// (decision 100).
+// TestCoverOpenCloseOnly: a cover without SET_POSITION and STOP opens on a
+// GoToLiftPercentage of 0 and closes on one of 10000 (a position between is
+// refused, TestCoverGoToLiftWithoutSetPosition), and it refuses StopMotion with
+// INVALID_COMMAND: Home Assistant refuses set_cover_position and stop_cover for
+// it (rows/cover.yaml cites), and a command the entity cannot take is refused.
 func TestCoverOpenCloseOnly(t *testing.T) {
 	e := entity("cover", hacatalog.PlatformCover, model.Description{
 		DeviceClass: "shutter",
@@ -520,7 +518,7 @@ func TestCoverOpenCloseOnly(t *testing.T) {
 }
 
 // TestCoverPositionNoStop: SET_POSITION without STOP keeps set_position and
-// refuses StopMotion (decision 100).
+// refuses StopMotion.
 func TestCoverPositionNoStop(t *testing.T) {
 	e := entity("cover", hacatalog.PlatformCover, model.Description{
 		DeviceClass: "shutter",
@@ -563,12 +561,11 @@ func TestClimateWithoutHeatingOrCooling(t *testing.T) {
 	}
 }
 
-// TestLock: the row is the DoorLock server's actuator (ports: row).
-// LockState is the entity's state through the row port — null until
-// known, NotFullyLocked for jammed — and a command changes it only once
-// Home Assistant says so; the server runs the commands and asks the row
-// to lock or unlock, and UnlockWithTimeout relocks through the row when
-// the timeout is up (brief C4 §1).
+// TestLock: the row is the DoorLock server's actuator (ports: row). LockState
+// is the entity's state through the row port — null until known, NotFullyLocked
+// for jammed — and a command changes it only once Home Assistant says so; the
+// server runs the commands and asks the row to lock or unlock, and
+// UnlockWithTimeout relocks through the row when the timeout is up.
 func TestLock(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	wantType(t, r, "lock", device.DoorLockType(), contract.EligibilityMappable)
@@ -613,11 +610,11 @@ func (r *rig) wantLockState(key string, want *doorlockdef.LockStateEnum) {
 	}
 }
 
-// TestLockStateNotKnown (HM-P1-state-03): a state that is no lock state —
-// unknown and the transitions locking, unlocking, opening (core
-// lock/const.py:27-36 at 2026.12.2) — makes LockState null, not the last
-// state: the row port's IsLocked is observed false
-// (go-fabric cluster/lock/doorlock_server.go:637-658 @v0.46.0).
+// TestLockStateNotKnown: a state that is no lock state — unknown and the
+// transitions locking, unlocking, opening (core lock/const.py:27-36 at
+// 2026.12.2) — makes LockState null, not the last state: the row port's
+// IsLocked is observed false (go-fabric cluster/lock/doorlock_server.go:637-658
+// @v0.46.0).
 func TestLockStateNotKnown(t *testing.T) {
 	r := serve(t, entity("lock", hacatalog.PlatformLock, model.Description{}))
 	for _, s := range []string{"unknown", "locking", "unlocking", "opening"} {
@@ -712,13 +709,13 @@ func TestUnmappablePlatforms(t *testing.T) {
 	}
 }
 
-// TestFanModeEveryValueAnswered (HM-P1-cmd-104, -105, decision 99): every
-// FanMode the fan row's FanModeSequence declares, for every combination
-// of SET_SPEED and preset_modes, is a command or a refusal — never a
-// silent success. Low, Medium and High go to a preset of the same name
-// where there is one (core fan/entity.py:126-136 at 2026.12.2 refuses
-// another), else with SET_SPEED to the percentage 33, 66 or 100
-// (connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84).
+// TestFanModeEveryValueAnswered: every FanMode the fan row's FanModeSequence
+// declares, for every combination of SET_SPEED and preset_modes, is a command
+// or a refusal — never a silent success. Low, Medium and High go to a preset of
+// the same name where there is one (core fan/entity.py:126-136 at 2026.12.2
+// refuses another), else with SET_SPEED to the percentage 33, 66 or 100
+// (connectedhomeip
+// src/app/clusters/fan-control-server/FanControlCluster.cpp:84-110 @6170af84).
 func TestFanModeEveryValueAnswered(t *testing.T) {
 	type want struct{ method, payload string } // method "!": refused
 	refused := want{"!", ""}
@@ -738,7 +735,7 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 		{"speed, presets low medium high", []string{"SET_SPEED", "PRESET_MODE"}, []string{"low", "medium", "high"}, map[fancontroldef.FanModeEnum]want{
 			fancontroldef.FanModeLow: {"preset_mode", "low"}, fancontroldef.FanModeMedium: {"preset_mode", "medium"}, fancontroldef.FanModeHigh: {"preset_mode", "high"},
 		}},
-		{"on/off", nil, nil, map[fancontroldef.FanModeEnum]want{ // OffHigh (decision 102)
+		{"on/off", nil, nil, map[fancontroldef.FanModeEnum]want{ // OffHigh
 			fancontroldef.FanModeHigh: {"", "ON"},
 		}},
 		{"presets auto sleep", []string{"PRESET_MODE"}, []string{"auto", "sleep"}, map[fancontroldef.FanModeEnum]want{ // OffHighAuto
@@ -777,9 +774,8 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 				t.Fatalf("FanModeSequence %v serves %v; the case expects %d modes besides Off", st.FanModeSequence, seq, len(c.modes))
 			}
 			c.modes[fancontroldef.FanModeOff] = want{"", "OFF"}
-			// The deprecated On is High, Smart Auto where the sequence
-			// offers it, else High, as go-fabric's fan server resolves them
-			// (HM-P2-cmd-55).
+			// The deprecated On is High, Smart Auto where the sequence offers it,
+			// else High, as go-fabric's fan server resolves them.
 			high, ok := c.modes[fancontroldef.FanModeHigh]
 			if !ok {
 				high = refused
@@ -822,9 +818,8 @@ func TestFanModeEveryValueAnswered(t *testing.T) {
 	}
 }
 
-// TestFanRockOutsideSupport: RockSupport is LeftRight; another
-// RockSetting is refused, as go-fabric's fan server refuses a bit outside
-// RockSupport (HM-P2-cmd-55).
+// TestFanRockOutsideSupport: RockSupport is LeftRight; another RockSetting is
+// refused, as go-fabric's fan server refuses a bit outside RockSupport.
 func TestFanRockOutsideSupport(t *testing.T) {
 	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
 		"supported_features": []string{"SET_SPEED", "OSCILLATE"},
@@ -839,7 +834,7 @@ func TestFanRockOutsideSupport(t *testing.T) {
 }
 
 // TestFanModeOfFractionalPercentage: FanMode follows the percentage as
-// PercentSetting does, rounded (HM-P2-state-06).
+// PercentSetting does, rounded.
 func TestFanModeOfFractionalPercentage(t *testing.T) {
 	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
 		"supported_features": []string{"SET_SPEED", "TURN_ON", "TURN_OFF"},
@@ -852,9 +847,8 @@ func TestFanModeOfFractionalPercentage(t *testing.T) {
 	}
 }
 
-// TestFanOneSpeedPercentTurnsOn: a PercentSetting above 0 on a fan
-// without SET_SPEED turns it on, never a percentage Home Assistant refuses
-// (decision 103, HM-P1-pre-152).
+// TestFanOneSpeedPercentTurnsOn: a PercentSetting above 0 on a fan without
+// SET_SPEED turns it on, never a percentage Home Assistant refuses.
 func TestFanOneSpeedPercentTurnsOn(t *testing.T) {
 	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{"supported_features": []string{}}}))
 	r.apply("fan", on(map[string]any{"state": "off"}))
@@ -875,10 +869,9 @@ func (r *rig) commandNow(what, method, payload string) {
 	}
 }
 
-// TestFanModeResolvedHeld (HM-P2-cmd-55 residual, lift L0, decision
-// L0-1): a written FanMode On or Smart reads back as the mode it resolves
-// to — On High, Smart Auto where the sequence offers it, else High — and
-// an accepted write is held until Home Assistant's next state, which then
+// TestFanModeResolvedHeld: a written FanMode On or Smart reads back as the mode
+// it resolves to — On High, Smart Auto where the sequence offers it, else High
+// — and an accepted write is held until Home Assistant's next state, which then
 // wins.
 func TestFanModeResolvedHeld(t *testing.T) {
 	for _, c := range []struct {
@@ -943,8 +936,7 @@ func TestFanModeResolvedHeld(t *testing.T) {
 	}
 }
 
-// TestFanPercentHeld (lift L0, decision L0-1; a guard, green before the
-// row port too): an accepted PercentSetting write reads back until Home
+// TestFanPercentHeld: an accepted PercentSetting write reads back until Home
 // Assistant's next state, which then wins.
 func TestFanPercentHeld(t *testing.T) {
 	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
@@ -964,10 +956,10 @@ func TestFanPercentHeld(t *testing.T) {
 	r.noMore()
 }
 
-// TestFanPortNotifies (lift L0): on the row port an applied state that
-// moves FanControl reaches a subscriber of the server and moves its data
-// version — the attributes are read from the port, so no Set reports them
-// — and a state that moves nothing reaches none.
+// TestFanPortNotifies: on the row port an applied state that moves FanControl
+// reaches a subscriber of the server and moves its data version — the
+// attributes are read from the port, so no Set reports them — and a state that
+// moves nothing reaches none.
 func TestFanPortNotifies(t *testing.T) {
 	r := serve(t, entity("fan", hacatalog.PlatformFan, model.Description{Extra: map[string]any{
 		"supported_features": []string{"SET_SPEED"},

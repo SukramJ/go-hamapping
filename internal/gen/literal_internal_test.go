@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package gen
 
@@ -9,10 +9,10 @@ import (
 	"testing"
 )
 
-// TestLiteralIntegerWidths: YAML hands a number over as int, int64 or
-// uint64 depending on the host's int width and the value; every form reads
-// the same literal, and a value the target type cannot hold is refused
-// instead of wrapping (HM-P0-gen-50: a 32-bit host refused int64 before).
+// TestLiteralIntegerWidths: YAML hands a number over as int, int64 or uint64
+// depending on the host's int width and the value; every form reads the same
+// literal, and a value the target type cannot hold is refused instead of
+// wrapping (a 32-bit host refused int64 before).
 func TestLiteralIntegerWidths(t *testing.T) {
 	g := &gen{imports: map[string]string{}}
 	cases := []struct {

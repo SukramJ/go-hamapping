@@ -93,7 +93,7 @@ rules below are what keeps that from doubling.
 - **Delegate first reads.** A source tree's inventory (go-ha-catalog,
   go-fabric's `device/*_gen.go` and `cluster/spec/*`, matter.js's model at
   the pin, `home-assistant/core` at its tag, this repo) is a Sonnet read
-  written to `notes/reads/read-*.md` with `file:line` for every fact and
+  written to a local `read-*.md` with `file:line` for every fact and
   no judgement; the owner spot-checks the load-bearing lines and verifies
   every fact before it enters a brief, a row's `cites` or
   `docs/by_design.md` — Sonnet's result is a map, never a citation.
@@ -107,9 +107,9 @@ rules below are what keeps that from doubling.
 - **One turn, every independent call.** Reads, checks and background
   starts that do not depend on each other go out together; a wait is a
   `Monitor` or an `until` loop in the background, not polling by hand.
-- **Short artefacts.** A brief (`notes/briefs/<date>-<wave>-<topic>.md`)
+- **Short artefacts.** A brief (kept locally, not in the repository)
   names decisions and sections, not prose; a report
-  (`docs/reports/<wave>.md`) follows the fixed shape — per section with
+  (kept locally too) follows the fixed shape — per section with
   the commits, guards with HEAD, differences from the brief, decisions,
   left out, questions, `by_design` candidates; a `by_design` entry is one
   paragraph with the citations and one sentence of reasoning; status
@@ -151,8 +151,8 @@ rules below are what keeps that from doubling.
   pipeline costs a round of coordinator turns.
 - **Agents read what the brief names.** An implementing agent gets the
   file list and the pinned sources in the brief, reads those, and reports
-  in the fixed shape; it does not survey the tree. The brief is copied to
-  `notes/briefs/` in the wave's first commit. One agent per brief; two
+  in the fixed shape; it does not survey the tree. Briefs and reports
+  are kept locally, not in the repository. One agent per brief; two
   agents only on disjoint paths.
 - **Push, pull request and tag are the session's own calls.** An
   implementing agent works locally — branch, commits, guards — and

@@ -26,19 +26,17 @@ agreement, the same guards in CI).
 ## Why "Matter" is not in the name
 
 "Matter" and the Matter logo are trademarks of the Connectivity Standards
-Alliance. Their use in a product, project or repository name, as on a
-device, is reserved to Alliance members and certified products under the
+Alliance. Their use in a product, project or repository name, as on a device,
+is reserved to Alliance members and certified products under the
 *Connectivity Standards Alliance Trademark and Logo Usage Guidelines and
 Terms* (<https://csa-iot.org/resources/governing-documents/>; the terms are
 restated in go-fabric's
-[`licenses/NOTICE-matter.js.txt`](https://github.com/thingfabric/go-fabric/blob/main/licenses/NOTICE-matter.js.txt):
-"Only the Alliance and its members may use Alliance trademarks and logos,
-including, without limitation, the Matter trademarks and logos"). This
-project is neither, so the mark is not part of its name; the word appears
-only descriptively, as in "a bridge for Matter controllers", and never to
-suggest certification or endorsement. Nothing built with this project is
-certified by the Alliance, and using it does not convey any right to
-describe a device, product or service as Matter compliant or certified.
+[`licenses/NOTICE-matter.js.txt`](https://github.com/thingfabric/go-fabric/blob/main/licenses/NOTICE-matter.js.txt)).
+This project is neither, so the mark is not part of its name; the word
+appears only descriptively, as in "a bridge for Matter controllers", and
+never to suggest certification or endorsement. Nothing built with this
+project is certified by the Alliance, and using it does not convey any right
+to describe a device, product or service as Matter compliant or certified.
 See go-fabric's README, section "Not certified".
 
 ## Features
@@ -57,15 +55,14 @@ clusters, verdict and citations, is in
 [`docs/rows.md`](docs/rows.md#the-rows); the deliberate choices are in
 [`docs/by_design.md`](docs/by_design.md).
 
-go-fabric's diagnostic reports (concept v14) carry the mapping's view:
-`DiagnosticSection(kind, plans)` is the section source a host registers
-on its node (`node.Node.AddDiagnosticSection`) for each of
-`DiagnosticKinds()` — `command` (the entities on the endpoint, their row,
-device type and clusters, and the last commands the mapping refused or
-discarded, with the reason class and the status answered) and
-`composition` (a summary and every entity's verdict, at most 256). The
-entity id, its name, the endpoint's label and the device's name sit in
-attributes go-fabric hashes in the public variant.
+go-fabric's diagnostic reports carry the mapping's view:
+`DiagnosticSection(kind, plans)` is the section source a host registers on
+its node (`node.Node.AddDiagnosticSection`) for each of `DiagnosticKinds()` —
+`command` (the entities on the endpoint, their row, device type and clusters,
+and the last commands the mapping refused or discarded, with the reason class
+and the status answered) and `composition` (a summary and every entity's
+verdict, at most 256). The entity id, its name, the endpoint's label and the
+device's name sit in attributes go-fabric hashes in the public variant.
 
 A lock is served without a PIN: the door-lock row does not serve
 `RequirePINforRemoteOperation` and forwards no `code` to Home Assistant
@@ -175,12 +172,16 @@ repositories.
 
 ## Acknowledgements
 
-Built on [go-fabric](https://github.com/thingfabric/go-fabric), a semantic
-port of [matter.js](https://github.com/matter-js/matter.js) (Apache-2.0),
-and on the [Home Assistant](https://www.home-assistant.io/) APIs. The
-pattern of a thin client between Home Assistant and a Matter process is
-the one Home Assistant uses for its own Matter support
-([matterjs-server](https://github.com/matter-js/matterjs-server)).
+Built on [go-fabric](https://github.com/thingfabric/go-fabric), a Matter
+implementation in Go that follows
+[matter.js](https://github.com/matter-js/matter.js) (Apache-2.0) as its
+reference implementation, and on [Home
+Assistant](https://www.home-assistant.io/)'s entity vocabulary. Many rows
+follow
+[home-assistant-matter-hub](https://github.com/RiDDiX/home-assistant-matter-hub)
+(Apache-2.0), which the head of such a row file names; where a row differs,
+[`docs/by_design.md`](docs/by_design.md) says why. The works this tree has
+portions of are in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
 ## License
 

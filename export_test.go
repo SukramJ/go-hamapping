@@ -1,13 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
 import "slices"
 
-// The row table for the external tests (package hamapping_test). This file
-// is compiled into tests only: the row tree is not part of the package's
-// API (decision 112).
+// The row table for the external tests (package hamapping_test). This file is
+// compiled into tests only: the row tree is not part of the package's API.
 
 // Rows returns the table, in the order Map tries it: the slice is a copy,
 // the rows' clusters, predicates and maps are shared and read-only.

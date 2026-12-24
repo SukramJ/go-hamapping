@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors. Portions derived from matter.js, Copyright 2022-2026 Matter.js Authors, Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0.
 
 package hamapping_test
 
@@ -136,11 +136,10 @@ func sendKeyStatus(t *testing.T, res client.Result) keypaddef.StatusEnum {
 	return resp.Status
 }
 
-// TestMediaPlayerSpeakerFixedVolume (HM-P1-cmd-108): without VOLUME_SET
-// (core media_player/services.py:168-182 at 2026.12.2) the Speaker's
-// mandatory LevelControl (matter.js speaker.element.ts:18-19 at 862ad75f)
-// shows the volume and refuses every command: none moves the level
-// silently.
+// TestMediaPlayerSpeakerFixedVolume: without VOLUME_SET (core
+// media_player/services.py:168-182 at 2026.12.2) the Speaker's mandatory
+// LevelControl (matter.js speaker.element.ts:18-19 at 862ad75f) shows the
+// volume and refuses every command: none moves the level silently.
 func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 	for _, features := range [][]string{{"TURN_ON", "TURN_OFF"}, {"VOLUME_MUTE"}} {
 		r := serve(t, player("spk", "speaker", features...))
@@ -166,10 +165,10 @@ func TestMediaPlayerSpeakerFixedVolume(t *testing.T) {
 	}
 }
 
-// TestMediaPlayerTVWithoutFeatures (HM-P1-cmd-107): a tv's Play, Pause,
-// Stop and keys go to the entity only with the feature their service
-// needs (core media_player/services.py:108-149,183-197 at 2026.12.2);
-// without it the command is refused with INVALID_COMMAND, never a silent success.
+// TestMediaPlayerTVWithoutFeatures: a tv's Play, Pause, Stop and keys go to the
+// entity only with the feature their service needs (core
+// media_player/services.py:108-149,183-197 at 2026.12.2); without it the
+// command is refused with INVALID_COMMAND, never a silent success.
 func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 	r := serve(t, player("tv", "tv", "PLAY"))
 	r.invoke("tv", playbackdef.ClusterID, playbackdef.CmdPlay, nil)

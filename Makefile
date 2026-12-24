@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # go-hamapping — make targets. `make help` lists them.
 GO ?= go
 # The pins of the four tools the pipeline installs: this Makefile is their
@@ -72,10 +75,9 @@ licenses: ## fail on a dependency licence other than Apache-2.0, MIT, BSD-2-Clau
 	  --allowed_licenses=Apache-2.0,MIT,BSD-2-Clause,BSD-3-Clause --ignore modernc.org/mathutil
 
 # Every citation of go-fabric, go-ha-catalog and go-hamqtt names go.mod's
-# version, and its file and lines exist there (module cache); every
-# citation of home-assistant/core, matter.js, home-assistant-matter-hub and
-# connectedhomeip names the one pin (decisions 89, 109 and 110; the forms
-# it reads are in script/cite's doc).
+# version, and its file and lines exist there (module cache); every citation of
+# home-assistant/core, matter.js, home-assistant-matter-hub and connectedhomeip
+# names the one pin (the forms it reads are in script/cite's doc).
 cite: ## fail on a citation that does not hold at go.mod's version or names another pin
 	$(GO) run ./script/cite
 
@@ -111,6 +113,11 @@ fuzz-smoke: ## every Fuzz target of every package, $(FUZZTIME) each
 	done; \
 	if [ "$$total" -eq 0 ]; then echo "fuzz-smoke: no Fuzz targets found"; exit 1; fi; \
 	echo "fuzz-smoke: $$total targets ok"
+
+.PHONY: spectext-check
+spectext-check: ## compare the tracked text with the Matter specification's, whose text files MATTER_SPEC_TEXT names
+	@test -n "$$MATTER_SPEC_TEXT" || { echo "spectext-check: MATTER_SPEC_TEXT names no directory with the text of the specification: not compared"; exit 2; }
+	$(GO) test -count=1 -v -run TestSpecificationText ./script/headercheck
 
 ci: build vet test lint deprecated-check cite ## everything the pipeline's main jobs run
 

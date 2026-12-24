@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 // Command coverfloor checks the statement coverage of each package
 // against its floor. It reads a profile of
@@ -19,6 +19,9 @@
 //
 // The floors are a ratchet: raise one in the commit that raises the
 // coverage, never lower one without a reason in that commit.
+//
+// The tool began in go-fabric-server (script/coverfloor) and has changed
+// here since.
 package main
 
 import (

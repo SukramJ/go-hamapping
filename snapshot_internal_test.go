@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -44,9 +44,9 @@ func snCover(key string, n int) model.Entity {
 	}}
 }
 
-// TestApplyCostIsIndependentOfListLength: the description's conditions
-// are decided once (HM-P0-bound-20) and its lists are copied at Map, so Apply allocates
-// the same for a short and a long list.
+// TestApplyCostIsIndependentOfListLength: the description's conditions are
+// decided once and its lists are copied at Map, so Apply allocates the same for
+// a short and a long list.
 func TestApplyCostIsIndependentOfListLength(t *testing.T) {
 	bytesPerApply := func(n int) float64 {
 		p, vs := Map(fzDevice, []model.Entity{snCover("l", n)})
@@ -91,7 +91,7 @@ func TestMapRefuses(t *testing.T) {
 	wide.Description.Extra["nested"] = map[string]any{"m": big}
 	_, vs = Map(fzDevice, []model.Entity{wide})
 	if vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
-		t.Fatalf("large map (HM-P1-bound-13): %+v", vs[0])
+		t.Fatalf("large map: %+v", vs[0])
 	}
 	_, vs = Map(fzDevice, []model.Entity{snLight("a", 2), snLight("a", 2)})
 	if vs[0].State == contract.EligibilityUnmappable || vs[1].State != contract.EligibilityUnmappable || !strings.Contains(vs[1].Reason, `duplicate key "a"`) {
@@ -109,8 +109,7 @@ func TestMapRefuses(t *testing.T) {
 	}
 }
 
-// TestCloseDropsTheCallbacks: after Close, a command reaches no callback
-// (HM-P0-conc-20).
+// TestCloseDropsTheCallbacks: after Close, a command reaches no callback.
 func TestCloseDropsTheCallbacks(t *testing.T) {
 	p, _ := Map(fzDevice, []model.Entity{snLight("l", 2)})
 	called := 0
@@ -124,10 +123,9 @@ func TestCloseDropsTheCallbacks(t *testing.T) {
 	}
 }
 
-// TestLockPortReportsAnUndeliveredCommand: the lock port's commands answer
-// an error when the command reaches no one, instead of success
-// (HM-P0-cmd-20); each of LockDoor and UnlockDoor emits the row's handle
-// command.
+// TestLockPortReportsAnUndeliveredCommand: the lock port's commands answer an
+// error when the command reaches no one, instead of success; each of LockDoor
+// and UnlockDoor emits the row's handle command.
 func TestLockPortReportsAnUndeliveredCommand(t *testing.T) {
 	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
 	if vs[0].State == contract.EligibilityUnmappable {
@@ -149,8 +147,7 @@ func TestLockPortReportsAnUndeliveredCommand(t *testing.T) {
 	}
 }
 
-// TestAboveInt64: a uint64 above MaxInt64 is above every bound, not below
-// (HM-P1-bound-14).
+// TestAboveInt64: a uint64 above MaxInt64 is above every bound, not below.
 func TestAboveInt64(t *testing.T) {
 	if !aboveInt64(uint64(1<<63)) || aboveInt64(uint64(1<<63-1)) || aboveInt64(int64(-1)) || aboveInt64(int8(5)) {
 		t.Fatal("aboveInt64")

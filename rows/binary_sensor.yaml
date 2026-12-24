@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
+
 # Home Assistant's binary_sensor, by device class. A binary state reads
 # "on" or "off" (a bool, "ON"/"OFF" or "true"/"false"). A test fails when
 # a device class of the catalog has no row.
@@ -12,7 +15,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)
-      - matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (Contact Sensor - FALSE=open or no contact, TRUE=closed or contact)
+      - matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (StateValue of a contact sensor is true while the contact is closed and false while it is open)
     clusters:
       - cluster: BooleanState
         attributes:
@@ -130,7 +133,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)
-      - matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (Contact Sensor - FALSE=open or no contact, TRUE=closed or contact)
+      - matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (StateValue of a contact sensor is true while the contact is closed and false while it is open)
       - matter.js packages/model/src/standard/elements/on-off-sensor.element.ts:25 @862ad75f (OnOffSensor's OnOff is a client cluster)
     clusters:
       - cluster: BooleanState

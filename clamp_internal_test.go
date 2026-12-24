@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -12,10 +12,9 @@ import (
 	"thingfabric.dev/go-fabric/datatype"
 )
 
-// TestApplyClampsToTheConstraint: a reading beyond what go-fabric accepts
-// for the attribute is set at the bound it passed, never at the nullable
-// sentinel or a bound outside the constraint, so go-fabric takes it
-// (HM-P0-bound-07, decision 94).
+// TestApplyClampsToTheConstraint: a reading beyond what go-fabric accepts for
+// the attribute is set at the bound it passed, never at the nullable sentinel
+// or a bound outside the constraint, so go-fabric takes it.
 func TestApplyClampsToTheConstraint(t *testing.T) {
 	plans, refused := fzPlans()
 	type valuer interface {
@@ -70,10 +69,9 @@ func TestApplyClampsToTheConstraint(t *testing.T) {
 	}
 }
 
-// TestApplyKeepsSetpointsWithinTheirLimits: a setpoint beyond the
-// thermostat's limits (a target above Home Assistant's own max_temp) is set
-// at the limit instead of being refused by go-fabric (the fuzz-smoke
-// crasher of the phase-0 pull request; decision 94).
+// TestApplyKeepsSetpointsWithinTheirLimits: a setpoint beyond the thermostat's
+// limits (a target above Home Assistant's own max_temp) is set at the limit
+// instead of being refused by go-fabric (an input the fuzz target found).
 func TestApplyKeepsSetpointsWithinTheirLimits(t *testing.T) {
 	plans, refused := fzPlans()
 	p, ok := plans["climate/air_conditioner"]

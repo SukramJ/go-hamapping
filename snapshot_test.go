@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -13,11 +13,10 @@ import (
 	"sukramj.dev/go-hamapping"
 )
 
-// TestDescriptionIsReadAtMap: Map takes a snapshot of each description;
-// a mutation afterwards changes neither Apply nor a command
-// (HM-P0-state-21: the options were read live by Apply but copied by the
-// build, so a reorder reported the wrong CurrentMode). The command
-// carries the consumer's own entity.
+// TestDescriptionIsReadAtMap: Map takes a snapshot of each description; a
+// mutation afterwards changes neither Apply nor a command (the options were
+// read live by Apply but copied by the build, so a reorder reported the wrong
+// CurrentMode). The command carries the consumer's own entity.
 func TestDescriptionIsReadAtMap(t *testing.T) {
 	e := entity("sel", hacatalog.PlatformSelect, model.Description{
 		Name: model.L("Program"), Options: &model.Enum{Codes: []string{"eco", "normal", "intensive"}},

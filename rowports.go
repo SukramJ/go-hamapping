@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -33,12 +33,9 @@ import (
 // timeout is up as LockDoor
 // (go-fabric cluster/lock/doorlock_server.go:838-870,971-991 @v0.46.0;
 // matter.js packages/node/src/behaviors/door-lock/DoorLockServer.ts:203-205,956-974 @862ad75f).
-// Since go-fabric v0.38.0 the port performs each command by its own
-// method — LockDoor, UnlockDoor, UnboltDoor — in place of LockInvoke
-// (go-fabric #47); UnlockWithTimeout and the auto-relock still arrive as
-// UnlockDoor and LockDoor. The state is the
-// entity's, applied; a command changes nothing until Home Assistant says
-// so.
+// The port performs each command by its own method: LockDoor, UnlockDoor,
+// UnboltDoor. The state is the entity's, applied; a command changes nothing
+// until Home Assistant says so.
 type lockSource struct {
 	b  *binding
 	ci int
@@ -57,11 +54,11 @@ func (b *binding) rowPortsDoorLock(d *doorlockdef.Declare, ci int) {
 	d.StateSource = src
 }
 
-// rowPortsDoorLockApply takes the LockState of an applied state and
-// reports the change: the attribute is served from the port, so no Set
-// sees it move (the typed server's MarkChanged, reached through
-// device.ServerOf since go-fabric #102). A null LockState is the unknown
-// state (nil), as a LockState the patch does not set.
+// rowPortsDoorLockApply takes the LockState of an applied state and reports
+// the change: the attribute is served from the port, so no Set sees it move
+// (the typed server's MarkChanged, reached through device.ServerOf, go-fabric
+// device/server_of.go:31 @v0.46.0). A null LockState is the unknown state
+// (nil), as a LockState the patch does not set.
 func (b *binding) rowPortsDoorLockApply(ctx context.Context, ci int, p doorlockdef.Patch) error {
 	src, _ := b.ports[ci].(*lockSource)
 	if src == nil {
@@ -126,20 +123,20 @@ func (s *lockSource) invoke(ctx context.Context, name string) error {
 
 // fanSource is FanControl's row port, fancontroldef.Declare.StateSource
 // (go-fabric cluster/spec/fancontrol/server_gen.go:273-291,349-350 @v0.46.0),
-// on which the kit hands the cluster to its fan server
-// (go-fabric device/defaults_ports.go:85-113 @v0.46.0): the server reads
-// every attribute but its configuration from FanState at every read and
-// stores none (go-fabric cluster/fan/fancontrol_server.go:192-234 @v0.46.0).
-// A controller's write is resolved by the server first — the deprecated
-// FanMode On to High, Smart to Auto or High, a mode the sequence does not
-// offer and a RockSetting outside RockSupport refused — then put to the
-// row's write veto (Declare.OnWrite), which emits the command, and only
-// then handed to ApplyFanSettings, the rock, wind and airflow settings
-// too (go-fabric cluster/fan/fancontrol_server.go:265-357,407-439,708-714 @v0.46.0).
-// The port holds what it is handed until Home Assistant's next state,
-// which then wins (decision L0-1). A state Home Assistant reports reaches
-// the bridge through OnMatterValueChanged, which the server forwards
-// (go-fabric cluster/fan/fancontrol_server.go:716-732 @v0.46.0).
+// on which the kit hands the cluster to its fan server (go-fabric
+// device/defaults_ports.go:85-113 @v0.46.0): the server reads every attribute
+// but its configuration from FanState at every read and stores none (go-fabric
+// cluster/fan/fancontrol_server.go:192-234 @v0.46.0). A controller's write is
+// resolved by the server first — the deprecated FanMode On to High, Smart to
+// Auto or High, a mode the sequence does not offer and a RockSetting outside
+// RockSupport refused — then put to the row's write veto (Declare.OnWrite),
+// which emits the command, and only then handed to ApplyFanSettings, the rock,
+// wind and airflow settings too (go-fabric
+// cluster/fan/fancontrol_server.go:265-357,407-439,708-714 @v0.46.0). The port
+// holds what it is handed until Home Assistant's next state, which then wins. A
+// state Home Assistant reports reaches the bridge through OnMatterValueChanged,
+// which the server forwards (go-fabric cluster/fan/fancontrol_server.go:716-732
+// @v0.46.0).
 type fanSource struct {
 	b  *binding
 	ci int
@@ -242,10 +239,9 @@ func (s *fanSource) FanState(_ context.Context) fancontroldef.State {
 }
 
 // ApplyFanSettings implements fancontroldef.StateSource: the settings a
-// controller's write resolved to, held until Home Assistant's next state
-// (decision L0-1). It emits nothing: the row's write veto has emitted the
-// command before the server calls it, and the server reports the change
-// itself.
+// controller's write resolved to, held until Home Assistant's next state. It
+// emits nothing: the row's write veto has emitted the command before the server
+// calls it, and the server reports the change itself.
 func (s *fanSource) ApplyFanSettings(_ context.Context, p fancontroldef.Patch) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()

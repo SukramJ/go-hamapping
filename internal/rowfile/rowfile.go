@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 // Package rowfile reads the table's rows: rows/<platform>.yaml, the data
 // form of go-hamapping's table. internal/gen generates the Go form from
@@ -25,8 +25,11 @@ import (
 // File is one rows/<platform>.yaml.
 type File struct {
 	// Name is the file's base name; Load sets it.
-	Name     string `yaml:"-"`
-	Platform string `yaml:"platform"`
+	Name string `yaml:"-"`
+	// Portions are the notices of the projects the file has portions of, as its
+	// copyright line gives them; the generated form gives them too.
+	Portions []string `yaml:"-"`
+	Platform string   `yaml:"platform"`
 	// Cites are the sources every row of the file reads (the catalog's
 	// platform schema).
 	Cites []string `yaml:"cites"`
@@ -309,11 +312,10 @@ type Command struct {
 	Refuse string `yaml:"refuse"`
 }
 
-// Refusals are the statuses a refuse may name, each with the
-// go-fabric contract constant the generated row carries: FAILURE, the
-// answer to a command the device accepts but cannot carry out for the
-// value it was given; INVALID_COMMAND, the answer to a command the entity
-// cannot take at all (decision 100).
+// Refusals are the statuses a refuse may name, each with the go-fabric contract
+// constant the generated row carries: FAILURE, the answer to a command the
+// device accepts but cannot carry out for the value it was given;
+// INVALID_COMMAND, the answer to a command the entity cannot take at all.
 var Refusals = map[string]string{
 	"FAILURE":         "StatusFailure",
 	"INVALID_COMMAND": "StatusInvalidCommand",
@@ -417,7 +419,25 @@ func Parse(data []byte) (File, error) {
 	if err := f.Check(); err != nil {
 		return File{}, err
 	}
+	f.Portions = portions(string(data))
 	return f, nil
+}
+
+// portionsOf opens each notice of a copyright line after the project's own.
+const portionsOf = " Portions derived from "
+
+// portions are the notices of the head's copyright line, the second line of the
+// file; nil without one.
+func portions(data string) []string {
+	lines := strings.SplitN(data, "\n", 3)
+	if len(lines) < 3 || !strings.HasPrefix(lines[1], "# Copyright ") {
+		return nil
+	}
+	var out []string
+	for _, n := range strings.Split(lines[1], portionsOf)[1:] {
+		out = append(out, strings.TrimSuffix(n, "."))
+	}
+	return out
 }
 
 // Check reports the first defect of the file's form.
@@ -472,8 +492,8 @@ func (r *Row) check() error {
 	if err != nil {
 		return err
 	}
-	// Every row cites its own lines, an unmappable one too: the reason it
-	// states, for "no counterpart" the list searched (HM-P3-cite-111).
+	// Every row cites its own lines, an unmappable one too: the reason it states,
+	// for "no counterpart" the list searched.
 	if len(r.Cites) == 0 {
 		return errors.New("no cites")
 	}

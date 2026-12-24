@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package main
 
@@ -101,7 +101,7 @@ func TestForms(t *testing.T) {
 			[]string{"homeassistant/components/light/entity.py:1-2: names 2026.10.3, the pin of home-assistant/core is 2026.12.2"},
 		},
 		{
-			// HM-P3-cite-107: a follow-on cites the last path before it.
+			// a follow-on cites the last path before it.
 			"a follow-on after another path", "x.md",
 			"go-fabric `cluster/lock/doorlock_server.go:672-690` at v0.31.0; matter-hub\n" +
 				"(`legacy/lock/bringup.test.ts:126-141` at `664575a`), read at every read\n(`:644-662`).",
@@ -121,7 +121,7 @@ func TestForms(t *testing.T) {
 			[]string{"cluster/lock/doorlock_server.go:1-2: ok", "cluster/spec/onoff/definition_gen.go:3: ok"},
 		},
 		{
-			// HM-P3-cite-105: a bare name of many files.
+			// a bare name of many files.
 			"a bare name that does not resolve", "x.md", "(`definition_gen.go:96` at v0.31.0)",
 			[]string{"definition_gen.go:96: a module: v0.31.0: no module named before it, and 0 of go-fabric, go-ha-catalog and go-hamqtt have the path"},
 		},
@@ -131,7 +131,7 @@ func TestForms(t *testing.T) {
 			[]string{"cluster/spec/onoff/definition_gen.go:96,245: ok", "cluster/spec/onoff/definition_gen.go:120: ok"},
 		},
 		{
-			// HM-P3-cite-112: this repository's file against the working tree.
+			// this repository's file against the working tree.
 			"this repository", "x.md", "reaches Home Assistant (`rowports.go:86-106`), and (`rowports.go:119-121`).",
 			[]string{"rowports.go:86-106: ok", "rowports.go:119-121: lines 119-121 are not in rowports.go (120 lines) in the working tree"},
 		},
@@ -140,7 +140,7 @@ func TestForms(t *testing.T) {
 			[]string{"model/entity.go: names v0.38.0, the pin of go-hamqtt is v0.42.0"},
 		},
 		{
-			// HM-P3-cite-110: "at N" is not read as lines.
+			// "at N" is not read as lines.
 			"at N is no follow-on", "rows/x.yaml", "  - go-ha-catalog data/mqtt.json:6919-7163 @v0.5.0 (min_temp at 9999, max_temp :7011-7030)\n",
 			[]string{"data/mqtt.json:6919-7163,7011-7030: ok"},
 		},
@@ -174,8 +174,8 @@ func TestGeneratedTableSkipped(t *testing.T) {
 func TestChecked(t *testing.T) {
 	for rel, want := range map[string]bool{
 		"rows/fan.yaml": true, "plan.go": true, "rows_gen.go": false, "internal/rowfile/rowfile.go": true,
-		"script/cite/main.go": true, "docs/by_design.md": true, "docs/reports/p1.md": false, "README.md": true,
-		"CONCEPT.md": true, "changelog.md": false, "notes/review/x.md": false, "held/x.md": false, "go.mod": false,
+		"script/cite/main.go": true, "docs/by_design.md": true, "README.md": true,
+		"CONCEPT.md": true, "changelog.md": false, "held/x.md": false, "go.mod": false,
 	} {
 		if got := checked(rel); got != want {
 			t.Errorf("checked(%q) = %v, want %v", rel, got, want)
@@ -184,9 +184,9 @@ func TestChecked(t *testing.T) {
 }
 
 // TestRepository runs the check over this repository at go.mod's
-// versions: it recognises at least the citations the phase-3 inventory
-// counted (a grammar regression that drops citations turns red), and a
-// moved go-fabric in go.mod (a version no citation names) turns every go-fabric citation red.
+// versions: it recognises at least floor citations (a grammar regression that
+// drops citations turns red), and a moved go-fabric in go.mod (a version no
+// citation names) turns every go-fabric citation red.
 func TestRepository(t *testing.T) {
 	if testing.Short() {
 		t.Skip("reads the module cache")
@@ -200,13 +200,13 @@ func TestRepository(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The repository's own citations hold (HM-P3-pre-171): `go test` is
+	// The repository's own citations hold: `go test` is
 	// red on a broken citation, not only `make cite`.
 	if problems > 0 {
 		t.Errorf("%d citations do not hold:\n%s", problems, out.String())
 	}
-	// 474 citations with lines and 6 file sections in the phase-3
-	// inventory (unit C's 574 counted "matter.js" itself 94 times).
+	// 474 citations with lines and 6 file sections when the floor was
+	// set.
 	const floor = 480
 	if n < floor {
 		t.Errorf("%d citations recognised, the floor is %d", n, floor)

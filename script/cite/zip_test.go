@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package main
 
@@ -31,10 +31,8 @@ func (f repoFile) Open() (io.ReadCloser, error) {
 }
 
 // TestModuleZip builds the module zip the go command serves from the
-// repository's tracked files (decision 91, owner decision 111,
-// HM-P3-sup-63): the review notes are their own module (notes/go.mod) and
-// stay out, as does held/; CONCEPT.md and docs/reports/ stay in — a
-// consumer cites CONCEPT.md.
+// repository's tracked files: held/ stays out, CONCEPT.md stays in, as a
+// consumer cites it.
 func TestModuleZip(t *testing.T) {
 	root, err := filepath.Abs("../..")
 	if err != nil {
@@ -62,20 +60,18 @@ func TestModuleZip(t *testing.T) {
 		t.Fatal(err)
 	}
 	prefix := m.Path + "@" + m.Version + "/"
-	concept, reports := false, false
+	concept := false
 	for _, f := range zr.File {
 		name := strings.TrimPrefix(f.Name, prefix)
 		switch {
-		case strings.HasPrefix(name, "notes/"), strings.HasPrefix(name, "held/"):
+		case strings.HasPrefix(name, "held/"):
 			t.Errorf("the module zip holds %s", name)
 		case name == "CONCEPT.md":
 			concept = true
-		case strings.HasPrefix(name, "docs/reports/"):
-			reports = true
 		}
 	}
-	if !concept || !reports {
-		t.Errorf("the module zip lacks CONCEPT.md (%v) or docs/reports/ (%v)", concept, reports)
+	if !concept {
+		t.Error("the module zip lacks CONCEPT.md")
 	}
 	t.Logf("module zip: %d files, %d bytes", len(zr.File), buf.Len())
 }

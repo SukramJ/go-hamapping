@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package gen
 
@@ -10,9 +10,9 @@ import (
 	"thingfabric.dev/go-fabric/cluster/spec"
 )
 
-// TestIntBounds: the range read from go-fabric's definition is the width
-// less a nullable type's null value, narrowed by a numeric constraint; a
-// bound naming another attribute is left to the width (HM-P0-bound-07).
+// TestIntBounds: the range read from go-fabric's definition is the width less a
+// nullable type's null value, narrowed by a numeric constraint; a bound naming
+// another attribute is left to the width.
 func TestIntBounds(t *testing.T) {
 	cases := []struct {
 		cluster, attr string
@@ -82,10 +82,9 @@ func TestBoundOps(t *testing.T) {
 	}{Expr: "1"}))
 }
 
-// TestUnheld: a bound the generated code does not hold is named by side
-// (HM-P1-bound-53): an expression with a reference, a dotted reference, a
-// constraint of parts, and every bound of a float; a numeric bound and a
-// plain reference are held.
+// TestUnheld: a bound the generated code does not hold is named by side: an
+// expression with a reference, a dotted reference, a constraint of parts, and
+// every bound of a float; a numeric bound and a plain reference are held.
 func TestUnheld(t *testing.T) {
 	u16, f32, i16 := reflect.TypeFor[uint16](), reflect.TypeFor[float32](), reflect.TypeFor[int16]()
 	cases := []struct {

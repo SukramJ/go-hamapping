@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
 
 package hamapping
 
@@ -270,11 +270,10 @@ func toInt(v any) (int64, bool) {
 	return int64(f), true
 }
 
-// toText reads a value as the lower-case string a row's map matches: a
-// bool and its "true"/"false" spellings read "on"/"off", as Home
-// Assistant's binary states; a number reads as the nearest integer, as
-// an integer attribute rounds it (conv), so a map keyed by integers
-// matches a fractional value too (HM-P2-state-06).
+// toText reads a value as the lower-case string a row's map matches: a bool and
+// its "true"/"false" spellings read "on"/"off", as Home Assistant's binary
+// states; a number reads as the nearest integer, as an integer attribute rounds
+// it (conv), so a map keyed by integers matches a fractional value too.
 func toText(v any) (string, bool) {
 	switch t := v.(type) {
 	case nil:
@@ -310,13 +309,12 @@ func unitOf(e model.Entity, v *valueSpec) string {
 }
 
 // entityUnit is the entity's unit as Home Assistant stores it: a spelling
-// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202 @v0.6.1)
-// lists is read as the canonical form it maps to — the legacy micro sign
-// U+00B5 of "µg/m³" as U+03BC, as core's sensor AMBIGUOUS_UNITS rewrites
-// it (sensor/const.py:908-913 at 2026.12.2) — so an entity spelled the old
-// way converts, matches a row's unit and declares its unit as Home
-// Assistant's own does (decision 121). Every read of the entity's unit goes
-// through it (HM-P4-pre-190).
+// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202 @v0.6.1) lists
+// is read as the canonical form it maps to — the legacy micro sign U+00B5 of
+// "µg/m³" as U+03BC, as core's sensor AMBIGUOUS_UNITS rewrites it
+// (sensor/const.py:908-913 at 2026.12.2) — so an entity spelled the old way
+// converts, matches a row's unit and declares its unit as Home Assistant's own
+// does. Every read of the entity's unit goes through it.
 func entityUnit(e model.Entity) string {
 	u := string(e.Desc().Unit)
 	if canonical, ok := catalogTables().ambiguous[u]; ok && u != "" && canonical != u {
@@ -418,13 +416,15 @@ func tiltClosed(open int, closed []int, p float64) float64 {
 }
 
 // tiltEnds is a cover's open tilt position and its closed tilt positions,
-// sorted, as Home Assistant resolves them (cover/entity.py:240-282 at
-// 2026.12.2): extra.open_tilt_position and extra.closed_tilt_positions
-// where the entity states them, else from extra.tilt_start_angle and
-// extra.tilt_end_angle, else open 100 and closed [100] when open is 0,
-// [0] otherwise, each resolved on its own. A value Home Assistant refuses
-// with a ValueError (no integer, out of range, the open position among the
-// closed ones) is not converted; a whole float64 counts as an integer.
+// sorted, by the resolution of Home Assistant's CoverEntity
+// (_resolved_open_tilt_position and _resolved_closed_tilt_positions,
+// cover/entity.py:240-282 at 2026.12.2): extra.open_tilt_position and
+// extra.closed_tilt_positions where the entity states them, else from
+// extra.tilt_start_angle and extra.tilt_end_angle, else open 100 and closed
+// [100] when open is 0, [0] otherwise, each resolved on its own. A value Home
+// Assistant refuses with a ValueError (no integer, out of range, the open
+// position among the closed ones) is not converted; a whole float64 counts as
+// an integer.
 func tiltEnds(e model.Entity) (open int, closed []int, ok bool) {
 	angles, hasAngles, valid := tiltAngles(e)
 	if !valid {
@@ -473,8 +473,8 @@ func tiltEnds(e model.Entity) (open int, closed []int, ok bool) {
 }
 
 // tiltAngles is a cover's extra.tilt_start_angle and extra.tilt_end_angle,
-// whether it states them, and whether they are valid: neither, or two
-// different integers from -90 to 90 (cover/entity.py:220-238 at
+// whether it states them, and whether they are valid: neither, or both as whole
+// degrees within ±90 and not equal (_tilt_angles, cover/entity.py:220-238 at
 // 2026.12.2).
 func tiltAngles(e model.Entity) (angles [2]int, has, ok bool) {
 	stated := 0
@@ -591,10 +591,10 @@ func atMost[T, P integer](b *binding, x T, cluster datatype.ClusterID, attr data
 }
 
 // valueOf is the value a nullable Patch field sets: nil when the patch does
-// not set the attribute or sets it null (go-fabric #46 types the field
-// *spec.Nullable[T]), so a bound then comes from the server as for a peer
-// the patch does not name. The value is a copy: the result does not alias
-// the patch.
+// not set the attribute or sets it null (the field is a *spec.Nullable[T],
+// go-fabric cluster/spec/codec.go:333-336 @v0.46.0), so a bound then comes
+// from the server as for a peer the patch does not name. The value is a copy:
+// the result does not alias the patch.
 func valueOf[T any](n *spec.Nullable[T]) *T {
 	if n == nil || n.Null {
 		return nil

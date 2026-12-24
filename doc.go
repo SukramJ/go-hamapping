@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 // Package hamapping maps Home Assistant's vocabulary, as go-hamqtt carries
 // it (model.Device, model.Entity, model.State, model.Command), onto

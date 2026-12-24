@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
+
 # Home Assistant's cover. HA's position is 0 (closed) to 100 (open); Matter's
 # is the closed share in hundredths of a percent, 10000 fully closed.
 platform: cover
@@ -17,7 +20,7 @@ rows:
         reason: "a tilting window has no WindowCovering product: EndProductType is Unknown"
     cites:
       - matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)
-      - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 100.00%)
+      - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 10000)
       - "go-fabric cluster/spec/windowcovering/definition_gen.go:104-128,253-263 @v0.46.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)"
       - go-fabric cluster/cover/windowcovering_server.go:370-373,388-395 @v0.46.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)
       - "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.12.2 (set_cover_position requires SET_POSITION, stop_cover requires STOP)"
@@ -36,8 +39,8 @@ rows:
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)"
       - "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:579-584 @862ad75f (with positionAwareLift the requested LiftPercent100thsValue becomes the target; the row hands out only 0 and 10000 and refuses the rest, docs/by_design.md)"
       - "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:598-614 @862ad75f (with positionAwareTilt the requested TiltPercent100thsValue becomes the target, :601-606; without it 0 opens, else closes, :607-613 — the rule the row leaves by declaring PositionAwareTilt on every tilting cover)"
-      - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (without the PositionAware feature a zero tilt percentage is UpOrOpen, a non-zero one DownOrClose)
-      - "home-assistant/core homeassistant/components/cover/entity.py:190-208,220-282,300-309 @2026.12.2 (open_tilt_position and closed_tilt_positions: open_cover_tilt moves to the first, close_cover_tilt to one of the second; their defaults from the angles, else open 100 and closed [0] or [100]; capability attributes with SET_TILT_POSITION only)"
+      - matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (a cover that is not PositionAware opens on a tilt percentage of 0 and closes on every other)
+      - "home-assistant/core homeassistant/components/cover/entity.py:190-208,220-282,300-309 @2026.12.2 (open_tilt_position is where open_cover_tilt goes, closed_tilt_positions holds where close_cover_tilt may go; their defaults from the angles, else open 100 and closed [0] or [100]; capability attributes with SET_TILT_POSITION only)"
       - home-assistant/core homeassistant/helpers/entity.py:1152-1167 @2026.12.2 (capability attributes are in the state attributes)
       - home-assistant/core homeassistant/components/cover/reproduce_state.py:234-236 @2026.12.2 (a tilt closes to the first of closed_tilt_positions)
       - "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,147-157,180-190 @862ad75f (tilt 0 % open by UpOrOpen, 100 % closed by DownOrClose; folded by func tilt_closed / tilt_position, docs/by_design.md)"

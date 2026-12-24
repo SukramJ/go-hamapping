@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: Apache-2.0
+// Copyright (C) 2026 The go-hamapping Authors.
+
 package hamapping_test
 
 import (
@@ -9,11 +12,11 @@ import (
 	"thingfabric.dev/go-fabric/datatype"
 )
 
-// HM-P2-cmd-50 (decision 104): a level command "with On/Off" that ends at the
-// minimum switches the light off, and the switch-off reaches Home Assistant;
-// the plan's own Apply hands out nothing. Since go-fabric v0.32.0 the switch
-// arrives as OriginCommand (thingfabric/go-fabric#658) and the plain change
-// hook delivers it; against v0.31.0 this test is red.
+// A level command "with On/Off" that ends at the minimum switches the light
+// off, and the switch-off reaches Home Assistant; the plan's own Apply hands
+// out nothing. Since go-fabric v0.32.0 the switch arrives as OriginCommand
+// (thingfabric/go-fabric#658) and the plain change hook delivers it; against
+// v0.31.0 this test is red.
 func TestLevelWithOnOffToMinimumDeliversOff(t *testing.T) {
 	cases := []struct {
 		name string
@@ -60,8 +63,8 @@ func (r *rig) handedOut() []string {
 	}
 }
 
-// HM-P2-pre-160: a "with On/Off" command to the level the light already
-// holds switches it on without a level change; the switch-on is handed out.
+// A "with On/Off" command to the level the light already holds switches it on
+// without a level change; the switch-on is handed out.
 func TestLevelWithOnOffSameLevelDeliversOn(t *testing.T) {
 	r := serve(t, light("brightness"))
 	r.apply("light", on(map[string]any{"state": "ON", "brightness": 128}))

@@ -2,12 +2,12 @@
 # (go-zendure2mqtt and go-fabric): lint (go vet + gofumpt + golangci-lint +
 # go.mod tidiness), security (govulncheck + go-licenses; the job keeps its
 # required-check name "security (vuln + licenses + secrets)", but no secrets
-# scan runs yet: it joins with the first code that handles a credential,
-# decision 115), test (the OS triplet, race detector on, so CGo for that
-# single step; on ubuntu also `make test-386`), coverage (the per-package
-# floors of script/coverfloor), fuzz-smoke (every Fuzz target of every
-# package; a crasher is kept as an artifact), build (and the generated rows
-# are current). Tool versions live in the Makefile only (`make setup`).
+# scan runs yet: it joins with the first code that handles a credential), test
+# (the OS triplet, race detector on, so CGo for that single step; on ubuntu
+# also `make test-386`), coverage (the per-package floors of
+# script/coverfloor), fuzz-smoke (every Fuzz target of every package; a crasher
+# is kept as an artifact), build (and the generated rows are current). Tool
+# versions live in the Makefile only (`make setup`).
 name: ci
 
 on:
@@ -76,9 +76,9 @@ jobs:
         run: make vuln
       - name: go-licenses (allow-list)
         run: make licenses
-      # No secrets scan yet (decision 115): the gitleaks history scan of the
-      # sibling repositories joins with the first code that handles a
-      # credential (a Home Assistant token).
+      # No secrets scan yet: the gitleaks history scan of the sibling
+      # repositories joins with the first code that handles a credential (a Home
+      # Assistant token).
 
   test:
     name: test (${{ matrix.os }})
@@ -135,9 +135,8 @@ jobs:
           cache: true
       - name: fuzz-smoke
         run: make fuzz-smoke FUZZTIME=20000x
-      # A crasher is written to the runner's testdata/fuzz/<Target>/ and
-      # would be lost with it (HM-P3-sup-58); keep it to commit as a
-      # regression seed with the fix.
+      # A crasher is written to the runner's testdata/fuzz/<Target>/ and would be
+      # lost with it; keep it to commit as a regression seed with the fix.
       - name: keep the fuzz crashers
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

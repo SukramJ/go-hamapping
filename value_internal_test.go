@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -37,8 +37,8 @@ func TestCut(t *testing.T) {
 	}
 }
 
-// TestQuoted (HM-P4-data-103): quoted cuts peer text to maxQuoted bytes
-// between two characters and marks the cut after the closing quote.
+// TestQuoted: quoted cuts peer text to maxQuoted bytes between two characters
+// and marks the cut after the closing quote.
 func TestQuoted(t *testing.T) {
 	long := strings.Repeat("a", maxQuoted-1) + "äb"
 	for _, c := range []struct{ s, want string }{
@@ -243,10 +243,10 @@ func TestPlanLifecycle(t *testing.T) {
 	}
 }
 
-// TestToIntRefusesWhatItCannotHold: a value outside int64, a non-integral
-// one and a non-finite one is no integer, on every platform (HM-P0-state-05:
-// 1e300 read MinInt64 on amd64 and 0 on 386); an exact integer of any width
-// reads as itself (HM-P0-state-06: a non-finite json.Number is no number).
+// TestToIntRefusesWhatItCannotHold: a value outside int64, a non-integral one
+// and a non-finite one is no integer, on every platform (1e300 read MinInt64 on
+// amd64 and 0 on 386); an exact integer of any width reads as itself (a
+// non-finite json.Number is no number).
 func TestToIntRefusesWhatItCannotHold(t *testing.T) {
 	for _, v := range []any{1e300, -1e300, 9.3e18, 3.5, math.Inf(1), math.NaN(), uint64(math.MaxUint64), json.Number("1e300"), json.Number("2.5"), "1e19"} {
 		if n, ok := toInt(v); ok {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -42,15 +42,14 @@ func DiagnosticKinds() []diagreport.Kind {
 	return []diagreport.Kind{diagreport.KindCommand, diagreport.KindComposition}
 }
 
-// DiagnosticSection is the source of the mapping's sections of
-// go-fabric's diagnostic reports of kind (concept v14 §I.3), nil for a
-// kind the mapping has no section for: a host registers it for each of
-// [DiagnosticKinds] on its node (node.Node.AddDiagnosticSection, which
-// ignores a nil source). plans returns the plans whose devices the node
-// serves now — every built plan the host has not closed; nil adds no
-// section. The source finds an endpoint's entities by the endpoint
-// numbers of the plans' own devices, so it needs nothing else of the
-// node. It runs on go-fabric's recorder, bounded by the context go-fabric
+// DiagnosticSection is the source of the mapping's sections of go-fabric's
+// diagnostic reports of kind, nil for a kind the mapping has no section for: a
+// host registers it for each of [DiagnosticKinds] on its node
+// (node.Node.AddDiagnosticSection, which ignores a nil source). plans returns
+// the plans whose devices the node serves now — every built plan the host has
+// not closed; nil adds no section. The source finds an endpoint's entities by
+// the endpoint numbers of the plans' own devices, so it needs nothing else of
+// the node. It runs on go-fabric's recorder, bounded by the context go-fabric
 // gives it; plans must not block.
 //
 // A section is structured and free of secrets: the entity id sits in the

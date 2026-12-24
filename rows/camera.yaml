@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from connectedhomeip, Copyright 2020-2026 Project CHIP Authors, Apache-2.0. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0.
+
 # Home Assistant's camera: a live stream when it has the STREAM feature.
 # The Camera's stream clusters run on the consumer's host ports
 # (ports: host, Options.Ports); the host relays the controller's WebRTC
@@ -57,7 +60,7 @@ rows:
         ports: host
   - id: unmapped
     when: {}
-    verdict: "unmappable: a camera without the STREAM feature has no live stream; a SnapshotCamera row is a later wave"
+    verdict: "unmappable: a camera without the STREAM feature has no live stream; the device type without one, SnapshotCamera, has no row"
     cites:
       - "home-assistant/core homeassistant/components/camera/entity.py:513-536 @2026.12.2 (camera_capabilities: a stream type only under STREAM)"
       - "go-fabric device/camera_gen.go:37-74 @v0.46.0 (Camera: WebRtcTransportProvider mandatory)"
