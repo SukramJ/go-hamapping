@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0.
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
 
 # Home Assistant's cover. HA's position is 0 (closed) to 100 (open); Matter's
 # is the closed share in hundredths of a percent, 10000 fully closed.

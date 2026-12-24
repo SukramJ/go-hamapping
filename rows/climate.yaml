@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (C) 2026 The go-hamapping Authors.
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0. Portions derived from connectedhomeip, Copyright 2020-2026 Project CHIP Authors, Apache-2.0.
 
 # Home Assistant's climate. State is the hvac mode; current_temperature,
 # temperature, target_temp_low and target_temp_high are keys of the state.

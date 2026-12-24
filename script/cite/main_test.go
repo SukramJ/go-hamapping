@@ -184,9 +184,9 @@ func TestChecked(t *testing.T) {
 }
 
 // TestRepository runs the check over this repository at go.mod's
-// versions: it recognises at least the citations the phase-3 inventory
-// counted (a grammar regression that drops citations turns red), and a
-// moved go-fabric in go.mod (a version no citation names) turns every go-fabric citation red.
+// versions: it recognises at least floor citations (a grammar regression that
+// drops citations turns red), and a moved go-fabric in go.mod (a version no
+// citation names) turns every go-fabric citation red.
 func TestRepository(t *testing.T) {
 	if testing.Short() {
 		t.Skip("reads the module cache")
@@ -205,8 +205,8 @@ func TestRepository(t *testing.T) {
 	if problems > 0 {
 		t.Errorf("%d citations do not hold:\n%s", problems, out.String())
 	}
-	// 474 citations with lines and 6 file sections in the phase-3
-	// inventory (unit C's 574 counted "matter.js" itself 94 times).
+	// 474 citations with lines and 6 file sections when the floor was
+	// set.
 	const floor = 480
 	if n < floor {
 		t.Errorf("%d citations recognised, the floor is %d", n, floor)

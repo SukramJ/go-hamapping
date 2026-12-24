@@ -84,8 +84,12 @@ Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0
 
 - Source: <https://github.com/home-assistant/core>, read at 2026.12.2. Its
   licence file names no holder; its `pyproject.toml` names the authors.
-- Portions: the resolution of a cover's tilt ends in `value.go`; limits, values
-  and cases in tests.
+- Portions: the order of its states, modes, device classes, features and units
+  in `rows/binary_sensor.yaml`, `rows/climate.yaml`, `rows/cover.yaml`,
+  `rows/light.yaml`, `rows/lock.yaml`, `rows/media_player.yaml`,
+  `rows/sensor.yaml`, `rows/vacuum.yaml` and `rows/water_heater.yaml`, and in
+  `rows_gen.go`, which is generated from them; the resolution of a cover's tilt
+  ends in `value.go`; limits, values and cases in tests.
 
 ### home-assistant-matter-hub — Apache-2.0
 
@@ -95,9 +99,13 @@ home-assistant-matter-hub (its licence file names no holder), Apache-2.0
 - Source: <https://github.com/RiDDiX/home-assistant-matter-hub>, read at
   `664575a`. Its `package.json` names riddix as the author, its README t0bst4r
   as the author of the original.
-- Portions: the types of a cover, the states of a media player and of a vacuum
-  in `rows/cover.yaml`, `rows/media_player.yaml` and `rows/vacuum.yaml`, and in
-  `rows_gen.go`, which is generated from them; cases in tests.
+- Portions: which device type, state and command stands for which of Home
+  Assistant's, and the order of the attributes and commands, in
+  `rows/binary_sensor.yaml`, `rows/camera.yaml`, `rows/climate.yaml`,
+  `rows/cover.yaml`, `rows/fan.yaml`, `rows/light.yaml`, `rows/lock.yaml`,
+  `rows/media_player.yaml`, `rows/sensor.yaml`, `rows/vacuum.yaml`,
+  `rows/valve.yaml` and `rows/water_heater.yaml`, and in `rows_gen.go`, which is
+  generated from them; cases in tests.
 
 ### matter.js — Apache-2.0
 
@@ -114,5 +122,6 @@ connectedhomeip, Copyright 2020-2026 Project CHIP Authors, Apache-2.0
 
 - Source: <https://github.com/project-chip/connectedhomeip>, read at
   `6170af84`.
-- Portions: the capabilities of its camera app in `rows/camera.yaml` and
-  `rows_gen.go`; values and cases in tests.
+- Portions: the capabilities of its camera app in `rows/camera.yaml`, the
+  percentages of the fan modes in `rows/climate.yaml` and `rows/fan.yaml`, and
+  both in `rows_gen.go`; values and cases in tests.

@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (C) 2026 The go-hamapping Authors.
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
 
 # Home Assistant's binary_sensor, by device class. A binary state reads
 # "on" or "off" (a bool, "ON"/"OFF" or "true"/"false"). A test fails when

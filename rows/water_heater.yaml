@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright (C) 2026 The go-hamapping Authors.
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
 
 # Home Assistant's water_heater as a heating-only Thermostat, as
 # home-assistant-matter-hub serves it: the state is the operation mode ("off"

@@ -179,7 +179,7 @@ reference implementation, and on [Home
 Assistant](https://www.home-assistant.io/)'s entity vocabulary. Many rows
 follow
 [home-assistant-matter-hub](https://github.com/RiDDiX/home-assistant-matter-hub)
-(Apache-2.0), which each of them cites; where a row differs,
+(Apache-2.0), which the head of such a row file names; where a row differs,
 [`docs/by_design.md`](docs/by_design.md) says why. The works this tree has
 portions of are in [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
 
