@@ -131,7 +131,8 @@ func TestCamera(t *testing.T) {
 	if st.MaxEncodedPixelRate != 248832000 || len(st.SupportedStreamUsages) != 1 || st.SupportedStreamUsages[0] != csdef.StreamUsageLiveView ||
 		len(st.RateDistortionTradeOffPoints) != 1 || st.RateDistortionTradeOffPoints[0].Codec != csdef.VideoCodecH264 ||
 		len(st.SnapshotCapabilities) != 1 || st.SnapshotCapabilities[0].ImageCodec != csdef.ImageCodecJpeg ||
-		st.MicrophoneCapabilities.MaxNumberOfChannels != 1 || st.VideoSensorParams.SensorWidth != 1920 {
+		st.MicrophoneCapabilities.MaxNumberOfChannels != 1 || st.VideoSensorParams.SensorWidth != 1920 ||
+		st.Viewport != (csdef.ViewportStruct{X2: 1920, Y2: 1080}) {
 		t.Fatalf("AvStream state %+v", st)
 	}
 }

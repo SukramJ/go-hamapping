@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.18.0] - 2026-12-24
+
+### Changed
+
+- go-fabric `v0.44.0` → `v0.46.0`; a host moves to `v0.46.0` or later with
+  it. The generator reads the constraint bounds of go-fabric's definitions
+  as the expression trees they are now, where they were text up to
+  `v0.45.0`; the generated rows are the same. What reaches Home Assistant is
+  unchanged. A controller sees go-fabric's own changes; one of them meets
+  every dimmable light and speaker: a Step of size 0 is refused, and so is
+  a Move or Step with a rate while the level is not known. Every go-fabric
+  citation is pinned at `v0.46.0`, and each one whose construct changed is
+  read again.
+- The `camera/camera` row states the Viewport: the whole sensor, as
+  connectedhomeip's camera app does. A controller read an empty one up to
+  go-fabric `v0.45.0`.
+
+### What a host must do
+
+- Require go-fabric `v0.46.0` or later and follow its changelog from
+  `[0.45.0]` on. Its store moves to a new schema at the first start, and an
+  older go-fabric refuses the store afterwards: take a backup before the
+  update.
+- This module's own API is unchanged.
+
 ## [0.17.0] - 2026-12-19
 
 ### Fixed

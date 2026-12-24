@@ -4,9 +4,10 @@
 package gen
 
 import (
-	"encoding/json"
 	"reflect"
 	"testing"
+
+	"thingfabric.dev/go-fabric/cluster/spec"
 )
 
 // TestIntBounds: the range read from go-fabric's definition is the width
@@ -31,21 +32,54 @@ func TestIntBounds(t *testing.T) {
 			t.Errorf("%s.%s: %v..%v, %v; want %s..%s", c.cluster, c.attr, lo, hi, ok, c.lo, c.hi)
 		}
 	}
-	for expr, want := range map[string]string{
-		`{"type":"^","lhs":-2,"rhs":62}`:                             "-4611686018427387904",
-		`{"type":"-","lhs":{"type":"^","lhs":2,"rhs":62},"rhs":1}`:   "4611686018427387903",
-		`{"type":"+","lhs":{"type":"reference","name":"x"},"rhs":1}`: "",
-		`{"type":"/","lhs":1,"rhs":0}`:                               "",
+	for _, c := range []struct {
+		name string
+		expr spec.BoundExpr
+		want string
+	}{
+		{"-2^62", op(spec.BoundPow, num(-2), num(62)), "-4611686018427387904"},
+		{"2^62 - 1", op(spec.BoundSub, op(spec.BoundPow, num(2), num(62)), num(1)), "4611686018427387903"},
+		{"x + 1", op(spec.BoundAdd, spec.BoundExpr{Op: spec.BoundRef, Ref: "x"}, num(1)), ""},
+		{"2 * 3 + 1", op(spec.BoundAdd, op(spec.BoundMul, num(2), num(3)), num(1)), "7"},
+		{"1 / 0", op(spec.BoundDiv, num(1), num(0)), ""},
 	} {
-		r, ok := evalBound(json.RawMessage(expr))
+		r, ok := evalBound(reflect.ValueOf(c.expr))
 		got := ""
 		if ok {
 			got = r.RatString()
 		}
-		if got != want {
-			t.Errorf("evalBound(%s) = %q; want %q", expr, got, want)
+		if got != c.want {
+			t.Errorf("%s = %q; want %q", c.name, got, c.want)
 		}
 	}
+}
+
+func num(n float64) spec.BoundExpr { return spec.BoundExpr{Op: spec.BoundNumber, Num: n} }
+
+func op(o spec.BoundOp, args ...spec.BoundExpr) spec.BoundExpr {
+	return spec.BoundExpr{Op: o, Args: args}
+}
+
+// TestBoundOps: the operators read by value are go-fabric's, and a bound
+// whose expression has another form is not read as a bound without one.
+func TestBoundOps(t *testing.T) {
+	for got, want := range map[spec.BoundOp]spec.BoundOp{
+		boundNumber: spec.BoundNumber, boundRef: spec.BoundRef, boundAdd: spec.BoundAdd, boundSub: spec.BoundSub,
+		boundMul: spec.BoundMul, boundDiv: spec.BoundDiv, boundPow: spec.BoundPow,
+	} {
+		if got != want {
+			t.Errorf("operator %d is go-fabric's %d", got, want)
+		}
+	}
+	defer func() {
+		if recover() == nil {
+			t.Error("an expression as text is read as a bound without one")
+		}
+	}()
+	boundValue(reflect.ValueOf(&struct {
+		Int       int64
+		Ref, Expr string
+	}{Expr: "1"}))
 }
 
 // TestUnheld: a bound the generated code does not hold is named by side
@@ -89,16 +123,21 @@ func TestUnheld(t *testing.T) {
 		t.Errorf("illuminance: %v..%v %v", lo, hi, ok)
 	}
 	// go-fabric raises an integer to an exponent up to 256 exactly.
-	for expr, want := range map[string]bool{
-		`{"type":"^","lhs":2,"rhs":256}`:  true,
-		`{"type":"^","lhs":2,"rhs":257}`:  false,
-		`{"type":"^","lhs":0.5,"rhs":2}`:  false,
-		`{"type":"/","lhs":1,"rhs":2}`:    true,
-		`{"type":"maxOf","args":[1,2]}`:   false,
-		`{"type":"reference","name":"x"}`: false,
+	for _, c := range []struct {
+		name string
+		expr spec.BoundExpr
+		want bool
+	}{
+		{"2^256", op(spec.BoundPow, num(2), num(256)), true},
+		{"2^257", op(spec.BoundPow, num(2), num(257)), false},
+		{"0.5^2", op(spec.BoundPow, num(0.5), num(2)), false},
+		{"1/2", op(spec.BoundDiv, num(1), num(2)), true},
+		{"maxOf(1, 2)", op(spec.BoundMax, num(1), num(2)), false},
+		{"x", spec.BoundExpr{Op: spec.BoundRef, Ref: "x"}, false},
+		{"unresolved", spec.BoundExpr{Op: spec.BoundUnresolved}, false},
 	} {
-		if _, ok := evalBound(json.RawMessage(expr)); ok != want {
-			t.Errorf("evalBound(%s): %v; want %v", expr, ok, want)
+		if _, ok := evalBound(reflect.ValueOf(c.expr)); ok != c.want {
+			t.Errorf("%s: %v; want %v", c.name, ok, c.want)
 		}
 	}
 }
