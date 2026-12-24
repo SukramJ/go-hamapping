@@ -7,5 +7,5 @@ rows:
     when: {}
     verdict: "unmappable: no Matter counterpart for a text entity"
     cites:
-      - go-fabric device/types_gen.go:9-101 @v0.46.0 (the device types go-fabric generates; none of them for this entity)
+      - go-fabric device/types_gen.go:9-101 @v0.47.0 (the device types go-fabric generates; none of them for this entity)
       - home-assistant/core homeassistant/components/text/entity.py:34-35 @2026.12.2 (TextEntity)

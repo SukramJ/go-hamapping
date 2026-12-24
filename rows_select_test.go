@@ -73,7 +73,7 @@ func options(n int, prefix string) []string {
 }
 
 // TestSelectModeLimit: SupportedModes holds at most 255 entries (go-fabric
-// cluster/spec/modeselect/definition_gen.go:265 @v0.46.0): 255 options build,
+// cluster/spec/modeselect/definition_gen.go:265 @v0.47.0): 255 options build,
 // 256 are unmappable with a reason. What Map calls mappable builds.
 func TestSelectModeLimit(t *testing.T) {
 	for _, n := range []int{255, 256} {

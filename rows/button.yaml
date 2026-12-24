@@ -17,7 +17,7 @@ rows:
       - home-assistant/core homeassistant/components/button/entity.py:53-58 @2026.12.2 (the state is the last press's timestamp)
       - home-assistant/core homeassistant/components/button/services.py:11-15 @2026.12.2 (press, no fields)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/button/index.ts:15-49 @664575a (OnOffPlugInUnit with an OnOff server of its own on matter.js's, not the PlugOnOffServer of the hub's scenes; On presses, OnOff stays off, Off calls no service)
-      - go-fabric cluster/onoff/server.go:1024-1033,1065-1072 @v0.46.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)
+      - go-fabric cluster/onoff/server.go:1024-1033,1065-1072 @v0.47.0 (a registered handler replaces the server's handling of that command only; the rest the server runs itself)
     clusters:
       - cluster: OnOff
         attributes:

@@ -369,7 +369,7 @@ func (g *gen) useStd(p string) {
 
 // specPkg is go-fabric's cluster/spec, the package of spec.Nullable, the
 // type of a nullable attribute's Patch field (go-fabric
-// cluster/spec/codec.go:333-336 @v0.46.0).
+// cluster/spec/codec.go:333-336 @v0.47.0).
 const specPkg = "thingfabric.dev/go-fabric/cluster/spec"
 
 // useSpec imports cluster/spec into the generated file.
@@ -1889,9 +1889,9 @@ var rowPortMaterializers = map[string]string{
 // entry keeps its whole Initial (DoorLock). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
-// (go-fabric device/defaults_ports.go:85-113 @v0.46.0), and refuses a
+// (go-fabric device/defaults_ports.go:85-113 @v0.47.0), and refuses a
 // value of the source's attributes there with specserver.ErrNotHeld
-// (go-fabric cluster/fan/fancontrol_server.go:668-688 @v0.46.0).
+// (go-fabric cluster/fan/fancontrol_server.go:668-688 @v0.47.0).
 var rowPortConfig = map[string][]string{
 	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }
