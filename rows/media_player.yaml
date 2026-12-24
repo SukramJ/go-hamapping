@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors. Portions derived from home-assistant-matter-hub (its licence file names no holder), Apache-2.0.
+
 # Home Assistant's media_player: a tv is a BasicVideoPlayer, every other
 # one a Speaker. The state is the player's (off, on, idle, playing,
 # paused, buffering; standby is still read as off, see docs/by_design.md);

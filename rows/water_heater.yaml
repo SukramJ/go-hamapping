@@ -1,11 +1,14 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's water_heater as a heating-only Thermostat, as
-# home-assistant-matter-hub serves it: the state is the operation mode
-# ("off" is SystemMode Off, the named modes of the enum below Heat; unlike
-# the hub, which serves every other mode as Heat, a mode outside the enum
-# leaves SystemMode at its last value: the row format has no default case,
-# HM-P1-row-110, the caveat); current_temperature and
-# temperature are keys of the state. SystemMode writes go to the named
-# method operation_mode ("off" or "on"), setpoints to temperature.
+# home-assistant-matter-hub serves it: the state is the operation mode ("off"
+# is SystemMode Off, the named modes of the enum below Heat; unlike the hub,
+# which serves every other mode as Heat, a mode outside the enum leaves
+# SystemMode at its last value: the row format has no default case, which the
+# caveat says); current_temperature and temperature are keys of the state.
+# SystemMode writes go to the named method operation_mode ("off" or "on"),
+# setpoints to temperature.
 platform: water_heater
 cites:
   - go-ha-catalog data/mqtt.json:6947-7191 @v0.6.1 (water_heater schema; min_temp, max_temp :7039-7058)

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's climate. State is the hvac mode; current_temperature,
 # temperature, target_temp_low and target_temp_high are keys of the state.
 # A command on a mode or a temperature goes to the entity's named method
@@ -26,7 +29,7 @@ cites:
   - "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.12.2 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)"
   - "home-assistant/core homeassistant/components/climate/services.py:91-107 @2026.12.2 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)"
   - "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.12.2 (set_hvac_mode refuses an hvac mode the entity does not list)"
-  - "go-fabric cluster/spec/thermostat/definition_gen.go:1967-1973 @v0.46.0 (MinSetpointDeadBand: conformance AUTO, constraint 0 to 12.7 °C, default 2.0 °C)"
+  - "go-fabric cluster/spec/thermostat/definition_gen.go:1967-1973 @v0.46.0 (MinSetpointDeadBand comes with AUTO, takes 0 to 12.7 °C and is 2.0 °C where none is stated)"
   - "go-fabric cluster/thermo/thermostat_server.go:140-145 @v0.46.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)"
   - "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)"
   - "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"
@@ -52,7 +55,7 @@ rows:
       - go-fabric cluster/thermo/presets.go:218-233 @v0.46.0 (every preset needs the setpoints of the selected Heating and Cooling features)
       - go-fabric device/room_air_conditioner_gen.go:42-89 @v0.46.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)
       - matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)
-      - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)
+      - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue in hundredths of a percent, up to 10000)
       - "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)"
       - home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)
       - "go-fabric device/defaults_ports.go:85-113 @v0.46.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)"
@@ -102,15 +105,13 @@ rows:
           - {attribute: MinSetpointDeadBand, const: 0, when: *auto}
         attributes:
           - {attribute: LocalTemperature, from: state.current_temperature, default_unit: "°C", units: *centi}
-          # Home Assistant states temperature and the range per feature, not
-          # per mode: in heat_cool the range wins where it is a number,
-          # otherwise (no TARGET_TEMPERATURE_RANGE) both follow temperature.
-          # A thermostat of one family (heat only, cool only) has one
-          # setpoint, and temperature is its target in every mode
-          # (HM-P2-state-03).
-          # A thermostat with both families sends a heating write outside
-          # heat, cool and heat_cool to temperature, so the heating setpoint
-          # reads it there too; the cooling setpoint is held.
+          # Home Assistant states temperature and the range per feature, not per
+          # mode: in heat_cool the range wins where it is a number, otherwise (no
+          # TARGET_TEMPERATURE_RANGE) both follow temperature. A thermostat of
+          # one family (heat only, cool only) has one setpoint, and temperature
+          # is its target in every mode. A thermostat with both families sends a
+          # heating write outside heat, cool and heat_cool to temperature, so the
+          # heating setpoint reads it there too; the cooling setpoint is held.
           - {attribute: OccupiedHeatingSetpoint, from: state.temperature, state_in: [heat, heat_cool, "off", dry, fan_only], when: *heat, default_unit: "°C", units: *centi}
           - {attribute: OccupiedHeatingSetpoint, from: state.temperature, when: {extra: {modes: {any: [heat], none: [cool, heat_cool]}}}, default_unit: "°C", units: *centi}
           - {attribute: OccupiedHeatingSetpoint, from: state.target_temp_low, state_in: [heat_cool], when: *heat, default_unit: "°C", units: *centi}
@@ -159,14 +160,13 @@ rows:
             if: {field: SystemMode, not_in: [SystemModeOff, SystemModeHeat, SystemModeCool, SystemModeAuto, SystemModeDry, SystemModeFanOnly]}
             method: mode
             raw: *hvac
-          # A setpoint change outside Auto goes to temperature in its own
-          # mode only (heating in Heat, Dry, FanOnly and Off, cooling in
-          # Cool); the other mode's setpoint is held by the server. A write
-          # reaches these change lines (writes) after the server admitted
-          # it, so a write outside the setpoint limits, which the server
-          # refuses, hands nothing out (HM-P2-cmd-51). A thermostat without
-          # heat or heat_cool has no heating setpoint: its cooling setpoint
-          # goes to temperature in every mode.
+          # A setpoint change outside Auto goes to temperature in its own mode
+          # only (heating in Heat, Dry, FanOnly and Off, cooling in Cool); the
+          # other mode's setpoint is held by the server. A write reaches these
+          # change lines (writes) after the server admitted it, so a write
+          # outside the setpoint limits, which the server refuses, hands nothing
+          # out. A thermostat without heat or heat_cool has no heating setpoint:
+          # its cooling setpoint goes to temperature in every mode.
           - change: [OccupiedHeatingSetpoint]
             writes: true
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeCool]}
@@ -177,9 +177,9 @@ rows:
             if: {field: SystemMode, in: [SystemModeCool]}
             method: temperature
             raw: &coolpoint {field: OccupiedCoolingSetpoint, digits: 1, default_unit: "°C", units: *decenti}
-          # The cool-only line is a change line that writes reach too
-          # (writes): as a write line its when would refuse the write on
-          # every other thermostat (HM-P1-pre-151).
+          # The cool-only line is a change line that writes reach too (writes):
+          # as a write line its when would refuse the write on every other
+          # thermostat.
           - change: [OccupiedCoolingSetpoint]
             writes: true
             if: {field: SystemMode, not_in: [SystemModeAuto, SystemModeHeat, SystemModeCool]}

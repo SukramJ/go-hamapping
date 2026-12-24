@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -81,7 +81,7 @@ func TestNameDefaultUnchanged(t *testing.T) {
 
 // TestNameIsCleaned: the label is peer text cleaned as every other label:
 // ill-formed UTF-8 becomes U+FFFD and C0/C1 controls are dropped before the
-// 32-byte cut (HM-P1-data-04).
+// 32-byte cut.
 func TestNameIsCleaned(t *testing.T) {
 	for _, c := range []struct{ in, want string }{
 		{"Lamp\xff\xfe", "Lamp�"},

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -163,7 +163,7 @@ func TestCameraWithoutHostPorts(t *testing.T) {
 	}
 	_, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(1)}, hamapping.Options{Ports: func(model.Entity) any { return cameraHost{} }})
 	if len(v) != 1 || v[0].Row != "camera/unmapped" || v[0].State != contract.EligibilityUnmappable ||
-		v[0].Reason != "a camera without the STREAM feature has no live stream; a SnapshotCamera row is a later wave" {
+		v[0].Reason != "a camera without the STREAM feature has no live stream; the device type without one, SnapshotCamera, has no row" {
 		t.Fatalf("ON_OFF only: %+v", v)
 	}
 }

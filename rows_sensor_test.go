@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -44,13 +44,12 @@ func TestSensorCarbonDioxide(t *testing.T) {
 	}
 }
 
-// TestSensorAirQualityGraded (decision 117): the carbon_dioxide, pm25 and
-// pm10 rows serve the AirQuality go-fabric grades from the concentration
-// on its pollutant bands (CO2 in ppm: Good to 1000, Poor to 2000,
-// VeryPoor above; PM2.5 and PM10 in µg/m³ on the WHO 2021 24-hour
-// guideline and interim targets), in the grades the row selects: a
-// reading in each band reads its grade, a band edge the lower grade, and
-// a state without a reading Unknown with a null MeasuredValue.
+// TestSensorAirQualityGraded: the carbon_dioxide, pm25 and pm10 rows serve the
+// AirQuality go-fabric grades from the concentration on its pollutant bands
+// (CO2 in ppm: Good to 1000, Poor to 2000, VeryPoor above; PM2.5 and PM10 in
+// µg/m³ on the WHO 2021 24-hour guideline and interim targets), in the grades
+// the row selects: a reading in each band reads its grade, a band edge the
+// lower grade, and a state without a reading Unknown with a null MeasuredValue.
 func TestSensorAirQualityGraded(t *testing.T) {
 	type band struct {
 		v    float64
@@ -137,9 +136,9 @@ func measuredValue(t *testing.T, r *rig, key string, cluster datatype.ClusterID)
 	return st.MeasuredValue
 }
 
-// TestSensorAirQualityUnknown (decision 117): the seven further
-// concentration kinds have no guideline in go-fabric's bands, so their
-// AirQuality reads Unknown whatever the reading.
+// TestSensorAirQualityUnknown: the seven further concentration kinds have no
+// guideline in go-fabric's bands, so their AirQuality reads Unknown whatever
+// the reading.
 func TestSensorAirQualityUnknown(t *testing.T) {
 	sensors := map[string][2]string{
 		"co": {"carbon_monoxide", "ppm"}, "pm1": {"pm1", "μg/m³"}, "voc": {"volatile_organic_compounds", "μg/m³"},
@@ -275,9 +274,9 @@ func TestBinarySensorCold(t *testing.T) {
 	}
 }
 
-// TestSensorMeasurementPatchValue (decision 119, HM-P4-api-102): the
-// patch of a measurement row carries the reading as a float64, and nil
-// when the state holds none — an unknown state is not a reading of 0.
+// TestSensorMeasurementPatchValue: the patch of a measurement row carries the
+// reading as a float64, and nil when the state holds none — an unknown state is
+// not a reading of 0.
 func TestSensorMeasurementPatchValue(t *testing.T) {
 	r := serve(t, sensor("co2", "carbon_dioxide", "ppm"))
 	for _, c := range []struct {
@@ -302,8 +301,8 @@ func TestSensorMeasurementPatchValue(t *testing.T) {
 	}
 }
 
-// TestSensorLongUnitReason (HM-P4-data-103): a reason quotes peer text
-// cut to a bound, so a megabyte unit cannot make a megabyte reason.
+// TestSensorLongUnitReason: a reason quotes peer text cut to a bound, so a
+// megabyte unit cannot make a megabyte reason.
 func TestSensorLongUnitReason(t *testing.T) {
 	unit := strings.Repeat("\xff", 1<<20)
 	_, v := hamapping.Map(testDevice, []model.Entity{sensor("co2", strings.Repeat("carbon_dioxide", 1<<14), unit), sensor("co2b", "carbon_dioxide", unit)})
@@ -314,9 +313,8 @@ func TestSensorLongUnitReason(t *testing.T) {
 	}
 }
 
-// TestSensorLegacyMicroSign (decision 121, HM-P4-row-105): a pm unit
-// spelled with the legacy micro sign U+00B5 maps and grades as the
-// U+03BC spelling Home Assistant rewrites it to.
+// TestSensorLegacyMicroSign: a pm unit spelled with the legacy micro sign
+// U+00B5 maps and grades as the U+03BC spelling Home Assistant rewrites it to.
 func TestSensorLegacyMicroSign(t *testing.T) {
 	for _, c := range []struct {
 		key, class string

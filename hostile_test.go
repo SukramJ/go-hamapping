@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors. Portions derived from Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0.
 
 package hamapping_test
 
@@ -20,11 +20,11 @@ import (
 	"sukramj.dev/go-hamapping"
 )
 
-// Hostile Home Assistant data (phase-2 review, X1): what an entity
-// description or state may carry that core's contract does not promise.
+// Hostile Home Assistant data: what an entity description or state may carry
+// that core's contract does not promise.
 
-// HM-P2-state-02: a setpoint limit stated but not a number reads as Home
-// Assistant's default, in the Map check and in the device alike.
+// A setpoint limit stated but not a number reads as Home Assistant's default,
+// in the Map check and in the device alike.
 func TestLimitNotANumberBuilds(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -58,8 +58,7 @@ func TestLimitNotANumberBuilds(t *testing.T) {
 	}
 }
 
-// HM-P2-bound-01 (decision 107): crossed colour-temperature limits are
-// ordered at Map; every state is served.
+// Crossed colour-temperature limits are ordered at Map; every state is served.
 func TestCrossedColorTemperatureLimits(t *testing.T) {
 	for _, tc := range []struct {
 		name string
@@ -99,8 +98,8 @@ func TestCrossedColorTemperatureLimits(t *testing.T) {
 	}
 }
 
-// HM-P2-data-04: format characters and line separators never reach a
-// label, the description or the NodeLabel.
+// Format characters and line separators never reach a label, the description or
+// the NodeLabel.
 func TestFormatCharactersCut(t *testing.T) {
 	const bad = "\u202e\u200b\u2066\u2069\ufeff\u2028\u2029"
 	r := serve(t, entity("sel", hacatalog.PlatformSelect, model.Description{
@@ -122,9 +121,9 @@ func TestFormatCharactersCut(t *testing.T) {
 	}
 }
 
-// HM-P2-pre-162: the format characters text and emoji need survive
-// byte-identical — a zero width joiner sequence, a zero width non-joiner
-// word and a subdivision flag of TAG characters.
+// The format characters text and emoji need survive byte-identical — a zero
+// width joiner sequence, a zero width non-joiner word and a subdivision flag of
+// TAG characters.
 func TestFormatCharactersKept(t *testing.T) {
 	kept := []string{
 		"\U0001F469\u200d\U0001F4BB",                                             // woman technologist (ZWJ)
@@ -150,7 +149,7 @@ func TestFormatCharactersKept(t *testing.T) {
 	}
 }
 
-// HM-P2-conc-05: a replayed older event timestamp is no press.
+// A replayed older event timestamp is no press.
 func TestEventReplayIsNoPress(t *testing.T) {
 	r := serve(t, entity("ev", hacatalog.PlatformEvent, model.Description{Name: model.L("Doorbell")}))
 	r.apply("ev", value("2026-10-31T10:00:01.000+00:00"))
@@ -176,7 +175,7 @@ func TestEventReplayIsNoPress(t *testing.T) {
 	}
 }
 
-// Entity keys and device fields at the edges build (X1-07, holds).
+// Entity keys and device fields at the edges build.
 func TestEdgeKeysBuild(t *testing.T) {
 	for _, key := range []string{"switch.\xff\xfe", "switch." + strings.Repeat("ä", 300), "switch.a\x00b", "switch.\u202ex"} {
 		dev := *testDevice
@@ -193,7 +192,7 @@ func TestEdgeKeysBuild(t *testing.T) {
 	}
 }
 
-// A description changed after Map changes nothing (X1-08, holds).
+// A description changed after Map changes nothing.
 func TestDescriptionMutatedAfterMap(t *testing.T) {
 	e := entity("ac", hacatalog.PlatformClimate, model.Description{Unit: "°C", Extra: map[string]any{
 		"supported_features": []string{"TARGET_TEMPERATURE"}, "modes": []string{"off", "heat"}, "min_temp": 10, "max_temp": 30,
@@ -211,8 +210,8 @@ func TestDescriptionMutatedAfterMap(t *testing.T) {
 }
 
 // A colour-temperature light that states no limits gets Home Assistant's
-// defaults, 2000 K and 6535 K (phase-2 second read B1); before, it served
-// 0..0 and every reading was held at 0.
+// defaults, 2000 K and 6535 K; before, it served 0..0 and every reading was
+// held at 0.
 func TestColorTemperatureLimitsAbsent(t *testing.T) {
 	for _, modes := range [][]string{{"color_temp"}, {"rgb"}, {"color_temp", "rgb"}, {"color_temp", "hs"}} {
 		r := serve(t, entity("l", hacatalog.PlatformLight, model.Description{Extra: map[string]any{"supported_color_modes": modes}}))

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package gen
 
@@ -256,11 +256,10 @@ rows:
             raw: {field: PercentSetting}
 `
 
-// TestGenerateRowPortInitialSplit (lift L0): on a ports: row FanControl
-// only the configuration the kit's fan server takes from Declare.Initial
-// stays there; every other initial value, a null too, is the port's
-// starting state, and a declaration that leaves one in Declare.Initial is
-// a generator error.
+// TestGenerateRowPortInitialSplit: on a ports: row FanControl only the
+// configuration the kit's fan server takes from Declare.Initial stays there;
+// every other initial value, a null too, is the port's starting state, and a
+// declaration that leaves one in Declare.Initial is a generator error.
 func TestGenerateRowPortInitialSplit(t *testing.T) {
 	out, err := GenerateFiles([]rowfile.File{parse(t, fanRow)})
 	if err != nil {
@@ -446,6 +445,21 @@ func TestGenerateRepository(t *testing.T) {
 	if !strings.Contains(string(src), "DO NOT EDIT") || !strings.Contains(string(src), "var rows = []rowSpec{") {
 		t.Fatal("no table")
 	}
+	files, err := rowfile.Load("../../rows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	head := strings.SplitN(string(src), "\n", 3)[1]
+	for _, f := range files {
+		for _, n := range f.Portions {
+			if strings.Count(head, " Portions derived from "+n+".") != 1 {
+				t.Errorf("%s: the generated copyright line does not give %q once: %s", f.Name, n, head)
+			}
+		}
+	}
+	if len(portions(files)) == 0 {
+		t.Error("no row file gives a notice")
+	}
 	if _, err := Generate(t.TempDir()); err == nil {
 		t.Fatal("generated from nothing")
 	}
@@ -520,10 +534,9 @@ func TestGeneratePartConstant(t *testing.T) {
 	}
 }
 
-// TestGenerateUnheldBound: a mapped attribute whose constraint the
-// generated code does not hold is refused unless the row states min and
-// max for it (HM-P1-bound-53); a bound whose peer the row never gives a
-// value holds vacuously.
+// TestGenerateUnheldBound: a mapped attribute whose constraint the generated
+// code does not hold is refused unless the row states min and max for it; a
+// bound whose peer the row never gives a value holds vacuously.
 func TestGenerateUnheldBound(t *testing.T) {
 	const src = `platform: sensor
 rows:
@@ -567,8 +580,8 @@ rows:
 	}
 }
 
-// TestGenerateHoldsAfterPatch: a reference hold reads a peer the same
-// patch sets after the value (HM-P1-bound-54).
+// TestGenerateHoldsAfterPatch: a reference hold reads a peer the same patch
+// sets after the value.
 func TestGenerateHoldsAfterPatch(t *testing.T) {
 	const src = `platform: light
 rows:

@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's MQTT light, JSON schema (state and command are one JSON
 # object: state, brightness, color_temp, color, color_mode). The rows are
 # tried in order; the first whose predicate holds decides.
@@ -142,9 +145,8 @@ rows:
           - attribute: EnhancedColorMode
             from: state.color_mode
             enum: {color_temp: EnhancedColorModeColorTemperatureMireds, rgb: EnhancedColorModeCurrentXAndCurrentY, rgbw: EnhancedColorModeCurrentXAndCurrentY, rgbww: EnhancedColorModeCurrentXAndCurrentY}
-        # A colour temperature goes out as color_temp, as on a
-        # colour-temperature light: Home Assistant emulates it on a light
-        # without color_temp (HM-P2-cmd-52).
+        # A colour temperature goes out as color_temp, as on a colour-temperature
+        # light: Home Assistant emulates it on a light without color_temp.
         commands:
           - *light_ct_cmd_mireds
           - *light_ct_cmd_kelvin

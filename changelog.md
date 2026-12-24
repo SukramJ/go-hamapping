@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The source files name the go-hamapping authors ([`AUTHORS`](AUTHORS)) in
+  their copyright line, and a file with a portion of another project gives
+  that project's notice there; the row files (`rows/*.yaml`) have such a head
+  too, and `rows_gen.go` gives the notices of the rows it is generated from.
+  The API and what a controller or Home Assistant receives are unchanged.
+- The reasons of a lock's `open` and of a camera without `STREAM` say what is
+  not mapped and why, without a date.
+
 ## [0.18.0] - 2026-12-24
 
 ### Changed
@@ -85,7 +95,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- Sections for go-fabric's diagnostic reports (concept v14, wave H):
+- Sections for go-fabric's diagnostic reports:
   `DiagnosticSection(kind, plans)` returns the section source of a report
   kind, and `DiagnosticKinds()` the kinds it serves — `command` and
   `composition`. A host registers it on its node
@@ -358,7 +368,7 @@ All notable changes to this project are documented here. The format follows
   LevelControl "with On/Off" command makes as `contract.OriginCommand`
   (thingfabric/go-fabric#658), so the generated OnOff change hooks no
   longer carry the workaround that also took a switch-off outside the
-  plan's own `Apply` (decision 104, HM-P2-cmd-50): the `coupledOff` arm
+  plan's own `Apply`: the `coupledOff` arm
   and the binding's `applying` counter are gone. What reaches Home
   Assistant is unchanged — a level command "with On/Off" to the minimum
   still hands out the switch-off, one to the current level the switch-on
@@ -538,10 +548,10 @@ All notable changes to this project are documented here. The format follows
   conversion, a row's unit condition, the unit a cluster declares: a PM1,
   PM2.5, PM10, VOC, carbon monoxide, nitrogen dioxide or ozone sensor
   spelled the old way maps, builds and grades as Home Assistant's own does;
-  before, it was Unmappable (decision 121, HM-P4-pre-190).
+  before, it was Unmappable.
 - A reason or an error quotes at most 128 bytes of a peer's text (a unit,
   a device class, a key), marked `…` when cut; before, a megabyte unit
-  made a megabyte reason (HM-P4-data-103).
+  made a megabyte reason.
 
 ### Changed
 
@@ -613,7 +623,7 @@ All notable changes to this project are documented here. The format follows
   returns `Patch{Cluster: "Carbon Dioxide" | "PM2.5" | "PM10", Value:
   float64}` instead of the concentration cluster's typed patch — `Value`
   nil when the state holds no reading (`unknown`, `unavailable`, no
-  number), never 0 (decision 119; the same now holds for a riding
+  number), never 0 (the same now holds for a riding
   battery's PowerSource patch, which carried 0 for no reading since
   v0.10.1) —
   `Endpoint.Declarations` carries `device.Measurement`, and the device's
@@ -628,9 +638,9 @@ All notable changes to this project are documented here. The format follows
   cannot hand on — the entity lacks the feature, the value has no
   payload, no `OnChange` is set, or the plan is closed — is answered
   `INVALID_COMMAND` (a command) or `CONSTRAINT_ERROR` (a write), and the
-  lock port's `LockInvoke` returns an error (decisions 95 and 100). A
+  lock port's `LockInvoke` returns an error. A
   command or write a `change` line delivers is answered with success and
-  reaches no one without `OnChange` or after `Close` (decision 106).
+  reaches no one without `OnChange` or after `Close`.
 - Expect two new row ids in `Verdict.Row` and `Endpoint.Row`:
   `media_player/speaker_fixed_volume` and
   `media_player/speaker_mute_fixed_volume`, a speaker without
@@ -1102,7 +1112,7 @@ Every command of an entity-run cluster is bound; a discard is visible
 
 ## [0.4.0] - 2026-10-31
 
-Brief R6 (go-ha2fabric `docs/roadmap.md` §R6): host ports in a row and the
+Host ports in a row and the
 camera.
 
 ### Added
@@ -1128,7 +1138,7 @@ camera.
 
 ## [0.3.0] - 2026-10-31
 
-The roadmap rows R1–R5 (go-ha2fabric `docs/roadmap.md`), brief R1–R5:
+The roadmap rows R1–R5 (go-ha2fabric `docs/roadmap.md`):
 sensors, buttons, events, selects, climate, vacuum, valve, water heater,
 media player, and the row format's `events`, `options` and `otherwise`.
 
@@ -1213,7 +1223,7 @@ media player, and the row format's `events`, `options` and `otherwise`.
 
 ## [0.2.1] - 2026-10-26
 
-The verbatim name of go-ha2fabric's H3 report (Q3), brief F1.
+The verbatim name, for go-ha2fabric.
 
 ### Added
 
@@ -1232,7 +1242,7 @@ The verbatim name of go-ha2fabric's H3 report (Q3), brief F1.
 
 ## [0.2.0] - 2026-10-25
 
-The follow-ups of go-ha2fabric's H2 report (Q3–Q5), brief H3.
+Follow-ups of go-ha2fabric's first release.
 
 ### Added
 
@@ -1267,7 +1277,7 @@ The follow-ups of go-ha2fabric's H2 report (Q3–Q5), brief H3.
 
 ## [0.1.0] - 2026-10-25
 
-The first release (brief H1): the row format, its generated Go form, the
+The first release: the row format, its generated Go form, the
 guards and the first rows, each with a round trip through go-fabric's
 in-process controller.
 

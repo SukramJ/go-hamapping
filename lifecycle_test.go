@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -17,9 +17,9 @@ import (
 	"sukramj.dev/go-hamapping"
 )
 
-// The plan's life cycle (phase-2 review, X3).
+// The plan's life cycle.
 
-// HM-P2-conc-101: Close is final for Build too.
+// Close is final for Build too.
 func TestBuildAfterCloseRefused(t *testing.T) {
 	p, _ := hamapping.Map(testDevice, []model.Entity{light("onoff")})
 	p.Close()
@@ -72,10 +72,8 @@ func TestCloseInsideOnChange(t *testing.T) {
 	expect(t, r.command(), "", `{"state":"ON"}`)
 }
 
-// HM-P2-cmd-53 (decision 106) documents what a change line does after
-// Close: it cannot refuse, so a light's Off is answered success and
-// reaches no one (Plan.Close). This guard pins that behaviour; a change
-// of it is a decision.
+// A change line after Close cannot refuse, so a light's Off is answered success
+// and reaches no one (Plan.Close).
 func TestChangeLineAfterCloseReachesNoOne(t *testing.T) {
 	r := serve(t, light("onoff"))
 	r.apply("light", on(map[string]any{"state": "ON"}))

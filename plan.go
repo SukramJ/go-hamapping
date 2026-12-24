@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -576,7 +576,7 @@ func (p *Plan) Build(ctx context.Context) ([]*device.Device, error) {
 		return nil, errors.New("hamapping: plan built twice")
 	}
 	if p.closed {
-		return nil, errors.New("hamapping: plan closed") // HM-P2-conc-101: Close is final
+		return nil, errors.New("hamapping: plan closed") // Close is final
 	}
 	out := make([]*device.Device, 0, len(p.Endpoints))
 	for i := range p.Endpoints {
@@ -733,7 +733,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 		}
 		if changed {
 			kind, _ := contract.MeasurementKindFor(m.Class)
-			var value any // nil: the state holds no reading (decision 119)
+			var value any // nil: the state holds no reading
 			if ok {
 				value = v
 			}
@@ -849,8 +849,7 @@ func (p *Plan) Close() {
 	}
 }
 
-// maxQuoted is how many bytes of peer text a reason or an error quotes
-// (HM-P4-data-103).
+// maxQuoted is how many bytes of peer text a reason or an error quotes.
 const maxQuoted = 128
 
 // quoted is peer text as a reason or an error carries it: cut to

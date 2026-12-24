@@ -1,0 +1,17 @@
+# path	work	reason
+.claude/	-	configuration of a tool
+.golangci-deprecated.yaml	-	configuration of a tool
+*.md	-	a page has no head
+.gitattributes	-	a list of patterns
+.github/	-	configuration of a service
+.gitignore	-	a list of patterns
+.golangci.yaml	-	configuration of a tool
+AUTHORS	-	the list the heads name
+LICENSE	-	the licence text
+licenses/	-	notices of others, verbatim
+go.mod	-	written by the go command
+go.sum	-	written by the go command
+script/coverfloor/floors.txt	-	a list a check reads
+script/headercheck/*.tsv	-	a list a check reads
+testdata/fuzz/	-	an input of a fuzz target
+testdata/exported.txt	-	a list a test writes

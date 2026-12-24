@@ -1,0 +1,5 @@
+# work	notice	licence	texts	named by
+Home Assistant Core	Home Assistant Core, Copyright The Home Assistant Authors, Apache-2.0	Apache-2.0	LICENSE	\bhome-assistant/core\b|\bhomeassistant/\S+\.py\b|\bHome Assistant [Cc]ore\b|\b[Cc]ore (?:[a-z_]+/)+\w+\.py\b
+home-assistant-matter-hub	home-assistant-matter-hub (its licence file names no holder), Apache-2.0	Apache-2.0	LICENSE	(?i)\bhome-assistant-matter-hub\b|\bpackages/backend/\S+\.ts\b
+matter.js	matter.js, Copyright 2022-2026 Matter.js Authors, Apache-2.0	Apache-2.0	LICENSE,licenses/NOTICE-matter.js.txt	(?i)\bmatter\.js\b|\bpackages/(?:general|model|node|protocol|types|nodejs)/\S+\.ts\b
+connectedhomeip	connectedhomeip, Copyright 2020-2026 Project CHIP Authors, Apache-2.0	Apache-2.0	LICENSE,licenses/NOTICE-connectedhomeip.txt	(?i)\bconnectedhomeip\b|\bchip-tool\b|\bsrc/\S+\.(?:cpp|h)\b

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -72,9 +72,9 @@ func options(n int, prefix string) []string {
 	return l
 }
 
-// TestSelectModeLimit: SupportedModes holds at most 255 entries
-// (go-fabric cluster/spec/modeselect/definition_gen.go:265 @v0.46.0): 255 options build, 256 are
-// unmappable with a reason (HR-P2-adpt-34). What Map calls mappable builds.
+// TestSelectModeLimit: SupportedModes holds at most 255 entries (go-fabric
+// cluster/spec/modeselect/definition_gen.go:265 @v0.46.0): 255 options build,
+// 256 are unmappable with a reason. What Map calls mappable builds.
 func TestSelectModeLimit(t *testing.T) {
 	for _, n := range []int{255, 256} {
 		e := entity("sel", hacatalog.PlatformSelect, model.Description{Options: &model.Enum{Codes: options(n, "o")}})
@@ -91,8 +91,8 @@ func TestSelectModeLimit(t *testing.T) {
 }
 
 // TestSelectRepeatedLabels: labels equal after the 64-byte cut, or equal
-// options, are numbered " (n)" within 64 bytes on a character boundary;
-// the option sent stays the list's by index (HR-P2-adpt-36).
+// options, are numbered " (n)" within 64 bytes on a character boundary; the
+// option sent stays the list's by index.
 func TestSelectRepeatedLabels(t *testing.T) {
 	long := options(255, strings.Repeat("ä", 40)) // 80 bytes before the number
 	for _, l := range [][]string{long, {"a", "a", "a (2)", "b"}} {

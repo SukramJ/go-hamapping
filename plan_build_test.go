@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -16,9 +16,9 @@ import (
 	"sukramj.dev/go-hamapping"
 )
 
-// TestBuildError: a refused endpoint is a *BuildError naming the entity,
-// its row and the entities riding on it, with today's text, unwrapping to
-// go-fabric's error (HR-P2-data-35).
+// TestBuildError: a refused endpoint is a *BuildError naming the entity, its
+// row and the entities riding on it, with today's text, unwrapping to
+// go-fabric's error.
 func TestBuildError(t *testing.T) {
 	p, _ := hamapping.Map(testDevice, []model.Entity{sensor("bat", "battery", "%"), sensor("t", "temperature", "°C")})
 	defer p.Close()
@@ -101,8 +101,7 @@ func TestBuildErrorOwner(t *testing.T) {
 }
 
 // TestRefusedPlanServesNothing: a Build that fails after building earlier
-// endpoints leaves no device behind and does not build again
-// (HM-P1-conc-08).
+// endpoints leaves no device behind and does not build again.
 func TestRefusedPlanServesNothing(t *testing.T) {
 	p, _ := hamapping.Map(testDevice, []model.Entity{sensor("a", "temperature", "°C"), sensor("b", "humidity", "%")})
 	defer p.Close()

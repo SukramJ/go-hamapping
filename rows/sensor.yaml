@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's sensor, by device class. The units of every mapped class
 # are the catalog's (data/sensor.json device_class_units); a test fails when
 # the catalog lists a unit a row does not convert, and when a device class
@@ -31,7 +34,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/humidity-sensor.element.ts:19 @862ad75f (RelativeHumidityMeasurement mandatory)
-      - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue = 100 x water content)
+      - matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue in hundredths of a percent, up to 10000)
       - go-ha-catalog data/sensor.json:511-513 @v0.6.1 (humidity unit %)
     clusters:
       - cluster: RelativeHumidityMeasurement
@@ -48,7 +51,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/pressure-sensor.element.ts:19 @862ad75f (PressureMeasurement mandatory)
-      - matter.js packages/model/src/standard/resources/pressure-measurement.resource.ts:24-27 @862ad75f (MeasuredValue = 10 x Pressure [kPa])
+      - matter.js packages/model/src/standard/resources/pressure-measurement.resource.ts:24-27 @862ad75f (MeasuredValue in tenths of a kilopascal)
       - go-ha-catalog data/sensor.json:362-375,579-592 @v0.6.1 (atmospheric_pressure and pressure units)
     clusters:
       - cluster: PressureMeasurement
@@ -75,7 +78,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/light-sensor.element.ts:19 @862ad75f (IlluminanceMeasurement mandatory)
-      - matter.js packages/model/src/standard/resources/illuminance-measurement.resource.ts:19-30 @862ad75f (MeasuredValue = 10,000 x log10(illuminance) + 1, 1 to 0xFFFE; 0 too low to measure)
+      - matter.js packages/model/src/standard/resources/illuminance-measurement.resource.ts:19-30 @862ad75f (MeasuredValue is logarithmic, one decade of lux is 10000 and 1 lx is 1, up to 0xFFFE; 0 stands for a light below the measurable)
       - go-ha-catalog data/sensor.json:514-516 @v0.6.1 (illuminance unit lx)
     clusters:
       - cluster: IlluminanceMeasurement
@@ -381,7 +384,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
-      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:201-203 @862ad75f (ApparentPower in millivolt-amps, mVA)"
+      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:201-203 @862ad75f (the unit of ApparentPower is mVA)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:194-208 @2026.12.2 (ApparentPowerConverter: mVA 1000, VA 1, kVA 1/1000)"
       - "go-ha-catalog data/sensor.json:342-346 @v0.6.1 (apparent_power units)"
     clusters:
@@ -405,7 +408,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
-      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:179-181 @862ad75f (ReactivePower in millivolt-amps reactive, mVAR)"
+      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:179-181 @862ad75f (the unit of ReactivePower is mvar)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:646-660 @2026.12.2 (ReactivePowerConverter: mvar 1000, var 1, kvar 1/1000)"
       - "go-ha-catalog data/sensor.json:601-605 @v0.6.1 (reactive_power units)"
     clusters:
@@ -429,7 +432,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
-      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:278 @862ad75f (Frequency in millihertz, mHz)"
+      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:278 @862ad75f (the unit of Frequency is mHz)"
       - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:667-674 @v0.46.0 (Frequency 0 to 1000000)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:364-374 @2026.12.2 (FrequencyConverter: mHz 1e3, Hz 1, kHz 1e-3, MHz 1e-6, GHz 1e-9)"
       - "go-ha-catalog data/sensor.json:497-503 @v0.6.1 (frequency units)"
@@ -456,7 +459,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/electrical-sensor.element.ts:18-20 @862ad75f (PowerTopology mandatory, ElectricalPowerMeasurement O.a+)
-      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:328 @862ad75f (PowerFactor in +/- 1/100ths of a percent)"
+      - "matter.js packages/model/src/standard/resources/electrical-power-measurement.resource.ts:328 @862ad75f (PowerFactor is signed, 10000 for a factor of 1)"
       - "go-fabric cluster/spec/electricalpowermeasurement/definition_gen.go:697-704 @v0.46.0 (PowerFactor -10000 to 10000)"
       - "home-assistant/core homeassistant/util/unit_conversion.py:924-939 @2026.12.2 (UnitlessRatioConverter: no unit 1, % 100)"
       - "go-ha-catalog data/sensor.json:564-567 @v0.6.1 (power_factor units %, none: the key \"\")"
@@ -516,7 +519,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/flow-sensor.element.ts:19 @862ad75f (FlowMeasurement mandatory)
-      - matter.js packages/model/src/standard/resources/flow-measurement.resource.ts:19-24 @862ad75f (MeasuredValue = 10 x Flow in m³/h)
+      - matter.js packages/model/src/standard/resources/flow-measurement.resource.ts:19-24 @862ad75f (MeasuredValue in tenths of a m³/h)
       - go-fabric cluster/measurement/flow.go:26-30 @v0.46.0 (uint16, 0.1 m³/h, clamped to 0..65534)
       - "home-assistant/core homeassistant/util/unit_conversion.py:43-44,65-69,87-91,969-987 @2026.12.2 (VolumeFlowRateConverter: ratios to m³/h)"
       - go-ha-catalog data/sensor.json:668-680 @v0.6.1 (volume_flow_rate units)
@@ -554,17 +557,16 @@ rows:
     when: {device_class: [battery]}
     type: PowerSource
     ride: primary
-    # go-fabric v0.11.0: a powersourcedef.Declare on a bridged device fails
-    # the device-type validator (BridgedNode's PowerSourceConfiguration under
-    # BridgedPowerSourceInfo, which the kit neither mounts nor accepts), so
-    # the battery rides as the kit's measurement source; see the report's
-    # Questions.
+    # go-fabric v0.11.0: a powersourcedef.Declare on a bridged device fails the
+    # device-type validator (BridgedNode's PowerSourceConfiguration under
+    # BridgedPowerSourceInfo, which the kit neither mounts nor accepts), so the
+    # battery rides as the kit's measurement source.
     ride_measurement: {class: battery, from: state, min: 0, max: 100, units: {"%": {scale: 1}}, default_unit: "%"}
     verdict: "partial: the battery rides on the device's primary endpoint as go-fabric's battery measurement (PowerSource, BatPercentRemaining), not as a declared PowerSource, until the kit carries PowerSourceConfiguration for a bridged PowerSource"
     cites:
       - matter.js packages/model/src/standard/elements/power-source-device.element.ts:18 @862ad75f (PowerSource mandatory)
       - matter.js packages/model/src/standard/elements/bridged-node.element.ts:23 @862ad75f (PowerSource under BridgedPowerSourceInfo on a bridged node)
-      - matter.js packages/model/src/standard/resources/power-source-cluster.resource.ts:120-125 @862ad75f (BatPercentRemaining in half percent, 0 to 200)
+      - matter.js packages/model/src/standard/resources/power-source-cluster.resource.ts:120-125 @862ad75f (BatPercentRemaining counts two per percent, 200 for a full battery)
       - go-fabric docs/guides/embed-in-a-daemon.md section 3 @v0.46.0 (powersourcedef.Declare on the primary endpoint)
       - go-ha-catalog data/sensor.json:376-378 @v0.6.1 (battery unit %)
     clusters:

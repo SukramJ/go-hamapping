@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's lock.
 platform: lock
 cites:
@@ -11,13 +14,13 @@ rows:
     verdict: mappable
     caveats:
       - when: {features: {any: [OPEN]}}
-        reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"
+        reason: "the lock's open (unlatch) is not mapped: the row does not select DoorLock's Unbolting feature"
       - when: {extra: {payload_open: {present: true}}}
-        reason: "the lock's open (unlatch) is not mapped in H1: DoorLock's Unbolting feature is H2"
+        reason: "the lock's open (unlatch) is not mapped: the row does not select DoorLock's Unbolting feature"
     cites:
       - matter.js packages/model/src/standard/elements/door-lock-device.element.ts:30 @862ad75f (DoorLock mandatory)
       - matter.js packages/model/src/standard/resources/door-lock-cluster.resource.ts:151 @862ad75f (LockState)
-      - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (UnlockWithTimeout unlocks through Home Assistant and relocks through Home Assistant when the timeout is up)
+      - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/lock/lock-unlock-with-timeout-bringup.test.ts:21-23,126-141 @664575a (Home Assistant gets the unlock of an UnlockWithTimeout at once and its lock service after the timeout)
       - go-fabric cluster/lock/doorlock_server.go:31-35,838-870,971-991 @v0.46.0 (StateSource — the server runs the lock commands, arms the auto-relock with UnlockWithTimeout's timeout, and calls LockDoor, UnlockDoor or UnboltDoor to lock, unlock or unbolt; the relock arrives as LockDoor)
       - go-fabric cluster/lock/doorlock_server.go:637-656 @v0.46.0 (LockState is read from the source at every read — jammed is NotFullyLocked, an unknown state null)
       - go-fabric cluster/spec/doorlock/server_gen.go:901-937,1184-1185 @v0.46.0 (Declare.StateSource); device/defaults.go:569-588 @v0.46.0 (the kit hands it to lock.New)

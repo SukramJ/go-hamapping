@@ -1,15 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package gen
 
 import "testing"
 
 // TestCommandPresence: the guard-skipped handler refuses exactly where
-// go-fabric serves the command without a handler (decision 100), read from
-// go-fabric's conformance: where it is mandatory — always, or by the
-// FeatureMap bits; never for an optional command, which a refusing handler
-// would add to the cluster (HM-P1-pre-150).
+// go-fabric serves the command without a handler, read from go-fabric's
+// conformance: where it is mandatory — always, or by the FeatureMap bits; never
+// for an optional command, which a refusing handler would add to the cluster.
 func TestCommandPresence(t *testing.T) {
 	for _, c := range []struct{ cluster, cmd, want string }{
 		{"WindowCovering", "StopMotion", ""}, // M

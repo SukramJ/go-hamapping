@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -8,15 +8,14 @@ import (
 	"thingfabric.dev/go-fabric/datatype"
 )
 
-// setpointsWithinLimits clamps the setpoints p sets to the effective
-// limits go-fabric holds them to: the user limit bounded by the absolute
-// one (go-fabric cluster/thermo/setpoints.go effectiveLimits and
+// setpointsWithinLimits clamps the setpoints p sets to the effective limits
+// go-fabric holds them to: the user limit bounded by the absolute one
+// (go-fabric cluster/thermo/setpoints.go effectiveLimits and
 // assertSetpointWithinLimits at v0.46.0, matter.js ThermostatServer
 // #assertSetpointWithinLimits). A limit p sets wins over the server's. A
 // reading beyond the limits (a target Home Assistant reports above its own
-// max_temp) is set at the limit it passed instead of being refused, as
-// every other attribute's range (decision 94). A limit the server does
-// not answer bounds nothing.
+// max_temp) is set at the limit it passed instead of being refused, as every
+// other attribute's range. A limit the server does not answer bounds nothing.
 func (b *binding) setpointsWithinLimits(p *thermostatdef.Patch) {
 	srv := b.server(thermostatdef.ClusterID)
 	if srv == nil {

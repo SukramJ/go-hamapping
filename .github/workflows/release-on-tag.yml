@@ -51,9 +51,9 @@ jobs:
             exit 1
           fi
 
-      # A release section that names a break or a newly refused input must
-      # tell the host what to do (HM-P3-doc-50): the same extraction as the
-      # release job below, then a heading check.
+      # A release section that names a break or a newly refused input must tell
+      # the host what to do: the same extraction as the release job below, then a
+      # heading check.
       - name: Require "What a host must do" with a break
         run: |
           VERSION="${GITHUB_REF_NAME#v}"

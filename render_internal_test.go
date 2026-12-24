@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
 import "testing"
 
-// HM-P2-cmd-57: a JSON field the request leaves out is left out of the
-// payload; a field that is there but does not render fails the whole
-// payload, so no command goes out in part.
+// A JSON field the request leaves out is left out of the payload; a field that
+// is there but does not render fails the whole payload, so no command goes out
+// in part.
 func TestRenderFieldThatDoesNotRender(t *testing.T) {
 	r := &rows[0]
 	b := &binding{row: r, entity: fzEntity(r), key: "render"}

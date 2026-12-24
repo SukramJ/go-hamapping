@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -81,14 +81,13 @@ func clip(s string, n int) string {
 	return s[:n]
 }
 
-// clean is peer text as a label carries it: an invalid UTF-8 sequence
-// becomes U+FFFD, and a C0 or C1 control character (Cc), a format
-// character (Cf: bidirectional overrides and isolates, zero-width space,
-// byte order mark) and the line and paragraph separators (Zl, Zp) are
-// dropped (HM-P2-data-04). Kept are the format characters text and emoji
-// need and that neither reorder nor break a line: the zero width
-// non-joiner and joiner U+200C, U+200D (Persian, emoji sequences) and the
-// TAG characters U+E0020–U+E007F (subdivision flag emoji; HM-P2-pre-162).
+// clean is peer text as a label carries it: an invalid UTF-8 sequence becomes
+// U+FFFD, and a C0 or C1 control character (Cc), a format character (Cf:
+// bidirectional overrides and isolates, zero-width space, byte order mark) and
+// the line and paragraph separators (Zl, Zp) are dropped. Kept are the format
+// characters text and emoji need and that neither reorder nor break a line: the
+// zero width non-joiner and joiner U+200C, U+200D (Persian, emoji sequences)
+// and the TAG characters U+E0020–U+E007F (subdivision flag emoji).
 func clean(s string) string {
 	return strings.Map(func(r rune) rune {
 		if dropped(r) {

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -229,11 +229,11 @@ func (b *binding) number(st *model.State, ci, ai int) (float64, bool) {
 	return b.attrNumber(st, b.pick(ci, ai, st == nil))
 }
 
-// attrNumber is the converted value of attribute mapping a; an
-// extra.<key> the entity does not state as a number (missing, or a text, a
-// list, null) reads the mapping's Absent value, converted from its own
-// unit (HM-P2-state-02: a limit that is no number is Home Assistant's
-// default, the same in the Map check and in the device).
+// attrNumber is the converted value of attribute mapping a; an extra.<key> the
+// entity does not state as a number (missing, or a text, a list, null) reads
+// the mapping's Absent value, converted from its own unit (a limit that is no
+// number is Home Assistant's default, the same in the Map check and in the
+// device).
 func (b *binding) attrNumber(st *model.State, a *attrSpec) (float64, bool) {
 	raw, ok := b.attr(st, a)
 	x, num := toFloat(raw)
@@ -300,12 +300,11 @@ func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	return touched(c, ids)
 }
 
-// colorTempLimitsInOrder swaps a crossed ColorTempPhysicalMin/MaxMireds
-// pair (HM-P2-bound-01, decision 107): Home Assistant passes the limits as
-// the integration states them, unordered, and a limit the entity states
-// may cross the other's default (light/const.py DEFAULT_MIN_KELVIN,
-// DEFAULT_MAX_KELVIN @2026.12.2); go-fabric refuses every colour
-// temperature against a crossed physical range.
+// colorTempLimitsInOrder swaps a crossed ColorTempPhysicalMin/MaxMireds pair:
+// Home Assistant passes the limits as the integration states them, unordered,
+// and a limit the entity states may cross the other's default (light/const.py
+// DEFAULT_MIN_KELVIN, DEFAULT_MAX_KELVIN @2026.12.2); go-fabric refuses every
+// colour temperature against a crossed physical range.
 // home-assistant-matter-hub orders them the same way (docs/by_design.md).
 func colorTempLimitsInOrder(d *colorcontroldef.Declare) {
 	lo, hi := d.Initial.ColorTempPhysicalMinMireds, d.Initial.ColorTempPhysicalMaxMireds
@@ -396,11 +395,11 @@ func (b *binding) refuse(ci, k int) error {
 	}
 }
 
-// render is a command's payload: one value, or a JSON object. A JSON
-// field whose value is absent (a command field the request leaves out, an
-// entity key the entity does not state) is left out of the object; a
-// command field that is there but does not render fails the whole
-// payload, so the command is not delivered in part (HM-P2-cmd-57).
+// render is a command's payload: one value, or a JSON object. A JSON field
+// whose value is absent (a command field the request leaves out, an entity key
+// the entity does not state) is left out of the object; a command field that is
+// there but does not render fails the whole payload, so the command is not
+// delivered in part.
 func (b *binding) render(cmd *commandSpec, f func(string) (any, bool)) ([]byte, bool) {
 	if cmd.Raw != nil {
 		v, ok := b.out(cmd.Raw, f)

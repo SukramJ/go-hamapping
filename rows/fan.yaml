@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's fan. State is on or off; percentage, preset_mode,
 # oscillating and direction are keys of the state. A command goes to the
 # entity's command binding (on, off) or its named method (percentage,
@@ -28,7 +31,7 @@ rows:
       - "home-assistant/core homeassistant/components/fan/entity.py:115-117,126-136 @2026.12.2 (set_preset_mode refuses a preset not in preset_modes)"
       - "home-assistant/core homeassistant/components/fan/services.py:70-79 @2026.12.2 (set_percentage requires SET_SPEED)"
       - "go-fabric cluster/spec/fancontrol/definition_gen.go:115-120 @v0.46.0 (FanModeSequence OffHigh [!AUT], OffHighAuto [AUT])"
-      - "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, decision 102, docs/by_design.md)"
+      - "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:756-766 @664575a (OffHigh, or OffHighAuto with the Auto feature, for a fan without MultiSpeed; the hub serves a fan without SET_SPEED and speed presets as an OnOffPlugInUnit instead, packages/backend/src/matter/endpoints/legacy/fan/index.ts:49-72 @664575a — the row keeps the Fan, docs/by_design.md)"
     clusters:
       - cluster: FanControl
         ports: row
@@ -40,9 +43,8 @@ rows:
           - {attribute: FanMode, const: FanModeOff}
           - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHigh}
           - {attribute: FanModeSequence, const: FanModeSequenceOffLowMedHighAuto, when: *autop}
-          # A fan without SET_SPEED and without a low or medium preset has
-          # one speed: OffHigh (decision 102), OffHighAuto with the preset
-          # auto; High is on.
+          # A fan without SET_SPEED and without a low or medium preset has one
+          # speed: OffHigh, OffHighAuto with the preset auto; High is on.
           - {attribute: FanModeSequence, const: FanModeSequenceOffHigh, when: &onespeed {features: {none: [SET_SPEED]}, extra: {preset_modes: {none: [low, medium]}}}}
           - {attribute: FanModeSequence, const: FanModeSequenceOffHighAuto, when: {features: {none: [SET_SPEED]}, extra: {preset_modes: {any: [auto], none: [low, medium]}}}}
           - {attribute: PercentCurrent, const: 0}
@@ -66,9 +68,9 @@ rows:
           - write: [PercentSetting]
             if: {field: PercentSetting, in: ["0"]}
             raw: {from: extra.payload_off, catalog: true}
-          # A speed is a percentage with SET_SPEED; without it any speed
-          # turns the fan on (decision 103): Home Assistant refuses
-          # set_percentage without SET_SPEED (fan/services.py cite).
+          # A speed is a percentage with SET_SPEED; without it any speed turns
+          # the fan on: Home Assistant refuses set_percentage without SET_SPEED
+          # (fan/services.py cite).
           - write: [PercentSetting]
             if: {field: PercentSetting, not_in: ["0"]}
             when: &speed {features: {any: [SET_SPEED]}}
@@ -81,12 +83,12 @@ rows:
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeOff]}
             raw: {from: extra.payload_off, catalog: true}
-          # FanMode Low, Medium and High: a preset of the same name wins;
-          # else, with SET_SPEED, the percentage of the mode (33, 66, 100);
-          # else, on a fan with one speed (OffHigh), High is on; else no
-          # line applies and the write is refused. Auto is the preset auto
-          # only. The deprecated On and Smart reach no line: go-fabric's fan
-          # server resolves them to High or Auto first (HM-P2-cmd-55).
+          # FanMode Low, Medium and High: a preset of the same name wins; else,
+          # with SET_SPEED, the percentage of the mode (33, 66, 100); else, on a
+          # fan with one speed (OffHigh), High is on; else no line applies and
+          # the write is refused. Auto is the preset auto only. The deprecated On
+          # and Smart reach no line: go-fabric's fan server resolves them to High
+          # or Auto first.
           - write: [FanMode]
             if: {field: FanMode, in: [FanModeLow]}
             when: {extra: {preset_modes: {any: [low]}}}

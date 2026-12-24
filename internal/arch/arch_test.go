@@ -1,17 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
-// Package arch holds the architecture guard of the module (brief H1 hard
-// rule 1): go-fabric is used through device, contract, schema,
-// eligibility, diagreport (the section types of its diagnostic reports),
-// datatype (the typed Matter identifiers every facade
-// signature names since go-fabric v0.36.0), cluster/spec (spec.Nullable,
-// the type of a nullable attribute's Patch field since go-fabric v0.38.0,
-// #46, with its constructors spec.ValueOf and spec.NullOf) and the
-// generated <cluster>def packages (cluster/spec/<name>)
-// only — no node, no specserver, nothing below. Tests may use
-// go-fabric's in-process test kit besides. The counterpart of go-fabric's
-// script/archcheck and of go-fabric-server's internal/arch, as a test.
+// Package arch holds the architecture guard of the module: go-fabric is used
+// through device, contract, schema, eligibility, diagreport (the section types
+// of its diagnostic reports), datatype (the typed Matter identifiers every
+// facade signature names since go-fabric v0.36.0), cluster/spec (spec.Nullable,
+// the type of a nullable attribute's Patch field since go-fabric v0.38.0, #46,
+// with its constructors spec.ValueOf and spec.NullOf) and the generated
+// <cluster>def packages (cluster/spec/<name>) only — no node, no specserver,
+// nothing below. Tests may use go-fabric's in-process test kit besides. The
+// counterpart of go-fabric's script/archcheck and of go-fabric-server's
+// internal/arch, as a test.
 //
 // Beside the facade rule, each package directory of the module has its own
 // allow-list of the non-standard imports its non-test files may name
@@ -258,8 +257,10 @@ var packageImports = map[string]func(string) bool{
 	"internal/arch":     oneOf(),
 	"script/coverfloor": oneOf(),
 	// The citation guard: the standard library only (its test may import
-	// golang.org/x/mod/zip, decision 111; test imports are judged apart).
+	// golang.org/x/mod/zip; test imports are judged apart).
 	"script/cite": oneOf(),
+	// The guard of the heads: tests only.
+	"script/headercheck": oneOf(),
 }
 
 // isStd reports whether p is a standard-library import path: no dot in its

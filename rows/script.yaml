@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 # Home Assistant's script: an action target. Its state is on only while it
 # runs; a controller's On runs it.
 # The plug is momentary: it always reads off, so every command of the

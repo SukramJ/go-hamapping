@@ -1,10 +1,10 @@
 name: codeql
 
-# CodeQL static analysis (SAST). Complements gosec/govulncheck with
-# data-flow and taint analysis (injection, crypto misuse, …), and scans the
-# workflows themselves (`actions`: the pull_request_target workflow above
-# all, HM-P3-sup-61). Findings surface in the repository's Security → Code
-# scanning tab; the jobs do not fail the build on alerts.
+# CodeQL static analysis (SAST). Complements gosec/govulncheck with data-flow
+# and taint analysis (injection, crypto misuse, …), and scans the workflows
+# themselves (`actions`: the pull_request_target workflow above all). Findings
+# surface in the repository's Security → Code scanning tab; the jobs do not
+# fail the build on alerts.
 
 on:
   push:

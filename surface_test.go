@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping
 
@@ -99,9 +99,9 @@ func exportedSurface(dir string) ([]string, error) {
 }
 
 // TestExportedSurface holds the package's exported identifiers against
-// testdata/exported.txt: a new export, or one that goes, is a reviewed
-// change of the API (decision 112). After a deliberate change:
-// go test -run TestExportedSurface -update-surface .
+// testdata/exported.txt: a new export, or one that goes, is a reviewed change
+// of the API. After a deliberate change: go test -run TestExportedSurface
+// -update-surface .
 func TestExportedSurface(t *testing.T) {
 	got, err := exportedSurface(".")
 	if err != nil {

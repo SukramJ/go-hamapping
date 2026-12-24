@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright (C) 2026 The go-hamapping Authors.
+
 platform: switch
 cites:
   - go-ha-catalog data/mqtt.json:5836-6007 @v0.6.1 (switch schema; payload_on/payload_off defaults ON/OFF :5956-5965)

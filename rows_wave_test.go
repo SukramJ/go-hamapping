@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
 package hamapping_test
 
@@ -20,10 +20,10 @@ import (
 	"sukramj.dev/go-hamapping"
 )
 
-// TestWaveRowsServe serves one entity of every row of this wave the
-// round trips above leave out, applies the states its row maps and runs
-// the commands not run elsewhere: every built device passes go-fabric's
-// device-type validator (serve), and every Set is accepted (apply).
+// TestWaveRowsServe serves one entity of the rows the other round trips leave
+// out, applies the states its row maps and runs the commands not run elsewhere:
+// every built device passes go-fabric's device-type validator (serve), and
+// every Set is accepted (apply).
 func TestWaveRowsServe(t *testing.T) {
 	r := serve(t,
 		sensor("pm1", "pm1", "μg/m³"), sensor("pm25", "pm25", "μg/m³"), sensor("pm10", "pm10", "μg/m³"),

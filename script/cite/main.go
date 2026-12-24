@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright (C) 2026 SukramJ.
+// Copyright (C) 2026 The go-hamapping Authors.
 
-// Command cite checks the repository's citations (decisions 89, 109 and
-// 110 of the 2026-11-28 review; HM-P3-cite-101, -105, -106, -112).
+// Command cite checks the repository's citations.
 //
 // Usage: go run ./script/cite [-list] [-core DIR] [-matterjs DIR] [-hub DIR] [-chip DIR]
 //
@@ -32,7 +31,7 @@
 // internal/** and script/** (*.go, *.md), docs/*.md without the generated
 // table of docs/rows.md (rows/*.yaml is its source), README.md,
 // CONCEPT.md, CLAUDE.md and SECURITY.md. History keeps the pins it was
-// written at and is not read: changelog.md, docs/reports/, notes/, held/.
+// written at and is not read: changelog.md, held/.
 //
 // The forms it reads, and no others:
 //
@@ -137,7 +136,7 @@ func newDirTree(dir string) (*dirTree, error) {
 		if d.IsDir() {
 			// Dot directories, and the git-excluded held/ of a review
 			// worktree: a local run resolves against what a CI checkout
-			// has (HM-P3-pre-176).
+			// has.
 			if p != dir && (strings.HasPrefix(d.Name(), ".") || p == filepath.Join(dir, "held")) {
 				return filepath.SkipDir
 			}
@@ -370,7 +369,7 @@ func loadEnv(ctx context.Context, root string, exported map[string]string) (*env
 }
 
 // history is what keeps the pins it was written at.
-var history = []string{"notes", "held", "changelog.md", "docs/reports"}
+var history = []string{"held", "changelog.md"}
 
 // checked reports whether the file at the slash path rel is read.
 func checked(rel string) bool {
