@@ -6,7 +6,7 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
-## [0.18.0] - 2026-12-23
+## [0.18.0] - 2026-12-24
 
 ### Changed
 
@@ -22,6 +22,14 @@ All notable changes to this project are documented here. The format follows
 - The `camera/camera` row states the Viewport: the whole sensor, as
   connectedhomeip's camera app does. A controller read an empty one up to
   go-fabric `v0.45.0`.
+
+### What a host must do
+
+- Require go-fabric `v0.46.0` or later and follow its changelog from
+  `[0.45.0]` on. Its store moves to a new schema at the first start, and an
+  older go-fabric refuses the store afterwards: take a backup before the
+  update.
+- This module's own API is unchanged.
 
 ## [0.17.0] - 2026-12-19
 
