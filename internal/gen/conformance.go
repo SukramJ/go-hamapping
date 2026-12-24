@@ -11,7 +11,7 @@ import (
 )
 
 // applicabilityMandatory is go-fabric's schema.ApplicabilityMandatory
-// (go-fabric schema/conformance.go:76-90 @v0.46.0: None, Optional,
+// (go-fabric schema/conformance.go:76-90 @v0.47.0: None, Optional,
 // Conditional, Mandatory), read by value: the generator imports neither
 // schema nor a cluster/spec package beyond the <cluster>def ones.
 const applicabilityMandatory = 3

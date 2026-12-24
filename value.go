@@ -592,7 +592,7 @@ func atMost[T, P integer](b *binding, x T, cluster datatype.ClusterID, attr data
 
 // valueOf is the value a nullable Patch field sets: nil when the patch does
 // not set the attribute or sets it null (the field is a *spec.Nullable[T],
-// go-fabric cluster/spec/codec.go:333-336 @v0.46.0), so a bound then comes
+// go-fabric cluster/spec/codec.go:333-336 @v0.47.0), so a bound then comes
 // from the server as for a peer the patch does not name. The value is a copy:
 // the result does not alias the patch.
 func valueOf[T any](n *spec.Nullable[T]) *T {
@@ -608,7 +608,7 @@ func aboveInt64[T integer](x T) bool { return x > 0 && int64(x) < 0 } //nolint:g
 
 // ownRead is the context of the binding's own reads of its servers (a bound,
 // a limit): the node itself reads, no peer asked (go-fabric
-// contract/subject.go:74-79,157-167 @v0.46.0, InternalSubject and
+// contract/subject.go:74-79,157-167 @v0.47.0, InternalSubject and
 // SubjectOf). Nothing a read here answers depends on the reader — the
 // bounds and limits are not fabric-scoped — so no caller's context is
 // threaded through the generated code for it.

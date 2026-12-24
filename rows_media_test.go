@@ -210,7 +210,7 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 // (speaker: OnOff is power) to the mute row (speaker_mute: OnOff is "not
 // muted"), where go-fabric restores the nonvolatile OnOff the node stored
 // for it (cluster/spec/onoff/definition_gen.go:295-299, node/nonvolatile.go:
-// 578-583 @v0.46.0). Home Assistant drops is_volume_muted while the player
+// 578-583 @v0.47.0). Home Assistant drops is_volume_muted while the player
 // is off (core media_player/entity.py:734-739 at 2026.12.2), so the mute
 // row states OnOff without it as home-assistant-matter-hub does (not muted,
 // media-player-on-off-server.ts:8-10 at 664575a) and the stored power state

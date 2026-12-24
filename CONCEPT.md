@@ -87,7 +87,7 @@ validator of go-fabric judges every generated declaration.
   the list's length is the entity's; ModeSelect has one. Thermostat presets
   were planned as the second and wait for go-fabric: its Thermostat server
   requires setpoints on every preset (`cluster/thermo/presets.go:218-233` at
-  v0.46.0), which a Home Assistant preset mode does not carry.
+  v0.47.0), which a Home Assistant preset mode does not carry.
 - A handled command may carry `otherwise`, the handler's response when none
   of its commands' `if` holds (RvcRunMode's UnsupportedMode, KeypadInput's
   UnsupportedKey).

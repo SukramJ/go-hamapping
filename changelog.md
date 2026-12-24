@@ -6,15 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.19.0] - 2026-12-24
+
 ### Changed
 
+- go-fabric `v0.46.0` → `v0.47.0`; a host moves to `v0.47.0` or later with
+  it. That release is about the controller half: links between devices
+  (`controller/link`), what becomes of a request to a sleeping node
+  (`Node.Delivery`), and the order in which a client reports `Reconnecting`
+  and `Connected`. This module uses none of it, and the packages it does use
+  are the same. Every go-fabric citation is pinned at `v0.47.0`.
 - The source files name the go-hamapping authors ([`AUTHORS`](AUTHORS)) in
   their copyright line, and a file with a portion of another project gives
   that project's notice there; the row files (`rows/*.yaml`) have such a head
   too, and `rows_gen.go` gives the notices of the rows it is generated from.
   The API and what a controller or Home Assistant receives are unchanged.
 - The reasons of a lock's `open` and of a camera without `STREAM` say what is
-  not mapped and why, without a date.
+  not mapped and why, without a date. A host that compares
+  `Verdict.Reason` with the old texts compares with the new ones.
+
+### What a host must do
+
+- Require go-fabric `v0.47.0` or later. The store keeps its schema.
+- A host that also uses go-fabric's `controller/link` follows the breaks in
+  go-fabric's changelog under `[0.47.0]`.
+- This module's own API is unchanged.
 
 ## [0.18.0] - 2026-12-24
 
