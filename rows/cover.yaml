@@ -5,9 +5,9 @@
 # is the closed share in hundredths of a percent, 10000 fully closed.
 platform: cover
 cites:
-  - go-ha-catalog data/mqtt.json:1809-2099 @v0.6.1 (cover schema; payload_open/close/stop :1933-1952, set_position_topic :1993, tilt_command_topic :2038)
-  - go-ha-catalog data/features.json:25-35 @v0.6.1 (cover feature flags)
-  - go-ha-catalog data/device_classes.json:38-49 @v0.6.1 (cover device classes)
+  - go-ha-catalog data/mqtt.json:1809-2099 @v0.6.2 (cover schema; payload_open/close/stop :1933-1952, set_position_topic :1993, tilt_command_topic :2038)
+  - go-ha-catalog data/features.json:25-35 @v0.6.2 (cover feature flags)
+  - go-ha-catalog data/device_classes.json:38-49 @v0.6.2 (cover device classes)
 rows:
   - id: window_covering
     when: {}
@@ -44,7 +44,7 @@ rows:
       - home-assistant/core homeassistant/helpers/entity.py:1152-1167 @2026.12.2 (capability attributes are in the state attributes)
       - home-assistant/core homeassistant/components/cover/reproduce_state.py:234-236 @2026.12.2 (a tilt closes to the first of closed_tilt_positions)
       - "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,147-157,180-190 @862ad75f (tilt 0 % open by UpOrOpen, 100 % closed by DownOrClose; folded by func tilt_closed / tilt_position, docs/by_design.md)"
-      - go-ha-catalog data/mqtt.json:1838-1846,1914-1918 @v0.6.1 (MQTT cover closed_tilt_positions, open_tilt_position)
+      - go-ha-catalog data/mqtt.json:1838-1846,1914-1918 @v0.6.2 (MQTT cover closed_tilt_positions, open_tilt_position)
     clusters:
       - cluster: WindowCovering
         features:

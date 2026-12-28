@@ -309,7 +309,7 @@ func unitOf(e model.Entity, v *valueSpec) string {
 }
 
 // entityUnit is the entity's unit as Home Assistant stores it: a spelling
-// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:192-202 @v0.6.1) lists
+// go-ha-catalog's Relations.AmbiguousUnits (hacatalog.go:195-204 @v0.6.2) lists
 // is read as the canonical form it maps to — the legacy micro sign U+00B5 of
 // "µg/m³" as U+03BC, as core's sensor AMBIGUOUS_UNITS rewrites it
 // (sensor/const.py:908-913 at 2026.12.2) — so an entity spelled the old way

@@ -6,8 +6,8 @@
 # tried in order; the first whose predicate holds decides.
 platform: light
 cites:
-  - go-ha-catalog data/mqtt.json:4223-4455 @v0.6.1 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)
-  - go-ha-catalog gen_vocab.go:914-927 @v0.6.1 (ColorMode vocabulary)
+  - go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)
+  - go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)
 rows:
   - id: extended_color
     when:

@@ -16,8 +16,8 @@
 platform: climate
 cites:
   - home-assistant/core homeassistant/components/climate/services.yaml:132-152 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)
-  - go-ha-catalog data/mqtt.json:1357-1808 @v0.6.1 (climate schema; modes :1544 with its default, mode_command_topic :1529, temperature_command_topic :1733, temperature_high_command_topic :1743, temperature_low_command_topic :1763)
-  - go-ha-catalog gen_vocab.go:840-850 @v0.6.1 (HVACMode vocabulary)
+  - go-ha-catalog data/mqtt.json:1357-1808 @v0.6.2 (climate schema; modes :1544 with its default, mode_command_topic :1529, temperature_command_topic :1733, temperature_high_command_topic :1743, temperature_low_command_topic :1763)
+  - go-ha-catalog gen_vocab.go:839-849 @v0.6.2 (HVACMode vocabulary)
   - "home-assistant/core homeassistant/components/climate/services.py:35-57,99-107,115-132,134-138,164-176 @2026.12.2 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside both the native and the shown min_temp/max_temp (else clamped to the native range), or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)"
   - "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.12.2 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)"
   - "go-fabric cluster/thermo/thermostat_server.go:1113-1133,1540-1563 @v0.47.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)"
@@ -65,7 +65,7 @@ rows:
       - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.12.2 (current_humidity and fan_mode state attributes)
       - home-assistant/core homeassistant/components/climate/services.py:188-199,236-241 @2026.12.2 (turn_on, turn_off, set_fan_mode)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)
-      - go-ha-catalog data/features.json:14-24 @v0.6.1 (climate feature flags)
+      - go-ha-catalog data/features.json:14-24 @v0.6.2 (climate feature flags)
     clusters:
       - cluster: OnOff
         features: [DeadFrontBehavior]
