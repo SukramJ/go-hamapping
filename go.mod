@@ -5,8 +5,8 @@ go 1.27.5
 require (
 	golang.org/x/mod v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
-	sukramj.dev/go-ha-catalog v0.6.1
-	sukramj.dev/go-hamqtt v0.44.0
+	sukramj.dev/go-ha-catalog v0.6.2
+	sukramj.dev/go-hamqtt v0.45.1
 	thingfabric.dev/go-fabric v0.47.0
 )
 

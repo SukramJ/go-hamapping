@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- go-ha-catalog `v0.6.1` → `v0.6.2` and go-hamqtt `v0.44.0` → `v0.45.1`. The
+  catalog's snapshot is Home Assistant 2026.12.3 with the same vocabulary;
+  every citation of the two modules is pinned at the new versions.
+
 ## [0.19.0] - 2026-12-24
 
 ### Changed

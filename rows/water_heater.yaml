@@ -11,8 +11,8 @@
 # setpoints to temperature.
 platform: water_heater
 cites:
-  - go-ha-catalog data/mqtt.json:6947-7191 @v0.6.1 (water_heater schema; min_temp, max_temp :7039-7058)
-  - go-ha-catalog data/features.json:124-129 @v0.6.1 (water_heater feature flags)
+  - go-ha-catalog data/mqtt.json:6947-7191 @v0.6.2 (water_heater schema; min_temp, max_temp :7039-7058)
+  - go-ha-catalog data/features.json:124-129 @v0.6.2 (water_heater feature flags)
 rows:
   - id: thermostat
     when: {}
