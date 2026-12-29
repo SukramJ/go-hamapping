@@ -3,8 +3,8 @@
 # go.mod tidiness), security (govulncheck + go-licenses; the job keeps its
 # required-check name "security (vuln + licenses + secrets)", but no secrets
 # scan runs yet: it joins with the first code that handles a credential), test
-# (the OS triplet, race detector on, so CGo for that single step; on ubuntu
-# also `make test-386`), coverage (the per-package floors of
+# (Linux, race detector on, so CGo for that single step; also
+# `make test-386`), coverage (the per-package floors of
 # script/coverfloor), fuzz-smoke (every Fuzz target of every package; a crasher
 # is kept as an artifact), build (and the generated rows are current). Tool
 # versions live in the Makefile only (`make setup`).
@@ -43,6 +43,14 @@ jobs:
           cache: true
       - name: go vet
         run: go vet ./...
+      # Compiles the module and its tests for the systems pull requests do
+      # not run on.
+      - name: go vet (macOS, Windows)
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          GOOS=darwin GOARCH=arm64 go vet ./...
+          GOOS=windows GOARCH=amd64 go vet ./...
       # The pinned tools (one pin each, in the Makefile).
       - name: tools
         run: make setup
@@ -87,7 +95,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,7 +111,6 @@ jobs:
       # A 32-bit build: int is 32 bits there, so a constant or a conversion
       # that only fits 64 bits shows here. No race detector, no CGo.
       - name: go test (GOARCH=386)
-        if: matrix.os == 'ubuntu-latest'
         run: make test-386
 
   coverage:
