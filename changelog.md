@@ -40,6 +40,9 @@ All notable changes to this project are documented here. The format follows
   null, a word that is no lock state) reads LockState null, as an `unknown`
   one, instead of the last known state. A map state without a `state` key
   still leaves it.
+- `Verdict.Reason` quotes a `min_temp` or `max_temp` given as a `json.Number`,
+  and cuts it to 128 bytes, as it does one given as a string: `min_temp "21"
+  is above max_temp "20"`. A Go number is written as before.
 
 ## [0.19.0] - 2026-12-24
 

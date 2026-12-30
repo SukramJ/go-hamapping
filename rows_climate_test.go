@@ -208,6 +208,8 @@ func TestSetpointBoundsRefused(t *testing.T) {
 		{hacatalog.PlatformClimate, "", heatCool, 20, 21.99, ""},
 		{hacatalog.PlatformClimate, "", heatCool, 34, nil, ""},
 		{hacatalog.PlatformClimate, "", heatCool, 21, 20, "min_temp 21 is above max_temp 20"},
+		{hacatalog.PlatformClimate, "", heatCool, json.Number("21"), "20", `min_temp "21" is above max_temp "20"`},
+		{hacatalog.PlatformClimate, "", heatCool, json.Number("30." + strings.Repeat("0", 1<<20)), 20, `min_temp "30.` + strings.Repeat("0", 125) + `"… is above max_temp 20`},
 		{hacatalog.PlatformClimate, "", map[string]any{"modes": []string{"heat", "cool"}}, 20, 20, ""}, // no heat_cool, no AutoMode
 	} {
 		x := map[string]any{}
