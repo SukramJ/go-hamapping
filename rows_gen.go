@@ -1911,6 +1911,21 @@ var rows = []rowSpec{
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
 							if true {
+								if err := b.refuse(ci, 2); err != nil {
+									return resp, err
+								}
+							}
+							if true {
+								if err := b.refuse(ci, 3); err != nil {
+									return resp, err
+								}
+							}
+							if true {
+								if err := b.refuse(ci, 6); err != nil {
+									return resp, err
+								}
+							}
+							if true {
 								if b.emit(ctx, ci, 0, f) {
 									sent = true
 								} else {
@@ -1925,16 +1940,6 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if e := b.refuse(ci, 2); e != nil {
-									err = e
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 3); e != nil {
-									err = e
-								}
-							}
-							if true {
 								if b.emit(ctx, ci, 4, f) {
 									sent = true
 								} else {
@@ -1946,11 +1951,6 @@ var rows = []rowSpec{
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 6); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -1968,6 +1968,21 @@ var rows = []rowSpec{
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
 							if true {
+								if err := b.refuse(ci, 9); err != nil {
+									return resp, err
+								}
+							}
+							if true {
+								if err := b.refuse(ci, 10); err != nil {
+									return resp, err
+								}
+							}
+							if true {
+								if err := b.refuse(ci, 13); err != nil {
+									return resp, err
+								}
+							}
+							if true {
 								if b.emit(ctx, ci, 7, f) {
 									sent = true
 								} else {
@@ -1982,16 +1997,6 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if e := b.refuse(ci, 9); e != nil {
-									err = e
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 10); e != nil {
-									err = e
-								}
-							}
-							if true {
 								if b.emit(ctx, ci, 11, f) {
 									sent = true
 								} else {
@@ -2003,11 +2008,6 @@ var rows = []rowSpec{
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 13); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -2058,6 +2058,51 @@ var rows = []rowSpec{
 								return nil, false
 							}
 							failed, sent := false, false
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 18); err != nil {
+									return resp, err
+								}
+							}
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 20); err != nil {
+									return resp, err
+								}
+							}
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 21); err != nil {
+									return resp, err
+								}
+							}
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 22); err != nil {
+									return resp, err
+								}
+							}
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 23); err != nil {
+									return resp, err
+								}
+							}
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 24); err != nil {
+									return resp, err
+								}
+							}
+							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 32); err != nil {
+									return resp, err
+								}
+							}
+							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 34); err != nil {
+									return resp, err
+								}
+							}
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
+								if err := b.refuse(ci, 35); err != nil {
+									return resp, err
+								}
+							}
 							if true {
 								if b.emit(ctx, ci, 16, f) {
 									sent = true
@@ -2072,41 +2117,11 @@ var rows = []rowSpec{
 									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 18); e != nil {
-									err = e
-								}
-							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
 								if b.emit(ctx, ci, 19, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 20); e != nil {
-									err = e
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 21); e != nil {
-									err = e
-								}
-							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 22); e != nil {
-									err = e
-								}
-							}
-							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 23); e != nil {
-									err = e
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 24); e != nil {
-									err = e
 								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
@@ -2158,26 +2173,11 @@ var rows = []rowSpec{
 									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 32); e != nil {
-									err = e
-								}
-							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
 								if b.emit(ctx, ci, 33, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 34); e != nil {
-									err = e
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if e := b.refuse(ci, 35); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -2200,6 +2200,21 @@ var rows = []rowSpec{
 								return nil, false
 							}
 							failed, sent := false, false
+							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
+								if err := b.refuse(ci, 43); err != nil {
+									return resp, err
+								}
+							}
+							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
+								if err := b.refuse(ci, 45); err != nil {
+									return resp, err
+								}
+							}
+							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
+								if err := b.refuse(ci, 46); err != nil {
+									return resp, err
+								}
+							}
 							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
 								if b.emit(ctx, ci, 36, f) {
 									sent = true
@@ -2249,26 +2264,11 @@ var rows = []rowSpec{
 									failed = true
 								}
 							}
-							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if e := b.refuse(ci, 43); e != nil {
-									err = e
-								}
-							}
 							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
 								if b.emit(ctx, ci, 44, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if e := b.refuse(ci, 45); e != nil {
-									err = e
-								}
-							}
-							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
-								if e := b.refuse(ci, 46); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -4192,15 +4192,15 @@ var rows = []rowSpec{
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
 							if true {
+								if err := b.refuse(ci, 1); err != nil {
+									return resp, err
+								}
+							}
+							if true {
 								if b.emit(ctx, ci, 0, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 1); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -4218,15 +4218,15 @@ var rows = []rowSpec{
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
 							if true {
+								if err := b.refuse(ci, 3); err != nil {
+									return resp, err
+								}
+							}
+							if true {
 								if b.emit(ctx, ci, 2, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 3); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -4244,15 +4244,15 @@ var rows = []rowSpec{
 							f := func(string) (any, bool) { return nil, false }
 							failed, sent := false, false
 							if true {
+								if err := b.refuse(ci, 5); err != nil {
+									return resp, err
+								}
+							}
+							if true {
 								if b.emit(ctx, ci, 4, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-							}
-							if true {
-								if e := b.refuse(ci, 5); e != nil {
-									err = e
 								}
 							}
 							if failed && !sent && err == nil {
@@ -4328,22 +4328,34 @@ var rows = []rowSpec{
 							failed, sent := false, false
 							handled := false
 							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
+								if err := b.refuse(ci, 1); err != nil {
+									return resp, err
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
+								if err := b.refuse(ci, 2); err != nil {
+									return resp, err
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown}, req.KeyCode) {
+								if err := b.refuse(ci, 4); err != nil {
+									return resp, err
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
+								if err := b.refuse(ci, 6); err != nil {
+									return resp, err
+								}
+								handled = true
+							}
+							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
 								if b.emit(ctx, ci, 0, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-								handled = true
-							}
-							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
-								if e := b.refuse(ci, 1); e != nil {
-									err = e
-								}
-								handled = true
-							}
-							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
-								if e := b.refuse(ci, 2); e != nil {
-									err = e
 								}
 								handled = true
 							}
@@ -4355,23 +4367,11 @@ var rows = []rowSpec{
 								}
 								handled = true
 							}
-							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown}, req.KeyCode) {
-								if e := b.refuse(ci, 4); e != nil {
-									err = e
-								}
-								handled = true
-							}
 							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
 								if b.emit(ctx, ci, 5, f) {
 									sent = true
 								} else {
 									failed = true
-								}
-								handled = true
-							}
-							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
-								if e := b.refuse(ci, 6); e != nil {
-									err = e
 								}
 								handled = true
 							}
@@ -4681,8 +4681,8 @@ var rows = []rowSpec{
 					d.HandleMoveToLevel = func(ctx context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 0); e != nil {
-								err = e
+							if err := b.refuse(ci, 0); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4693,8 +4693,8 @@ var rows = []rowSpec{
 					d.HandleMove = func(ctx context.Context, req levelcontroldef.MoveRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 1); e != nil {
-								err = e
+							if err := b.refuse(ci, 1); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4705,8 +4705,8 @@ var rows = []rowSpec{
 					d.HandleStep = func(ctx context.Context, req levelcontroldef.StepRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 2); e != nil {
-								err = e
+							if err := b.refuse(ci, 2); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4717,8 +4717,8 @@ var rows = []rowSpec{
 					d.HandleStop = func(ctx context.Context, req levelcontroldef.StopRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 3); e != nil {
-								err = e
+							if err := b.refuse(ci, 3); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4729,8 +4729,8 @@ var rows = []rowSpec{
 					d.HandleMoveToLevelWithOnOff = func(ctx context.Context, req levelcontroldef.MoveToLevelWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 4); e != nil {
-								err = e
+							if err := b.refuse(ci, 4); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4741,8 +4741,8 @@ var rows = []rowSpec{
 					d.HandleMoveWithOnOff = func(ctx context.Context, req levelcontroldef.MoveWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 5); e != nil {
-								err = e
+							if err := b.refuse(ci, 5); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4753,8 +4753,8 @@ var rows = []rowSpec{
 					d.HandleStepWithOnOff = func(ctx context.Context, req levelcontroldef.StepWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 6); e != nil {
-								err = e
+							if err := b.refuse(ci, 6); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -4765,8 +4765,8 @@ var rows = []rowSpec{
 					d.HandleStopWithOnOff = func(ctx context.Context, req levelcontroldef.StopWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 7); e != nil {
-								err = e
+							if err := b.refuse(ci, 7); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5094,8 +5094,8 @@ var rows = []rowSpec{
 					d.HandleMoveToLevel = func(ctx context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 0); e != nil {
-								err = e
+							if err := b.refuse(ci, 0); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5106,8 +5106,8 @@ var rows = []rowSpec{
 					d.HandleMove = func(ctx context.Context, req levelcontroldef.MoveRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 1); e != nil {
-								err = e
+							if err := b.refuse(ci, 1); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5118,8 +5118,8 @@ var rows = []rowSpec{
 					d.HandleStep = func(ctx context.Context, req levelcontroldef.StepRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 2); e != nil {
-								err = e
+							if err := b.refuse(ci, 2); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5130,8 +5130,8 @@ var rows = []rowSpec{
 					d.HandleStop = func(ctx context.Context, req levelcontroldef.StopRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 3); e != nil {
-								err = e
+							if err := b.refuse(ci, 3); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5142,8 +5142,8 @@ var rows = []rowSpec{
 					d.HandleMoveToLevelWithOnOff = func(ctx context.Context, req levelcontroldef.MoveToLevelWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 4); e != nil {
-								err = e
+							if err := b.refuse(ci, 4); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5154,8 +5154,8 @@ var rows = []rowSpec{
 					d.HandleMoveWithOnOff = func(ctx context.Context, req levelcontroldef.MoveWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 5); e != nil {
-								err = e
+							if err := b.refuse(ci, 5); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5166,8 +5166,8 @@ var rows = []rowSpec{
 					d.HandleStepWithOnOff = func(ctx context.Context, req levelcontroldef.StepWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 6); e != nil {
-								err = e
+							if err := b.refuse(ci, 6); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -5178,8 +5178,8 @@ var rows = []rowSpec{
 					d.HandleStopWithOnOff = func(ctx context.Context, req levelcontroldef.StopWithOnOffRequest) (resp struct{}, err error) {
 						failed, sent := false, false
 						if true {
-							if e := b.refuse(ci, 7); e != nil {
-								err = e
+							if err := b.refuse(ci, 7); err != nil {
+								return resp, err
 							}
 						}
 						if failed && !sent && err == nil {
@@ -7135,9 +7135,10 @@ var rows = []rowSpec{
 		ID: "valve/water_valve", Platform: "valve",
 		When:  whenSpec{},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)", "go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:34-50,115-117 @v0.47.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)", "go-fabric device/defaults_declared.go:125-148 @v0.47.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)", "home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.12.2 (OPEN, CLOSE, SET_POSITION; the states)", "home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.12.2 (open_valve, close_valve)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)", "home-assistant/core homeassistant/components/valve/entity.py:71-87 @2026.12.2 (the state is None while the position or is_closed is not known)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:108-121 @862ad75f (CurrentState null: the state is not known; TargetState null: no target is set)", "go-ha-catalog data/mqtt.json:6745-6946 @v0.6.2 (valve schema)", "go-ha-catalog data/features.json:118-123 @v0.6.2 (valve feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)", "go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:34-50,115-117 @v0.47.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)", "go-fabric device/defaults_declared.go:125-148 @v0.47.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)", "home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.12.2 (OPEN, CLOSE, SET_POSITION; the states)", "home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.12.2 (open_valve, close_valve)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)", "home-assistant/core homeassistant/components/valve/entity.py:71-87 @2026.12.2 (the state is None while the position or is_closed is not known)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:108-121 @862ad75f (CurrentState null: the state is not known; TargetState null: no target is set)", "go-fabric cluster/spec/valveconfigurationandcontrol/server_gen.go:393-397 @v0.47.0 (StateSource.Open: an absent OpenDuration is DefaultOpenDuration, a null one stays open until closed)", "go-fabric cluster/valve/valve_server.go:425-462 @v0.47.0 (the kit's valve server hands an Open's duration to its StateSource and runs no timer that closes the valve)", "go-fabric cluster/valve/valve_server.go:619-623 @v0.47.0 (a TargetLevel without the Level feature is CONSTRAINT_ERROR)", "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:46-52,212-219 @862ad75f (DefaultOpenDuration is the duration of an Open without an OpenDuration; an OpenDuration of null stays open until closed)", "go-ha-catalog data/mqtt.json:6745-6946 @v0.6.2 (valve schema)", "go-ha-catalog data/features.json:118-123 @v0.6.2 (valve feature flags)"},
 		Type:  device.WaterValveType(),
 		Caveats: []caveatSpec{
+			{When: whenSpec{}, Reason: "Home Assistant's open_valve takes no duration: an Open with an OpenDuration, or without one while DefaultOpenDuration is set, is refused"},
 			{When: whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}, Reason: "the valve's position is not mapped: the row serves the generated valve server without the Level feature"},
 		},
 		Clusters: []clusterSpec{
@@ -7148,6 +7149,8 @@ var rows = []rowSpec{
 					{Name: "TargetState", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
+					{Kind: "handle", On: []string{"Open"}, Refuse: contract.StatusConstraintError},
+					{Kind: "handle", On: []string{"Open"}, Refuse: contract.StatusFailure},
 					{Kind: "handle", On: []string{"Open"}, Method: "open_valve", Raw: &valueSpec{Const: "OPEN", HasConst: true}},
 					{Kind: "handle", On: []string{"Close"}, Method: "close_valve", Raw: &valueSpec{Const: "CLOSE", HasConst: true}},
 				},
@@ -7158,10 +7161,24 @@ var rows = []rowSpec{
 					d.Initial.CurrentState = new(spec.NullOf[valveconfigurationandcontroldef.ValveStateEnum]())
 					d.Initial.TargetState = new(spec.NullOf[valveconfigurationandcontroldef.ValveStateEnum]())
 					d.HandleOpen = func(ctx context.Context, req valveconfigurationandcontroldef.OpenRequest) (resp struct{}, err error) {
+						var st valveconfigurationandcontroldef.State
+						if s, err := device.ServerOf[valveconfigurationandcontroldef.Server](b.target); err == nil {
+							st = s.Get(ctx)
+						}
 						f := func(string) (any, bool) { return nil, false }
 						failed, sent := false, false
+						if req.TargetLevel != nil {
+							if err := b.refuse(ci, 0); err != nil {
+								return resp, err
+							}
+						}
+						if given(req.OpenDuration, st.DefaultOpenDuration) {
+							if err := b.refuse(ci, 1); err != nil {
+								return resp, err
+							}
+						}
 						if true {
-							if b.emit(ctx, ci, 0, f) {
+							if b.emit(ctx, ci, 2, f) {
 								sent = true
 							} else {
 								failed = true
@@ -7176,7 +7193,7 @@ var rows = []rowSpec{
 						f := func(string) (any, bool) { return nil, false }
 						failed, sent := false, false
 						if true {
-							if b.emit(ctx, ci, 1, f) {
+							if b.emit(ctx, ci, 3, f) {
 								sent = true
 							} else {
 								failed = true

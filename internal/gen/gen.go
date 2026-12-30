@@ -1538,6 +1538,9 @@ func (g *gen) cond(d def, cmd *rowfile.Command, src string) (string, error) {
 		return "", err
 	}
 	ref := src + "." + name
+	if cmd.If.Given != nil {
+		return givenCond(d, cmd, t, ref)
+	}
 	nilCheck := ""
 	if t.Kind() == reflect.Pointer {
 		nilCheck = ref + " != nil && "
@@ -1567,6 +1570,31 @@ func (g *gen) cond(d def, cmd *rowfile.Command, src string) (string, error) {
 	}
 	g.useStd("slices")
 	return fmt.Sprintf("%s%sslices.Contains([]%s{%s}, %s)", nilCheck, neg, te, strings.Join(vals, ", "), ref), nil
+}
+
+// givenCond is the Go condition of an if's given on ref, a value of type t:
+// the value is there and not null. With a default the cluster's current state
+// answers for a field the request leaves out.
+func givenCond(d def, cmd *rowfile.Command, t reflect.Type, ref string) (string, error) {
+	neg := ""
+	if !*cmd.If.Given {
+		neg = "!"
+	}
+	n, isNull := nullable(t)
+	if def := cmd.If.Default; def != "" {
+		f, ok := d.state.FieldByName(def)
+		if cmd.Handle == "" || !ok || !isNull || f.Type != reflect.PointerTo(n) {
+			return "", fmt.Errorf("if %s: default %q: a nullable attribute of %s of the handled request's optional nullable field's type", cmd.If.Field, def, d.state)
+		}
+		return fmt.Sprintf("%sgiven(%s, st.%s)", neg, ref, def), nil
+	}
+	switch {
+	case isNull:
+		return fmt.Sprintf("%sgiven(%s, nil)", neg, ref), nil
+	case t.Kind() == reflect.Pointer:
+		return fmt.Sprintf("%s(%s != nil)", neg, ref), nil
+	}
+	return "", fmt.Errorf("if %s: given: %s is always there", cmd.If.Name(), t)
 }
 
 func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
@@ -1641,7 +1669,7 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			if err != nil {
 				return err
 			}
-			if c.Commands[i].If != nil && c.Commands[i].If.State != "" {
+			if c.Commands[i].If != nil && (c.Commands[i].If.State != "" || c.Commands[i].If.Default != "") {
 				// The cluster's state at the command, as the change hook reads it.
 				get = stateOf(d)
 			}
@@ -1656,13 +1684,19 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		if otherwise != "" {
 			w.WriteString("handled := false\n")
 		}
+		mark := ""
+		if otherwise != "" {
+			mark = "\nhandled = true"
+		}
+		// The refusals come first and answer the command: nothing of a refused
+		// command is handed out.
 		for j, i := range byName[h] {
-			mark := ""
-			if otherwise != "" {
-				mark = "\nhandled = true"
-			}
 			if c.Commands[i].Refuse != "" {
-				fmt.Fprintf(w, "if %s {\nif e := b.refuse(ci, %d); e != nil {\nerr = e\n}%s\n}\n", conds[j], i, mark)
+				fmt.Fprintf(w, "if %s {\nif err := b.refuse(ci, %d); err != nil {\nreturn resp, err\n}%s\n}\n", conds[j], i, mark)
+			}
+		}
+		for j, i := range byName[h] {
+			if c.Commands[i].Refuse != "" {
 				continue
 			}
 			fmt.Fprintf(w, "if %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}%s\n}\n", conds[j], i, mark)

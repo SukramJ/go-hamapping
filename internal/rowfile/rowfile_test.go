@@ -196,6 +196,10 @@ func TestParseRefuses(t *testing.T) {
 		"refuse not handle":   {"handle: Off\n            if", "change: [Off]\n            if"},
 		"refuse if":           {`not_in: ["1"]`, `not_in: ["1"], in: ["2"]`},
 		"refuse if constant":  {`not_in: ["1"]`, `not_in: ["a-b"]`},
+		"refuse if given":     {`not_in: ["1"]`, `not_in: ["1"], given: true`},
+		"refuse if default":   {`not_in: ["1"]`, `not_in: ["1"], default: A`},
+		"refuse default name": {`not_in: ["1"]`, `given: true, default: a-b`},
+		"refuse default of":   {`field: X, not_in: ["1"]`, `state: X, given: true, default: A`},
 		"refuse with writes":  {"refuse: FAILURE", "refuse: FAILURE\n            writes: true"},
 		"refuse with doc":     {"refuse: FAILURE", "refuse: FAILURE\n            doc: x"},
 	} {

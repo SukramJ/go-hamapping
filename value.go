@@ -602,6 +602,17 @@ func valueOf[T any](n *spec.Nullable[T]) *T {
 	return new(n.Value)
 }
 
+// given reports whether a command's optional nullable field has a value: it
+// is there and not null. byDefault is the value the cluster's state holds for a
+// field the request leaves out (nil: none, or null); a field sent null does not
+// read it.
+func given[T any](field *spec.Nullable[T], byDefault *T) bool {
+	if field == nil {
+		return byDefault != nil
+	}
+	return !field.Null
+}
+
 // aboveInt64 reports whether x is above math.MaxInt64 (a uint64): its
 // int64 conversion would compare as negative.
 func aboveInt64[T integer](x T) bool { return x > 0 && int64(x) < 0 } //nolint:gosec // the wrap is what it detects

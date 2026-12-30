@@ -460,3 +460,28 @@ follows `percentage` alone: null there is what FanMode Auto reads
 at `862ad75f`), not an unknown speed. Rows `cover/window_covering`,
 `valve/water_valve`, `lock/door_lock`, `light/*`, `media_player/*`,
 `sensor/*`.
+
+## A valve's Open with a duration or a level is refused
+
+Home Assistant's `open_valve` takes no field
+(`homeassistant/components/valve/services.py:20-25` at `2026.12.2`), so
+nothing closes the valve again when an Open's OpenDuration is up. go-fabric's
+own valve server does not either: on a StateSource it hands the duration on
+and keeps no timer (`cluster/valve/valve_server.go:425-462` at v0.47.0), so
+serving the cluster through it (`ports: row`, as the lock, whose server does
+time its relock) would move the question, not answer it. A timer of this
+library's own would be lost with the process, with the valve left open. The
+row therefore refuses an Open that is to end by itself and hands out
+nothing: one with an OpenDuration, and one without while a controller has
+set DefaultOpenDuration, which is then its duration (matter.js
+`packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:46-52,212-219`
+at `862ad75f`). An OpenDuration of null means open until closed, and opens.
+The status is FAILURE, the answer to a value the entity cannot carry out:
+the cluster names no status for it, and its one status code,
+FailureDueToFault, says that the valve has a fault (same file, :259-265).
+A TargetLevel is refused with CONSTRAINT_ERROR, as go-fabric's valve server
+refuses it without the Level feature
+(`cluster/valve/valve_server.go:619-623` at v0.47.0).
+home-assistant-matter-hub opens without a limit for each of them
+(`packages/backend/src/matter/behaviors/valve-configuration-and-control-server.ts:38-41`
+at `664575a`). Row `valve/water_valve`.

@@ -315,10 +315,13 @@ type Command struct {
 // Refusals are the statuses a refuse may name, each with the go-fabric contract
 // constant the generated row carries: FAILURE, the answer to a command the
 // device accepts but cannot carry out for the value it was given;
-// INVALID_COMMAND, the answer to a command the entity cannot take at all.
+// INVALID_COMMAND, the answer to a command the entity cannot take at all;
+// CONSTRAINT_ERROR, the answer to a field the cluster as the row serves it
+// does not take (a feature the row does not select).
 var Refusals = map[string]string{
-	"FAILURE":         "StatusFailure",
-	"INVALID_COMMAND": "StatusInvalidCommand",
+	"FAILURE":          "StatusFailure",
+	"INVALID_COMMAND":  "StatusInvalidCommand",
+	"CONSTRAINT_ERROR": "StatusConstraintError",
 }
 
 // Derives are the derived payloads a command may add, with the fields
@@ -329,7 +332,7 @@ var Derives = map[string][]string{
 	"hs_from_xy":  {"CurrentX", "CurrentY"},
 }
 
-// Cond tests a command field against constant names.
+// Cond tests a command field against constant names, or whether it is given.
 type Cond struct {
 	// Field is a field of the handled request (handle) or of the
 	// cluster's state (write, change); State is an attribute of the
@@ -338,6 +341,14 @@ type Cond struct {
 	State string   `yaml:"state"`
 	In    []string `yaml:"in"`
 	NotIn []string `yaml:"not_in"`
+	// Given tests, in place of In and NotIn, whether the field has a value:
+	// true holds for a field that is there and not null, false for one the
+	// request leaves out or sends null.
+	Given *bool `yaml:"given"`
+	// Default is the attribute of the cluster's current state that stands
+	// in for a request's Field the request leaves out (not for one it sends
+	// null), with Given.
+	Default string `yaml:"default"`
 }
 
 // Name is the field or state attribute the condition reads.
@@ -738,8 +749,17 @@ func (c *Cond) check() error {
 	if c == nil {
 		return nil
 	}
-	if (c.Field == "") == (c.State == "") || !ident(c.Name()) || (len(c.In) == 0) == (len(c.NotIn) == 0) {
-		return errors.New("if: one of field and state, and one of in and not_in")
+	tests := 0
+	for _, set := range []bool{len(c.In) > 0, len(c.NotIn) > 0, c.Given != nil} {
+		if set {
+			tests++
+		}
+	}
+	if (c.Field == "") == (c.State == "") || !ident(c.Name()) || tests != 1 {
+		return errors.New("if: one of field and state, and one of in, not_in and given")
+	}
+	if c.Default != "" && (c.Given == nil || c.Field == "" || !ident(c.Default)) {
+		return fmt.Errorf("if: default %q: an attribute, with field and given", c.Default)
 	}
 	for _, n := range slices.Concat(c.In, c.NotIn) {
 		if !ident(n) && !number(n) {

@@ -20,6 +20,14 @@ All notable changes to this project are documented here. The format follows
   without a position instead of, for example, closed
   (`docs/by_design.md`, "An unknown state is null where the attribute can
   be null").
+- A valve refuses an Open it cannot carry out as asked and hands out nothing:
+  one that is to end by itself — with an `OpenDuration`, or without one while
+  `DefaultOpenDuration` is set — with `FAILURE`, since Home Assistant's
+  `open_valve` takes no duration, and one with a `TargetLevel` with
+  `CONSTRAINT_ERROR`, since the row serves no Level feature. An Open without
+  a duration, or with the duration null, opens as before. Every valve's
+  verdict is now partial and names it: a host that shows or filters by
+  `Verdict.State` sees `partial` where it saw `mappable`.
 
 ## [0.19.0] - 2026-12-24
 

@@ -13,6 +13,8 @@ rows:
     type: WaterValve
     verdict: mappable
     caveats:
+      - when: {}
+        reason: "Home Assistant's open_valve takes no duration: an Open with an OpenDuration, or without one while DefaultOpenDuration is set, is refused"
       - when: {features: {any: [SET_POSITION]}}
         reason: "the valve's position is not mapped: the row serves the generated valve server without the Level feature"
     cites:
@@ -25,6 +27,10 @@ rows:
       - "home-assistant/core homeassistant/components/valve/entity.py:71-87 @2026.12.2 (the state is None while the position or is_closed is not known)"
       - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
       - "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:108-121 @862ad75f (CurrentState null: the state is not known; TargetState null: no target is set)"
+      - "go-fabric cluster/spec/valveconfigurationandcontrol/server_gen.go:393-397 @v0.47.0 (StateSource.Open: an absent OpenDuration is DefaultOpenDuration, a null one stays open until closed)"
+      - "go-fabric cluster/valve/valve_server.go:425-462 @v0.47.0 (the kit's valve server hands an Open's duration to its StateSource and runs no timer that closes the valve)"
+      - "go-fabric cluster/valve/valve_server.go:619-623 @v0.47.0 (a TargetLevel without the Level feature is CONSTRAINT_ERROR)"
+      - "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:46-52,212-219 @862ad75f (DefaultOpenDuration is the duration of an Open without an OpenDuration; an OpenDuration of null stays open until closed)"
     clusters:
       - cluster: ValveConfigurationAndControl
         start_null: [OpenDuration, RemainingDuration, CurrentState, TargetState]
@@ -32,6 +38,15 @@ rows:
           - {attribute: CurrentState, from: state, enum: {open: ValveStateOpen, closed: ValveStateClosed, opening: ValveStateTransitioning, closing: ValveStateTransitioning, unknown: null}}
           - {attribute: TargetState, from: state, enum: {open: ValveStateOpen, closed: ValveStateClosed, opening: ValveStateOpen, closing: ValveStateClosed, unknown: null}}
         commands:
+          # No service opens a valve for a time or to a level: such an Open is
+          # refused rather than carried out without its limit
+          # (docs/by_design.md). An OpenDuration of null is no limit.
+          - handle: Open
+            if: {field: TargetLevel, given: true}
+            refuse: CONSTRAINT_ERROR
+          - handle: Open
+            if: {field: OpenDuration, default: DefaultOpenDuration, given: true}
+            refuse: FAILURE
           - handle: Open
             method: open_valve
             raw: {const: OPEN}
