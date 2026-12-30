@@ -4046,7 +4046,7 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsDoorLockNone(ctx, ci, &st)
 					}
 					return p, b.rowPortsDoorLockApply(ctx, ci, p)
 				},

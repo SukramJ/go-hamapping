@@ -175,7 +175,7 @@ cannot be null, which goes on reading the last known one. The values known
 beside the state are still served, and a map state without a `state` key
 says nothing. The `binary_sensor` rows state it (`TestUnknownIsDecided`,
 docs/by_design.md); a state outside a row's vocabulary is not `unknown` and
-leaves the attribute as it is.
+leaves the attribute as it is, but for a lock, whose LockState it makes null.
 
 **Commands.** `handle` installs the cluster's typed command handler
 (`Declare.Handle<Command>`): the kit's server does not run the command, the

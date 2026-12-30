@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"sync"
 
+	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
 	fancontroldef "thingfabric.dev/go-fabric/cluster/spec/fancontrol"
 	"thingfabric.dev/go-fabric/contract"
@@ -58,7 +60,7 @@ func (b *binding) rowPortsDoorLock(d *doorlockdef.Declare, ci int) {
 // the change: the attribute is served from the port, so no Set sees it move
 // (the typed server's MarkChanged, reached through device.ServerOf, go-fabric
 // device/server_of.go:31 @v0.47.0). A null LockState is the unknown state
-// (nil), as a LockState the patch does not set.
+// (nil).
 func (b *binding) rowPortsDoorLockApply(ctx context.Context, ci int, p doorlockdef.Patch) error {
 	src, _ := b.ports[ci].(*lockSource)
 	if src == nil {
@@ -72,6 +74,17 @@ func (b *binding) rowPortsDoorLockApply(ctx context.Context, ci int, p doorlockd
 		return err
 	}
 	return s.MarkChanged(ctx, doorlockdef.AttrLockState)
+}
+
+// rowPortsDoorLockNone takes an applied state the row maps to no LockState: a
+// value that is no lock state is the unknown state, a null LockState, and not
+// the last one. A state that does not carry the value leaves it.
+func (b *binding) rowPortsDoorLockNone(ctx context.Context, ci int, st *model.State) (any, error) {
+	if _, ok := lookupState(*st, fromState); !ok {
+		return nil, nil
+	}
+	p := doorlockdef.Patch{LockState: new(spec.NullOf[doorlockdef.LockStateEnum]())}
+	return p, b.rowPortsDoorLockApply(ctx, ci, p)
 }
 
 // IsJammed implements doorlockdef.StateSource: the entity's jammed state is

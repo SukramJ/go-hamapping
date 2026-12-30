@@ -1832,8 +1832,12 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	if c.Ports == rowfile.PortsRow {
 		set = fmt.Sprintf("return p, b.rowPorts%sApply(ctx, ci, p)", rowPortMaterializers[d.name])
 	}
-	fmt.Fprintf(w, "apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn nil, nil\n}\n%s\n},\n",
-		d.alias, body.String(), set)
+	none := "nil, nil"
+	if m := rowPortMaterializers[d.name]; c.Ports == rowfile.PortsRow && slices.Contains(rowPortNone, d.name) {
+		none = fmt.Sprintf("b.rowPorts%sNone(ctx, ci, &st)", m)
+	}
+	fmt.Fprintf(w, "apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn %s\n}\n%s\n},\n",
+		d.alias, body.String(), none, set)
 	return nil
 }
 
@@ -1921,6 +1925,11 @@ var rowPortMaterializers = map[string]string{
 	"DoorLock":   "DoorLock",
 	"FanControl": "FanControl",
 }
+
+// rowPortNone are the row-port clusters whose port is told of a state that
+// maps to no value too (rowports.go: b.rowPorts<Name>None): for the others it
+// leaves the port as it is.
+var rowPortNone = []string{"DoorLock"}
 
 // rowPortConfig are the attributes a row-port cluster's kit server takes
 // from Declare.Initial, its configuration; every other initial value of

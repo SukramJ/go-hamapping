@@ -36,6 +36,10 @@ All notable changes to this project are documented here. The format follows
   light, a fan, a climate, a water_heater, a vacuum, a select and a
   media_player keep the last value, and can be operated (`docs/by_design.md`,
   "A binary_sensor with an unknown state is unreachable").
+- A lock whose state is a value the row does not name (an empty one, `none`,
+  null, a word that is no lock state) reads LockState null, as an `unknown`
+  one, instead of the last known state. A map state without a `state` key
+  still leaves it.
 
 ## [0.19.0] - 2026-12-24
 
