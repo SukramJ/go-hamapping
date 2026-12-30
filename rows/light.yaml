@@ -10,7 +10,7 @@ cites:
   - go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)
   - "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)"
   - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
-  - "go-fabric cluster/onoff/server.go:51-70 @v0.47.0 (Sink: asked for every on and off before the change is stored; an error refuses the command)"
+  - "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"
 rows:
   - id: extended_color
     when:
