@@ -1856,8 +1856,12 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	if c.Ports == rowfile.PortsRow {
 		set = fmt.Sprintf("return p, b.rowPorts%sApply(ctx, ci, p)", rowPortMaterializers[d.name])
 	}
-	fmt.Fprintf(w, "apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn nil, nil\n}\n%s\n},\n",
-		d.alias, body.String(), set)
+	none := "nil, nil"
+	if m := rowPortMaterializers[d.name]; c.Ports == rowfile.PortsRow && slices.Contains(rowPortNone, d.name) {
+		none = fmt.Sprintf("b.rowPorts%sNone(ctx, ci, &st)", m)
+	}
+	fmt.Fprintf(w, "apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {\nvar p %s.Patch\nn := 0\n%sif n == 0 {\nreturn %s\n}\n%s\n},\n",
+		d.alias, body.String(), none, set)
 	return nil
 }
 
@@ -1944,13 +1948,19 @@ var portMaterializers = map[string]string{
 var rowPortMaterializers = map[string]string{
 	"DoorLock":   "DoorLock",
 	"FanControl": "FanControl",
+	"OnOff":      "OnOff",
 }
+
+// rowPortNone are the row-port clusters whose port is told of a state that
+// maps to no value too (rowports.go: b.rowPorts<Name>None): for the others it
+// leaves the port as it is.
+var rowPortNone = []string{"DoorLock", "OnOff"}
 
 // rowPortConfig are the attributes a row-port cluster's kit server takes
 // from Declare.Initial, its configuration; every other initial value of
 // the row is the port's starting state, which the generated declaration
 // hands the port (b.rowPorts<Name>(&d, ci, start)). A cluster without an
-// entry keeps its whole Initial (DoorLock). FanControl: the kit's server
+// entry keeps its whole Initial (DoorLock, OnOff). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
 // (go-fabric device/defaults_ports.go:85-113 @v0.47.0), and refuses a

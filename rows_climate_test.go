@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"slices"
 	"strings"
 	"testing"
 
@@ -21,6 +22,7 @@ import (
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/controller/client"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
 	"thingfabric.dev/go-fabric/fabrictest"
 
@@ -43,7 +45,7 @@ func TestClimateAirConditioner(t *testing.T) {
 	e := entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
 		"supported_features": []string{"TARGET_TEMPERATURE", "FAN_MODE", "TURN_ON", "TURN_OFF"},
 		"modes":              []string{"off", "cool", "dry", "fan_only"}, "min_temp": 16, "max_temp": 30,
-		"fan_modes": []string{"auto", "low", "medium", "high"},
+		"fan_modes": []string{"auto", "off", "low", "medium", "high"},
 	}})
 	r := serve(t, e)
 	wantType(t, r, "ac", device.RoomAirConditionerType(), contract.EligibilityPartial)
@@ -103,6 +105,51 @@ func TestClimateFanModesWithoutPower(t *testing.T) {
 	}})})
 	if v[0].Row != "climate/thermostat" || v[0].State != contract.EligibilityPartial {
 		t.Fatalf("verdict %+v", v[0])
+	}
+}
+
+// TestClimateFanModeNotListed: a fan setting whose fan mode the entity does not
+// list is refused and handed to no one; a listed one is handed out. An entity
+// that states no fan modes has the catalog's default ones.
+func TestClimateFanModeNotListed(t *testing.T) {
+	modes := []struct {
+		name    string
+		mode    fancontroldef.FanModeEnum
+		percent uint8
+	}{
+		{"off", fancontroldef.FanModeOff, 0},
+		{"low", fancontroldef.FanModeLow, 33},
+		{"medium", fancontroldef.FanModeMedium, 50},
+		{"high", fancontroldef.FanModeHigh, 100},
+	}
+	for name, c := range map[string]struct{ stated, listed []string }{
+		"other names":  {[]string{"quiet", "turbo"}, nil},
+		"two of them":  {[]string{"low", "high"}, []string{"low", "high"}},
+		"all of them":  {[]string{"off", "low", "medium", "high"}, []string{"off", "low", "medium", "high"}},
+		"none stated":  {nil, []string{"low", "medium", "high"}},
+		"off and more": {[]string{"off", "quiet"}, []string{"off"}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			x := map[string]any{"supported_features": []string{"TARGET_TEMPERATURE", "FAN_MODE", "TURN_ON", "TURN_OFF"}, "modes": []string{"off", "cool"}}
+			if c.stated != nil {
+				x["fan_modes"] = c.stated
+			}
+			r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: x}))
+			for i, m := range modes {
+				for attr, v := range map[datatype.AttributeID]uint8{fancontroldef.AttrFanMode: uint8(m.mode), fancontroldef.AttrPercentSetting: m.percent} {
+					// Another mode first: a write of the value served is none.
+					before := modes[(i+1)%len(modes)].name
+					r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24, "fan_mode": before}))
+					if !slices.Contains(c.listed, m.name) {
+						r.refusedWrite("ac", fancontroldef.ClusterID, attr, spec.Uint8(v), contract.StatusConstraintError)
+						continue
+					}
+					r.write("ac", fancontroldef.ClusterID, attr, spec.Uint8(v))
+					expect(t, r.command(), hamapping.MethodFanMode, m.name)
+				}
+			}
+			r.noMore()
+		})
 	}
 }
 
@@ -208,6 +255,8 @@ func TestSetpointBoundsRefused(t *testing.T) {
 		{hacatalog.PlatformClimate, "", heatCool, 20, 21.99, ""},
 		{hacatalog.PlatformClimate, "", heatCool, 34, nil, ""},
 		{hacatalog.PlatformClimate, "", heatCool, 21, 20, "min_temp 21 is above max_temp 20"},
+		{hacatalog.PlatformClimate, "", heatCool, json.Number("21"), "20", `min_temp "21" is above max_temp "20"`},
+		{hacatalog.PlatformClimate, "", heatCool, json.Number("30." + strings.Repeat("0", 1<<20)), 20, `min_temp "30.` + strings.Repeat("0", 125) + `"… is above max_temp 20`},
 		{hacatalog.PlatformClimate, "", map[string]any{"modes": []string{"heat", "cool"}}, 20, 20, ""}, // no heat_cool, no AutoMode
 	} {
 		x := map[string]any{}

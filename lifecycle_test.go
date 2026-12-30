@@ -11,6 +11,7 @@ import (
 
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
+	levelcontroldef "thingfabric.dev/go-fabric/cluster/spec/levelcontrol"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	"thingfabric.dev/go-fabric/fabrictest"
 
@@ -72,14 +73,14 @@ func TestCloseInsideOnChange(t *testing.T) {
 	expect(t, r.command(), "", `{"state":"ON"}`)
 }
 
-// A change line after Close cannot refuse, so a light's Off is answered success
-// and reaches no one (Plan.Close).
+// A change line after Close cannot refuse, so a light's level is answered success
+// and reaches no one (Plan.Close); its Off is refused (TestOnOffUndelivered).
 func TestChangeLineAfterCloseReachesNoOne(t *testing.T) {
-	r := serve(t, light("onoff"))
-	r.apply("light", on(map[string]any{"state": "ON"}))
+	r := serve(t, light("brightness"))
+	r.apply("light", on(map[string]any{"state": "ON", "brightness": 128}))
 	r.plan.Close()
 	r.plan.OnChange(func(context.Context, model.Command) { t.Error("a command reached OnChange after Close") })
-	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("light"), spec.CustomRequest{Cluster: onoffdef.ClusterID, Command: onoffdef.CmdOff, Fields: nil}); err != nil {
-		t.Fatalf("Off after Close: %v (a change line answers success)", err)
+	if _, err := fabrictest.Invoke(r.ctx, r.pair, r.ep("light"), spec.CustomRequest{Cluster: levelcontroldef.ClusterID, Command: levelcontroldef.CmdMoveToLevel, Fields: levelcontroldef.MoveToLevelRequest{Level: 254}}); err != nil {
+		t.Fatalf("MoveToLevel after Close: %v (a change line answers success)", err)
 	}
 }

@@ -212,7 +212,7 @@ func TestGenerateRowPort(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := string(out)
-	for _, want := range []string{"b.rowPortsDoorLock(&d, ci)", "b.rowPortsDoorLockApply(ctx, ci, p)", `Ports: "row"`} {
+	for _, want := range []string{"b.rowPortsDoorLock(&d, ci)", "b.rowPortsDoorLockApply(ctx, ci, p)", "return b.rowPortsDoorLockNone(ctx, ci, &st)", `Ports: "row"`} {
 		if !strings.Contains(strings.Join(strings.Fields(s), " "), want) { // gofmt aligns the literal's values
 			t.Errorf("no %s:\n%s", want, s)
 		}

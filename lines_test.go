@@ -50,7 +50,7 @@ func TestLinesPlugOn(t *testing.T) {
 	r.noMore()
 }
 
-// The change lines of the colour lights: OnOff line 0 (On), LevelControl
+// The change lines of the colour lights: OnOff lines 0 and 1 (On, Off), LevelControl
 // line 0 (a level), and the colour lines a test of its own does not reach.
 func TestLinesColorLights(t *testing.T) {
 	for _, c := range []struct {
@@ -88,6 +88,8 @@ func TestLinesColorLights(t *testing.T) {
 			if c.color != nil {
 				c.color(r)
 			}
+			r.invoke("light", onoffdef.ClusterID, onoffdef.CmdOff, nil)
+			expect(t, r.command(), "", `{"state":"OFF"}`)
 			r.noMore()
 		})
 	}

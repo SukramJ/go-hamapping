@@ -146,8 +146,11 @@ module bounds and converts it, and does not trust it.
 - Attribute lists (options, modes and the like) are bounded at `Map`.
 - Set `OnChange` before the devices are served. A command or write a
   `handle` or `write` line hands on is refused while no `OnChange` is set
-  and after `Close`; one a change line delivers (a light's JSON command, a
+  and after `Close`; one a change line delivers (a light's level or colour, a
   setpoint write) is answered with success and reaches no one.
+- A change line hands out the value the server holds when it reports the
+  change: a state applied in between replaces it. Keep the callback short;
+  while it runs, the endpoint's next command may wait, or its value change.
 
 Reporting a vulnerability: [`SECURITY.md`](SECURITY.md).
 

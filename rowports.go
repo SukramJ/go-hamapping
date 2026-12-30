@@ -8,8 +8,11 @@ import (
 	"fmt"
 	"sync"
 
+	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/cluster/spec"
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
 	fancontroldef "thingfabric.dev/go-fabric/cluster/spec/fancontrol"
+	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
 )
@@ -58,7 +61,7 @@ func (b *binding) rowPortsDoorLock(d *doorlockdef.Declare, ci int) {
 // the change: the attribute is served from the port, so no Set sees it move
 // (the typed server's MarkChanged, reached through device.ServerOf, go-fabric
 // device/server_of.go:31 @v0.47.0). A null LockState is the unknown state
-// (nil), as a LockState the patch does not set.
+// (nil).
 func (b *binding) rowPortsDoorLockApply(ctx context.Context, ci int, p doorlockdef.Patch) error {
 	src, _ := b.ports[ci].(*lockSource)
 	if src == nil {
@@ -72,6 +75,17 @@ func (b *binding) rowPortsDoorLockApply(ctx context.Context, ci int, p doorlockd
 		return err
 	}
 	return s.MarkChanged(ctx, doorlockdef.AttrLockState)
+}
+
+// rowPortsDoorLockNone takes an applied state the row maps to no LockState: a
+// value that is no lock state is the unknown state, a null LockState, and not
+// the last one. A state that does not carry the value leaves it.
+func (b *binding) rowPortsDoorLockNone(ctx context.Context, ci int, st *model.State) (any, error) {
+	if _, ok := lookupState(*st, fromState); !ok {
+		return nil, nil
+	}
+	p := doorlockdef.Patch{LockState: new(spec.NullOf[doorlockdef.LockStateEnum]())}
+	return p, b.rowPortsDoorLockApply(ctx, ci, p)
 }
 
 // IsJammed implements doorlockdef.StateSource: the entity's jammed state is
@@ -105,20 +119,129 @@ func (s *lockSource) UnlockDoor(ctx context.Context) error { return s.invoke(ctx
 // handle command is emitted (lockSource.invoke).
 func (s *lockSource) UnboltDoor(ctx context.Context) error { return s.invoke(ctx, "UnboltDoor") }
 
-// invoke emits the row's handle command named as the lock command, with no
-// fields; a command the row does not name fails the operation (the server
-// answers FAILURE and emits LockOperationError).
+// invoke emits the row's handle command named as the lock command; a command
+// the row does not name, or that reaches no one, fails the operation (the
+// server answers FAILURE and emits LockOperationError).
 func (s *lockSource) invoke(ctx context.Context, name string) error {
-	cmds := s.b.row.Clusters[s.ci].Commands
+	if !s.b.act(ctx, s.ci, name) {
+		return fmt.Errorf("hamapping: %s: %s was not delivered (the row has no such command, it does not apply, or no OnChange is set)", quoted(s.b.key), name)
+	}
+	return nil
+}
+
+// act emits cluster ci's handle command name, a row port's action, with no
+// fields, and reports whether it reached the consumer.
+func (b *binding) act(ctx context.Context, ci int, name string) bool {
+	cmds := b.row.Clusters[ci].Commands
 	for k := range cmds {
 		if cmds[k].Kind == "handle" && len(cmds[k].On) == 1 && cmds[k].On[0] == name {
-			if !s.b.emit(ctx, s.ci, k, func(string) (any, bool) { return nil, false }) {
-				return fmt.Errorf("hamapping: %s: %s was not delivered (the row's command does not apply, or no OnChange is set)", quoted(s.b.key), name)
-			}
-			return nil
+			return b.emit(ctx, ci, k, func(string) (any, bool) { return nil, false })
 		}
 	}
-	return fmt.Errorf("hamapping: %s: the row has no %s", quoted(s.b.key), name)
+	return false
+}
+
+// onOffSink is OnOff's row port, onoffdef.Declare.Sink (go-fabric
+// cluster/spec/onoff/server_gen.go:251-262,344-345 @v0.47.0; device/defaults.go:288-302
+// @v0.47.0): the kit's server runs the controller's commands, the timers and the
+// couplings, keeps OnOff, and asks the sink before it stores a value it was
+// asked for, one it serves already included. The value is the command's: a
+// state applied meanwhile does not change it, as it would the attribute a
+// change notification reads later. The server serialises the calls and holds no
+// lock that Apply's Set takes (go-fabric cluster/onoff/server.go:51-70 @v0.47.0).
+type onOffSink struct {
+	b  *binding
+	ci int
+
+	mu sync.Mutex
+	// known: the entity's last applied state named an OnOff value.
+	known bool
+	// asked is the value last handed out that no state has confirmed yet.
+	asked *bool
+}
+
+// rowPortsOnOff sets OnOff's Sink to the row's port.
+func (b *binding) rowPortsOnOff(d *onoffdef.Declare, ci int) {
+	if b.ports == nil {
+		b.ports = map[int]any{}
+	}
+	sink := &onOffSink{b: b, ci: ci}
+	b.ports[ci] = sink
+	d.Sink = sink
+}
+
+// rowPortsOnOffApply sets an applied state's OnOff on the server, which keeps
+// it, and tells the port that it is known now.
+func (b *binding) rowPortsOnOffApply(ctx context.Context, ci int, p onoffdef.Patch) error {
+	sink, _ := b.ports[ci].(*onOffSink)
+	if sink == nil {
+		return fmt.Errorf("hamapping: %s: OnOff has no row port", quoted(b.key))
+	}
+	s, err := device.ServerOf[onoffdef.Server](b.target)
+	if err != nil {
+		return err
+	}
+	if err := s.Set(ctx, p); err != nil {
+		return err
+	}
+	sink.mu.Lock()
+	defer sink.mu.Unlock()
+	sink.known = true
+	if sink.asked != nil && p.OnOff != nil && *sink.asked == *p.OnOff {
+		sink.asked = nil
+	}
+	return nil
+}
+
+// rowPortsOnOffNone takes an applied state the row maps to no OnOff: the
+// attribute cannot be null and keeps its value, which is not known any more. A
+// state that does not carry the value says nothing about it.
+func (b *binding) rowPortsOnOffNone(_ context.Context, ci int, st *model.State) (any, error) {
+	if _, ok := lookupState(*st, fromState); ok {
+		if sink, _ := b.ports[ci].(*onOffSink); sink != nil {
+			sink.forget()
+		}
+	}
+	return nil, nil
+}
+
+// forget marks OnOff as not known.
+func (s *onOffSink) forget() {
+	s.mu.Lock()
+	s.known = false
+	s.mu.Unlock()
+}
+
+// SetOnOff implements onoffdef.Sink: the row's On or Off handle command is
+// emitted; one that reaches no one refuses the command, and the server keeps
+// its state. A value the server serves already is no command, unless the
+// entity's state is not known, or has not confirmed the opposite command before
+// it: that one may still be on its way.
+func (s *onOffSink) SetOnOff(ctx context.Context, on bool) error {
+	srv, err := device.ServerOf[onoffdef.Server](s.b.target)
+	if err != nil {
+		return err
+	}
+	served := srv.Get(ctx).OnOff
+	s.mu.Lock()
+	before := s.asked
+	if s.known && served == on && (before == nil || *before == on) {
+		s.mu.Unlock()
+		return nil
+	}
+	s.asked = &on // before the callback, which may apply the confirming state
+	s.mu.Unlock()
+	name := "Off"
+	if on {
+		name = "On"
+	}
+	if s.b.act(ctx, s.ci, name) {
+		return nil
+	}
+	s.mu.Lock()
+	s.asked = before
+	s.mu.Unlock()
+	return s.b.undelivered(s.ci, contract.StatusInvalidCommand, name)
 }
 
 // fanSource is FanControl's row port, fancontroldef.Declare.StateSource
