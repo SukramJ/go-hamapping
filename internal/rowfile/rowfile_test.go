@@ -175,6 +175,8 @@ func TestParseRefuses(t *testing.T) {
 		"method case":           {"method: select_option", "method: Select_Option"},
 		"command method":        {"handle: Off", "handle: Off\n            method: \"m + x\""},
 		"command method words":  {"handle: Off", "handle: Off\n            method: set__mode"},
+		"unknown":               {"    verdict: mappable", "    verdict: mappable\n    unknown: null_it"},
+		"unknown of a rider":    {"    verdict: mappable", "    verdict: mappable\n    ride: primary\n    unknown: unreachable"},
 		"ports on a part":       {"    clusters:\n      - cluster: OnOff", "    parts: [{type: X, clusters: [{cluster: OnOff, ports: host}]}]\n    clusters:\n      - cluster: OnOff"},
 	} {
 		t.Run(name, func(t *testing.T) {

@@ -3,7 +3,11 @@
 
 package gen
 
-import "testing"
+import (
+	"testing"
+
+	"sukramj.dev/go-hamapping/internal/rowfile"
+)
 
 // TestCommandPresence: the guard-skipped handler refuses exactly where
 // go-fabric serves the command without a handler, read from go-fabric's
@@ -26,5 +30,47 @@ func TestCommandPresence(t *testing.T) {
 	}
 	if _, err := commandPresence(defs["OnOff"], "NoSuchCommand"); err == nil {
 		t.Error("an unknown command is accepted")
+	}
+}
+
+// TestUnknownIsDecided: every binary_sensor row with a device type says that the entity is
+// unreachable while its state is unknown, and serves the state in an attribute
+// that cannot be null; no other row says so (docs/by_design.md).
+func TestUnknownIsDecided(t *testing.T) {
+	files, err := rowfile.Load("../../rows")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i := range files {
+		for j := range files[i].Rows {
+			r := &files[i].Rows[j]
+			held := ""
+			for k := range r.Clusters {
+				c := &r.Clusters[k]
+				if c.Options != nil && c.Options.Current == "state" {
+					held = c.Cluster
+				}
+				for l := range c.Attributes {
+					a := &c.Attributes[l]
+					if a.From != "state" {
+						continue
+					}
+					pt, _, err := field(defs[c.Cluster], a.Attribute)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, null := nullable(pt); !null {
+						held = c.Cluster + " " + a.Attribute
+					}
+				}
+			}
+			stated := r.Unknown == rowfile.Unreachable
+			if stated != (files[i].Platform == "binary_sensor" && r.Type != "") {
+				t.Errorf("%s/%s: unknown %q", files[i].Platform, r.ID, r.Unknown)
+			}
+			if stated && held == "" {
+				t.Errorf("%s/%s: unknown %q, but no attribute that cannot be null serves the state", files[i].Platform, r.ID, r.Unknown)
+			}
+		}
 	}
 }

@@ -28,6 +28,14 @@ All notable changes to this project are documented here. The format follows
   a duration, or with the duration null, opens as before. Every valve's
   verdict is now partial and names it: a host that shows or filters by
   `Verdict.State` sees `partial` where it saw `mappable`.
+- A binary_sensor whose state is `unknown` is unreachable (Reachable false):
+  its state is served in an attribute that cannot be null, which would go on
+  reading a door closed or an alarm normal. The next known state makes it
+  reachable again. `Plan.Apply` reports it as it reports an unavailable one,
+  in `Patch.Reachable`. Every other entity stays reachable; a switch, a
+  light, a fan, a climate, a water_heater, a vacuum, a select and a
+  media_player keep the last value, and can be operated (`docs/by_design.md`,
+  "A binary_sensor with an unknown state is unreachable").
 
 ## [0.19.0] - 2026-12-24
 

@@ -45,8 +45,11 @@ type Row struct {
 	// it (device.<Type>Type); empty for an unmappable row.
 	Type string `yaml:"type"`
 	// Verdict is "mappable", "partial: <reason>" or "unmappable: <reason>".
-	Verdict  string    `yaml:"verdict"`
-	Ride     string    `yaml:"ride"`
+	Verdict string `yaml:"verdict"`
+	Ride    string `yaml:"ride"`
+	// Unknown is Unreachable for a row whose entity is not reachable while
+	// its state is unknown: an attribute that cannot be null serves the state.
+	Unknown  string    `yaml:"unknown"`
 	Caveats  []Caveat  `yaml:"caveats"`
 	Cites    []string  `yaml:"cites"`
 	Clusters []Cluster `yaml:"clusters"`
@@ -65,6 +68,9 @@ type Row struct {
 	// Parts are the component devices the device type requires.
 	Parts []Part `yaml:"parts"`
 }
+
+// Unreachable is Row.Unknown's one value.
+const Unreachable = "unreachable"
 
 // RideMeasurement is a measurement source a riding row declares on its
 // primary.
@@ -509,13 +515,18 @@ func (r *Row) check() error {
 		return errors.New("no cites")
 	}
 	if state == Unmappable {
-		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil || r.Measurement != nil {
-			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride, ride_measurement or measurement")
+		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil || r.Measurement != nil || r.Unknown != "" {
+			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride, unknown, ride_measurement or measurement")
 		}
 		return nil
 	}
 	if r.Type == "" {
 		return errors.New("no type")
+	}
+	// A riding row's entity does not decide its primary's reachability, and a
+	// measurement can be null.
+	if r.Unknown != "" && (r.Unknown != Unreachable || r.Ride != "" || r.Measurement != nil) {
+		return fmt.Errorf("unknown %q: %s, on a row that neither rides nor is a measurement", r.Unknown, Unreachable)
 	}
 	if r.Ride != "" && r.Ride != "primary" {
 		return fmt.Errorf("ride %q", r.Ride)

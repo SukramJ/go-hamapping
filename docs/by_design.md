@@ -485,3 +485,34 @@ refuses it without the Level feature
 home-assistant-matter-hub opens without a limit for each of them
 (`packages/backend/src/matter/behaviors/valve-configuration-and-control-server.ts:38-41`
 at `664575a`). Row `valve/water_valve`.
+
+## A binary_sensor with an unknown state is unreachable
+
+BooleanState's StateValue, OccupancySensing's Occupancy and SmokeCoAlarm's
+SmokeState and CoState have no null (matter.js
+`packages/model/src/standard/elements/boolean-state.element.ts:24`,
+`occupancy-sensing.element.ts:36` at `862ad75f`; go-fabric
+`cluster/spec/smokecoalarm/definition_gen.go:32-34` at v0.47.0). While Home
+Assistant reports the entity's state as `unknown`, such an attribute can
+only read its last or its initial value: a door closed, an alarm normal. The
+`binary_sensor` rows say `unknown: unreachable`, and Reachable is false until
+the state is known: the one signal a bridged device has for "do not rely on
+this", which the specification allows to be wrong in either direction
+(matter.js
+`packages/model/src/standard/resources/bridged-device-basic-information.resource.ts:66-78`
+at `862ad75f`). home-assistant-matter-hub decides otherwise: it stays
+reachable on `unknown`
+(`packages/backend/src/matter/behaviors/basic-information-server.ts:94-95`
+at `664575a`) and reads the state as not on
+(`packages/backend/src/matter/behaviors/boolean-state-server.ts:35-41`,
+`occupancy-sensing-server.ts:45-50` at `664575a`), so its contact with an
+unknown state is closed. The cost is a sensor that reports rarely: it can
+stay unreachable for a while after a restart of its integration.
+
+Every other row that serves the state in an attribute that cannot be null
+(`switch`, `light`, `fan`, `climate`, `water_heater`, `vacuum`, `select`,
+`media_player`) keeps the last value and stays reachable. Such an entity is
+there to be operated, and some never report a state: an MQTT switch without a
+state topic
+(`homeassistant/components/mqtt/switch.py:113-116,146-160` at `2026.12.2`)
+would be unreachable until it was switched once in Home Assistant.

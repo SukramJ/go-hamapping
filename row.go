@@ -37,6 +37,10 @@ type rowSpec struct {
 	// same device ("primary": on the device's first mappable endpoint
 	// that does not ride itself); empty for an endpoint of its own.
 	Ride string
+	// UnknownUnreachable makes the entity's device unreachable while its state
+	// is unknown: the row serves the state in an attribute that cannot be null,
+	// which would go on reading the last known one.
+	UnknownUnreachable bool
 	// Cites are the sources of the row's facts: the matter.js element of
 	// the device type, the catalog lines the predicate reads.
 	Cites []string

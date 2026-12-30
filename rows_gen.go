@@ -216,10 +216,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/contact", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"door", "window", "opening", "garage_door"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (StateValue of a contact sensor is true while the contact is closed and false while it is open)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.ContactSensorType(),
+		When:               whenSpec{DeviceClass: []string{"door", "window", "opening", "garage_door"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (StateValue of a contact sensor is true while the contact is closed and false while it is open)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.ContactSensorType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
@@ -255,10 +256,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/motion", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"motion"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.OccupancySensorType(),
+		When:               whenSpec{DeviceClass: []string{"motion"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.OccupancySensorType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "OccupancySensing", ID: occupancysensingdef.ClusterID,
@@ -302,10 +304,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/occupancy", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"occupancy", "presence"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.OccupancySensorType(),
+		When:               whenSpec{DeviceClass: []string{"occupancy", "presence"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/occupancy-sensor.element.ts:20 @862ad75f (OccupancySensing mandatory)", "matter.js packages/model/src/standard/resources/occupancy-sensing.resource.ts:45 @862ad75f (Occupancy, bit Occupied)", "matter.js packages/node/src/behaviors/occupancy-sensing/OccupancySensingServer.ts:27-66 @862ad75f (OccupancySensorType and its bitmap follow the PIR, ultrasonic and physical-contact features)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.OccupancySensorType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "OccupancySensing", ID: occupancysensingdef.ClusterID,
@@ -349,10 +352,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/water_leak", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"moisture"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-leak-detector.element.ts:20-22 @862ad75f (BooleanState mandatory, CHGEVENT)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.WaterLeakDetectorType(),
+		When:               whenSpec{DeviceClass: []string{"moisture"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/water-leak-detector.element.ts:20-22 @862ad75f (BooleanState mandatory, CHGEVENT)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.WaterLeakDetectorType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
@@ -388,10 +392,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/water_freeze", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"cold"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-freeze-detector.element.ts:19-23 @862ad75f (BooleanState mandatory, CHGEVENT)", "home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.12.2 (cold, on means cold)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.WaterFreezeDetectorType(),
+		When:               whenSpec{DeviceClass: []string{"cold"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/water-freeze-detector.element.ts:19-23 @862ad75f (BooleanState mandatory, CHGEVENT)", "home-assistant/core homeassistant/components/binary_sensor/const.py:23-24 @2026.12.2 (cold, on means cold)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.WaterFreezeDetectorType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
@@ -427,10 +432,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/smoke", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"smoke"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "matter.js packages/model/src/standard/resources/smoke-co-alarm-cluster.resource.ts:42 @862ad75f (SmokeState)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.SmokeCoAlarmType(),
+		When:               whenSpec{DeviceClass: []string{"smoke"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "matter.js packages/model/src/standard/resources/smoke-co-alarm-cluster.resource.ts:42 @862ad75f (SmokeState)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.SmokeCoAlarmType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "SmokeCoAlarm", ID: smokecoalarmdef.ClusterID,
@@ -513,10 +519,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/carbon_monoxide", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{"carbon_monoxide"}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.SmokeCoAlarmType(),
+		When:               whenSpec{DeviceClass: []string{"carbon_monoxide"}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/smoke-co-alarm-device.element.ts:24,28 @862ad75f (SmokeCoAlarm mandatory, PowerSource device min 1)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.SmokeCoAlarmType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "SmokeCoAlarm", ID: smokecoalarmdef.ClusterID,
@@ -599,10 +606,11 @@ var rows = []rowSpec{
 	},
 	{
 		ID: "binary_sensor/generic", Platform: "binary_sensor",
-		When:  whenSpec{DeviceClass: []string{""}},
-		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (StateValue of a contact sensor is true while the contact is closed and false while it is open)", "matter.js packages/model/src/standard/elements/on-off-sensor.element.ts:25 @862ad75f (OnOffSensor's OnOff is a client cluster)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
-		Type:  device.ContactSensorType(),
+		When:               whenSpec{DeviceClass: []string{""}},
+		State:              contract.EligibilityMappable,
+		Cites:              []string{"matter.js packages/model/src/standard/elements/contact-sensor.element.ts:19 @862ad75f (BooleanState mandatory)", "matter.js packages/model/src/standard/resources/boolean-state.resource.ts:26-30 @862ad75f (StateValue of a contact sensor is true while the contact is closed and false while it is open)", "matter.js packages/model/src/standard/elements/on-off-sensor.element.ts:25 @862ad75f (OnOffSensor's OnOff is a client cluster)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Type:               device.ContactSensorType(),
+		UnknownUnreachable: true,
 		Clusters: []clusterSpec{
 			{
 				Name: "BooleanState", ID: booleanstatedef.ClusterID,
@@ -641,7 +649,7 @@ var rows = []rowSpec{
 		When:   whenSpec{DeviceClass: []string{"battery", "battery_charging", "connectivity", "gas", "glass_break", "heat", "light", "lock", "moving", "plug", "power", "problem", "running", "safety", "sound", "tamper", "update", "vibration"}},
 		State:  contract.EligibilityUnmappable,
 		Reason: "no Matter device type for a binary_sensor of device_class {device_class}",
-		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.47.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/binary_sensor/const.py:11-99 @2026.12.2 (BinarySensorDeviceClass)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)"},
+		Cites:  []string{"go-fabric device/types_gen.go:9-101 @v0.47.0 (the device types go-fabric generates; none of them for this entity)", "home-assistant/core homeassistant/components/binary_sensor/const.py:11-99 @2026.12.2 (BinarySensorDeviceClass)", "go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)", "go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
 	},
 	{
 		ID: "button/plug", Platform: "button",

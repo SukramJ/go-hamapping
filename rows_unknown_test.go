@@ -113,3 +113,71 @@ func TestLevelStateNotKnown(t *testing.T) {
 		})
 	}
 }
+
+// TestUnknownIsUnreachable: a binary_sensor is unreachable while its state is
+// unknown, from its first state on, and reachable again with the next known
+// one.
+func TestUnknownIsUnreachable(t *testing.T) {
+	binary := func(class string) model.Entity {
+		return entity("e", hacatalog.PlatformBinarySensor, model.Description{DeviceClass: model.DeviceClass(class)})
+	}
+	for name, c := range map[string]struct {
+		e     model.Entity
+		known string
+	}{
+		"contact":   {binary("door"), "off"},
+		"occupancy": {binary("occupancy"), "off"},
+		"leak":      {binary("moisture"), "off"},
+		"smoke":     {binary("smoke"), "off"},
+		"co":        {binary("carbon_monoxide"), "off"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := serve(t, c.e)
+			want := func(step string, reachable bool) {
+				t.Helper()
+				if got := r.reachable("e"); got != reachable {
+					t.Errorf("%s: Reachable %v, want %v", step, got, reachable)
+				}
+			}
+			r.apply("e", value("unknown"))
+			want("first state unknown", false)
+			r.apply("e", value(c.known))
+			want("known", true)
+			r.restart("e", map[string]any{"state": c.known}, map[string]any{"state": "unknown"})
+			want("unknown after an outage", false)
+			r.apply("e", value(c.known))
+			want("known again", true)
+			r.apply("e", on(map[string]any{"other": 1}))
+			want("a state that does not say", true)
+		})
+	}
+}
+
+// TestUnknownStaysReachable: an unknown state says nothing against an entity
+// whose attributes can be null, one whose state is the time of its last press,
+// or one that is there to be operated and keeps its last value.
+func TestUnknownStaysReachable(t *testing.T) {
+	for name, e := range map[string]model.Entity{
+		"cover":   entity("e", hacatalog.PlatformCover, model.Description{}),
+		"valve":   entity("e", hacatalog.PlatformValve, model.Description{}),
+		"lock":    entity("e", hacatalog.PlatformLock, model.Description{}),
+		"sensor":  entity("e", hacatalog.PlatformSensor, model.Description{DeviceClass: "temperature", Unit: "°C"}),
+		"button":  entity("e", hacatalog.PlatformButton, model.Description{}),
+		"event":   entity("e", hacatalog.PlatformEvent, model.Description{DeviceClass: "button"}),
+		"scene":   entity("e", hacatalog.PlatformScene, model.Description{}),
+		"switch":  entity("e", hacatalog.PlatformSwitch, model.Description{}),
+		"light":   entity("e", hacatalog.PlatformLight, model.Description{}),
+		"fan":     entity("e", hacatalog.PlatformFan, model.Description{}),
+		"climate": entity("e", hacatalog.PlatformClimate, model.Description{Unit: "°C", Extra: map[string]any{"modes": []string{"off", "heat"}}}),
+		"vacuum":  entity("e", hacatalog.PlatformVacuum, model.Description{Extra: map[string]any{"supported_features": []string{"START"}}}),
+		"select":  entity("e", hacatalog.PlatformSelect, model.Description{Options: &model.Enum{Codes: []string{"a", "b"}}}),
+	} {
+		t.Run(name, func(t *testing.T) {
+			r := serve(t, e)
+			r.apply("e", value("unknown"))
+			if !r.reachable("e") {
+				t.Error("unreachable")
+			}
+		})
+	}
+}

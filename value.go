@@ -60,6 +60,18 @@ func lookupState(st model.State, from string) (any, bool) {
 	return path(st.Extra, key)
 }
 
+// stateNotKnown reports whether the state says that its primary value is not
+// known: null, "unknown" or "unavailable". A map state without the value says
+// nothing about it.
+func stateNotKnown(st model.State) bool {
+	v, ok := lookupState(st, fromState)
+	if !ok {
+		return false
+	}
+	s, _ := toText(v)
+	return v == nil || s == stateUnknown || s == stateUnavailable
+}
+
 // path walks a dotted key through nested maps.
 func path(m map[string]any, key string) (any, bool) {
 	var cur any = m

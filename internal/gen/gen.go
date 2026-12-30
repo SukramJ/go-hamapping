@@ -92,6 +92,9 @@ func Table(files []rowfile.File) string {
 			for _, c := range r.Caveats {
 				verdict += "; partial where " + describeWhen(&c.When) + ": " + c.Reason
 			}
+			if r.Unknown == rowfile.Unreachable {
+				verdict += "; unreachable while its state is unknown"
+			}
 			fmt.Fprintf(&b, "| `%s` | %s | %s | %s | %s | %s |\n", cell(f.Platform+"/"+r.ID), cell(describeWhen(&r.When)), cell(typ),
 				cell(strings.Join(cs, "; ")), cell(verdict), cell(strings.Join(r.Cites, "; ")))
 		}
@@ -453,6 +456,9 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 	fmt.Fprintf(w, "Type: device.%sType(),\n", t.Name)
 	if r.Ride != "" {
 		fmt.Fprintf(w, "Ride: %q,\n", r.Ride)
+	}
+	if r.Unknown == rowfile.Unreachable {
+		w.WriteString("UnknownUnreachable: true,\n")
 	}
 	if len(r.Caveats) > 0 {
 		w.WriteString("Caveats: []caveatSpec{\n")
