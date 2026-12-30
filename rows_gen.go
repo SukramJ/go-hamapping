@@ -952,6 +952,9 @@ var rows = []rowSpec{
 					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
 					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.target_temp_high", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "SystemMode", Value: valueSpec{From: "state"}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
 				},
 				Initial: []attrSpec{
 					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}},
@@ -1161,24 +1164,36 @@ var rows = []rowSpec{
 						}
 					}
 					switch b.text(&st, ci, 7) {
-					case "cool":
-						p.SystemMode = new(thermostatdef.SystemModeCool)
-						n++
 					case "dry":
 						p.SystemMode = new(thermostatdef.SystemModeDry)
 						n++
 					case "fan_only":
 						p.SystemMode = new(thermostatdef.SystemModeFanOnly)
 						n++
-					case "heat":
-						p.SystemMode = new(thermostatdef.SystemModeHeat)
-						n++
-					case "heat_cool":
-						p.SystemMode = new(thermostatdef.SystemModeAuto)
-						n++
 					case "off":
 						p.SystemMode = new(thermostatdef.SystemModeOff)
 						n++
+					}
+					if b.match(when0) {
+						switch b.text(&st, ci, 8) {
+						case "heat":
+							p.SystemMode = new(thermostatdef.SystemModeHeat)
+							n++
+						}
+					}
+					if b.match(when1) {
+						switch b.text(&st, ci, 9) {
+						case "cool":
+							p.SystemMode = new(thermostatdef.SystemModeCool)
+							n++
+						}
+					}
+					if b.match(when2) {
+						switch b.text(&st, ci, 10) {
+						case "heat_cool":
+							p.SystemMode = new(thermostatdef.SystemModeAuto)
+							n++
+						}
 					}
 					if n > 0 {
 						b.setpointsWithinLimits(&p)
@@ -1458,6 +1473,9 @@ var rows = []rowSpec{
 					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.temperature", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool"}, None: []string{"heat", "heat_cool"}}}}},
 					{Name: "OccupiedCoolingSetpoint", Value: valueSpec{From: "state.target_temp_high", Units: map[string]linearSpec{"°C": {Offset: 0, Scale: 100, Add: 0}, "°F": {Offset: -32, Scale: 55.55555555555556, Add: 0}}, DefaultUnit: "°C"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}, StateIn: []string{"heat_cool"}},
 					{Name: "SystemMode", Value: valueSpec{From: "state"}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}}}}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"cool", "heat_cool"}}}}},
+					{Name: "SystemMode", Value: valueSpec{From: "state"}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat_cool"}}}}},
 				},
 				Initial: []attrSpec{
 					{Name: "ControlSequenceOfOperation", Value: valueSpec{Const: "ControlSequenceOfOperationHeatingOnly", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "heat_cool"}, None: []string{"cool", "heat_cool"}}}}},
@@ -1667,24 +1685,36 @@ var rows = []rowSpec{
 						}
 					}
 					switch b.text(&st, ci, 7) {
-					case "cool":
-						p.SystemMode = new(thermostatdef.SystemModeCool)
-						n++
 					case "dry":
 						p.SystemMode = new(thermostatdef.SystemModeDry)
 						n++
 					case "fan_only":
 						p.SystemMode = new(thermostatdef.SystemModeFanOnly)
 						n++
-					case "heat":
-						p.SystemMode = new(thermostatdef.SystemModeHeat)
-						n++
-					case "heat_cool":
-						p.SystemMode = new(thermostatdef.SystemModeAuto)
-						n++
 					case "off":
 						p.SystemMode = new(thermostatdef.SystemModeOff)
 						n++
+					}
+					if b.match(when0) {
+						switch b.text(&st, ci, 8) {
+						case "heat":
+							p.SystemMode = new(thermostatdef.SystemModeHeat)
+							n++
+						}
+					}
+					if b.match(when1) {
+						switch b.text(&st, ci, 9) {
+						case "cool":
+							p.SystemMode = new(thermostatdef.SystemModeCool)
+							n++
+						}
+					}
+					if b.match(when2) {
+						switch b.text(&st, ci, 10) {
+						case "heat_cool":
+							p.SystemMode = new(thermostatdef.SystemModeAuto)
+							n++
+						}
 					}
 					if n > 0 {
 						b.setpointsWithinLimits(&p)

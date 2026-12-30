@@ -64,6 +64,13 @@ All notable changes to this project are documented here. The format follows
 - The limits of the other commands that follow a change (a level, a colour, a
   setpoint) are stated in `Plan.OnChange`, the README and `docs/rows.md`.
 
+### Fixed
+
+- A climate whose state names an hvac mode it does not list, such as `cool`
+  on one with `off` and `heat`, keeps its last SystemMode. `Plan.Apply`
+  reported an error for the Thermostat and dropped the temperatures of that
+  state with it.
+
 ## [0.19.0] - 2026-12-24
 
 ### Changed
