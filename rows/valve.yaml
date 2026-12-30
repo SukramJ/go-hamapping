@@ -22,12 +22,15 @@ rows:
       - home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.12.2 (OPEN, CLOSE, SET_POSITION; the states)
       - home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.12.2 (open_valve, close_valve)
       - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)"
+      - "home-assistant/core homeassistant/components/valve/entity.py:71-87 @2026.12.2 (the state is None while the position or is_closed is not known)"
+      - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
+      - "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:108-121 @862ad75f (CurrentState null: the state is not known; TargetState null: no target is set)"
     clusters:
       - cluster: ValveConfigurationAndControl
         start_null: [OpenDuration, RemainingDuration, CurrentState, TargetState]
         attributes:
-          - {attribute: CurrentState, from: state, enum: {open: ValveStateOpen, closed: ValveStateClosed, opening: ValveStateTransitioning, closing: ValveStateTransitioning}}
-          - {attribute: TargetState, from: state, enum: {open: ValveStateOpen, closed: ValveStateClosed, opening: ValveStateOpen, closing: ValveStateClosed}}
+          - {attribute: CurrentState, from: state, enum: {open: ValveStateOpen, closed: ValveStateClosed, opening: ValveStateTransitioning, closing: ValveStateTransitioning, unknown: null}}
+          - {attribute: TargetState, from: state, enum: {open: ValveStateOpen, closed: ValveStateClosed, opening: ValveStateOpen, closing: ValveStateClosed, unknown: null}}
         commands:
           - handle: Open
             method: open_valve

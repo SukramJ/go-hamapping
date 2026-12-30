@@ -11,6 +11,15 @@ All notable changes to this project are documented here. The format follows
 - go-ha-catalog `v0.6.1` → `v0.6.2` and go-hamqtt `v0.44.0` → `v0.45.1`. The
   catalog's snapshot is Home Assistant 2026.12.3 with the same vocabulary;
   every citation of the two modules is pinned at the new versions.
+- An entity whose state is `unknown` no longer keeps the values of its last
+  known state where the attribute can be null: a cover's lift and tilt
+  positions (current and target, whatever its features), a valve's
+  CurrentState and TargetState and the CurrentLevel of a light or a speaker
+  read null, as a lock's LockState did. A position or level the state
+  carries all the same is served. A controller shows such a cover or valve
+  without a position instead of, for example, closed
+  (`docs/by_design.md`, "An unknown state is null where the attribute can
+  be null").
 
 ## [0.19.0] - 2026-12-24
 

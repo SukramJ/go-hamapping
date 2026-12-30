@@ -437,3 +437,26 @@ and core still defines the string (`homeassistant/const.py:312` at
 `2026.12.2`), so an integration can go on reporting it; and the row format
 has no default case, so without the key OnOff would stay at its last value.
 Rows `media_player/*`.
+
+## An unknown state is null where the attribute can be null
+
+Home Assistant writes a state it does not know as `unknown`
+(`homeassistant/helpers/entity.py:1106-1111` at `2026.12.2`) and leaves
+out what belongs to it: a cover's `current_position` and
+`current_tilt_position` (`homeassistant/components/cover/entity.py:132-136`
+at `2026.12.2`), a media player's `volume_level`
+(`homeassistant/components/media_player/entity.py:737-739` at `2026.12.2`).
+The rows state null for such a state rather than leave the value of the
+state before it: a cover's lift and tilt positions, a valve's CurrentState
+and TargetState, a lock's LockState, the CurrentLevel of a light and of a
+speaker, a sensor's measurement. A position or level the state carries all
+the same is served. home-assistant-matter-hub's cover reads null too
+(`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:329-343`
+at `664575a`); its valve reads Closed for every state it does not name
+(`packages/backend/src/matter/endpoints/legacy/valve/index.ts:11-21` at
+`664575a`), which says more than Home Assistant does. A fan's PercentSetting
+follows `percentage` alone: null there is what FanMode Auto reads
+(matter.js `packages/model/src/standard/resources/fan-control.resource.ts:82-84`
+at `862ad75f`), not an unknown speed. Rows `cover/window_covering`,
+`valve/water_valve`, `lock/door_lock`, `light/*`, `media_player/*`,
+`sensor/*`.

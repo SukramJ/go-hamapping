@@ -1713,7 +1713,7 @@ var rows = []rowSpec{
 		ID: "cover/window_covering", Platform: "cover",
 		When:  whenSpec{},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 10000)", "go-fabric cluster/spec/windowcovering/definition_gen.go:104-128,253-263 @v0.47.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)", "go-fabric cluster/cover/windowcovering_server.go:370-373,388-395 @v0.47.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)", "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.12.2 (set_cover_position requires SET_POSITION, stop_cover requires STOP)", "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.12.2 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)", "home-assistant/core homeassistant/components/cover/const.py:48-58 @2026.12.2 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)", "home-assistant/core homeassistant/components/cover/services.py:21-33,58-70,79-88 @2026.12.2 (open_cover requires OPEN, close_cover CLOSE, open_cover_tilt OPEN_TILT, close_cover_tilt CLOSE_TILT, set_cover_tilt_position SET_TILT_POSITION)", "home-assistant/core homeassistant/components/switchbot/cover.py:189-194 @2026.12.2 (a tilt-only cover, device_class blind, features 240)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:67-111,242-258,283-297,385-395 @664575a (Type and EndProductType corrected by tilt; lift commands of a tilt-only cover go to tilt; open/close_cover_tilt without SET_TILT_POSITION)", "home-assistant/core homeassistant/helpers/service.py:780-790 @2026.12.2 (a call on a referenced entity without the feature raises ServiceNotSupported)", "go-fabric cluster/spec/windowcovering/definition_gen.go:104,128,253,261 @v0.47.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)", "go-fabric cluster/spec/windowcovering/definition_gen.go:39,42,53 @v0.47.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)", "go-fabric device/defaults.go:483-493 @v0.47.0 (a position without an initial value reads null)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute's stored value is restored into a new server at the same endpoint key, so a tilt position the row leaves unset would read the one stored before)", "home-assistant/core homeassistant/components/cover/entity.py:132-133,154-155 @2026.12.2 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:579-584 @862ad75f (with positionAwareLift the requested LiftPercent100thsValue becomes the target; the row hands out only 0 and 10000 and refuses the rest, docs/by_design.md)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:598-614 @862ad75f (with positionAwareTilt the requested TiltPercent100thsValue becomes the target, :601-606; without it 0 opens, else closes, :607-613 — the rule the row leaves by declaring PositionAwareTilt on every tilting cover)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (a cover that is not PositionAware opens on a tilt percentage of 0 and closes on every other)", "home-assistant/core homeassistant/components/cover/entity.py:190-208,220-282,300-309 @2026.12.2 (open_tilt_position is where open_cover_tilt goes, closed_tilt_positions holds where close_cover_tilt may go; their defaults from the angles, else open 100 and closed [0] or [100]; capability attributes with SET_TILT_POSITION only)", "home-assistant/core homeassistant/helpers/entity.py:1152-1167 @2026.12.2 (capability attributes are in the state attributes)", "home-assistant/core homeassistant/components/cover/reproduce_state.py:234-236 @2026.12.2 (a tilt closes to the first of closed_tilt_positions)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,147-157,180-190 @862ad75f (tilt 0 % open by UpOrOpen, 100 % closed by DownOrClose; folded by func tilt_closed / tilt_position, docs/by_design.md)", "go-ha-catalog data/mqtt.json:1838-1846,1914-1918 @v0.6.2 (MQTT cover closed_tilt_positions, open_tilt_position)", "go-ha-catalog data/mqtt.json:1809-2099 @v0.6.2 (cover schema; payload_open/close/stop :1933-1952, set_position_topic :1993, tilt_command_topic :2038)", "go-ha-catalog data/features.json:25-35 @v0.6.2 (cover feature flags)", "go-ha-catalog data/device_classes.json:38-49 @v0.6.2 (cover device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/window-covering-device.element.ts:24 @862ad75f (WindowCovering mandatory)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:39,98,116-118,180-199 @862ad75f (Type, EndProductType, CurrentPositionLiftPercent100ths; DownOrClose ends at 10000)", "go-fabric cluster/spec/windowcovering/definition_gen.go:104-128,253-263 @v0.47.0 (EndProductType and Type conformance: under LF & TL only TiltBlindLift, SheerShade, InteriorBlind, VerticalBlindStripCurtain, InteriorVenetianBlind, ExteriorVenetianBlind and Unknown)", "go-fabric cluster/cover/windowcovering_server.go:370-373,388-395 @v0.47.0 (Lift or Tilt required; Type and EndProductType checked against the FeatureMap)", "home-assistant/core homeassistant/components/cover/services.py:35-49 @2026.12.2 (set_cover_position requires SET_POSITION, stop_cover requires STOP)", "home-assistant/core homeassistant/components/cover/services.py:47-49,72-77 @2026.12.2 (stop_cover requires STOP, stop_cover_tilt requires STOP_TILT)", "home-assistant/core homeassistant/components/cover/const.py:48-58 @2026.12.2 (CoverEntityFeature OPEN 1, CLOSE 2, SET_POSITION 4, STOP 8, OPEN_TILT 16, CLOSE_TILT 32, STOP_TILT 64, SET_TILT_POSITION 128)", "home-assistant/core homeassistant/components/cover/services.py:21-33,58-70,79-88 @2026.12.2 (open_cover requires OPEN, close_cover CLOSE, open_cover_tilt OPEN_TILT, close_cover_tilt CLOSE_TILT, set_cover_tilt_position SET_TILT_POSITION)", "home-assistant/core homeassistant/components/switchbot/cover.py:189-194 @2026.12.2 (a tilt-only cover, device_class blind, features 240)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:67-111,242-258,283-297,385-395 @664575a (Type and EndProductType corrected by tilt; lift commands of a tilt-only cover go to tilt; open/close_cover_tilt without SET_TILT_POSITION)", "home-assistant/core homeassistant/helpers/service.py:780-790 @2026.12.2 (a call on a referenced entity without the feature raises ServiceNotSupported)", "go-fabric cluster/spec/windowcovering/definition_gen.go:104,128,253,261 @v0.47.0 (Rollershade and RollerShade only under LF & !TL; TiltBlindLift under LF & TL; EndProductType Unknown under any FeatureMap)", "go-fabric cluster/spec/windowcovering/definition_gen.go:39,42,53 @v0.47.0 (with PositionAwareLift: TargetPositionLiftPercent100ths and CurrentPositionLiftPercent100ths mandatory and nullable, GoToLiftPercentage mandatory)", "go-fabric device/defaults.go:483-493 @v0.47.0 (a position without an initial value reads null)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute's stored value is restored into a new server at the same endpoint key, so a tilt position the row leaves unset would read the one stored before)", "home-assistant/core homeassistant/components/cover/entity.py:132-133,154-155 @2026.12.2 (current_position is in the state whenever the entity has a position, whatever its features; the default features add SET_POSITION exactly when it has one)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/index.ts:34-49 @664575a (Lift and PositionAwareLift always)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:57-64,78-102,330-342,392-410 @664575a (a lift-only window Rollershade / RollerShade, a tilting one TiltBlindLift / Unknown; the lift position from current_position, else closed 0 and open 100 on Home Assistant's scale, else null; GoToLiftPercentage without position control by a 50 % threshold, which this row does not take)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:579-584 @862ad75f (with positionAwareLift the requested LiftPercent100thsValue becomes the target; the row hands out only 0 and 10000 and refuses the rest, docs/by_design.md)", "matter.js packages/node/src/behaviors/window-covering/WindowCoveringServer.ts:598-614 @862ad75f (with positionAwareTilt the requested TiltPercent100thsValue becomes the target, :601-606; without it 0 opens, else closes, :607-613 — the rule the row leaves by declaring PositionAwareTilt on every tilting cover)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:265-266 @862ad75f (a cover that is not PositionAware opens on a tilt percentage of 0 and closes on every other)", "home-assistant/core homeassistant/components/cover/entity.py:190-208,220-282,300-309 @2026.12.2 (open_tilt_position is where open_cover_tilt goes, closed_tilt_positions holds where close_cover_tilt may go; their defaults from the angles, else open 100 and closed [0] or [100]; capability attributes with SET_TILT_POSITION only)", "home-assistant/core homeassistant/helpers/entity.py:1152-1167 @2026.12.2 (capability attributes are in the state attributes)", "home-assistant/core homeassistant/components/cover/reproduce_state.py:234-236 @2026.12.2 (a tilt closes to the first of closed_tilt_positions)", "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,147-157,180-190 @862ad75f (tilt 0 % open by UpOrOpen, 100 % closed by DownOrClose; folded by func tilt_closed / tilt_position, docs/by_design.md)", "go-ha-catalog data/mqtt.json:1838-1846,1914-1918 @v0.6.2 (MQTT cover closed_tilt_positions, open_tilt_position)", "home-assistant/core homeassistant/components/cover/entity.py:102-138 @2026.12.2 (the state is None while is_closed is not known; current_position and current_tilt_position are left out while they are None)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:329-343 @664575a (the lift position is null for a state other than open and closed without a current_position, whatever the features)", "go-ha-catalog data/mqtt.json:1809-2099 @v0.6.2 (cover schema; payload_open/close/stop :1933-1952, set_position_topic :1993, tilt_command_topic :2038)", "go-ha-catalog data/features.json:25-35 @v0.6.2 (cover feature flags)", "go-ha-catalog data/device_classes.json:38-49 @v0.6.2 (cover device classes)"},
 		Type:  device.WindowCoveringType(),
 		Caveats: []caveatSpec{
 			{When: whenSpec{DeviceClass: []string{"garage", "gate", "door", "damper"}}, Reason: "WindowCovering has no type for a {device_class}: Type and EndProductType are Unknown"},
@@ -1724,10 +1724,14 @@ var rows = []rowSpec{
 				Name: "WindowCovering", ID: windowcoveringdef.ClusterID,
 				Features: []featureSpec{{Name: "Lift", When: nil}, {Name: "PositionAwareLift", When: nil}, {Name: "Tilt", When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}}, {Name: "PositionAwareTilt", When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT", "SET_TILT_POSITION"}}}}},
 				Attributes: []attrSpec{
+					{Name: "CurrentPositionLiftPercent100ths", Value: valueSpec{From: "state"}},
+					{Name: "TargetPositionLiftPercent100ths", Value: valueSpec{From: "state"}},
 					{Name: "CurrentPositionLiftPercent100ths", Value: valueSpec{From: "state"}, When: &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}},
 					{Name: "TargetPositionLiftPercent100ths", Value: valueSpec{From: "state"}, When: &whenSpec{Features: &setSpec{None: []string{"SET_POSITION"}}}},
 					{Name: "CurrentPositionLiftPercent100ths", Value: valueSpec{From: "state.current_position", Linear: linearSpec{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
 					{Name: "TargetPositionLiftPercent100ths", Value: valueSpec{From: "state.current_position", Linear: linearSpec{Offset: -100, Scale: -100, Add: 0}, Min: new(float64(0)), Max: new(float64(10000))}},
+					{Name: "CurrentPositionTiltPercent100ths", Value: valueSpec{From: "state"}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
+					{Name: "TargetPositionTiltPercent100ths", Value: valueSpec{From: "state"}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
 					{Name: "CurrentPositionTiltPercent100ths", Value: valueSpec{From: "state.current_tilt_position", Func: "tilt_closed", Min: new(float64(0)), Max: new(float64(10000))}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
 					{Name: "TargetPositionTiltPercent100ths", Value: valueSpec{From: "state.current_tilt_position", Func: "tilt_closed", Min: new(float64(0)), Max: new(float64(10000))}, When: &whenSpec{Features: &setSpec{Any: []string{"SET_TILT_POSITION"}}}},
 					{Name: "CurrentPositionTiltPercent100ths", Value: valueSpec{}, Null: true, When: &whenSpec{Features: &setSpec{Any: []string{"OPEN_TILT", "CLOSE_TILT"}, None: []string{"SET_TILT_POSITION"}}}},
@@ -2282,8 +2286,18 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p windowcoveringdef.Patch
 					n := 0
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentPositionLiftPercent100ths = new(spec.NullOf[uint16]())
+						n++
+					}
+					switch b.text(&st, ci, 1) {
+					case "unknown":
+						p.TargetPositionLiftPercent100ths = new(spec.NullOf[uint16]())
+						n++
+					}
 					if b.match(when54) {
-						switch b.text(&st, ci, 0) {
+						switch b.text(&st, ci, 2) {
 						case "closed":
 							p.CurrentPositionLiftPercent100ths = new(spec.ValueOf(uint16(10000)))
 							n++
@@ -2299,7 +2313,7 @@ var rows = []rowSpec{
 						}
 					}
 					if b.match(when54) {
-						switch b.text(&st, ci, 1) {
+						switch b.text(&st, ci, 3) {
 						case "closed":
 							p.TargetPositionLiftPercent100ths = new(spec.ValueOf(uint16(10000)))
 							n++
@@ -2314,34 +2328,48 @@ var rows = []rowSpec{
 							n++
 						}
 					}
-					if v, ok := b.number(&st, ci, 2); ok {
+					if v, ok := b.number(&st, ci, 4); ok {
 						p.CurrentPositionLiftPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 						n++
-					} else if b.null(&st, ci, 2) {
+					} else if b.null(&st, ci, 4) {
 						p.CurrentPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
-					if v, ok := b.number(&st, ci, 3); ok {
+					if v, ok := b.number(&st, ci, 5); ok {
 						p.TargetPositionLiftPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 						n++
-					} else if b.null(&st, ci, 3) {
+					} else if b.null(&st, ci, 5) {
 						p.TargetPositionLiftPercent100ths = new(spec.NullOf[uint16]())
 						n++
 					}
 					if b.match(when55) {
-						if v, ok := b.number(&st, ci, 4); ok {
-							p.CurrentPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
-							n++
-						} else if b.null(&st, ci, 4) {
+						switch b.text(&st, ci, 6) {
+						case "unknown":
 							p.CurrentPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						}
 					}
 					if b.match(when55) {
-						if v, ok := b.number(&st, ci, 5); ok {
+						switch b.text(&st, ci, 7) {
+						case "unknown":
+							p.TargetPositionTiltPercent100ths = new(spec.NullOf[uint16]())
+							n++
+						}
+					}
+					if b.match(when55) {
+						if v, ok := b.number(&st, ci, 8); ok {
+							p.CurrentPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
+							n++
+						} else if b.null(&st, ci, 8) {
+							p.CurrentPositionTiltPercent100ths = new(spec.NullOf[uint16]())
+							n++
+						}
+					}
+					if b.match(when55) {
+						if v, ok := b.number(&st, ci, 9); ok {
 							p.TargetPositionTiltPercent100ths = new(spec.ValueOf(clamp[uint16](v, 0, 10000)))
 							n++
-						} else if b.null(&st, ci, 5) {
+						} else if b.null(&st, ci, 9) {
 							p.TargetPositionTiltPercent100ths = new(spec.NullOf[uint16]())
 							n++
 						}
@@ -3015,7 +3043,7 @@ var rows = []rowSpec{
 		ID: "light/extended_color", Platform: "light",
 		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs", "xy"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)"},
+		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
 		Type:  device.ExtendedColorLightType(),
 		Clusters: []clusterSpec{
 			{
@@ -3072,6 +3100,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
 				Commands: []commandSpec{
@@ -3084,10 +3113,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -3299,7 +3333,7 @@ var rows = []rowSpec{
 		When:   whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"rgb", "rgbw", "rgbww"}}}},
 		State:  contract.EligibilityPartial,
 		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven; a colour temperature reaches it as color_temp; through light.turn_on (go-ha2fabric) Home Assistant turns it into a colour where the light has no color_temp mode (rgbww from its white channels, else through hue and saturation), a go-*2mqtt daemon receives color_temp itself",
-		Cites:  []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:125-178 @v0.47.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:253-276,279-300 @2026.12.2 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.12.2 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)"},
+		Cites:  []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:125-178 @v0.47.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:253-276,279-300 @2026.12.2 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.12.2 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
 		Type:   device.ExtendedColorLightType(),
 		Clusters: []clusterSpec{
 			{
@@ -3356,6 +3390,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
 				Commands: []commandSpec{
@@ -3368,10 +3403,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -3564,7 +3604,7 @@ var rows = []rowSpec{
 		ID: "light/color_temperature", Platform: "light",
 		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"color_temp"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)"},
+		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
 		Type:  device.ColorTemperatureLightType(),
 		Clusters: []clusterSpec{
 			{
@@ -3621,6 +3661,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
 				Commands: []commandSpec{
@@ -3633,10 +3674,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -3761,7 +3807,7 @@ var rows = []rowSpec{
 		ID: "light/dimmable", Platform: "light",
 		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"brightness", "white"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
 		Type:  device.DimmableLightType(),
 		Clusters: []clusterSpec{
 			{
@@ -3818,6 +3864,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.brightness", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(1)), Max: new(float64(254)), Per: "extra.brightness_scale"}},
 				},
 				Commands: []commandSpec{
@@ -3830,10 +3877,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -3874,7 +3926,7 @@ var rows = []rowSpec{
 		ID: "light/onoff", Platform: "light",
 		When:  whenSpec{},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
 		Type:  device.OnOffLightType(),
 		Clusters: []clusterSpec{
 			{
@@ -4345,7 +4397,7 @@ var rows = []rowSpec{
 		ID: "media_player/speaker", Platform: "media_player",
 		When:  whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF", "VOLUME_SET"}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Clusters: []clusterSpec{
 			{
@@ -4446,6 +4498,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []commandSpec{
@@ -4459,10 +4512,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -4503,7 +4561,7 @@ var rows = []rowSpec{
 		ID: "media_player/speaker_fixed_volume", Platform: "media_player",
 		When:  whenSpec{Features: &setSpec{All: []string{"TURN_ON", "TURN_OFF"}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Clusters: []clusterSpec{
 			{
@@ -4604,6 +4662,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []commandSpec{
@@ -4720,10 +4779,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -4746,7 +4810,7 @@ var rows = []rowSpec{
 		ID: "media_player/speaker_mute", Platform: "media_player",
 		When:  whenSpec{Features: &setSpec{All: []string{"VOLUME_MUTE", "VOLUME_SET"}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Clusters: []clusterSpec{
 			{
@@ -4847,6 +4911,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []commandSpec{
@@ -4860,10 +4925,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -4904,7 +4974,7 @@ var rows = []rowSpec{
 		ID: "media_player/speaker_mute_fixed_volume", Platform: "media_player",
 		When:  whenSpec{Features: &setSpec{Any: []string{"VOLUME_MUTE"}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Clusters: []clusterSpec{
 			{
@@ -5005,6 +5075,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []commandSpec{
@@ -5121,10 +5192,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -5147,7 +5223,7 @@ var rows = []rowSpec{
 		ID: "media_player/speaker_volume", Platform: "media_player",
 		When:  whenSpec{Features: &setSpec{Any: []string{"VOLUME_SET"}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/speaker.element.ts:18-19 @862ad75f (OnOff and LevelControl mandatory)", "go-fabric cluster/spec/levelcontrol/values.go:20-46 @v0.47.0 (levels 0 to 254, a unit value times 254)", "home-assistant/core homeassistant/components/media_player/entity.py:186,214-216,231-233 @2026.12.2 (volume_level 0 to 1, is_volume_muted)", "home-assistant/core homeassistant/components/media_player/services.py:96-107,168-197 @2026.12.2 (turn_on, turn_off, volume_set, volume_mute)", "home-assistant/core homeassistant/components/media_player/services.yaml:3-24 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF; no service toggles mute)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/index.ts:41-91 @664575a (a Speaker; power with TURN_ON and TURN_OFF, else mute as OnOff; VolumeSet as LevelControl)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-power-on-off-server.ts:8-16 @664575a (off and standby are off)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-17 @664575a (OnOff is not muted)", "home-assistant/core homeassistant/components/media_player/entity.py:734-739 @2026.12.2 (an off player states no is_volume_muted; a None value is left out)", "go-fabric cluster/spec/onoff/definition_gen.go:295-299 @v0.47.0 (OnOff is nonvolatile)", "go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)", "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-ha-catalog data/features.json:61-83 @v0.6.2 (media_player feature flags)", "home-assistant/core homeassistant/components/media_player/const.py:74-82,194-228 @2026.12.2 (the states, the feature flags, the device classes)"},
 		Type:  device.SpeakerType(),
 		Caveats: []caveatSpec{
 			{When: whenSpec{}, Reason: "without turn_on and turn_off or volume_mute the Speaker's OnOff only shows the state"},
@@ -5201,6 +5277,7 @@ var rows = []rowSpec{
 			{
 				Name: "LevelControl", ID: levelcontroldef.ClusterID,
 				Attributes: []attrSpec{
+					{Name: "CurrentLevel", Value: valueSpec{From: "state"}},
 					{Name: "CurrentLevel", Value: valueSpec{From: "state.volume_level", Linear: linearSpec{Offset: 0, Scale: 254, Add: 0}, Min: new(float64(0)), Max: new(float64(254))}},
 				},
 				Commands: []commandSpec{
@@ -5214,10 +5291,15 @@ var rows = []rowSpec{
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
 					var p levelcontroldef.Patch
 					n := 0
-					if v, ok := b.number(&st, ci, 0); ok {
+					switch b.text(&st, ci, 0) {
+					case "unknown":
+						p.CurrentLevel = new(spec.NullOf[uint8]())
+						n++
+					}
+					if v, ok := b.number(&st, ci, 1); ok {
 						p.CurrentLevel = new(spec.ValueOf(clamp[uint8](v, 0, 254)))
 						n++
-					} else if b.null(&st, ci, 0) {
+					} else if b.null(&st, ci, 1) {
 						p.CurrentLevel = new(spec.NullOf[uint8]())
 						n++
 					}
@@ -7053,7 +7135,7 @@ var rows = []rowSpec{
 		ID: "valve/water_valve", Platform: "valve",
 		When:  whenSpec{},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)", "go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:34-50,115-117 @v0.47.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)", "go-fabric device/defaults_declared.go:125-148 @v0.47.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)", "home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.12.2 (OPEN, CLOSE, SET_POSITION; the states)", "home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.12.2 (open_valve, close_valve)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)", "go-ha-catalog data/mqtt.json:6745-6946 @v0.6.2 (valve schema)", "go-ha-catalog data/features.json:118-123 @v0.6.2 (valve feature flags)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/water-valve.element.ts:19 @862ad75f (ValveConfigurationAndControl mandatory)", "go-fabric cluster/spec/valveconfigurationandcontrol/definition_gen.go:34-50,115-117 @v0.47.0 (OpenDuration, RemainingDuration, CurrentState, TargetState; Open, Close; ValveStateEnum)", "go-fabric device/defaults_declared.go:125-148 @v0.47.0 (the kit's valve server runs on a declared StateSource, with the selection's Level and TimeSync features; without one the generated server, which this row serves without Level)", "home-assistant/core homeassistant/components/valve/const.py:36-51 @2026.12.2 (OPEN, CLOSE, SET_POSITION; the states)", "home-assistant/core homeassistant/components/valve/services.py:20-32 @2026.12.2 (open_valve, close_valve)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/valve/index.ts:10-31 @664575a (WaterValve; opening and closing are Transitioning; Open and Close only, no Level: the position is not mapped there either)", "home-assistant/core homeassistant/components/valve/entity.py:71-87 @2026.12.2 (the state is None while the position or is_closed is not known)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "matter.js packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:108-121 @862ad75f (CurrentState null: the state is not known; TargetState null: no target is set)", "go-ha-catalog data/mqtt.json:6745-6946 @v0.6.2 (valve schema)", "go-ha-catalog data/features.json:118-123 @v0.6.2 (valve feature flags)"},
 		Type:  device.WaterValveType(),
 		Caveats: []caveatSpec{
 			{When: whenSpec{Features: &setSpec{Any: []string{"SET_POSITION"}}}, Reason: "the valve's position is not mapped: the row serves the generated valve server without the Level feature"},
@@ -7123,6 +7205,9 @@ var rows = []rowSpec{
 					case "opening":
 						p.CurrentState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateTransitioning))
 						n++
+					case "unknown":
+						p.CurrentState = new(spec.NullOf[valveconfigurationandcontroldef.ValveStateEnum]())
+						n++
 					}
 					switch b.text(&st, ci, 1) {
 					case "closed":
@@ -7136,6 +7221,9 @@ var rows = []rowSpec{
 						n++
 					case "opening":
 						p.TargetState = new(spec.ValueOf(valveconfigurationandcontroldef.ValveStateOpen))
+						n++
+					case "unknown":
+						p.TargetState = new(spec.NullOf[valveconfigurationandcontroldef.ValveStateEnum]())
 						n++
 					}
 					if n == 0 {

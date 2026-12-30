@@ -8,6 +8,8 @@ platform: light
 cites:
   - go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)
   - go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)
+  - "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)"
+  - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
 rows:
   - id: extended_color
     when:
@@ -32,6 +34,8 @@ rows:
               state: {field: OnOff, enum: {"true": "ON", "false": "OFF"}}
       - cluster: LevelControl
         attributes: &light_level_attrs
+          # An unknown state is no level, unless the state carries one.
+          - {attribute: CurrentLevel, from: state, enum: {unknown: null}}
           - {attribute: CurrentLevel, from: state.brightness, per: extra.brightness_scale, scale: 254, min: 1, max: 254}
         commands: &light_level_cmds
           - change: [CurrentLevel]
