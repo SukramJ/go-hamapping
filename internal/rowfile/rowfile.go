@@ -311,10 +311,10 @@ type Command struct {
 	// hands it to no one but Plan.OnDiscard: the entity has no action for
 	// it (a handle alone).
 	Discard bool `yaml:"discard"`
-	// Refuse answers the handled command with this Interaction Model
-	// status (a key of Refusals) when its if holds, and hands out
-	// nothing: the entity has no action for the value (a handle's, with
-	// neither a payload nor a method).
+	// Refuse answers the handled command or the write with this
+	// Interaction Model status (a key of Refusals) when its if holds, and
+	// hands out nothing: the entity has no action for the value (a
+	// handle's or a write's, with neither a payload nor a method).
 	Refuse string `yaml:"refuse"`
 }
 
@@ -808,9 +808,14 @@ func (cmd *Command) check() error {
 		if _, ok := Refusals[cmd.Refuse]; !ok {
 			return fmt.Errorf("refuse %q", cmd.Refuse)
 		}
-		if cmd.Handle == "" || cmd.Method != "" || cmd.Raw != nil || len(cmd.JSON) > 0 || cmd.Derive != "" || cmd.Otherwise != nil ||
+		if len(cmd.Change) > 0 || cmd.Method != "" || cmd.Raw != nil || len(cmd.JSON) > 0 || cmd.Derive != "" || cmd.Otherwise != nil ||
 			cmd.Writes || cmd.Doc != "" {
-			return errors.New("refuse: a handle's, without method, payload, otherwise, writes or doc")
+			return errors.New("refuse: a handle's or a write's, without method, payload, otherwise, writes or doc")
+		}
+		for _, n := range cmd.Write {
+			if !ident(n) {
+				return fmt.Errorf("attribute %q", n)
+			}
 		}
 		return cmd.If.check()
 	}

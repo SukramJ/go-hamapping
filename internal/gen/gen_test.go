@@ -409,6 +409,43 @@ func TestGenerateRefuse(t *testing.T) {
 	}
 }
 
+// TestGenerateWriteRefuse: a refusal of a write is decided before the lines that
+// hand one out, wherever it stands, and a veto that only refuses has none of them.
+func TestGenerateWriteRefuse(t *testing.T) {
+	const valve = `platform: valve
+rows:
+  - id: v
+    when: {}
+    type: WaterValve
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: ValveConfigurationAndControl
+        commands:
+          - write: [DefaultOpenDuration]
+            if: {field: DefaultOpenDuration, given: false}
+            raw: {const: NONE}
+          - write: [DefaultOpenDuration]
+            if: {field: DefaultOpenDuration, given: true}
+            refuse: FAILURE
+`
+	gen := func(y string) string {
+		out, err := GenerateFiles([]rowfile.File{parse(t, y)})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(out)
+	}
+	s := gen(valve)
+	if refused, sent := strings.Index(s, "b.refuse(ci, 1)"), strings.Index(s, "b.emit(ctx, ci, 0, f)"); refused < 0 || sent < refused {
+		t.Errorf("the refusal at %d, the command at %d:\n%s", refused, sent, s)
+	}
+	i, j := strings.Index(valve, "          - write"), strings.LastIndex(valve, "          - write")
+	if s = gen(valve[:i] + valve[j:]); !strings.Contains(s, "b.refuse(ci, 0)") || strings.Contains(s, "undelivered") {
+		t.Errorf("refusal-only veto:\n%s", s)
+	}
+}
+
 // TestGenerateGiven: an if's given tests an optional field, a nullable one
 // with the state's default, and a refusal is decided before the lines that
 // hand the command out, wherever it stands.
