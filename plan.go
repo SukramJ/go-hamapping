@@ -698,7 +698,9 @@ func (p *Plan) DeviceFor(key string) *device.Device {
 
 // Apply carries the entity's state onto its device: the typed Set of
 // every cluster the row maps (value, unit and scale per row) and the
-// device's reachability from State.Available. It returns what it set; an
+// device's reachability: State.Available, and for a row that serves the state
+// in an attribute that cannot be null, whether the state is known (`unknown:
+// unreachable`, docs/rows.md). It returns what it set; an
 // unknown key sets nothing. Apply is safe for concurrent use; the calls
 // for one key are ordered by the caller, the last one's state is what the
 // device serves. A riding entity's availability does not move
@@ -716,10 +718,10 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 	}
 	var out []Patch
 	if b.row.Ride == "" || b.target == p.devices[key] {
-		reachable := st.Available
+		reachable := st.Available && (!b.row.UnknownUnreachable || !stateNotKnown(st))
 		err := b.target.SetReachable(ctx, reachable)
 		out = append(out, Patch{Key: key, Reachable: &reachable, Err: err})
-		if !reachable {
+		if !st.Available {
 			b.forget()
 			return out
 		}

@@ -11,6 +11,31 @@ All notable changes to this project are documented here. The format follows
 - go-ha-catalog `v0.6.1` → `v0.6.2` and go-hamqtt `v0.44.0` → `v0.45.1`. The
   catalog's snapshot is Home Assistant 2026.12.3 with the same vocabulary;
   every citation of the two modules is pinned at the new versions.
+- An entity whose state is `unknown` no longer keeps the values of its last
+  known state where the attribute can be null: a cover's lift and tilt
+  positions (current and target, whatever its features), a valve's
+  CurrentState and TargetState and the CurrentLevel of a light or a speaker
+  read null, as a lock's LockState did. A position or level the state
+  carries all the same is served. A controller shows such a cover or valve
+  without a position instead of, for example, closed
+  (`docs/by_design.md`, "An unknown state is null where the attribute can
+  be null").
+- A valve refuses an Open it cannot carry out as asked and hands out nothing:
+  one that is to end by itself — with an `OpenDuration`, or without one while
+  `DefaultOpenDuration` is set — with `FAILURE`, since Home Assistant's
+  `open_valve` takes no duration, and one with a `TargetLevel` with
+  `CONSTRAINT_ERROR`, since the row serves no Level feature. An Open without
+  a duration, or with the duration null, opens as before. Every valve's
+  verdict is now partial and names it: a host that shows or filters by
+  `Verdict.State` sees `partial` where it saw `mappable`.
+- A binary_sensor whose state is `unknown` is unreachable (Reachable false):
+  its state is served in an attribute that cannot be null, which would go on
+  reading a door closed or an alarm normal. The next known state makes it
+  reachable again. `Plan.Apply` reports it as it reports an unavailable one,
+  in `Patch.Reachable`. Every other entity stays reachable; a switch, a
+  light, a fan, a climate, a water_heater, a vacuum, a select and a
+  media_player keep the last value, and can be operated (`docs/by_design.md`,
+  "A binary_sensor with an unknown state is unreachable").
 
 ## [0.19.0] - 2026-12-24
 

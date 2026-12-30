@@ -409,6 +409,61 @@ func TestGenerateRefuse(t *testing.T) {
 	}
 }
 
+// TestGenerateGiven: an if's given tests an optional field, a nullable one
+// with the state's default, and a refusal is decided before the lines that
+// hand the command out, wherever it stands.
+func TestGenerateGiven(t *testing.T) {
+	const valve = `platform: valve
+rows:
+  - id: v
+    when: {}
+    type: WaterValve
+    verdict: mappable
+    cites: [x]
+    clusters:
+      - cluster: ValveConfigurationAndControl
+        commands:
+          - handle: Open
+            raw: {const: OPEN}
+          - handle: Open
+            if: {field: OpenDuration, default: DefaultOpenDuration, given: true}
+            refuse: FAILURE
+          - handle: Open
+            if: {field: TargetLevel, given: true}
+            refuse: CONSTRAINT_ERROR
+          - handle: Close
+            if: {state: CurrentState, given: false}
+            raw: {const: CLOSE}
+`
+	out, err := GenerateFiles([]rowfile.File{parse(t, valve)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(out)
+	for _, want := range []string{
+		"if given(req.OpenDuration, st.DefaultOpenDuration) {", "if req.TargetLevel != nil {", "if !(st.CurrentState != nil) {",
+		"Refuse: contract.StatusConstraintError",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("no %q:\n%s", want, s)
+		}
+	}
+	if refused, sent := strings.Index(s, "b.refuse(ci, 2)"), strings.Index(s, "b.emit(ctx, ci, 0, f)"); refused < 0 || sent < refused {
+		t.Errorf("the refusal at %d, the command at %d", refused, sent)
+	}
+	for name, edit := range map[string][2]string{
+		"default unknown":     {"default: DefaultOpenDuration", "default: Nope"},
+		"default of a type":   {"default: DefaultOpenDuration", "default: CurrentState"},
+		"default of no null":  {"field: TargetLevel, given", "field: TargetLevel, default: CurrentLevel, given"},
+		"always there":        {"state: CurrentState", "state: LevelStep"},
+		"given field unknown": {"field: TargetLevel", "field: Nope"},
+	} {
+		if src := strings.Replace(valve, edit[0], edit[1], 1); src == valve || generate(t, src) == nil {
+			t.Errorf("%s: generated", name)
+		}
+	}
+}
+
 func TestGenerateWritesAndDoc(t *testing.T) {
 	change := "          - change: [LockState]\n"
 	src := strings.Replace(base, change, change+"            writes: true\n            doc: \"locks or unlocks the door, from a command or a write\"\n", 1)
