@@ -78,4 +78,4 @@ parsers, F injection, J concurrency, K supply chain.
 | # | Slice | Files | Topics | Last audit |
 | --- | --- | --- | --- | --- |
 | 1 | Run time: descriptions, states, commands | root package without `rows_gen.go`, rows of locks, covers, climate and alarm in `rows/` | B, E, F, J | |
-| 2 | Delivery and generator | `.github/`, `Makefile`, `script/`, `internal/` | K | |
+| 2 | Delivery and generator | `.github/`, `Makefile`, `script/`, `internal/` | K | 2026-12-30, `2225df4` |
