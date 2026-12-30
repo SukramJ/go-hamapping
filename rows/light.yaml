@@ -10,6 +10,7 @@ cites:
   - go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)
   - "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)"
   - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
+  - "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"
 rows:
   - id: extended_color
     when:
@@ -25,13 +26,17 @@ rows:
       - matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)
       - go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)
     clusters: &light_color
+      # The row is the server's actuator (ports: row): go-fabric's OnOff server
+      # runs the commands and asks the row to switch on or off.
       - cluster: OnOff
+        ports: row
         attributes: &light_onoff_attrs
           - {attribute: OnOff, from: state, enum: {"on": true, "off": false}}
         commands: &light_onoff_cmds
-          - change: [OnOff]
-            json:
-              state: {field: OnOff, enum: {"true": "ON", "false": "OFF"}}
+          - handle: "On"
+            json: {state: {const: "ON"}}
+          - handle: "Off"
+            json: {state: {const: "OFF"}}
       - cluster: LevelControl
         attributes: &light_level_attrs
           # An unknown state is no level, unless the state carries one.
@@ -128,6 +133,7 @@ rows:
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)
     clusters:
       - cluster: OnOff
+        ports: row
         attributes: *light_onoff_attrs
         commands: *light_onoff_cmds
       - cluster: LevelControl
@@ -178,6 +184,7 @@ rows:
       - matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)
     clusters:
       - cluster: OnOff
+        ports: row
         attributes: *light_onoff_attrs
         commands: *light_onoff_cmds
       - cluster: LevelControl
@@ -215,6 +222,7 @@ rows:
       - go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)
     clusters:
       - cluster: OnOff
+        ports: row
         attributes: *light_onoff_attrs
         commands: *light_onoff_cmds
       - cluster: LevelControl
@@ -228,5 +236,6 @@ rows:
       - matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)
     clusters:
       - cluster: OnOff
+        ports: row
         attributes: *light_onoff_attrs
         commands: *light_onoff_cmds

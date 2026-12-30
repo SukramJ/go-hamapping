@@ -5,6 +5,7 @@ package hamapping
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"slices"
 	"strings"
@@ -195,8 +196,9 @@ func (b *binding) limit(c *clusterSpec, attr string) (boundValue, bool) {
 			stated = false
 		}
 		text := fmt.Sprint(raw)
-		if _, isText := raw.(string); isText {
-			text = quoted(text) // peer text: quoted as every reason quotes it
+		switch raw.(type) {
+		case string, json.Number: // peer text: quoted as every reason quotes it
+			text = quoted(text)
 		}
 		if q := a.Value.Absent; !stated && q != nil {
 			text = fmt.Sprintf("%v %s (Home Assistant's default)", q.Value, q.Unit)

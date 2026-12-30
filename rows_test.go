@@ -623,6 +623,20 @@ func TestLockStateNotKnown(t *testing.T) {
 		r.apply("lock", value(s))
 		r.wantLockState("lock", nil)
 	}
+	// So does a value Home Assistant's lock has no name for, or none; a state
+	// that does not carry the value leaves it.
+	for _, v := range []any{"", "none", nil, 1, "secured", "unavailable"} {
+		r.apply("lock", value("locked"))
+		for _, p := range r.plan.Apply(r.ctx, "lock", value(v)) {
+			if patch, ok := p.Value.(doorlockdef.Patch); ok && (patch.LockState == nil || !patch.LockState.Null) {
+				t.Errorf("%v: the patch does not state LockState null", v)
+			}
+		}
+		r.wantLockState("lock", nil)
+	}
+	r.apply("lock", value("locked"))
+	r.apply("lock", on(map[string]any{"other": 1}))
+	r.wantLockState("lock", new(doorlockdef.LockStateLocked))
 	r.apply("lock", value("unlocked"))
 	r.wantLockState("lock", new(doorlockdef.LockStateUnlocked))
 	r.noMore()

@@ -13,16 +13,18 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)
+      - "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"
     clusters:
+      # The row is the server's actuator (ports: row): go-fabric's OnOff server
+      # runs the commands and asks the row to switch on or off.
       - cluster: OnOff
+        ports: row
         attributes:
           - attribute: OnOff
             from: state
             enum: {"on": true, "off": false}
         commands:
-          - change: [OnOff]
-            if: {field: OnOff, in: ["true"]}
+          - handle: "On"
             raw: {from: extra.payload_on, catalog: true}
-          - change: [OnOff]
-            if: {field: OnOff, in: ["false"]}
+          - handle: "Off"
             raw: {from: extra.payload_off, catalog: true}

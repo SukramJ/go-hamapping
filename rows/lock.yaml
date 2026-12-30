@@ -35,8 +35,9 @@ rows:
       - cluster: DoorLock
         ports: row
         attributes:
-          # A state that is no lock state (unknown, and the transitions
-          # locking, unlocking, opening) is a null LockState: not observed.
+          # A state that is no lock state (unknown, the transitions locking,
+          # unlocking, opening, and any value not named here) is a null
+          # LockState: not observed.
           - {attribute: LockState, from: state, enum: {locked: LockStateLocked, unlocked: LockStateUnlocked, jammed: LockStateNotFullyLocked, open: LockStateUnlatched, unknown: null, locking: null, unlocking: null, opening: null}}
         commands:
           - handle: LockDoor

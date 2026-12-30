@@ -36,6 +36,33 @@ All notable changes to this project are documented here. The format follows
   light, a fan, a climate, a water_heater, a vacuum, a select and a
   media_player keep the last value, and can be operated (`docs/by_design.md`,
   "A binary_sensor with an unknown state is unreachable").
+- A lock whose state is a value the row does not name (an empty one, `none`,
+  null, a word that is no lock state) reads LockState null, as an `unknown`
+  one, instead of the last known state. A map state without a `state` key
+  still leaves it.
+- `Verdict.Reason` quotes a `min_temp` or `max_temp` given as a `json.Number`,
+  and cuts it to 128 bytes, as it does one given as a string: `min_temp "21"
+  is above max_temp "20"`. A Go number is written as before.
+- A room air conditioner refuses a fan setting whose fan mode the entity does
+  not list in `fan_modes`, with `CONSTRAINT_ERROR`, and hands out nothing:
+  Home Assistant refuses such a `set_fan_mode`, which the controller had been
+  told was a success. This includes the fan's off (FanMode Off, PercentSetting
+  0) on an entity without a fan mode `off`; its power is OnOff. An MQTT climate
+  that states no `fan_modes` has Home Assistant's default ones (auto, low,
+  medium, high).
+- On and Off of a `switch` and a `light` hand out what the controller asked
+  for. A state applied at the same moment no longer turns an On into the OFF
+  payload; an On or Off equal to the OnOff served is handed out while the
+  entity's state is not known (none yet, `unknown`, unavailable) and while no
+  state has confirmed the opposite command before it, where it was answered
+  with success and dropped. While no `OnChange` is set, and after `Close`,
+  one that would be handed out is refused with `INVALID_COMMAND` and the
+  device keeps its state, where it was answered with success. The callback now runs before the
+  server stores the value, and the endpoint's next OnOff command waits for it
+  (`docs/by_design.md`, "On and Off reach a switch and a light also where
+  nothing changes").
+- The limits of the other commands that follow a change (a level, a colour, a
+  setpoint) are stated in `Plan.OnChange`, the README and `docs/rows.md`.
 
 ### Fixed
 

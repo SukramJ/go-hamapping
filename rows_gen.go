@@ -834,7 +834,7 @@ var rows = []rowSpec{
 		ID: "climate/air_conditioner", Platform: "climate",
 		When:  whenSpec{Features: &setSpec{All: []string{"FAN_MODE", "TURN_ON", "TURN_OFF"}}, Extra: map[string]setSpec{"modes": setSpec{Any: []string{"heat", "cool", "heat_cool"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)", "go-fabric cluster/thermo/presets.go:218-233 @v0.47.0 (every preset needs the setpoints of the selected Heating and Cooling features)", "go-fabric device/room_air_conditioner_gen.go:42-89 @v0.47.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue in hundredths of a percent, up to 10000)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)", "go-fabric device/defaults_ports.go:85-113 @v0.47.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)", "go-fabric cluster/fan/fancontrol_server.go:265-303,407-439 @v0.47.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)", "go-fabric cluster/thermo/thermostat_server.go:1096-1103 @v0.47.0 (a write of the value the Thermostat server answers reaches no veto, so the held value has to follow Home Assistant)", "home-assistant/core homeassistant/components/climate/const.py:76-86,205-216 @2026.12.2 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)", "home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.12.2 (current_humidity and fan_mode state attributes)", "home-assistant/core homeassistant/components/climate/services.py:188-199,236-241 @2026.12.2 (turn_on, turn_off, set_fan_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)", "go-ha-catalog data/features.json:14-24 @v0.6.2 (climate feature flags)", "home-assistant/core homeassistant/components/climate/services.yaml:132-152 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1357-1808 @v0.6.2 (climate schema; modes :1544 with its default, mode_command_topic :1529, temperature_command_topic :1733, temperature_high_command_topic :1743, temperature_low_command_topic :1763)", "go-ha-catalog gen_vocab.go:839-849 @v0.6.2 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:35-57,99-107,115-132,134-138,164-176 @2026.12.2 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside both the native and the shown min_temp/max_temp (else clamped to the native range), or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.12.2 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1113-1133,1540-1563 @v0.47.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:184-196 @v0.47.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-168,631-652 @2026.12.2 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.12.2 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.12.2 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:330-331,491-494 @2026.12.2 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.12.2 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:91-107 @2026.12.2 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.12.2 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1967-1973 @v0.47.0 (MinSetpointDeadBand comes with AUTO, takes 0 to 12.7 °C and is 2.0 °C where none is stated)", "go-fabric cluster/thermo/thermostat_server.go:140-145 @v0.47.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
+		Cites: []string{"home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/behaviors/climate-thermostat-server.ts:321-336,347-362 @664575a (outside the range mode both setpoints read temperature)", "go-fabric cluster/thermo/presets.go:218-233 @v0.47.0 (every preset needs the setpoints of the selected Heating and Cooling features)", "go-fabric device/room_air_conditioner_gen.go:42-89 @v0.47.0 (OnOff mandatory with DF, Thermostat mandatory, FanControl and RelativeHumidityMeasurement optional)", "matter.js packages/model/src/standard/resources/fan-control.resource.ts:44,80,95 @862ad75f (FanMode, PercentSetting, PercentCurrent)", "matter.js packages/model/src/standard/resources/relative-humidity-measurement.resource.ts:20-26 @862ad75f (MeasuredValue in hundredths of a percent, up to 10000)", "connectedhomeip src/app/clusters/fan-control-server/FanControlCluster.cpp:85-110,137-166 @6170af84 (PercentSetting of a FanMode: Off 0, Low 33, Medium 66, High 100, Auto null; FanMode of a percentage: up to 33 Low, up to 66 Medium, above High)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/fan-control-server.ts:354-355,385-386 @664575a (a preset's percentage is served as PercentSetting and PercentCurrent)", "go-fabric device/defaults_ports.go:85-113 @v0.47.0 (a FanControl with a StateSource, the row's port (ports: row), is served by the kit's fan server, which takes only FanModeSequence, SpeedMax, RockSupport and WindSupport from the declaration's Initial)", "go-fabric cluster/fan/fancontrol_server.go:265-303,407-439 @v0.47.0 (resolveFanMode before the row's write veto: the deprecated On resolves to High, Smart to Auto where the FanModeSequence offers Auto and to High otherwise; a write of the mode FanState reads reaches no veto)", "go-fabric cluster/thermo/thermostat_server.go:1096-1103 @v0.47.0 (a write of the value the Thermostat server answers reaches no veto, so the held value has to follow Home Assistant)", "home-assistant/core homeassistant/components/climate/const.py:76-86,205-216 @2026.12.2 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)", "home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.12.2 (current_humidity and fan_mode state attributes)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,486-490 @2026.12.2 (set_fan_mode refuses a fan mode the entity does not list)", "home-assistant/core homeassistant/components/climate/services.py:188-199,236-241 @2026.12.2 (turn_on, turn_off, set_fan_mode)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)", "go-ha-catalog data/features.json:14-24 @v0.6.2 (climate feature flags)", "home-assistant/core homeassistant/components/climate/services.yaml:132-152 @2026.12.2 (turn_on, turn_off, toggle; toggle needs TURN_ON and TURN_OFF)", "go-ha-catalog data/mqtt.json:1357-1808 @v0.6.2 (climate schema; modes :1544 with its default, mode_command_topic :1529, temperature_command_topic :1733, temperature_high_command_topic :1743, temperature_low_command_topic :1763)", "go-ha-catalog gen_vocab.go:839-849 @v0.6.2 (HVACMode vocabulary)", "home-assistant/core homeassistant/components/climate/services.py:35-57,99-107,115-132,134-138,164-176 @2026.12.2 (set_temperature takes target_temp_low and target_temp_high together or not at all; refused when low is above high, when either lies outside both the native and the shown min_temp/max_temp (else clamped to the native range), or without TARGET_TEMPERATURE_RANGE: the temperature_range payload)", "home-assistant/core homeassistant/components/climate/const.py:136-137 @2026.12.2 (ATTR_TARGET_TEMP_HIGH target_temp_high, ATTR_TARGET_TEMP_LOW target_temp_low)", "go-fabric cluster/thermo/thermostat_server.go:1113-1133,1540-1563 @v0.47.0 (a setpoint write notifies OriginControllerWrite naming the written setpoint and the companion the deadband moved; SetpointRaiseLower Both notifies once, OriginCommand, naming both)", "go-fabric cluster/thermo/setpoints.go:184-196 @v0.47.0 (commitSetpoints lists every setpoint that moved, the companion included)", "home-assistant/core homeassistant/components/climate/entity.py:150-168,631-652 @2026.12.2 (min_temp and max_temp are always capability attributes, stated in Home Assistant's configured temperature unit; unset, they default to 7 and 35 °C: the Thermostat's absent values)", "home-assistant/core homeassistant/components/climate/const.py:140-141 @2026.12.2 (DEFAULT_MIN_TEMP 7, DEFAULT_MAX_TEMP 35)", "home-assistant/core homeassistant/helpers/temperature.py:10-15,25-28 @2026.12.2 (show_temp converts into Home Assistant's configured temperature unit)", "home-assistant/core homeassistant/components/mqtt/climate.py:330-331,491-494 @2026.12.2 (the MQTT min_temp and max_temp are optional; unset, the entity keeps the class default)", "home-assistant/core homeassistant/components/climate/entity.py:219-239 @2026.12.2 (temperature is stated with TARGET_TEMPERATURE, target_temp_low and target_temp_high with TARGET_TEMPERATURE_RANGE, per feature and not per hvac mode)", "home-assistant/core homeassistant/components/climate/services.py:91-107 @2026.12.2 (set_temperature refuses temperature without TARGET_TEMPERATURE and target_temp_low without TARGET_TEMPERATURE_RANGE)", "home-assistant/core homeassistant/components/climate/entity.py:448-466,500-503 @2026.12.2 (set_hvac_mode refuses an hvac mode the entity does not list)", "go-fabric cluster/spec/thermostat/definition_gen.go:1967-1973 @v0.47.0 (MinSetpointDeadBand comes with AUTO, takes 0 to 12.7 °C and is 2.0 °C where none is stated)", "go-fabric cluster/thermo/thermostat_server.go:140-145 @v0.47.0 (Declare's MinSetpointDeadBand: nil is the default 20, 0 to 127 accepted)", "matter.js packages/node/src/behaviors/thermostat/ThermostatServer.ts:155-160,871-873 @862ad75f (a deadband of 0 to 127 is accepted; it applies only under AutoMode)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/thermostat-server.ts:87-91 @664575a (minSetpointDeadBand 0 with heating, cooling and AutoMode: the setpoints may be equal)"},
 		Type:  device.RoomAirConditionerType(),
 		Caveats: []caveatSpec{
 			{When: whenSpec{Extra: map[string]setSpec{"modes": setSpec{Any: []string{"auto"}}}}, Reason: "the hvac mode auto (the device's own schedule) has no SystemMode: it is not mapped"},
@@ -1259,11 +1259,15 @@ var rows = []rowSpec{
 					{Name: "PercentCurrent", Value: valueSpec{Const: float64(0), HasConst: true}},
 				},
 				Commands: []commandSpec{
-					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Field: "FanMode", Enum: map[int64]string{int64(fancontroldef.FanModeAuto): "auto", int64(fancontroldef.FanModeHigh): "high", int64(fancontroldef.FanModeLow): "low", int64(fancontroldef.FanModeMedium): "medium", int64(fancontroldef.FanModeOff): "off"}}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "off", HasConst: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "low", HasConst: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "medium", HasConst: true}},
-					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "high", HasConst: true}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Const: "off", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"off"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Const: "low", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"low"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Const: "medium", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"medium"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Const: "high", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"high"}}}}},
+					{Kind: "write", On: []string{"FanMode"}, Method: "fan_mode", Raw: &valueSpec{Const: "auto", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"auto"}}}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "off", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"off"}}}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "low", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"low"}}}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "medium", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"medium"}}}}},
+					{Kind: "write", On: []string{"PercentSetting"}, Method: "fan_mode", Raw: &valueSpec{Const: "high", HasConst: true}, When: &whenSpec{Extra: map[string]setSpec{"fan_modes": setSpec{Any: []string{"high"}}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d fancontroldef.Declare
@@ -1280,44 +1284,66 @@ var rows = []rowSpec{
 					start.PercentSetting = new(spec.NullOf[uint8]())
 					b.rowPortsFanControl(&d, ci, start)
 					d.OnWrite = func(ctx context.Context, next fancontroldef.State, attrID datatype.AttributeID) error {
-						f := func(name string) (any, bool) {
-							switch name {
-							case "FanMode":
-								return next.FanMode, true
-							}
-							return nil, false
-						}
+						f := func(string) (any, bool) { return nil, false }
 						failed, sent := false, false
-						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff, fancontroldef.FanModeLow, fancontroldef.FanModeMedium, fancontroldef.FanModeHigh, fancontroldef.FanModeAuto}, next.FanMode) {
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
 							if b.emit(ctx, ci, 0, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
 							if b.emit(ctx, ci, 1, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(1), uint8(2), uint8(3), uint8(4), uint8(5), uint8(6), uint8(7), uint8(8), uint8(9), uint8(10), uint8(11), uint8(12), uint8(13), uint8(14), uint8(15), uint8(16), uint8(17), uint8(18), uint8(19), uint8(20), uint8(21), uint8(22), uint8(23), uint8(24), uint8(25), uint8(26), uint8(27), uint8(28), uint8(29), uint8(30), uint8(31), uint8(32), uint8(33)}, *next.PercentSetting) {
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
 							if b.emit(ctx, ci, 2, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(34), uint8(35), uint8(36), uint8(37), uint8(38), uint8(39), uint8(40), uint8(41), uint8(42), uint8(43), uint8(44), uint8(45), uint8(46), uint8(47), uint8(48), uint8(49), uint8(50), uint8(51), uint8(52), uint8(53), uint8(54), uint8(55), uint8(56), uint8(57), uint8(58), uint8(59), uint8(60), uint8(61), uint8(62), uint8(63), uint8(64), uint8(65), uint8(66)}, *next.PercentSetting) {
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
 							if b.emit(ctx, ci, 3, f) {
 								sent = true
 							} else {
 								failed = true
 							}
 						}
-						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(67), uint8(68), uint8(69), uint8(70), uint8(71), uint8(72), uint8(73), uint8(74), uint8(75), uint8(76), uint8(77), uint8(78), uint8(79), uint8(80), uint8(81), uint8(82), uint8(83), uint8(84), uint8(85), uint8(86), uint8(87), uint8(88), uint8(89), uint8(90), uint8(91), uint8(92), uint8(93), uint8(94), uint8(95), uint8(96), uint8(97), uint8(98), uint8(99), uint8(100)}, *next.PercentSetting) {
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
 							if b.emit(ctx, ci, 4, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
+							if b.emit(ctx, ci, 5, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(1), uint8(2), uint8(3), uint8(4), uint8(5), uint8(6), uint8(7), uint8(8), uint8(9), uint8(10), uint8(11), uint8(12), uint8(13), uint8(14), uint8(15), uint8(16), uint8(17), uint8(18), uint8(19), uint8(20), uint8(21), uint8(22), uint8(23), uint8(24), uint8(25), uint8(26), uint8(27), uint8(28), uint8(29), uint8(30), uint8(31), uint8(32), uint8(33)}, *next.PercentSetting) {
+							if b.emit(ctx, ci, 6, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(34), uint8(35), uint8(36), uint8(37), uint8(38), uint8(39), uint8(40), uint8(41), uint8(42), uint8(43), uint8(44), uint8(45), uint8(46), uint8(47), uint8(48), uint8(49), uint8(50), uint8(51), uint8(52), uint8(53), uint8(54), uint8(55), uint8(56), uint8(57), uint8(58), uint8(59), uint8(60), uint8(61), uint8(62), uint8(63), uint8(64), uint8(65), uint8(66)}, *next.PercentSetting) {
+							if b.emit(ctx, ci, 7, f) {
+								sent = true
+							} else {
+								failed = true
+							}
+						}
+						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(67), uint8(68), uint8(69), uint8(70), uint8(71), uint8(72), uint8(73), uint8(74), uint8(75), uint8(76), uint8(77), uint8(78), uint8(79), uint8(80), uint8(81), uint8(82), uint8(83), uint8(84), uint8(85), uint8(86), uint8(87), uint8(88), uint8(89), uint8(90), uint8(91), uint8(92), uint8(93), uint8(94), uint8(95), uint8(96), uint8(97), uint8(98), uint8(99), uint8(100)}, *next.PercentSetting) {
+							if b.emit(ctx, ci, 8, f) {
 								sent = true
 							} else {
 								failed = true
@@ -3081,19 +3107,22 @@ var rows = []rowSpec{
 		ID: "light/extended_color", Platform: "light",
 		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"hs", "xy"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"},
 		Type:  device.ExtendedColorLightType(),
 		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
+				Ports: "row",
 				Attributes: []attrSpec{
 					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+					{Kind: "handle", On: []string{"On"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
+					{Kind: "handle", On: []string{"Off"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "OFF", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
+					b.rowPortsOnOff(&d, ci)
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -3108,31 +3137,9 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsOnOffNone(ctx, ci, &st)
 					}
-					s, err := device.ServerOf[onoffdef.Server](b.target)
-					if err != nil {
-						return p, err
-					}
-					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(onoffdef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st onoffdef.State
-						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "OnOff":
-								return st.OnOff, true
-							}
-							return nil, false
-						}
-						if changed(c, onoffdef.AttrOnOff) && true {
-							b.emit(ctx, ci, 0, f)
-						}
-					})
+					return p, b.rowPortsOnOffApply(ctx, ci, p)
 				},
 			},
 			{
@@ -3371,19 +3378,22 @@ var rows = []rowSpec{
 		When:   whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"rgb", "rgbw", "rgbww"}}}},
 		State:  contract.EligibilityPartial,
 		Reason: "an RGB light without hs or xy: a controller's CIE x/y or hue and saturation reach it as color r, g, b at full brightness (go-fabric's XYToRGB, HSVToRGB), so colours outside the sRGB gamut are clipped and the w and ww channels are not driven; a colour temperature reaches it as color_temp; through light.turn_on (go-ha2fabric) Home Assistant turns it into a colour where the light has no color_temp mode (rgbww from its white channels, else through hue and saturation), a go-*2mqtt daemon receives color_temp itself",
-		Cites:  []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:125-178 @v0.47.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:253-276,279-300 @2026.12.2 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.12.2 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Cites:  []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)", "go-fabric cluster/spec/colorcontrol/colorconversion.go:125-178 @v0.47.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)", "home-assistant/core homeassistant/components/light/helper.py:253-276,279-300 @2026.12.2 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)", "home-assistant/core homeassistant/components/light/services.py:49 @2026.12.2 (the turn_on service runs process_turn_on_params)", "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)", "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/light/behaviors/light-color-control-server.ts:52-57 @664575a (as light.turn_on with color_temp_kelvin)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"},
 		Type:   device.ExtendedColorLightType(),
 		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
+				Ports: "row",
 				Attributes: []attrSpec{
 					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+					{Kind: "handle", On: []string{"On"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
+					{Kind: "handle", On: []string{"Off"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "OFF", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
+					b.rowPortsOnOff(&d, ci)
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -3398,31 +3408,9 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsOnOffNone(ctx, ci, &st)
 					}
-					s, err := device.ServerOf[onoffdef.Server](b.target)
-					if err != nil {
-						return p, err
-					}
-					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(onoffdef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st onoffdef.State
-						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "OnOff":
-								return st.OnOff, true
-							}
-							return nil, false
-						}
-						if changed(c, onoffdef.AttrOnOff) && true {
-							b.emit(ctx, ci, 0, f)
-						}
-					})
+					return p, b.rowPortsOnOffApply(ctx, ci, p)
 				},
 			},
 			{
@@ -3642,19 +3630,22 @@ var rows = []rowSpec{
 		ID: "light/color_temperature", Platform: "light",
 		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"color_temp"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Cites: []string{"home-assistant/core homeassistant/components/light/const.py:98-99 @2026.12.2 (DEFAULT_MIN_KELVIN 2000, DEFAULT_MAX_KELVIN 6535: the absent colour-temperature limits)", "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)", "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)", "matter.js packages/model/src/standard/elements/color-temperature-light.element.ts:28-48 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl CT)", "matter.js packages/model/src/standard/resources/color-control.resource.ts:139-154 @862ad75f (ColorTemperatureMireds, mireds = 1,000,000 / K)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"},
 		Type:  device.ColorTemperatureLightType(),
 		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
+				Ports: "row",
 				Attributes: []attrSpec{
 					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+					{Kind: "handle", On: []string{"On"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
+					{Kind: "handle", On: []string{"Off"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "OFF", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
+					b.rowPortsOnOff(&d, ci)
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -3669,31 +3660,9 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsOnOffNone(ctx, ci, &st)
 					}
-					s, err := device.ServerOf[onoffdef.Server](b.target)
-					if err != nil {
-						return p, err
-					}
-					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(onoffdef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st onoffdef.State
-						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "OnOff":
-								return st.OnOff, true
-							}
-							return nil, false
-						}
-						if changed(c, onoffdef.AttrOnOff) && true {
-							b.emit(ctx, ci, 0, f)
-						}
-					})
+					return p, b.rowPortsOnOffApply(ctx, ci, p)
 				},
 			},
 			{
@@ -3845,19 +3814,22 @@ var rows = []rowSpec{
 		ID: "light/dimmable", Platform: "light",
 		When:  whenSpec{Extra: map[string]setSpec{"supported_color_modes": setSpec{Any: []string{"brightness", "white"}}}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)", "go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"},
 		Type:  device.DimmableLightType(),
 		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
+				Ports: "row",
 				Attributes: []attrSpec{
 					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+					{Kind: "handle", On: []string{"On"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
+					{Kind: "handle", On: []string{"Off"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "OFF", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
+					b.rowPortsOnOff(&d, ci)
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -3872,31 +3844,9 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsOnOffNone(ctx, ci, &st)
 					}
-					s, err := device.ServerOf[onoffdef.Server](b.target)
-					if err != nil {
-						return p, err
-					}
-					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(onoffdef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st onoffdef.State
-						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "OnOff":
-								return st.OnOff, true
-							}
-							return nil, false
-						}
-						if changed(c, onoffdef.AttrOnOff) && true {
-							b.emit(ctx, ci, 0, f)
-						}
-					})
+					return p, b.rowPortsOnOffApply(ctx, ci, p)
 				},
 			},
 			{
@@ -3964,19 +3914,22 @@ var rows = []rowSpec{
 		ID: "light/onoff", Platform: "light",
 		When:  whenSpec{},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-light.element.ts:28-30 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)", "go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)", "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)", "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)", "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"},
 		Type:  device.OnOffLightType(),
 		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
+				Ports: "row",
 				Attributes: []attrSpec{
 					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
-					{Kind: "change", On: []string{"OnOff"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Field: "OnOff", Enum: map[int64]string{0: "OFF", 1: "ON"}}}}},
+					{Kind: "handle", On: []string{"On"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "ON", HasConst: true}}}},
+					{Kind: "handle", On: []string{"Off"}, JSON: []fieldSpec{{Key: "state", Value: valueSpec{Const: "OFF", HasConst: true}}}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
+					b.rowPortsOnOff(&d, ci)
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -3991,31 +3944,9 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsOnOffNone(ctx, ci, &st)
 					}
-					s, err := device.ServerOf[onoffdef.Server](b.target)
-					if err != nil {
-						return p, err
-					}
-					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(onoffdef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st onoffdef.State
-						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "OnOff":
-								return st.OnOff, true
-							}
-							return nil, false
-						}
-						if changed(c, onoffdef.AttrOnOff) && true {
-							b.emit(ctx, ci, 0, f)
-						}
-					})
+					return p, b.rowPortsOnOffApply(ctx, ci, p)
 				},
 			},
 		},
@@ -4076,7 +4007,7 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsDoorLockNone(ctx, ci, &st)
 					}
 					return p, b.rowPortsDoorLockApply(ctx, ci, p)
 				},
@@ -6908,20 +6839,22 @@ var rows = []rowSpec{
 		ID: "switch/plug", Platform: "switch",
 		When:  whenSpec{DeviceClass: []string{"", "outlet", "switch"}},
 		State: contract.EligibilityMappable,
-		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "go-ha-catalog data/mqtt.json:5836-6007 @v0.6.2 (switch schema; payload_on/payload_off defaults ON/OFF :5956-5965)", "go-ha-catalog data/device_classes.json:197-200 @v0.6.2 (switch device classes outlet, switch)"},
+		Cites: []string{"matter.js packages/model/src/standard/elements/on-off-plug-in-unit.element.ts:27-31 @862ad75f (OnOff mandatory, feature LT)", "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)", "go-ha-catalog data/mqtt.json:5836-6007 @v0.6.2 (switch schema; payload_on/payload_off defaults ON/OFF :5956-5965)", "go-ha-catalog data/device_classes.json:197-200 @v0.6.2 (switch device classes outlet, switch)"},
 		Type:  device.OnOffPlugInUnitType(),
 		Clusters: []clusterSpec{
 			{
 				Name: "OnOff", ID: onoffdef.ClusterID,
+				Ports: "row",
 				Attributes: []attrSpec{
 					{Name: "OnOff", Value: valueSpec{From: "state"}},
 				},
 				Commands: []commandSpec{
-					{Kind: "change", On: []string{"OnOff"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}},
-					{Kind: "change", On: []string{"OnOff"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
+					{Kind: "handle", On: []string{"On"}, Raw: &valueSpec{From: "extra.payload_on", Catalog: true}},
+					{Kind: "handle", On: []string{"Off"}, Raw: &valueSpec{From: "extra.payload_off", Catalog: true}},
 				},
 				declare: func(b *binding, ci int) device.Declaration {
 					var d onoffdef.Declare
+					b.rowPortsOnOff(&d, ci)
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -6936,28 +6869,9 @@ var rows = []rowSpec{
 						n++
 					}
 					if n == 0 {
-						return nil, nil
+						return b.rowPortsOnOffNone(ctx, ci, &st)
 					}
-					s, err := device.ServerOf[onoffdef.Server](b.target)
-					if err != nil {
-						return p, err
-					}
-					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(onoffdef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st onoffdef.State
-						if s, err := device.ServerOf[onoffdef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(string) (any, bool) { return nil, false }
-						if changed(c, onoffdef.AttrOnOff) && slices.Contains([]bool{true}, st.OnOff) {
-							b.emit(ctx, ci, 0, f)
-						}
-						if changed(c, onoffdef.AttrOnOff) && slices.Contains([]bool{false}, st.OnOff) {
-							b.emit(ctx, ci, 1, f)
-						}
-					})
+					return p, b.rowPortsOnOffApply(ctx, ci, p)
 				},
 			},
 		},
