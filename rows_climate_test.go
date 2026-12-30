@@ -505,6 +505,38 @@ func TestClimateSystemModeOfTheEntity(t *testing.T) {
 	r.noMore()
 }
 
+// TestClimateModeOutsideTheEntitysModes: a mode the entity does not list has no
+// SystemMode on a Thermostat without that mode's feature, so the last one
+// stays, and the reading and the setpoint of the same state still arrive.
+func TestClimateModeOutsideTheEntitysModes(t *testing.T) {
+	for _, tc := range []struct {
+		modes []string
+		known string
+		want  thermostatdef.SystemModeEnum
+		other []string
+	}{
+		{[]string{"off", "heat"}, "heat", thermostatdef.SystemModeHeat, []string{"cool", "heat_cool"}},
+		{[]string{"off", "cool"}, "cool", thermostatdef.SystemModeCool, []string{"heat", "heat_cool"}},
+		{[]string{"off", "heat", "cool"}, "heat", thermostatdef.SystemModeHeat, []string{"heat_cool"}},
+	} {
+		r := serve(t, entity("ac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+			"supported_features": []string{"TARGET_TEMPERATURE"},
+			"modes":              tc.modes,
+		}}))
+		r.apply("ac", on(map[string]any{"state": tc.known, "current_temperature": 20, "temperature": 22}))
+		for i, other := range tc.other {
+			r.apply("ac", on(map[string]any{"state": other, "current_temperature": 21 + i, "temperature": 22}))
+			th, _ := thermostatdef.StateFrom(r.values("ac", thermostatdef.ClusterID))
+			if th.SystemMode != tc.want {
+				t.Errorf("modes %v, state %s: SystemMode %v, want %v", tc.modes, other, th.SystemMode, tc.want)
+			}
+			if v := th.LocalTemperature; v == nil || int(*v) != 2100+100*i {
+				t.Errorf("modes %v, state %s: LocalTemperature %v, want %d", tc.modes, other, v, 2100+100*i)
+			}
+		}
+	}
+}
+
 // TestClimateCoolOnlySetpointInEveryMode: a thermostat without heat or
 // heat_cool has only the cooling setpoint; a write of it in Off, Dry or FanOnly
 // goes to temperature, not held silently by the server.

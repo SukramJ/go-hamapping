@@ -118,9 +118,12 @@ rows:
           - {attribute: OccupiedCoolingSetpoint, from: state.temperature, state_in: [cool, heat_cool], when: *cool, default_unit: "°C", units: *centi}
           - {attribute: OccupiedCoolingSetpoint, from: state.temperature, when: {extra: {modes: {any: [cool], none: [heat, heat_cool]}}}, default_unit: "°C", units: *centi}
           - {attribute: OccupiedCoolingSetpoint, from: state.target_temp_high, state_in: [heat_cool], when: *cool, default_unit: "°C", units: *centi}
-          - attribute: SystemMode
-            from: state
-            enum: {"off": SystemModeOff, heat: SystemModeHeat, cool: SystemModeCool, heat_cool: SystemModeAuto, dry: SystemModeDry, fan_only: SystemModeFanOnly}
+          # Heat, Cool and Auto exist only with their feature. A state naming a
+          # mode the entity does not list has no value here: the last one stays.
+          - {attribute: SystemMode, from: state, enum: {"off": SystemModeOff, dry: SystemModeDry, fan_only: SystemModeFanOnly}}
+          - {attribute: SystemMode, from: state, when: *heat, enum: {heat: SystemModeHeat}}
+          - {attribute: SystemMode, from: state, when: *cool, enum: {cool: SystemModeCool}}
+          - {attribute: SystemMode, from: state, when: *auto, enum: {heat_cool: SystemModeAuto}}
         commands:
           # A SystemMode goes to mode only where the entity lists the hvac
           # mode; one it does not list, and one Home Assistant has no hvac
