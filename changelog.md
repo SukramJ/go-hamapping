@@ -24,7 +24,9 @@ All notable changes to this project are documented here. The format follows
   one that is to end by itself — with an `OpenDuration`, or without one while
   `DefaultOpenDuration` is set — with `FAILURE`, since Home Assistant's
   `open_valve` takes no duration, and one with a `TargetLevel` with
-  `CONSTRAINT_ERROR`, since the row serves no Level feature. An Open without
+  `CONSTRAINT_ERROR`, since the row serves no Level feature. A write of a
+  `DefaultOpenDuration` other than null is refused with `FAILURE` too, before it
+  would make every plain Open fail. An Open without
   a duration, or with the duration null, opens as before. Every valve's
   verdict is now partial and names it: a host that shows or filters by
   `Verdict.State` sees `partial` where it saw `mappable`.

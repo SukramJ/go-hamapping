@@ -83,8 +83,8 @@ func TestParse(t *testing.T) {
 	if a := f.Rows[0].Clusters[0].Initial[0].Absent; a == nil || *a.Value != 7 || a.Unit != "°C" {
 		t.Fatalf("absent %+v", a)
 	}
-	// A handle may refuse a value with a status, with or without an if.
-	for _, refuse := range []string{refuseLine, "          - handle: On\n            refuse: FAILURE\n"} {
+	// A handle or a write may refuse a value with a status, with or without an if.
+	for _, refuse := range []string{refuseLine, "          - handle: On\n            refuse: FAILURE\n", "          - write: [A]\n            refuse: FAILURE\n"} {
 		f, err = Parse([]byte(strings.Replace(good, "        events:\n", refuse+"        events:\n", 1)))
 		if err != nil {
 			t.Fatal(err)
@@ -196,6 +196,7 @@ func TestParseRefuses(t *testing.T) {
 		"refuse with discard": {"refuse: FAILURE", "refuse: FAILURE\n            discard: true"},
 		"refuse otherwise":    {"refuse: FAILURE", "refuse: FAILURE\n            otherwise: {Status: X}"},
 		"refuse not handle":   {"handle: Off\n            if", "change: [Off]\n            if"},
+		"refuse attribute":    {"handle: Off\n            if", "write: [a-b]\n            if"},
 		"refuse if":           {`not_in: ["1"]`, `not_in: ["1"], in: ["2"]`},
 		"refuse if constant":  {`not_in: ["1"]`, `not_in: ["a-b"]`},
 		"refuse if given":     {`not_in: ["1"]`, `not_in: ["1"], given: true`},

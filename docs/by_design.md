@@ -472,13 +472,15 @@ serving the cluster through it (`ports: row`, as the lock, whose server does
 time its relock) would move the question, not answer it. A timer of this
 library's own would be lost with the process, with the valve left open. The
 row therefore refuses an Open that is to end by itself and hands out
-nothing: one with an OpenDuration, and one without while a controller has
-set DefaultOpenDuration, which is then its duration (matter.js
+nothing: one with an OpenDuration, and one without while
+DefaultOpenDuration is set, which is then its duration (matter.js
 `packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:46-52,212-219`
 at `862ad75f`). An OpenDuration of null means open until closed, and opens.
 The status is FAILURE, the answer to a value the entity cannot carry out:
 the cluster names no status for it, and its one status code,
 FailureDueToFault, says that the valve has a fault (same file, :259-265).
+A controller's write of a DefaultOpenDuration is refused the same way, so that
+it learns there and not at every later Open; null, no limit, is taken.
 A TargetLevel is refused with CONSTRAINT_ERROR, as go-fabric's valve server
 refuses it without the Level feature
 (`cluster/valve/valve_server.go:619-623` at v0.47.0).

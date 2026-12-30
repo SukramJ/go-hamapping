@@ -1791,8 +1791,25 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	}
 	g.useStd("context")
 	g.datatype = true
-	fmt.Fprintf(w, "d.OnWrite = func(ctx context.Context, next %s.State, attrID datatype.AttributeID) error {\nf := %s\nfailed, sent := false, false\n", d.alias, fn)
-	for j, cmd := range cmds {
+	fmt.Fprintf(w, "d.OnWrite = func(ctx context.Context, next %s.State, attrID datatype.AttributeID) error {\n", d.alias)
+	hands := !allRefuse(cmds)
+	// The refusals come first and answer the write: nothing of a refused one
+	// is handed out.
+	order := make([]int, 0, len(cmds))
+	for _, refuse := range []bool{true, false} {
+		for j, cmd := range cmds {
+			if (cmd.Refuse != "") == refuse {
+				order = append(order, j)
+			}
+		}
+	}
+	began := false
+	for _, j := range order {
+		cmd := cmds[j]
+		if cmd.Refuse == "" && !began {
+			began = true
+			fmt.Fprintf(w, "f := %s\nfailed, sent := false, false\n", fn)
+		}
 		var ids []string
 		for _, a := range cmd.Write {
 			if _, _, err := field(d, a); err != nil {
@@ -1805,9 +1822,16 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return err
 		}
 		g.useStd("slices")
+		if cmd.Refuse != "" {
+			fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif err := b.refuse(ci, %d); err != nil {\nreturn err\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
+			continue
+		}
 		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
 	}
-	w.WriteString("if failed && !sent {\nreturn b.undelivered(ci, contract.StatusConstraintError, \"write\")\n}\nreturn nil\n}\n")
+	if hands {
+		w.WriteString("if failed && !sent {\nreturn b.undelivered(ci, contract.StatusConstraintError, \"write\")\n}\n")
+	}
+	w.WriteString("return nil\n}\n")
 	return nil
 }
 
