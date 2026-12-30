@@ -45,8 +45,11 @@ type Row struct {
 	// it (device.<Type>Type); empty for an unmappable row.
 	Type string `yaml:"type"`
 	// Verdict is "mappable", "partial: <reason>" or "unmappable: <reason>".
-	Verdict  string    `yaml:"verdict"`
-	Ride     string    `yaml:"ride"`
+	Verdict string `yaml:"verdict"`
+	Ride    string `yaml:"ride"`
+	// Unknown is Unreachable for a row whose entity is not reachable while
+	// its state is unknown: an attribute that cannot be null serves the state.
+	Unknown  string    `yaml:"unknown"`
 	Caveats  []Caveat  `yaml:"caveats"`
 	Cites    []string  `yaml:"cites"`
 	Clusters []Cluster `yaml:"clusters"`
@@ -65,6 +68,9 @@ type Row struct {
 	// Parts are the component devices the device type requires.
 	Parts []Part `yaml:"parts"`
 }
+
+// Unreachable is Row.Unknown's one value.
+const Unreachable = "unreachable"
 
 // RideMeasurement is a measurement source a riding row declares on its
 // primary.
@@ -315,10 +321,13 @@ type Command struct {
 // Refusals are the statuses a refuse may name, each with the go-fabric contract
 // constant the generated row carries: FAILURE, the answer to a command the
 // device accepts but cannot carry out for the value it was given;
-// INVALID_COMMAND, the answer to a command the entity cannot take at all.
+// INVALID_COMMAND, the answer to a command the entity cannot take at all;
+// CONSTRAINT_ERROR, the answer to a field the cluster as the row serves it
+// does not take (a feature the row does not select).
 var Refusals = map[string]string{
-	"FAILURE":         "StatusFailure",
-	"INVALID_COMMAND": "StatusInvalidCommand",
+	"FAILURE":          "StatusFailure",
+	"INVALID_COMMAND":  "StatusInvalidCommand",
+	"CONSTRAINT_ERROR": "StatusConstraintError",
 }
 
 // Derives are the derived payloads a command may add, with the fields
@@ -329,7 +338,7 @@ var Derives = map[string][]string{
 	"hs_from_xy":  {"CurrentX", "CurrentY"},
 }
 
-// Cond tests a command field against constant names.
+// Cond tests a command field against constant names, or whether it is given.
 type Cond struct {
 	// Field is a field of the handled request (handle) or of the
 	// cluster's state (write, change); State is an attribute of the
@@ -338,6 +347,14 @@ type Cond struct {
 	State string   `yaml:"state"`
 	In    []string `yaml:"in"`
 	NotIn []string `yaml:"not_in"`
+	// Given tests, in place of In and NotIn, whether the field has a value:
+	// true holds for a field that is there and not null, false for one the
+	// request leaves out or sends null.
+	Given *bool `yaml:"given"`
+	// Default is the attribute of the cluster's current state that stands
+	// in for a request's Field the request leaves out (not for one it sends
+	// null), with Given.
+	Default string `yaml:"default"`
 }
 
 // Name is the field or state attribute the condition reads.
@@ -498,13 +515,18 @@ func (r *Row) check() error {
 		return errors.New("no cites")
 	}
 	if state == Unmappable {
-		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil || r.Measurement != nil {
-			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride, ride_measurement or measurement")
+		if r.Type != "" || len(r.Clusters) > 0 || r.Ride != "" || len(r.Parts) > 0 || len(r.Caveats) > 0 || r.RideMeasurement != nil || r.Measurement != nil || r.Unknown != "" {
+			return errors.New("an unmappable row names no type, clusters, parts, caveats, ride, unknown, ride_measurement or measurement")
 		}
 		return nil
 	}
 	if r.Type == "" {
 		return errors.New("no type")
+	}
+	// A riding row's entity does not decide its primary's reachability, and a
+	// measurement can be null.
+	if r.Unknown != "" && (r.Unknown != Unreachable || r.Ride != "" || r.Measurement != nil) {
+		return fmt.Errorf("unknown %q: %s, on a row that neither rides nor is a measurement", r.Unknown, Unreachable)
 	}
 	if r.Ride != "" && r.Ride != "primary" {
 		return fmt.Errorf("ride %q", r.Ride)
@@ -738,8 +760,17 @@ func (c *Cond) check() error {
 	if c == nil {
 		return nil
 	}
-	if (c.Field == "") == (c.State == "") || !ident(c.Name()) || (len(c.In) == 0) == (len(c.NotIn) == 0) {
-		return errors.New("if: one of field and state, and one of in and not_in")
+	tests := 0
+	for _, set := range []bool{len(c.In) > 0, len(c.NotIn) > 0, c.Given != nil} {
+		if set {
+			tests++
+		}
+	}
+	if (c.Field == "") == (c.State == "") || !ident(c.Name()) || tests != 1 {
+		return errors.New("if: one of field and state, and one of in, not_in and given")
+	}
+	if c.Default != "" && (c.Given == nil || c.Field == "" || !ident(c.Default)) {
+		return fmt.Errorf("if: default %q: an attribute, with field and given", c.Default)
 	}
 	for _, n := range slices.Concat(c.In, c.NotIn) {
 		if !ident(n) && !number(n) {

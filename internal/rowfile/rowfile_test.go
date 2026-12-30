@@ -175,6 +175,8 @@ func TestParseRefuses(t *testing.T) {
 		"method case":           {"method: select_option", "method: Select_Option"},
 		"command method":        {"handle: Off", "handle: Off\n            method: \"m + x\""},
 		"command method words":  {"handle: Off", "handle: Off\n            method: set__mode"},
+		"unknown":               {"    verdict: mappable", "    verdict: mappable\n    unknown: null_it"},
+		"unknown of a rider":    {"    verdict: mappable", "    verdict: mappable\n    ride: primary\n    unknown: unreachable"},
 		"ports on a part":       {"    clusters:\n      - cluster: OnOff", "    parts: [{type: X, clusters: [{cluster: OnOff, ports: host}]}]\n    clusters:\n      - cluster: OnOff"},
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -196,6 +198,10 @@ func TestParseRefuses(t *testing.T) {
 		"refuse not handle":   {"handle: Off\n            if", "change: [Off]\n            if"},
 		"refuse if":           {`not_in: ["1"]`, `not_in: ["1"], in: ["2"]`},
 		"refuse if constant":  {`not_in: ["1"]`, `not_in: ["a-b"]`},
+		"refuse if given":     {`not_in: ["1"]`, `not_in: ["1"], given: true`},
+		"refuse if default":   {`not_in: ["1"]`, `not_in: ["1"], default: A`},
+		"refuse default name": {`not_in: ["1"]`, `given: true, default: a-b`},
+		"refuse default of":   {`field: X, not_in: ["1"]`, `state: X, given: true, default: A`},
 		"refuse with writes":  {"refuse: FAILURE", "refuse: FAILURE\n            writes: true"},
 		"refuse with doc":     {"refuse: FAILURE", "refuse: FAILURE\n            doc: x"},
 	} {

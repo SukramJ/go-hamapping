@@ -114,6 +114,7 @@ rows:
       - go-fabric node/nonvolatile.go:578-583 @v0.47.0 (a nonvolatile attribute is restored at the same endpoint key)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/media-player/behaviors/media-player-on-off-server.ts:8-10 @664575a (an absent is_volume_muted is not muted)
       - "home-assistant/core homeassistant/components/media_player/services.py:168-182 @2026.12.2 (volume_set needs VOLUME_SET)"
+      - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
     clusters:
       - &power
         cluster: OnOff
@@ -133,6 +134,8 @@ rows:
         cluster: LevelControl
         start_null: [CurrentLevel]
         attributes:
+          # An unknown state is no level, unless the state carries one.
+          - &nolevel {attribute: CurrentLevel, from: state, enum: {unknown: null}}
           - &level {attribute: CurrentLevel, from: state.volume_level, scale: 254, min: 0, max: 254}
         commands:
           - change: [CurrentLevel]
@@ -151,6 +154,7 @@ rows:
         cluster: LevelControl
         start_null: [CurrentLevel]
         attributes:
+          - *nolevel
           - *level
         commands:
           - {handle: MoveToLevel, refuse: INVALID_COMMAND}

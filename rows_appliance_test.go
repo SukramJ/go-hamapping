@@ -83,7 +83,7 @@ func changeToModeStatus(t *testing.T, res client.Result) rvcrunmodedef.ModeChang
 
 func TestValve(t *testing.T) {
 	r := serve(t, entity("valve", "valve", model.Description{DeviceClass: "water", Extra: map[string]any{"supported_features": 3}}))
-	wantType(t, r, "valve", device.WaterValveType(), contract.EligibilityMappable)
+	wantType(t, r, "valve", device.WaterValveType(), contract.EligibilityPartial)
 	r.apply("valve", value("opening"))
 	st, _ := valvedef.StateFrom(r.values("valve", valvedef.ClusterID))
 	if st.CurrentState == nil || *st.CurrentState != valvedef.ValveStateTransitioning ||

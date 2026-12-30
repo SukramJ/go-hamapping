@@ -437,3 +437,82 @@ and core still defines the string (`homeassistant/const.py:312` at
 `2026.12.2`), so an integration can go on reporting it; and the row format
 has no default case, so without the key OnOff would stay at its last value.
 Rows `media_player/*`.
+
+## An unknown state is null where the attribute can be null
+
+Home Assistant writes a state it does not know as `unknown`
+(`homeassistant/helpers/entity.py:1106-1111` at `2026.12.2`) and leaves
+out what belongs to it: a cover's `current_position` and
+`current_tilt_position` (`homeassistant/components/cover/entity.py:132-136`
+at `2026.12.2`), a media player's `volume_level`
+(`homeassistant/components/media_player/entity.py:737-739` at `2026.12.2`).
+The rows state null for such a state rather than leave the value of the
+state before it: a cover's lift and tilt positions, a valve's CurrentState
+and TargetState, a lock's LockState, the CurrentLevel of a light and of a
+speaker, a sensor's measurement. A position or level the state carries all
+the same is served. home-assistant-matter-hub's cover reads null too
+(`packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:329-343`
+at `664575a`); its valve reads Closed for every state it does not name
+(`packages/backend/src/matter/endpoints/legacy/valve/index.ts:11-21` at
+`664575a`), which says more than Home Assistant does. A fan's PercentSetting
+follows `percentage` alone: null there is what FanMode Auto reads
+(matter.js `packages/model/src/standard/resources/fan-control.resource.ts:82-84`
+at `862ad75f`), not an unknown speed. Rows `cover/window_covering`,
+`valve/water_valve`, `lock/door_lock`, `light/*`, `media_player/*`,
+`sensor/*`.
+
+## A valve's Open with a duration or a level is refused
+
+Home Assistant's `open_valve` takes no field
+(`homeassistant/components/valve/services.py:20-25` at `2026.12.2`), so
+nothing closes the valve again when an Open's OpenDuration is up. go-fabric's
+own valve server does not either: on a StateSource it hands the duration on
+and keeps no timer (`cluster/valve/valve_server.go:425-462` at v0.47.0), so
+serving the cluster through it (`ports: row`, as the lock, whose server does
+time its relock) would move the question, not answer it. A timer of this
+library's own would be lost with the process, with the valve left open. The
+row therefore refuses an Open that is to end by itself and hands out
+nothing: one with an OpenDuration, and one without while a controller has
+set DefaultOpenDuration, which is then its duration (matter.js
+`packages/model/src/standard/resources/valve-configuration-and-control.resource.ts:46-52,212-219`
+at `862ad75f`). An OpenDuration of null means open until closed, and opens.
+The status is FAILURE, the answer to a value the entity cannot carry out:
+the cluster names no status for it, and its one status code,
+FailureDueToFault, says that the valve has a fault (same file, :259-265).
+A TargetLevel is refused with CONSTRAINT_ERROR, as go-fabric's valve server
+refuses it without the Level feature
+(`cluster/valve/valve_server.go:619-623` at v0.47.0).
+home-assistant-matter-hub opens without a limit for each of them
+(`packages/backend/src/matter/behaviors/valve-configuration-and-control-server.ts:38-41`
+at `664575a`). Row `valve/water_valve`.
+
+## A binary_sensor with an unknown state is unreachable
+
+BooleanState's StateValue, OccupancySensing's Occupancy and SmokeCoAlarm's
+SmokeState and CoState have no null (matter.js
+`packages/model/src/standard/elements/boolean-state.element.ts:24`,
+`occupancy-sensing.element.ts:36` at `862ad75f`; go-fabric
+`cluster/spec/smokecoalarm/definition_gen.go:32-34` at v0.47.0). While Home
+Assistant reports the entity's state as `unknown`, such an attribute can
+only read its last or its initial value: a door closed, an alarm normal. The
+`binary_sensor` rows say `unknown: unreachable`, and Reachable is false until
+the state is known: the one signal a bridged device has for "do not rely on
+this", which the specification allows to be wrong in either direction
+(matter.js
+`packages/model/src/standard/resources/bridged-device-basic-information.resource.ts:66-78`
+at `862ad75f`). home-assistant-matter-hub decides otherwise: it stays
+reachable on `unknown`
+(`packages/backend/src/matter/behaviors/basic-information-server.ts:94-95`
+at `664575a`) and reads the state as not on
+(`packages/backend/src/matter/behaviors/boolean-state-server.ts:35-41`,
+`occupancy-sensing-server.ts:45-50` at `664575a`), so its contact with an
+unknown state is closed. The cost is a sensor that reports rarely: it can
+stay unreachable for a while after a restart of its integration.
+
+Every other row that serves the state in an attribute that cannot be null
+(`switch`, `light`, `fan`, `climate`, `water_heater`, `vacuum`, `select`,
+`media_player`) keeps the last value and stays reachable. Such an entity is
+there to be operated, and some never report a state: an MQTT switch without a
+state topic
+(`homeassistant/components/mqtt/switch.py:113-116,146-160` at `2026.12.2`)
+would be unreachable until it was switched once in Home Assistant.

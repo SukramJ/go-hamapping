@@ -45,6 +45,9 @@ rows:
       - home-assistant/core homeassistant/components/cover/reproduce_state.py:234-236 @2026.12.2 (a tilt closes to the first of closed_tilt_positions)
       - "matter.js packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,147-157,180-190 @862ad75f (tilt 0 % open by UpOrOpen, 100 % closed by DownOrClose; folded by func tilt_closed / tilt_position, docs/by_design.md)"
       - go-ha-catalog data/mqtt.json:1838-1846,1914-1918 @v0.6.2 (MQTT cover closed_tilt_positions, open_tilt_position)
+      - "home-assistant/core homeassistant/components/cover/entity.py:102-138 @2026.12.2 (the state is None while is_closed is not known; current_position and current_tilt_position are left out while they are None)"
+      - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
+      - "home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/cover/behaviors/cover-window-covering-server.ts:329-343 @664575a (the lift position is null for a state other than open and closed without a current_position, whatever the features)"
     clusters:
       - cluster: WindowCovering
         features:
@@ -70,6 +73,12 @@ rows:
             when: {features: {any: [OPEN_TILT, CLOSE_TILT, SET_TILT_POSITION]}}
             enum: {shutter: EndProductTypeExteriorVenetianBlind, blind: EndProductTypeInteriorBlind, shade: EndProductTypeSheerShade, curtain: EndProductTypeVerticalBlindStripCurtain, awning: EndProductTypeUnknown, garage: EndProductTypeUnknown, gate: EndProductTypeUnknown, door: EndProductTypeUnknown, damper: EndProductTypeUnknown, window: EndProductTypeUnknown, "": EndProductTypeInteriorBlind}
         attributes:
+          # An unknown state is no position, whatever the features: Home
+          # Assistant leaves the positions out then, and the last ones would
+          # stand. A position the state carries all the same wins (the later
+          # lines).
+          - {attribute: CurrentPositionLiftPercent100ths, from: state, enum: {unknown: null}}
+          - {attribute: TargetPositionLiftPercent100ths, from: state, enum: {unknown: null}}
           # Without SET_POSITION the lift position is the state's (open,
           # closed; moving is unknown) unless the state carries a position,
           # which the later lines then set.
@@ -77,6 +86,10 @@ rows:
           - {attribute: TargetPositionLiftPercent100ths, from: state, enum: {open: 0, closed: 10000, opening: null, closing: null}, when: {features: {none: [SET_POSITION]}}}
           - {attribute: CurrentPositionLiftPercent100ths, from: state.current_position, offset: -100, scale: -100, min: 0, max: 10000}
           - {attribute: TargetPositionLiftPercent100ths, from: state.current_position, offset: -100, scale: -100, min: 0, max: 10000}
+          # The tilt position likewise: none while the state is unknown,
+          # unless the state carries one.
+          - {attribute: CurrentPositionTiltPercent100ths, from: state, enum: {unknown: null}, when: {features: {any: [SET_TILT_POSITION]}}}
+          - {attribute: TargetPositionTiltPercent100ths, from: state, enum: {unknown: null}, when: {features: {any: [SET_TILT_POSITION]}}}
           # The tilt position folds onto Matter's one axis: the distance
           # from open_tilt_position towards the closed end on the position's
           # side (func tilt_closed, docs/by_design.md); 100 open and [0]
