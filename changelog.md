@@ -6,9 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.20.0] - 2026-12-30
+
 ### Changed
 
-- go-ha-catalog `v0.6.1` → `v0.6.2` and go-hamqtt `v0.44.0` → `v0.45.1`. The
+- go-ha-catalog `v0.6.1` → `v0.6.2` and go-hamqtt `v0.44.0` → `v0.46.0`. The
   catalog's snapshot is Home Assistant 2026.12.3 with the same vocabulary;
   every citation of the two modules is pinned at the new versions.
 - An entity whose state is `unknown` no longer keeps the values of its last
@@ -72,6 +74,20 @@ All notable changes to this project are documented here. The format follows
   on one with `off` and `heat`, keeps its last SystemMode. `Plan.Apply`
   reported an error for the Thermostat and dropped the temperatures of that
   state with it.
+
+### What a host must do
+
+- Expect `partial` from every valve's `Verdict.State`; a host that takes
+  `mappable` entities only leaves valves out from now on.
+- Expect a binary_sensor to be unreachable while its state is `unknown`, and
+  say so where the host explains why a device is not reachable.
+- Set `Plan.OnChange` before its devices are served and leave it set until they
+  no longer are: without it an On or Off is refused, where it was answered with
+  success.
+- Keep the `Plan.OnChange` callback short, as before: the next OnOff command of
+  the endpoint now waits for it.
+- go-fabric stays at `v0.47.0` or later, and the store keeps its schema. This
+  module's own API is unchanged.
 
 ## [0.19.0] - 2026-12-24
 
