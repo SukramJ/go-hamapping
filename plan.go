@@ -781,11 +781,17 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // While no function is set (before OnChange, after OnChange(nil) or after
 // Close), a command or write a row handles (a handle or write line) is
 // refused with an error status, never answered success. A command a row
-// delivers through a change line (a light's OnOff and level, a
+// delivers through a change line (a light's level and colour, a
 // thermostat's setpoints) cannot be refused — the server has already run
 // it — so it is answered success, reaches no one, and the device keeps
 // the controller's value until the next Apply. Set it before the devices
 // are served (before the node adds them).
+//
+// A change line hands out the value the server holds when it reports the
+// change: an Apply of the same attribute between the command and that report
+// replaces the value handed out, so a slow fn widens the time in which it can.
+// A command to the value the server holds already is no change and hands out
+// nothing. On and Off are the command's own (docs/by_design.md).
 func (p *Plan) OnChange(fn func(ctx context.Context, c model.Command)) {
 	p.mu.Lock()
 	if !p.closed {

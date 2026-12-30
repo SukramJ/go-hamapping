@@ -82,9 +82,15 @@ func notLater(s, prev string) bool {
 	return err == nil && !t.After(p)
 }
 
-// forget clears every event's baseline: the entity became unavailable.
+// forget clears every event's baseline, and tells the row ports that keep one
+// that the state is not known: the entity became unavailable.
 func (b *binding) forget() {
 	b.mu.Lock()
 	b.last = nil
 	b.mu.Unlock()
+	for _, p := range b.ports {
+		if f, ok := p.(interface{ forget() }); ok {
+			f.forget()
+		}
+	}
 }

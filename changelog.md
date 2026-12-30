@@ -49,6 +49,19 @@ All notable changes to this project are documented here. The format follows
   told was a success. This includes the fan's off (FanMode Off, PercentSetting
   0) on an entity without a fan mode `off`; its power is OnOff. An entity that
   states no `fan_modes` has the catalog's default ones.
+- On and Off of a `switch` and a `light` hand out what the controller asked
+  for. A state applied at the same moment no longer turns an On into the OFF
+  payload; an On or Off equal to the OnOff served is handed out while the
+  entity's state is not known (none yet, `unknown`, unavailable) and while no
+  state has confirmed the opposite command before it, where it was answered
+  with success and dropped. While no `OnChange` is set, and after `Close`,
+  they are refused with `INVALID_COMMAND` and the device keeps its state,
+  where they were answered with success. The callback now runs before the
+  server stores the value, and the endpoint's next OnOff command waits for it
+  (`docs/by_design.md`, "On and Off reach a switch and a light also where
+  nothing changes").
+- The limits of the other commands that follow a change (a level, a colour, a
+  setpoint) are stated in `Plan.OnChange`, the README and `docs/rows.md`.
 
 ## [0.19.0] - 2026-12-24
 

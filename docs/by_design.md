@@ -516,3 +516,22 @@ there to be operated, and some never report a state: an MQTT switch without a
 state topic
 (`homeassistant/components/mqtt/switch.py:113-116,146-160` at `2026.12.2`)
 would be unreachable until it was switched once in Home Assistant.
+
+## On and Off reach a switch and a light also where nothing changes
+
+go-fabric's OnOff server reports a change, not a command: a change names its
+attributes and no values (`contract/change.go:56-64` at v0.47.0), and an On to
+a device it holds as on is none. For a `switch` and a `light` the row is
+therefore the server's Sink (`ports: row`), which the server asks before it
+stores the value a command asks for (`cluster/onoff/server.go:51-70` at
+v0.47.0). So an On stays an On when an older state is applied beside it, and
+a command that reaches no one is refused instead of answered with success. An
+On or Off equal to the OnOff served is handed out in two cases: while the
+entity's state is not known (none yet, `unknown`, unavailable), since the value
+served is then only the last or the initial one; and while no state has
+confirmed the opposite command before it, which may still be on its way. In
+every other case it is not handed out: the entity is in that state, and a
+controller that repeats its commands would load the entity's radio for nothing.
+A level, a colour and a setpoint stay change lines, with the limits
+[`Plan.OnChange`](../plan.go) names: go-fabric would have to state the value in
+the change. Rows `switch/plug`, `light/*`.
