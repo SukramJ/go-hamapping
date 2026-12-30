@@ -43,6 +43,12 @@ All notable changes to this project are documented here. The format follows
 - `Verdict.Reason` quotes a `min_temp` or `max_temp` given as a `json.Number`,
   and cuts it to 128 bytes, as it does one given as a string: `min_temp "21"
   is above max_temp "20"`. A Go number is written as before.
+- A room air conditioner refuses a fan setting whose fan mode the entity does
+  not list in `fan_modes`, with `CONSTRAINT_ERROR`, and hands out nothing:
+  Home Assistant refuses such a `set_fan_mode`, which the controller had been
+  told was a success. This includes the fan's off (FanMode Off, PercentSetting
+  0) on an entity without a fan mode `off`; its power is OnOff. An entity that
+  states no `fan_modes` has the catalog's default ones.
 
 ## [0.19.0] - 2026-12-24
 

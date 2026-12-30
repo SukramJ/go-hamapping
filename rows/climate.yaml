@@ -63,6 +63,7 @@ rows:
       - go-fabric cluster/thermo/thermostat_server.go:1096-1103 @v0.47.0 (a write of the value the Thermostat server answers reaches no veto, so the held value has to follow Home Assistant)
       - home-assistant/core homeassistant/components/climate/const.py:76-86,205-216 @2026.12.2 (fan modes; FAN_MODE, TURN_OFF, TURN_ON)
       - home-assistant/core homeassistant/components/climate/entity.py:241-248 @2026.12.2 (current_humidity and fan_mode state attributes)
+      - "home-assistant/core homeassistant/components/climate/entity.py:448-466,486-490 @2026.12.2 (set_fan_mode refuses a fan mode the entity does not list)"
       - home-assistant/core homeassistant/components/climate/services.py:188-199,236-241 @2026.12.2 (turn_on, turn_off, set_fan_mode)
       - home-assistant-matter-hub packages/backend/src/matter/endpoints/legacy/climate/index.ts:83-102,172-186 @664575a (FAN_MODE makes a RoomAirConditioner; OnOff with TURN_ON and TURN_OFF; humidity from current_humidity)
       - go-ha-catalog data/features.json:14-24 @v0.6.2 (climate feature flags)
@@ -233,24 +234,51 @@ rows:
           - {attribute: PercentSetting, from: state.fan_mode, enum: {"off": 0, low: 33, medium: 66, high: 100, auto: null}}
           - {attribute: PercentCurrent, from: state.fan_mode, enum: {"off": 0, low: 33, medium: 66, high: 100}}
         commands:
+          # A fan setting goes to fan_mode only where the entity lists the
+          # fan mode; one it does not list is refused.
           - write: [FanMode]
-            if: {field: FanMode, in: [FanModeOff, FanModeLow, FanModeMedium, FanModeHigh, FanModeAuto]}
+            if: {field: FanMode, in: [FanModeOff]}
+            when: &fan_off {extra: {fan_modes: {any: ["off"]}}}
             method: fan_mode
-            raw: {field: FanMode, enum: {FanModeOff: "off", FanModeLow: low, FanModeMedium: medium, FanModeHigh: high, FanModeAuto: auto}}
+            raw: {const: "off"}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeLow]}
+            when: &fan_low {extra: {fan_modes: {any: [low]}}}
+            method: fan_mode
+            raw: {const: low}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeMedium]}
+            when: &fan_medium {extra: {fan_modes: {any: [medium]}}}
+            method: fan_mode
+            raw: {const: medium}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeHigh]}
+            when: &fan_high {extra: {fan_modes: {any: [high]}}}
+            method: fan_mode
+            raw: {const: high}
+          - write: [FanMode]
+            if: {field: FanMode, in: [FanModeAuto]}
+            when: *autofan
+            method: fan_mode
+            raw: {const: auto}
           - write: [PercentSetting]
             if: {field: PercentSetting, in: ["0"]}
+            when: *fan_off
             method: fan_mode
             raw: {const: "off"}
           - write: [PercentSetting]
             if: {field: PercentSetting, in: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31", "32", "33"]}
+            when: *fan_low
             method: fan_mode
             raw: {const: low}
           - write: [PercentSetting]
             if: {field: PercentSetting, in: ["34", "35", "36", "37", "38", "39", "40", "41", "42", "43", "44", "45", "46", "47", "48", "49", "50", "51", "52", "53", "54", "55", "56", "57", "58", "59", "60", "61", "62", "63", "64", "65", "66"]}
+            when: *fan_medium
             method: fan_mode
             raw: {const: medium}
           - write: [PercentSetting]
             if: {field: PercentSetting, in: ["67", "68", "69", "70", "71", "72", "73", "74", "75", "76", "77", "78", "79", "80", "81", "82", "83", "84", "85", "86", "87", "88", "89", "90", "91", "92", "93", "94", "95", "96", "97", "98", "99", "100"]}
+            when: *fan_high
             method: fan_mode
             raw: {const: high}
       - cluster: RelativeHumidityMeasurement
