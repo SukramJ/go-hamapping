@@ -30,7 +30,7 @@ packages the rows are typed by; in tests its in-process controller
 The Home Assistant vocabulary the table reads: `model.Device`,
 `model.Entity`, `model.State`, `model.Command`.
 
-- Source: <https://github.com/SukramJ/go-hamqtt>, module `sukramj.dev/go-hamqtt`, pinned `v0.45.1`.
+- Source: <https://github.com/SukramJ/go-hamqtt>, module `sukramj.dev/go-hamqtt`, pinned `v0.46.0`.
 - Copyright (c) 2026 SukramJ. MIT License.
 - Reason: the input is go-hamqtt's vocabulary.
 

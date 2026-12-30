@@ -33,7 +33,7 @@ served is an addition, not a change of value. Issue #37.
 ## A bridged endpoint's ProductName is the device's model
 
 Home Assistant's device `model`, else its `model_id`
-(go-hamqtt `model/device.go:188-195` at v0.45.1), is stated as the
+(go-hamqtt `model/device.go:188-195` at v0.46.0), is stated as the
 BridgedDeviceBasicInformation ProductName of every endpoint the device's
 entities become, cut to 32 bytes; a device with neither states none.
 Since v0.37.0 go-fabric serves VendorName, VendorID, ProductName,
