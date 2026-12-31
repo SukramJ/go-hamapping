@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-31
+
 ### Changed
 
 - **Breaking:** `Map` takes the surface policies of the host's node first and
