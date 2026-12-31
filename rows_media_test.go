@@ -29,7 +29,7 @@ func player(key, class string, features ...string) model.Entity {
 
 func TestMediaPlayerSpeaker(t *testing.T) {
 	r := serve(t, player("spk", "speaker", "TURN_ON", "TURN_OFF", "VOLUME_SET"))
-	wantType(t, r, "spk", device.SpeakerType(), contract.EligibilityMappable)
+	wantType(t, r, "spk", device.SpeakerType(testVersion), contract.EligibilityMappable)
 	r.apply("spk", on(map[string]any{"state": "playing", "volume_level": 0.5}))
 	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); !st.OnOff {
 		t.Fatal("OnOff false while playing")
@@ -52,7 +52,7 @@ func TestMediaPlayerSpeaker(t *testing.T) {
 
 func TestMediaPlayerMute(t *testing.T) {
 	r := serve(t, player("spk", "", "VOLUME_MUTE", "VOLUME_SET"))
-	wantType(t, r, "spk", device.SpeakerType(), contract.EligibilityMappable)
+	wantType(t, r, "spk", device.SpeakerType(testVersion), contract.EligibilityMappable)
 	r.apply("spk", on(map[string]any{"state": "playing", "is_volume_muted": true, "volume_level": 0.2}))
 	if st, _ := onoffdef.StateFrom(r.values("spk", onoffdef.ClusterID)); st.OnOff {
 		t.Fatal("OnOff true while muted")
@@ -87,7 +87,7 @@ func TestMediaPlayerPredicates(t *testing.T) {
 		{[]string{"VOLUME_MUTE", "VOLUME_SET"}, "media_player/speaker_mute", contract.EligibilityMappable},
 		{[]string{"PLAY", "PAUSE"}, "media_player/unmapped", contract.EligibilityUnmappable},
 	} {
-		_, v := hamapping.Map(testDevice, []model.Entity{player("p", "receiver", c.features...)})
+		_, v := mapped(t, testDevice, []model.Entity{player("p", "receiver", c.features...)})
 		if v[0].Row != c.row || v[0].State != c.state {
 			t.Errorf("%v: %+v", c.features, v[0])
 		}
@@ -96,7 +96,7 @@ func TestMediaPlayerPredicates(t *testing.T) {
 
 func TestMediaPlayerTV(t *testing.T) {
 	r := serve(t, player("tv", "tv", "TURN_ON", "TURN_OFF", "PLAY", "PAUSE", "STOP", "VOLUME_STEP", "VOLUME_MUTE"))
-	wantType(t, r, "tv", device.BasicVideoPlayerType(), contract.EligibilityPartial)
+	wantType(t, r, "tv", device.BasicVideoPlayerType(testVersion), contract.EligibilityPartial)
 	r.apply("tv", on(map[string]any{"state": "paused"}))
 	if st, _ := playbackdef.StateFrom(r.values("tv", playbackdef.ClusterID)); st.CurrentState != playbackdef.PlaybackStatePaused {
 		t.Fatalf("CurrentState %v", st.CurrentState)
@@ -209,8 +209,8 @@ func TestMediaPlayerTVWithoutFeatures(t *testing.T) {
 // TURN_OFF is re-planned at the same endpoint key from the power row
 // (speaker: OnOff is power) to the mute row (speaker_mute: OnOff is "not
 // muted"), where go-fabric restores the nonvolatile OnOff the node stored
-// for it (cluster/spec/onoff/definition_gen.go:295-299, node/nonvolatile.go:
-// 578-583 @v0.47.0). Home Assistant drops is_volume_muted while the player
+// for it (cluster/spec/onoff/definition_gen.go:317-321, node/nonvolatile.go:
+// 581-586 @v0.52.0). Home Assistant drops is_volume_muted while the player
 // is off (core media_player/entity.py:734-739 at 2026.12.2), so the mute
 // row states OnOff without it as home-assistant-matter-hub does (not muted,
 // media-player-on-off-server.ts:8-10 at 664575a) and the stored power state
@@ -223,7 +223,7 @@ func TestMediaPlayerMuteAfterReplanIsStated(t *testing.T) {
 	}
 	before := r.ep("spk")
 
-	plan, _ := hamapping.Map(testDevice, []model.Entity{player("spk", "speaker", "VOLUME_MUTE", "VOLUME_SET")})
+	plan, _ := mapped(t, testDevice, []model.Entity{player("spk", "speaker", "VOLUME_MUTE", "VOLUME_SET")})
 	t.Cleanup(plan.Close)
 	devs, err := plan.Build(r.ctx)
 	if err != nil {

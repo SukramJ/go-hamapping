@@ -37,8 +37,8 @@ func stableKey(e model.Entity) string {
 // addresses the endpoint and the verdict.
 func TestStableKeySurvivesARename(t *testing.T) {
 	opts := hamapping.Options{StableKey: stableKey}
-	before, _ := hamapping.Map(testDevice, []model.Entity{registry("switch.plug", "0f3c")}, opts)
-	after, v := hamapping.Map(testDevice, []model.Entity{registry("switch.kitchen_plug", "0f3c")}, opts)
+	before, _ := mapped(t, testDevice, []model.Entity{registry("switch.plug", "0f3c")}, opts)
+	after, v := mapped(t, testDevice, []model.Entity{registry("switch.kitchen_plug", "0f3c")}, opts)
 	if len(before.Endpoints) != 1 || len(after.Endpoints) != 1 {
 		t.Fatalf("endpoints %d, %d; want 1, 1", len(before.Endpoints), len(after.Endpoints))
 	}
@@ -61,10 +61,10 @@ func TestStableKeySurvivesARename(t *testing.T) {
 // TestStableKeyDefaultsToKey: without the option, and for an entity the
 // option has no identity for, the stable key follows the Key.
 func TestStableKeyDefaultsToKey(t *testing.T) {
-	plain, _ := hamapping.Map(testDevice, []model.Entity{registry("switch.a", "1")})
-	empty, _ := hamapping.Map(testDevice, []model.Entity{entity("switch.a", hacatalog.PlatformSwitch, model.Description{})},
+	plain, _ := mapped(t, testDevice, []model.Entity{registry("switch.a", "1")})
+	empty, _ := mapped(t, testDevice, []model.Entity{entity("switch.a", hacatalog.PlatformSwitch, model.Description{})},
 		hamapping.Options{StableKey: stableKey})
-	renamed, _ := hamapping.Map(testDevice, []model.Entity{registry("switch.b", "1")})
+	renamed, _ := mapped(t, testDevice, []model.Entity{registry("switch.b", "1")})
 	if plain.Endpoints[0].Options.StableKey != empty.Endpoints[0].Options.StableKey {
 		t.Errorf("default %v, empty identity %v; want equal", plain.Endpoints[0].Options.StableKey, empty.Endpoints[0].Options.StableKey)
 	}
@@ -84,7 +84,7 @@ func TestExportedStableKeyIsMapsKey(t *testing.T) {
 				registry("switch.plug", "0f3c"),
 				entity("switch.plain", hacatalog.PlatformSwitch, model.Description{}),
 			} {
-				p, _ := hamapping.Map(dev, []model.Entity{e}, opts...)
+				p, _ := mapped(t, dev, []model.Entity{e}, opts...)
 				if len(p.Endpoints) != 1 {
 					t.Fatalf("%s: %d endpoints; want 1", e.Key(), len(p.Endpoints))
 				}

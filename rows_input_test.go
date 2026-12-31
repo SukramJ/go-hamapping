@@ -45,7 +45,7 @@ func TestAutomation(t *testing.T) {
 func actionPlug(t *testing.T, p hacatalog.Platform, state any, method, payload string) {
 	t.Helper()
 	r := serve(t, entity("act", p, model.Description{Name: model.L("Good night")}))
-	wantType(t, r, "act", device.OnOffPlugInUnitType(), contract.EligibilityMappable)
+	wantType(t, r, "act", device.OnOffPlugInUnitType(testVersion), contract.EligibilityMappable)
 	r.apply("act", value(state))
 	if st, _ := onoffdef.StateFrom(r.values("act", onoffdef.ClusterID)); st.OnOff {
 		t.Fatalf("OnOff true after state %v, want false", state)
@@ -98,7 +98,7 @@ func (r *rig) switchEvents(key string) []datatype.EventID {
 
 func TestEvent(t *testing.T) {
 	r := serve(t, entity("ev", hacatalog.PlatformEvent, model.Description{Name: model.L("Doorbell")}))
-	wantType(t, r, "ev", device.GenericSwitchType(), contract.EligibilityPartial)
+	wantType(t, r, "ev", device.GenericSwitchType(testVersion), contract.EligibilityPartial)
 	st, _ := switchdef.StateFrom(r.values("ev", switchdef.ClusterID))
 	if st.NumberOfPositions != 2 || st.CurrentPosition != 0 {
 		t.Fatalf("switch %+v", st)

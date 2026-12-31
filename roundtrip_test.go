@@ -57,7 +57,7 @@ type rig struct {
 // it. Every built device must pass go-fabric's device-type validator.
 func serve(t *testing.T, entities ...model.Entity) *rig {
 	t.Helper()
-	plan, verdicts := hamapping.Map(testDevice, entities)
+	plan, verdicts := mapped(t, testDevice, entities)
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	t.Cleanup(cancel)
 	devs, err := plan.Build(ctx)

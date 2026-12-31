@@ -288,6 +288,9 @@ type Command struct {
 	Change []string `yaml:"change"`
 	// Unless skips a change that also touches one of these attributes.
 	Unless []string `yaml:"unless"`
+	// UnlessSwitchedOff skips a change of a device that a level command has
+	// switched off: its OnOff is false and its CurrentLevel at the minimum.
+	UnlessSwitchedOff bool `yaml:"unless_switched_off"`
 	// Writes makes a change also catch a controller's write of these
 	// attributes the server admitted, besides a command's change.
 	Writes bool `yaml:"writes"`
@@ -799,7 +802,7 @@ func (cmd *Command) check() error {
 	}
 	if cmd.Discard {
 		if cmd.Handle == "" || cmd.Method != "" || cmd.Raw != nil || len(cmd.JSON) > 0 || cmd.Derive != "" ||
-			cmd.If != nil || cmd.When != nil || cmd.Otherwise != nil || cmd.Refuse != "" || cmd.Writes || cmd.Doc != "" {
+			cmd.If != nil || cmd.When != nil || cmd.Otherwise != nil || cmd.Refuse != "" || cmd.Writes || cmd.UnlessSwitchedOff || cmd.Doc != "" {
 			return errors.New("discard: a handle's alone")
 		}
 		return nil
@@ -809,7 +812,7 @@ func (cmd *Command) check() error {
 			return fmt.Errorf("refuse %q", cmd.Refuse)
 		}
 		if len(cmd.Change) > 0 || cmd.Method != "" || cmd.Raw != nil || len(cmd.JSON) > 0 || cmd.Derive != "" || cmd.Otherwise != nil ||
-			cmd.Writes || cmd.Doc != "" {
+			cmd.Writes || cmd.UnlessSwitchedOff || cmd.Doc != "" {
 			return errors.New("refuse: a handle's or a write's, without method, payload, otherwise, writes or doc")
 		}
 		for _, n := range cmd.Write {
@@ -821,6 +824,9 @@ func (cmd *Command) check() error {
 	}
 	if len(cmd.Unless) > 0 && len(cmd.Change) == 0 {
 		return errors.New("unless is a change's")
+	}
+	if cmd.UnlessSwitchedOff && len(cmd.Change) == 0 {
+		return errors.New("unless_switched_off is a change's")
 	}
 	if cmd.Writes && len(cmd.Change) == 0 {
 		return errors.New("writes is a change's")

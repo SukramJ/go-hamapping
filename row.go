@@ -10,6 +10,7 @@ import (
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/schema"
 )
 
 // rowSpec is one row of the table: a Home Assistant platform entity matching
@@ -24,8 +25,8 @@ type rowSpec struct {
 	// When is the predicate on the entity; a platform's rows are tried in
 	// order and the first that matches decides.
 	When whenSpec
-	// Type is the device type; nil for an unmappable row.
-	Type *device.Type
+	// Type is the device type by Matter version; nil for an unmappable row.
+	Type func(*schema.VersionProfile) *device.Type
 	// State is the row's verdict: Mappable, Partial or Unmappable.
 	State contract.EligibilityState
 	// Reason explains a Partial or Unmappable verdict; {device_class} is
@@ -83,7 +84,7 @@ func (r *rowSpec) measurement() *measurementSpec {
 // partSpec is a component device of a row's device: a device type and its
 // declared clusters.
 type partSpec struct {
-	Type     *device.Type
+	Type     func(*schema.VersionProfile) *device.Type
 	Clusters []clusterSpec
 }
 

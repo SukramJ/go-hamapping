@@ -14,6 +14,7 @@ import (
 	"thingfabric.dev/go-fabric/cluster/spec"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/schema"
 
 	"sukramj.dev/go-hamapping"
 )
@@ -29,32 +30,38 @@ func TestRowsNameGoFabricTypes(t *testing.T) {
 			}
 			continue
 		}
-		if got, ok := device.Lookup(r.Type.ID); !ok || got.ID != r.Type.ID || got.Name != r.Type.Name {
-			t.Errorf("%s: type %s is not go-fabric's", r.ID, r.Type.Name)
-		}
-		parts := make([]struct {
-			typ *device.Type
-			cs  []hamapping.Cluster
-		}, 1, 1+len(r.Parts))
-		parts[0].typ, parts[0].cs = r.Type, r.Clusters
-		for _, p := range r.Parts {
-			parts = append(parts, struct {
-				typ *device.Type
-				cs  []hamapping.Cluster
-			}{p.Type, p.Clusters})
-		}
-		for _, p := range parts {
-			for _, c := range p.cs {
-				_, own := p.typ.Server(c.ID)
-				br, bridged := device.BridgedNodeType().Server(c.ID)
-				if !own && (!bridged || br.Conformance != device.ConditionBridgedPowerSourceInfo) {
-					t.Errorf("%s: %s does not list %s", r.ID, p.typ.Name, c.Name)
-				}
-			}
+		for _, v := range schema.VersionProfiles() {
+			rowTypesListTheClusters(t, v, &r)
 		}
 		if len(r.Cites) == 0 {
 			t.Errorf("%s: no cites", r.ID)
 		}
+	}
+}
+
+// rowTypesListTheClusters fails for a device type of r, a part's included,
+// that Matter version v does not have or that does not list a cluster of r.
+func rowTypesListTheClusters(t *testing.T, v *schema.VersionProfile, r *hamapping.Row) {
+	t.Helper()
+	holds := func(typ *device.Type, cs []hamapping.Cluster) {
+		if typ == nil {
+			t.Errorf("%s: Matter %s does not have the device type", r.ID, v.Line())
+			return
+		}
+		if got, ok := device.Lookup(v, typ.ID); !ok || got.ID != typ.ID || got.Name != typ.Name {
+			t.Errorf("%s: type %s is not go-fabric's in Matter %s", r.ID, typ.Name, v.Line())
+		}
+		for i := range cs {
+			_, own := typ.Server(cs[i].ID)
+			br, bridged := device.BridgedNodeType(v).Server(cs[i].ID)
+			if !own && (!bridged || br.Conformance != device.ConditionBridgedPowerSourceInfo) {
+				t.Errorf("%s: %s does not list %s in Matter %s", r.ID, typ.Name, cs[i].Name, v.Line())
+			}
+		}
+	}
+	holds(r.Type(v), r.Clusters)
+	for i := range r.Parts {
+		holds(r.Parts[i].Type(v), r.Parts[i].Clusters)
 	}
 }
 
@@ -92,7 +99,7 @@ func bindsEveryCommand(t *testing.T, r *rig) {
 			if len(bound) == 0 || change || c.Ports != "" {
 				continue
 			}
-			def := spec.Lookup(c.ID)
+			def := spec.DefinitionsOf(testVersion).Cluster(c.ID)
 			if def == nil {
 				t.Fatalf("%s: %s has no registered definition", ep.Row, c.Name)
 			}
@@ -301,7 +308,7 @@ func TestPredicates(t *testing.T) {
 		{"vacuum", "vacuum", model.Description{Extra: map[string]any{"supported_features": 8192}}, "vacuum/robotic_vacuum_cleaner", contract.EligibilityPartial},
 	} {
 		t.Run(c.name, func(t *testing.T) {
-			_, v := hamapping.Map(testDevice, []model.Entity{entity("e", c.platform, c.desc)})
+			_, v := mapped(t, testDevice, []model.Entity{entity("e", c.platform, c.desc)})
 			if v[0].Row != c.row || v[0].State != c.state {
 				t.Fatalf("row %q %v (%s), want %q %v", v[0].Row, v[0].State, v[0].Reason, c.row, c.state)
 			}

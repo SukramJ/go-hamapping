@@ -15,6 +15,8 @@ import (
 
 	"sukramj.dev/go-hamqtt/model"
 	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
+	levelcontroldef "thingfabric.dev/go-fabric/cluster/spec/levelcontrol"
+	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
@@ -286,12 +288,30 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 	return touched(c, ids)
 }
 
+// switchedOff reports whether a level command has switched the device off: its
+// OnOff is false and its CurrentLevel at the minimum, where a command "with
+// On/Off" ends. go-fabric asks the OnOff sink for the Off inside the level
+// command and tells what moved with the level once the command is done
+// (go-fabric cluster/levelcontrol/transitions.go:62-96 @v0.52.0).
+func (b *binding) switchedOff(ctx context.Context) bool {
+	onOff, err := device.ServerOf[onoffdef.Server](b.target)
+	if err != nil {
+		return false
+	}
+	level, err := device.ServerOf[levelcontroldef.Server](b.target)
+	if err != nil {
+		return false
+	}
+	st := level.Get(ctx)
+	return !onOff.Get(ctx).OnOff && st.CurrentLevel != nil && *st.CurrentLevel <= st.MinLevel
+}
+
 // changedOrWritten reports whether a change from a command, or a
 // controller's write the server admitted, touched one of ids: the server's
 // change notification after the write is stored, so its state is the one
 // the server holds after its own adjustments (go-fabric
-// cluster/thermo/thermostat_server.go:1113-1133 @v0.47.0 and go-fabric
-// cluster/thermo/setpoints.go:184-196 @v0.47.0: a setpoint write notifies
+// cluster/thermo/thermostat_server.go:1205-1218 @v0.52.0 and go-fabric
+// cluster/thermo/setpoints.go:188-200 @v0.52.0: a setpoint write notifies
 // every setpoint that moved, the companion included).
 func changedOrWritten(c contract.Change, ids ...datatype.AttributeID) bool {
 	if c.Origin != contract.OriginCommand && c.Origin != contract.OriginControllerWrite {

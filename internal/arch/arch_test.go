@@ -48,6 +48,10 @@ var facade = map[string]bool{
 	// AddDiagnosticSection takes (node.DiagnosticSectionSource aliases
 	// diagreport.SectionSource) — the mapping's sections (diagnostics.go).
 	"diagreport": true,
+	// surface: the policies Map takes from the host, the Matter version
+	// among them (device.Options.Surface), and the version the generator
+	// reads go-fabric's definitions at.
+	"surface": true,
 }
 
 // testOnly are the go-fabric packages a test may import besides: the
@@ -224,11 +228,12 @@ func facadeOrDef(p string) bool {
 }
 
 // deviceOrDef is internal/gen's part of the facade: the generator reads the
-// device kit's tables and the generated definitions, and names their typed
-// identifiers (datatype), nothing else.
+// device kit's tables and the generated definitions of one Matter version
+// (surface, schema), and names their typed identifiers (datatype), nothing
+// else.
 func deviceOrDef(p string) bool {
 	dep, ok := strings.CutPrefix(p, goFabric)
-	return ok && (dep == "device" || dep == "datatype" || isDef(dep))
+	return ok && (slices.Contains([]string{"device", "datatype", "schema", "surface"}, dep) || isDef(dep))
 }
 
 func oneOf(names ...string) func(string) bool {

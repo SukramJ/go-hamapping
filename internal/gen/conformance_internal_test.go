@@ -23,12 +23,12 @@ func TestCommandPresence(t *testing.T) {
 		{"OnOff", "On", "slices.Contains([]uint32{0x0}, uint32(d.Features)&0x4)"},                            // !OFFONLY
 		{"OnOff", "Off", ""},
 	} {
-		got, err := commandPresence(defs[c.cluster], c.cmd)
+		got, err := commandPresence(tableDefs(t)[c.cluster], c.cmd)
 		if err != nil || got != c.want {
 			t.Errorf("%s %s: %q, %v; want %q", c.cluster, c.cmd, got, err, c.want)
 		}
 	}
-	if _, err := commandPresence(defs["OnOff"], "NoSuchCommand"); err == nil {
+	if _, err := commandPresence(tableDefs(t)["OnOff"], "NoSuchCommand"); err == nil {
 		t.Error("an unknown command is accepted")
 	}
 }
@@ -55,7 +55,7 @@ func TestUnknownIsDecided(t *testing.T) {
 					if a.From != "state" {
 						continue
 					}
-					pt, _, err := field(defs[c.Cluster], a.Attribute)
+					pt, _, err := field(tableDefs(t)[c.Cluster], a.Attribute)
 					if err != nil {
 						t.Fatal(err)
 					}

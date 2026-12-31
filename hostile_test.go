@@ -16,8 +16,6 @@ import (
 	modeselectdef "thingfabric.dev/go-fabric/cluster/spec/modeselect"
 	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/contract"
-
-	"sukramj.dev/go-hamapping"
 )
 
 // Hostile Home Assistant data: what an entity description or state may carry
@@ -42,7 +40,7 @@ func TestLimitNotANumberBuilds(t *testing.T) {
 		{"water_heater", hacatalog.PlatformWaterHeater, map[string]any{"max_temp": "hot"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			plan, v := hamapping.Map(testDevice, []model.Entity{entity("x", tc.p, model.Description{Extra: tc.ex})})
+			plan, v := mapped(t, testDevice, []model.Entity{entity("x", tc.p, model.Description{Extra: tc.ex})})
 			if v[0].State == contract.EligibilityUnmappable {
 				// min_temp 31 above the default maximum 35 °C is fine;
 				// a refusal must name the default, never the text.
@@ -182,7 +180,7 @@ func TestEdgeKeysBuild(t *testing.T) {
 		dev.SerialNumber = "\xff" + strings.Repeat("s", 40)
 		dev.Manufacturer = strings.Repeat("\u202e", 20)
 		dev.Name = model.L(strings.Repeat("n\x00", 200))
-		plan, v := hamapping.Map(&dev, []model.Entity{entity(key, hacatalog.PlatformSwitch, model.Description{Name: model.L(strings.Repeat("\xc3", 100))})})
+		plan, v := mapped(t, &dev, []model.Entity{entity(key, hacatalog.PlatformSwitch, model.Description{Name: model.L(strings.Repeat("\xc3", 100))})})
 		if v[0].State == contract.EligibilityUnmappable {
 			continue
 		}
@@ -263,10 +261,10 @@ func TestOptionsAtTheBound(t *testing.T) {
 			Name: model.L("Plug"), Options: &model.Enum{Codes: codes[:n]},
 		})
 	}
-	if _, vs := hamapping.Map(testDevice, []model.Entity{plug(1024)}); vs[0].State != contract.EligibilityMappable {
+	if _, vs := mapped(t, testDevice, []model.Entity{plug(1024)}); vs[0].State != contract.EligibilityMappable {
 		t.Fatalf("1 024 options: %+v; want mappable", vs[0])
 	}
-	if _, vs := hamapping.Map(testDevice, []model.Entity{plug(1025)}); vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
+	if _, vs := mapped(t, testDevice, []model.Entity{plug(1025)}); vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("1 025 options: %+v; want unmappable for the length", vs[0])
 	}
 }

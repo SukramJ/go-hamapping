@@ -23,7 +23,7 @@ func TestIntBounds(t *testing.T) {
 		{"ElectricalPowerMeasurement", "ApparentPower", reflect.TypeFor[int64](), "-4611686018427387904", "4611686018427387904"},
 	}
 	for _, c := range cases {
-		d, ok := defs[c.cluster]
+		d, ok := tableDefs(t)[c.cluster]
 		if !ok {
 			t.Fatalf("no def %s", c.cluster)
 		}
@@ -100,7 +100,7 @@ func TestUnheld(t *testing.T) {
 		{"ColorControl", "ColorTemperatureMireds", u16, false, false},
 	}
 	for _, c := range cases {
-		d, ok := defs[c.cluster]
+		d, ok := tableDefs(t)[c.cluster]
 		if !ok {
 			t.Fatalf("no def %s", c.cluster)
 		}
@@ -113,12 +113,12 @@ func TestUnheld(t *testing.T) {
 	// go-fabric cannot evaluate it and lets the value pass.
 	none := func(string) bool { return false }
 	for _, c := range []struct{ cluster, attr string }{{"Switch", "CurrentPosition"}, {"CarbonDioxideConcentrationMeasurement", "MeasuredValue"}} {
-		if lo, hi, why := defs[c.cluster].unheld(c.attr, f32, none); lo || hi {
+		if lo, hi, why := tableDefs(t)[c.cluster].unheld(c.attr, f32, none); lo || hi {
 			t.Errorf("%s.%s without its peers: %v %v (%s)", c.cluster, c.attr, lo, hi, why)
 		}
 	}
 	// A constraint of parts narrows nothing: go-fabric reads the parts only.
-	if lo, hi, ok := defs["IlluminanceMeasurement"].intBounds("MeasuredValue", u16); !ok || lo.String() != "0" || hi.String() != "65534" {
+	if lo, hi, ok := tableDefs(t)["IlluminanceMeasurement"].intBounds("MeasuredValue", u16); !ok || lo.String() != "0" || hi.String() != "65534" {
 		t.Errorf("illuminance: %v..%v %v", lo, hi, ok)
 	}
 	// go-fabric raises an integer to an exponent up to 256 exactly.

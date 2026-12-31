@@ -15,6 +15,7 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/surface"
 )
 
 // TestCut: cut keeps at most n bytes and never splits a character.
@@ -210,7 +211,7 @@ func TestFeatures(t *testing.T) {
 
 func TestPlanLifecycle(t *testing.T) {
 	light := &model.Basic{EntityKey: "l", EntityPlatform: hacatalog.PlatformLight}
-	p, v := Map(&model.Device{Name: model.L("Hall")}, []model.Entity{light, nil})
+	p, v := mapped16(t, &model.Device{Name: model.L("Hall")}, []model.Entity{light, nil})
 	if len(v) != 1 || len(p.Endpoints) != 1 {
 		t.Fatalf("%+v", v)
 	}
@@ -236,7 +237,10 @@ func TestPlanLifecycle(t *testing.T) {
 		{"", "", "l"}, {"Hall", "Lamp", "Hall (Lamp)"}, {"Hall", "Hall lamp", "Hall lamp"}, {"", "Lamp", "Lamp"},
 	} {
 		light.Description.Name = model.L(c.ent)
-		p := &Plan{Device: &model.Device{Name: model.L(c.dev)}}
+		p, err := newPlan(surface.Policies{Version: surface.Matter16}, &model.Device{Name: model.L(c.dev)}, Options{})
+		if err != nil {
+			t.Fatal(err)
+		}
 		if got := p.options(light).Name; got != c.want {
 			t.Errorf("%q + %q = %q, want %q", c.dev, c.ent, got, c.want)
 		}

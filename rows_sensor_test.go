@@ -29,7 +29,7 @@ import (
 
 func TestSensorCarbonDioxide(t *testing.T) {
 	r := serve(t, sensor("co2", "carbon_dioxide", "ppm"))
-	wantType(t, r, "co2", device.AirQualitySensorType(), contract.EligibilityMappable)
+	wantType(t, r, "co2", device.AirQualitySensorType(testVersion), contract.EligibilityMappable)
 	if st, _ := co2def.StateFrom(r.values("co2", co2def.ClusterID)); st.MeasuredValue != nil ||
 		st.MeasurementUnit != co2def.MeasurementUnitPpm || st.MeasurementMedium != co2def.MeasurementMediumAir {
 		t.Fatalf("before a state %+v", st)
@@ -90,8 +90,8 @@ func TestSensorAirQualityGraded(t *testing.T) {
 	} {
 		t.Run(c.key, func(t *testing.T) {
 			r := serve(t, sensor(c.key, c.class, c.unit))
-			wantType(t, r, c.key, device.AirQualitySensorType(), contract.EligibilityMappable)
-			if got := airqualitydef.Feature(r.values(c.key, airqualitydef.ClusterID)[0xFFFC].El.Uint); got != c.features {
+			wantType(t, r, c.key, device.AirQualitySensorType(testVersion), contract.EligibilityMappable)
+			if got := airqualitydef.Feature(r.values(c.key, airqualitydef.ClusterID).Nodes[0xFFFC].El.Uint); got != c.features {
 				t.Fatalf("AirQuality FeatureMap %#x, want %#x", got, c.features)
 			}
 			readAQ := func() airqualitydef.AirQualityEnum {
@@ -161,7 +161,7 @@ func TestSensorAirQualityUnknown(t *testing.T) {
 // TestSensorAirQualityUnit: a graded row takes the unit go-fabric's bands
 // are in; another unit of the class is not converted and not mapped.
 func TestSensorAirQualityUnit(t *testing.T) {
-	_, v := hamapping.Map(testDevice, []model.Entity{sensor("co2", "carbon_dioxide", "ppb")})
+	_, v := mapped(t, testDevice, []model.Entity{sensor("co2", "carbon_dioxide", "ppb")})
 	if len(v) != 1 || v[0].State != contract.EligibilityUnmappable || v[0].Reason != `unit "ppb" of device_class "carbon_dioxide" has no conversion in row sensor/carbon_dioxide` {
 		t.Fatalf("verdicts %+v", v)
 	}
@@ -205,9 +205,9 @@ func TestSensorAirQualityPredicates(t *testing.T) {
 		"pm1": "μg/m³", "pm25": "μg/m³", "pm10": "μg/m³", "ozone": "μg/m³",
 		"volatile_organic_compounds_parts": "ppb",
 	} {
-		_, v := hamapping.Map(testDevice, []model.Entity{sensor("s", class, unit)})
+		_, v := mapped(t, testDevice, []model.Entity{sensor("s", class, unit)})
 		if v[0].Row != "sensor/"+class || v[0].State != contract.EligibilityMappable ||
-			v[0].DeviceType != device.AirQualitySensorType().ID {
+			v[0].DeviceType != device.AirQualitySensorType(testVersion).ID {
 			t.Errorf("%s: %+v", class, v[0])
 		}
 	}
@@ -217,7 +217,7 @@ func TestSensorElectricalQuantities(t *testing.T) {
 	r := serve(t, sensor("va", "apparent_power", "kVA"), sensor("var", "reactive_power", "var"),
 		sensor("hz", "frequency", "Hz"), sensor("pf", "power_factor", "%"), sensor("ratio", "power_factor", ""))
 	for _, k := range []string{"va", "var", "hz", "pf", "ratio"} {
-		wantType(t, r, k, device.ElectricalSensorType(), contract.EligibilityMappable)
+		wantType(t, r, k, device.ElectricalSensorType(testVersion), contract.EligibilityMappable)
 	}
 	r.apply("va", value(1.5))
 	r.apply("var", value(230.0))
@@ -250,8 +250,8 @@ func TestSensorElectricalQuantities(t *testing.T) {
 
 func TestSensorFlowAndSoil(t *testing.T) {
 	r := serve(t, sensor("flow", "volume_flow_rate", "L/min"), sensor("soil", "moisture", "%"))
-	wantType(t, r, "flow", device.FlowSensorType(), contract.EligibilityMappable)
-	wantType(t, r, "soil", device.SoilSensorType(), contract.EligibilityMappable)
+	wantType(t, r, "flow", device.FlowSensorType(testVersion), contract.EligibilityMappable)
+	wantType(t, r, "soil", device.SoilSensorType(testVersion), contract.EligibilityMappable)
 	r.apply("flow", value(12.5)) // 0.75 m³/h
 	r.apply("soil", value(41.6))
 	if st, _ := flowdef.StateFrom(r.values("flow", flowdef.ClusterID)); st.MeasuredValue == nil || *st.MeasuredValue != 8 {
@@ -267,7 +267,7 @@ func TestSensorFlowAndSoil(t *testing.T) {
 
 func TestBinarySensorCold(t *testing.T) {
 	r := serve(t, binary("cold", "cold"))
-	wantType(t, r, "cold", device.WaterFreezeDetectorType(), contract.EligibilityMappable)
+	wantType(t, r, "cold", device.WaterFreezeDetectorType(testVersion), contract.EligibilityMappable)
 	r.apply("cold", value("on"))
 	if st, _ := booleanstatedef.StateFrom(r.values("cold", booleanstatedef.ClusterID)); !st.StateValue {
 		t.Fatal("cold on: StateValue false, want true")
@@ -305,7 +305,7 @@ func TestSensorMeasurementPatchValue(t *testing.T) {
 // megabyte unit cannot make a megabyte reason.
 func TestSensorLongUnitReason(t *testing.T) {
 	unit := strings.Repeat("\xff", 1<<20)
-	_, v := hamapping.Map(testDevice, []model.Entity{sensor("co2", strings.Repeat("carbon_dioxide", 1<<14), unit), sensor("co2b", "carbon_dioxide", unit)})
+	_, v := mapped(t, testDevice, []model.Entity{sensor("co2", strings.Repeat("carbon_dioxide", 1<<14), unit), sensor("co2b", "carbon_dioxide", unit)})
 	for _, v := range v {
 		if v.State != contract.EligibilityUnmappable || len(v.Reason) > 2048 {
 			t.Errorf("%s: %v, reason of %d bytes, want Unmappable within 2048", v.Key, v.State, len(v.Reason))
@@ -321,7 +321,7 @@ func TestSensorLegacyMicroSign(t *testing.T) {
 		cluster    datatype.ClusterID
 	}{{"pm25", "pm25", pm25def.ClusterID}, {"pm10", "pm10", pm10def.ClusterID}} {
 		r := serve(t, sensor(c.key, c.class, "µg/m³"))
-		wantType(t, r, c.key, device.AirQualitySensorType(), contract.EligibilityMappable)
+		wantType(t, r, c.key, device.AirQualitySensorType(testVersion), contract.EligibilityMappable)
 		r.apply(c.key, value(200.0))
 		if mv := measuredValue(t, r, c.key, c.cluster); mv == nil || *mv != 200 {
 			t.Errorf("%s: MeasuredValue %v, want 200", c.key, mv)

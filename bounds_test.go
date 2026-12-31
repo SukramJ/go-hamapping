@@ -11,8 +11,6 @@ import (
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
-
-	"sukramj.dev/go-hamapping"
 )
 
 // TestSelectLabelsCutByBytes: go-fabric bounds a string by its UTF-8
@@ -24,7 +22,7 @@ func TestSelectLabelsCutByBytes(t *testing.T) {
 	e := entity("sel", hacatalog.PlatformSelect, model.Description{
 		Name: model.L(long), Options: &model.Enum{Codes: []string{long, "x" + long}},
 	})
-	p, _ := hamapping.Map(testDevice, []model.Entity{e})
+	p, _ := mapped(t, testDevice, []model.Entity{e})
 	if len(p.Endpoints) != 1 {
 		t.Fatalf("endpoints %+v", p.Endpoints)
 	}
@@ -45,7 +43,7 @@ func TestVendorCutTo32Bytes(t *testing.T) {
 		dev := *testDevice
 		dev.Manufacturer = m
 		e := entity("switch.plug", hacatalog.PlatformSwitch, model.Description{Name: model.L("Plug")})
-		p, _ := hamapping.Map(&dev, []model.Entity{e})
+		p, _ := mapped(t, &dev, []model.Entity{e})
 		got := p.Endpoints[0].Options.Vendor
 		if len(got) > 32 || !utf8.ValidString(got) || !strings.HasPrefix(m, got) || len(got) < 31 {
 			t.Errorf("vendor %q (%d bytes); want the manufacturer cut to a valid prefix of at most 32 bytes", got, len(got))
@@ -71,7 +69,7 @@ func TestBridgedProductName(t *testing.T) {
 		dev := *testDevice
 		dev.Model, dev.ModelID = tc.model, tc.modelID
 		e := entity("switch.plug", hacatalog.PlatformSwitch, model.Description{Name: model.L("Plug")})
-		p, _ := hamapping.Map(&dev, []model.Entity{e})
+		p, _ := mapped(t, &dev, []model.Entity{e})
 		devs, err := p.Build(context.Background())
 		if err != nil || len(devs) != 1 {
 			t.Fatalf("model %q/%q: Build %v (%d devices)", tc.model, tc.modelID, err, len(devs))
@@ -104,7 +102,7 @@ func TestBridgedSerialNumber(t *testing.T) {
 		dev := *testDevice
 		dev.SerialNumber = tc.serial
 		e := entity("switch.plug", hacatalog.PlatformSwitch, model.Description{Name: model.L("Plug")})
-		p, _ := hamapping.Map(&dev, []model.Entity{e})
+		p, _ := mapped(t, &dev, []model.Entity{e})
 		devs, err := p.Build(context.Background())
 		if err != nil || len(devs) != 1 {
 			t.Fatalf("serial %q: Build %v (%d devices)", tc.serial, err, len(devs))

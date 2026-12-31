@@ -24,7 +24,7 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/contract"
-	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/surface"
 )
 
 // The standing fuzz targets of the state and command paths. Every input
@@ -349,11 +349,15 @@ var fzPlans = sync.OnceValues(func() (map[string]*Plan, map[string]error) {
 			continue
 		}
 		e := fzEntity(r)
-		if v := verdict(e, r); v.State == contract.EligibilityUnmappable {
+		p, err := newPlan(surface.Policies{Version: surface.Matter16}, fzDevice, Options{})
+		if err != nil {
+			refused[r.ID] = err
+			continue
+		}
+		if v := verdict(p.version, e, r); v.State == contract.EligibilityUnmappable {
 			refused[r.ID] = errors.New(v.Reason)
 			continue
 		}
-		p := &Plan{Device: fzDevice, bindings: map[string]*binding{}, devices: map[string]*device.Device{}}
 		b := &binding{plan: p, row: r, entity: e, orig: e, key: e.Key(), stable: stableKey(fzDevice, e, p.opts)}
 		ep := p.endpoint(b)
 		if b.noPorts != "" {
@@ -755,7 +759,7 @@ func FuzzMap(f *testing.F) {
 				Manufacturer: s.str(nil), SerialNumber: s.str(nil),
 			}
 		}
-		plan, verdicts := Map(dev, entities)
+		plan, verdicts := mapped16(t, dev, entities)
 		if len(verdicts) != len(entities) {
 			t.Fatalf("%d verdicts for %d entities", len(verdicts), len(entities))
 		}
@@ -906,7 +910,7 @@ func FuzzMapBuilds(f *testing.F) {
 		if find(e) != r {
 			return
 		}
-		p, v := Map(fzDevice, []model.Entity{e})
+		p, v := mapped16(t, fzDevice, []model.Entity{e})
 		if v[0].State == contract.EligibilityUnmappable {
 			return
 		}

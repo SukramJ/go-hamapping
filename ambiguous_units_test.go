@@ -45,7 +45,7 @@ func TestAmbiguousUnitsBuild(t *testing.T) {
 					Name: model.L("e"), DeviceClass: model.DeviceClass(class), Unit: model.Unit(legacy),
 					StateClass: hacatalog.StateClass("measurement"),
 				})
-				plan, v := hamapping.Map(testDevice, []model.Entity{e})
+				plan, v := mapped(t, testDevice, []model.Entity{e})
 				if len(v) != 1 || v[0].State != contract.EligibilityMappable {
 					continue
 				}

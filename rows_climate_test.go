@@ -30,10 +30,10 @@ import (
 )
 
 // TestClimatePresetsArePartial: go-fabric's Thermostat server refuses a
-// preset without setpoints (go-fabric cluster/thermo/presets.go:218-233 @v0.47.0),
+// preset without setpoints (go-fabric cluster/thermo/presets.go:220-235 @v0.52.0),
 // and a preset mode carries none, so the presets are a caveat.
 func TestClimatePresetsArePartial(t *testing.T) {
-	_, v := hamapping.Map(testDevice, []model.Entity{entity("hvac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+	_, v := mapped(t, testDevice, []model.Entity{entity("hvac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
 		"modes": []string{"heat"}, "preset_modes": []string{"none", "eco"},
 	}})})
 	if v[0].Row != "climate/thermostat" || v[0].State != contract.EligibilityPartial || !strings.Contains(v[0].Reason, "preset modes") {
@@ -48,7 +48,7 @@ func TestClimateAirConditioner(t *testing.T) {
 		"fan_modes": []string{"auto", "off", "low", "medium", "high"},
 	}})
 	r := serve(t, e)
-	wantType(t, r, "ac", device.RoomAirConditionerType(), contract.EligibilityPartial)
+	wantType(t, r, "ac", device.RoomAirConditionerType(testVersion), contract.EligibilityPartial)
 	r.apply("ac", on(map[string]any{"state": "cool", "current_temperature": 26, "temperature": 24, "fan_mode": "medium", "current_humidity": 55}))
 	if st, _ := onoffdef.StateFrom(r.values("ac", onoffdef.ClusterID)); !st.OnOff {
 		t.Fatal("OnOff false while cooling")
@@ -100,7 +100,7 @@ func TestClimateAirConditioner(t *testing.T) {
 }
 
 func TestClimateFanModesWithoutPower(t *testing.T) {
-	_, v := hamapping.Map(testDevice, []model.Entity{entity("hvac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
+	_, v := mapped(t, testDevice, []model.Entity{entity("hvac", hacatalog.PlatformClimate, model.Description{Extra: map[string]any{
 		"supported_features": []string{"FAN_MODE"}, "modes": []string{"heat"}, "fan_modes": []string{"low", "high"},
 	}})})
 	if v[0].Row != "climate/thermostat" || v[0].State != contract.EligibilityPartial {
@@ -207,7 +207,7 @@ func TestSetpointBoundsMappableBuilds(t *testing.T) {
 					x["max_temp"] = b[1]
 				}
 				e := entity("e", s.p, model.Description{Unit: model.Unit(unit), Extra: x})
-				p, v := hamapping.Map(testDevice, []model.Entity{e})
+				p, v := mapped(t, testDevice, []model.Entity{e})
 				_, err := p.Build(context.Background())
 				p.Close()
 				inverted := b[0] != nil && b[1] != nil && toF(b[0]) > toF(b[1])
@@ -269,7 +269,7 @@ func TestSetpointBoundsRefused(t *testing.T) {
 		if c.max != nil {
 			x["max_temp"] = c.max
 		}
-		p, v := hamapping.Map(testDevice, []model.Entity{entity("e", c.p, model.Description{Unit: model.Unit(c.unit), Extra: x})})
+		p, v := mapped(t, testDevice, []model.Entity{entity("e", c.p, model.Description{Unit: model.Unit(c.unit), Extra: x})})
 		if c.reason != "" {
 			if v[0].State != contract.EligibilityUnmappable || v[0].Reason != c.reason || len(p.Endpoints) != 0 {
 				t.Errorf("%s %v %v..%v: %+v, want unmappable %q", c.p, c.extra, c.min, c.max, v[0], c.reason)

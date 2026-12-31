@@ -15,7 +15,6 @@ import (
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/diagreport"
-	"thingfabric.dev/go-fabric/schema"
 )
 
 // SectionSource is the source name of every section the mapping adds to a
@@ -378,14 +377,14 @@ func (p *Plan) section(title, key string, ep *Endpoint, rider bool) diagreport.S
 	add("entry", v.Row)
 	add("result", v.State.String())
 	add("reason", v.Reason)
-	if name, ok := schema.DeviceTypeName(v.DeviceType); ok && v.DeviceType != 0 {
+	if name, ok := p.version.DeviceTypeName(v.DeviceType); ok && v.DeviceType != 0 {
 		add("kind", name)
 	} else if ep != nil && ep.Type != nil && !rider {
 		add("kind", ep.Type.Name)
 	}
 	names := make([]string, 0, len(v.Clusters))
 	for _, id := range v.Clusters {
-		if n, ok := schema.ClusterName(id); ok {
+		if n, ok := p.version.ClusterName(id); ok {
 			names = append(names, n)
 		} else {
 			names = append(names, fmt.Sprintf("0x%04x", uint32(id)))

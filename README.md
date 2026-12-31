@@ -79,7 +79,11 @@ lifecycle are go-fabric's
 ([embed in a daemon](https://github.com/thingfabric/go-fabric/blob/main/docs/guides/embed-in-a-daemon.md)):
 
 ```go
-plan, verdicts := hamapping.Map(dev, []model.Entity{lamp}) // lamp: a go-hamqtt light entity
+policies := node.SurfacePolicies{Version: node.Matter16} // the value of the node's Config.Surface
+plan, verdicts, err := hamapping.Map(policies, dev, []model.Entity{lamp}) // lamp: a go-hamqtt light entity
+if err != nil {
+	return err
+}
 devices, err := plan.Build(ctx)
 if err != nil {
 	return err
@@ -93,13 +97,19 @@ for _, d := range devices {
 plan.Apply(ctx, lamp.Key(), state) // each state the daemon reads
 ```
 
+The daemon names the Matter version, once, in the policies it gives its node
+and `Map`; the module chooses none. `Map` refuses policies without a version, or
+with one go-fabric does not serve, with go-fabric's error
+(`surface.ErrNoVersion`, `surface.ErrUnsupportedVersion`), and the node refuses
+a device of other policies than its own.
+
 `verdicts` says for each entity what Matter makes of it, with a reason an
 operator can read for a Partial or Unmappable one. A source whose entity
 key can change (a Home Assistant entity id the user renames) passes the
 identity that survives the rename, so the endpoint keeps its number:
 
 ```go
-plan, _ := hamapping.Map(dev, entities, hamapping.Options{
+plan, _, err := hamapping.Map(policies, dev, entities, hamapping.Options{
 	StableKey: func(e model.Entity) string { return registryID[e.Key()] },
 })
 ```
@@ -114,14 +124,15 @@ interfaces of those clusters. Without it, or with a host that lacks a
 port, the entity gets no endpoint and a verdict that says so:
 
 ```go
-plan, _ := hamapping.Map(dev, entities, hamapping.Options{
+plan, _, err := hamapping.Map(policies, dev, entities, hamapping.Options{
 	Ports: func(e model.Entity) any { return relays[e.Key()] }, // nil: no ports
 })
 ```
 
 ## Configuration
 
-None: the table is the module's. A daemon states what its entities
+The Matter version and the surface policies are the daemon's (above); the table
+is the module's. A daemon states what its entities
 support in `model.Description.Extra` under the catalog's key names
 ([`docs/rows.md`](docs/rows.md#the-format)); which `state.<key>` and
 `extra.<key>` names each platform's rows read, and which have a catalog

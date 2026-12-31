@@ -20,7 +20,7 @@ import (
 // row and the entities riding on it, with today's text, unwrapping to
 // go-fabric's error.
 func TestBuildError(t *testing.T) {
-	p, _ := hamapping.Map(testDevice, []model.Entity{sensor("bat", "battery", "%"), sensor("t", "temperature", "°C")})
+	p, _ := mapped(t, testDevice, []model.Entity{sensor("bat", "battery", "%"), sensor("t", "temperature", "°C")})
 	defer p.Close()
 	ep := &p.Endpoints[0]
 	ep.Declarations = append(ep.Declarations, ep.Declarations...) // a cluster declared twice: go-fabric refuses
@@ -66,7 +66,7 @@ func TestBuildErrorOwner(t *testing.T) {
 		return []model.Entity{sensor("bat2", "battery", "%"), sensor("t", "temperature", "°C"), sensor("bat1", "battery", "%")}
 	}
 	t.Run("rider", func(t *testing.T) {
-		p, _ := hamapping.Map(testDevice, entities())
+		p, _ := mapped(t, testDevice, entities())
 		be := build(t, p)
 		if be.Key != "t" || be.Owner != "bat2" || !slices.Equal(be.Riders, []string{"bat1", "bat2"}) {
 			t.Fatalf("BuildError %+v; want Key t, Owner bat2 (the second battery)", be)
@@ -76,14 +76,14 @@ func TestBuildErrorOwner(t *testing.T) {
 		}
 	})
 	t.Run("primary", func(t *testing.T) {
-		p, _ := hamapping.Map(testDevice, entities())
+		p, _ := mapped(t, testDevice, entities())
 		p.Endpoints[0].Type = nil // go-fabric refuses the endpoint whatever rides on it
 		if be := build(t, p); be.Owner != "t" {
 			t.Fatalf("BuildError %+v; want Owner t", be)
 		}
 	})
 	t.Run("not isolated", func(t *testing.T) {
-		p, _ := hamapping.Map(testDevice, []model.Entity{sensor("bat", "battery", "%"), sensor("t", "temperature", "°C")})
+		p, _ := mapped(t, testDevice, []model.Entity{sensor("bat", "battery", "%"), sensor("t", "temperature", "°C")})
 		ep := &p.Endpoints[0]
 		ep.Declarations = append(ep.Declarations, ep.Declarations...) // refused only as a whole
 		if be := build(t, p); be.Owner != "t" {
@@ -91,7 +91,7 @@ func TestBuildErrorOwner(t *testing.T) {
 		}
 	})
 	t.Run("no riders", func(t *testing.T) {
-		p, _ := hamapping.Map(testDevice, []model.Entity{sensor("t", "temperature", "°C")})
+		p, _ := mapped(t, testDevice, []model.Entity{sensor("t", "temperature", "°C")})
 		ep := &p.Endpoints[0]
 		ep.Declarations = append(ep.Declarations, ep.Declarations...)
 		if be := build(t, p); be.Owner != "t" || len(be.Riders) != 0 {
@@ -103,7 +103,7 @@ func TestBuildErrorOwner(t *testing.T) {
 // TestRefusedPlanServesNothing: a Build that fails after building earlier
 // endpoints leaves no device behind and does not build again.
 func TestRefusedPlanServesNothing(t *testing.T) {
-	p, _ := hamapping.Map(testDevice, []model.Entity{sensor("a", "temperature", "°C"), sensor("b", "humidity", "%")})
+	p, _ := mapped(t, testDevice, []model.Entity{sensor("a", "temperature", "°C"), sensor("b", "humidity", "%")})
 	defer p.Close()
 	last := &p.Endpoints[len(p.Endpoints)-1]
 	last.Declarations = append(last.Declarations, last.Declarations...)

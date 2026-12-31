@@ -52,7 +52,7 @@ func TestPlanIsInputOrderIndependent(t *testing.T) {
 	}
 	want := ""
 	permutations(in, func(order []model.Entity) {
-		p, v := hamapping.Map(testDevice, order)
+		p, v := mapped(t, testDevice, order)
 		got := shape(p)
 		if want == "" {
 			want = got
@@ -72,7 +72,7 @@ func TestPlanIsInputOrderIndependent(t *testing.T) {
 	// Without a primary the riders are endpoints of their own, also in
 	// stable-key order.
 	permutations([]model.Entity{sensor("sensor.bat2", "battery", "%"), sensor("sensor.bat1", "battery", "%")}, func(order []model.Entity) {
-		p, _ := hamapping.Map(testDevice, order)
+		p, _ := mapped(t, testDevice, order)
 		if len(p.Endpoints) != 2 || p.Endpoints[0].Key != "sensor.bat1" || p.Endpoints[1].Key != "sensor.bat2" {
 			t.Errorf("order %v: plan %s; want sensor.bat1, sensor.bat2", keys(order), shape(p))
 		}
@@ -86,8 +86,8 @@ func TestPrimarySurvivesARename(t *testing.T) {
 	ids := map[string]string{"sensor.a": "2", "sensor.b": "1", "sensor.zzz": "1"}
 	opts := hamapping.Options{StableKey: func(e model.Entity) string { return ids[e.Key()] }}
 	bat := sensor("sensor.bat", "battery", "%")
-	before, _ := hamapping.Map(testDevice, []model.Entity{sensor("sensor.a", "temperature", "°C"), sensor("sensor.b", "humidity", "%"), bat}, opts)
-	after, _ := hamapping.Map(testDevice, []model.Entity{sensor("sensor.a", "temperature", "°C"), sensor("sensor.zzz", "humidity", "%"), bat}, opts)
+	before, _ := mapped(t, testDevice, []model.Entity{sensor("sensor.a", "temperature", "°C"), sensor("sensor.b", "humidity", "%"), bat}, opts)
+	after, _ := mapped(t, testDevice, []model.Entity{sensor("sensor.a", "temperature", "°C"), sensor("sensor.zzz", "humidity", "%"), bat}, opts)
 	b, a := before.Endpoints[0], after.Endpoints[0]
 	if b.Key != "sensor.b" || a.Key != "sensor.zzz" || a.Options.StableKey != b.Options.StableKey {
 		t.Errorf("primary %s (%v) before, %s (%v) after the rename; want the renamed entity both times", b.Key, b.Options.StableKey, a.Key, a.Options.StableKey)
