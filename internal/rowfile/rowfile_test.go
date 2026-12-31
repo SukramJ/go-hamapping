@@ -113,6 +113,7 @@ func TestParseRefuses(t *testing.T) {
 		"id":                    {"id: plug", "id: a/b"},
 		"twice":                 {"id: rest", "id: plug"},
 		"two kinds":             {"handle: Off", "handle: Off\n            write: [OnOff]"},
+		"switched off handle":   {"handle: Off", "handle: Off\n            unless_switched_off: true"},
 		"no kind":               {"handle: Off", "method: x"},
 		"raw and json":          {"json: {state: {const: \"OFF\"}}", "json: {state: {const: \"OFF\"}}\n            raw: {const: x}"},
 		"func":                  {"from: state, enum", "from: state, func: sqrt, enum"},

@@ -86,8 +86,8 @@ validator of go-fabric judges every generated declaration.
   cluster's attributes and command. A materializer is code, not data, because
   the list's length is the entity's; ModeSelect has one. Thermostat presets
   were planned as the second and wait for go-fabric: its Thermostat server
-  requires setpoints on every preset (`cluster/thermo/presets.go:218-233` at
-  v0.47.0), which a Home Assistant preset mode does not carry.
+  requires setpoints on every preset (`cluster/thermo/presets.go:220-235` at
+  v0.52.0), which a Home Assistant preset mode does not carry.
 - A handled command may carry `otherwise`, the handler's response when none
   of its commands' `if` holds (RvcRunMode's UnsupportedMode, KeypadInput's
   UnsupportedKey).

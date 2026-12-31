@@ -101,14 +101,14 @@ func cameraEntity(features int) model.Entity {
 func TestCamera(t *testing.T) {
 	asked := 0
 	ports := hamapping.Options{Ports: func(model.Entity) any { asked++; return cameraHost{} }}
-	p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, ports)
-	if len(v) != 1 || v[0].Row != "camera/camera" || v[0].State != contract.EligibilityPartial || v[0].DeviceType != device.CameraType().ID {
+	p, v := mapped(t, testDevice, []model.Entity{cameraEntity(2)}, ports)
+	if len(v) != 1 || v[0].Row != "camera/camera" || v[0].State != contract.EligibilityPartial || v[0].DeviceType != device.CameraType(testVersion).ID {
 		t.Fatalf("verdicts %+v", v)
 	}
 	if asked != 1 {
 		t.Errorf("the host was asked %d times, want 1", asked)
 	}
-	if len(p.Endpoints) != 1 || p.Endpoints[0].Type.ID != device.CameraType().ID || len(p.Endpoints[0].Declarations) != 2 {
+	if len(p.Endpoints) != 1 || p.Endpoints[0].Type.ID != device.CameraType(testVersion).ID || len(p.Endpoints[0].Declarations) != 2 {
 		t.Fatalf("endpoints %+v", p.Endpoints)
 	}
 	devs, err := p.Build(context.Background())
@@ -149,7 +149,7 @@ func TestCameraWithoutHostPorts(t *testing.T) {
 		"no stream port": {{Ports: func(model.Entity) any { return providerPort{} }}},
 	} {
 		t.Run(name, func(t *testing.T) {
-			p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(3)}, opts...)
+			p, v := mapped(t, testDevice, []model.Entity{cameraEntity(3)}, opts...)
 			if len(p.Endpoints) != 0 {
 				t.Fatalf("endpoints %+v", p.Endpoints)
 			}
@@ -161,7 +161,7 @@ func TestCameraWithoutHostPorts(t *testing.T) {
 			}
 		})
 	}
-	_, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(1)}, hamapping.Options{Ports: func(model.Entity) any { return cameraHost{} }})
+	_, v := mapped(t, testDevice, []model.Entity{cameraEntity(1)}, hamapping.Options{Ports: func(model.Entity) any { return cameraHost{} }})
 	if len(v) != 1 || v[0].Row != "camera/unmapped" || v[0].State != contract.EligibilityUnmappable ||
 		v[0].Reason != "a camera without the STREAM feature has no live stream; the device type without one, SnapshotCamera, has no row" {
 		t.Fatalf("ON_OFF only: %+v", v)
@@ -247,7 +247,7 @@ func TestCameraSessionBounds(t *testing.T) {
 	opts := func(h any) hamapping.Options {
 		return hamapping.Options{Ports: func(model.Entity) any { return h }}
 	}
-	p, _ := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(boundedHost{total: 5, perFabric: 2}))
+	p, _ := mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(boundedHost{total: 5, perFabric: 2}))
 	if d := providerDeclare(t, p); d.MaxSessions != 5 || d.MaxSessionsPerFabric != 2 || d.ProviderPort == nil {
 		t.Fatalf("with bounds: MaxSessions %d, MaxSessionsPerFabric %d, port %v", d.MaxSessions, d.MaxSessionsPerFabric, d.ProviderPort)
 	}
@@ -256,19 +256,19 @@ func TestCameraSessionBounds(t *testing.T) {
 	}
 	p.Close()
 
-	p, _ = hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(cameraHost{}))
+	p, _ = mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(cameraHost{}))
 	if d := providerDeclare(t, p); d.MaxSessions != 0 || d.MaxSessionsPerFabric != 0 {
 		t.Fatalf("without bounds: MaxSessions %d, MaxSessionsPerFabric %d", d.MaxSessions, d.MaxSessionsPerFabric)
 	}
 
-	p, _ = hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(boundedHost{total: -1}))
+	p, _ = mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(boundedHost{total: -1}))
 	_, err := p.Build(context.Background())
 	var be *hamapping.BuildError
 	if !errors.As(err, &be) || !errors.Is(err, camera.ErrNegativeMaxSessions) {
 		t.Fatalf("Build with a negative bound: %v, want a *BuildError wrapping camera.ErrNegativeMaxSessions", err)
 	}
 
-	p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(boundsOnlyHost{}))
+	p, v := mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(boundsOnlyHost{}))
 	if len(p.Endpoints) != 0 || len(v) != 1 || v[0].State != contract.EligibilityUnmappable ||
 		v[0].Reason != "camera/camera: the consumer serves no host ports for WebRtcTransportProvider" {
 		t.Fatalf("bounds without a ProviderPort: endpoints %+v, verdicts %+v", p.Endpoints, v)
@@ -290,7 +290,7 @@ func TestCameraSessionEviction(t *testing.T) {
 		return hamapping.Options{Ports: func(model.Entity) any { return h }}
 	}
 	host := evictingHost{boundedHost: boundedHost{total: 5, perFabric: 2}, idle: 30 * time.Second, across: true}
-	p, _ := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(host))
+	p, _ := mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(host))
 	if d := providerDeclare(t, p); d.MaxSessions != 5 || d.MaxSessionsPerFabric != 2 ||
 		d.EvictIdle != 30*time.Second || !d.EvictAcrossFabrics || d.ProviderPort == nil {
 		t.Fatalf("with bounds and eviction: MaxSessions %d, MaxSessionsPerFabric %d, EvictIdle %v, EvictAcrossFabrics %v, port %v",
@@ -301,7 +301,7 @@ func TestCameraSessionEviction(t *testing.T) {
 	}
 	p.Close()
 
-	p, _ = hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(evictionOnlyHost{idle: time.Minute, across: true}))
+	p, _ = mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(evictionOnlyHost{idle: time.Minute, across: true}))
 	if d := providerDeclare(t, p); d.MaxSessions != 0 || d.MaxSessionsPerFabric != 0 ||
 		d.EvictIdle != time.Minute || !d.EvictAcrossFabrics || d.ProviderPort == nil {
 		t.Fatalf("eviction without bounds: MaxSessions %d, MaxSessionsPerFabric %d, EvictIdle %v, EvictAcrossFabrics %v, port %v",
@@ -312,19 +312,19 @@ func TestCameraSessionEviction(t *testing.T) {
 	}
 	p.Close()
 
-	p, _ = hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(boundedHost{total: 5, perFabric: 2}))
+	p, _ = mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(boundedHost{total: 5, perFabric: 2}))
 	if d := providerDeclare(t, p); d.EvictIdle != 0 || d.EvictAcrossFabrics {
 		t.Fatalf("without eviction: EvictIdle %v, EvictAcrossFabrics %v", d.EvictIdle, d.EvictAcrossFabrics)
 	}
 
-	p, _ = hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(evictingHost{boundedHost: boundedHost{total: 5}, idle: -time.Second}))
+	p, _ = mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(evictingHost{boundedHost: boundedHost{total: 5}, idle: -time.Second}))
 	_, err := p.Build(context.Background())
 	var be *hamapping.BuildError
 	if !errors.As(err, &be) || !errors.Is(err, camera.ErrNegativeEvictIdle) {
 		t.Fatalf("Build with a negative idle time: %v, want a *BuildError wrapping camera.ErrNegativeEvictIdle", err)
 	}
 
-	p, v := hamapping.Map(testDevice, []model.Entity{cameraEntity(2)}, opts(evictionNoPortHost{}))
+	p, v := mapped(t, testDevice, []model.Entity{cameraEntity(2)}, opts(evictionNoPortHost{}))
 	if len(p.Endpoints) != 0 || len(v) != 1 || v[0].State != contract.EligibilityUnmappable ||
 		v[0].Reason != "camera/camera: the consumer serves no host ports for WebRtcTransportProvider" {
 		t.Fatalf("eviction without a ProviderPort: endpoints %+v, verdicts %+v", p.Endpoints, v)

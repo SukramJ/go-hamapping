@@ -10,7 +10,7 @@ cites:
   - go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)
   - "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)"
   - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
-  - "go-fabric cluster/onoff/server.go:51-70,528-547,572-576,597-601 @v0.47.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"
+  - "go-fabric cluster/onoff/server.go:55-77,633-654,679-683,704-708 @v0.52.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"
 rows:
   - id: extended_color
     when:
@@ -24,7 +24,7 @@ rows:
       - "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)"
       - matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (OnOff LT, LevelControl OO+LT, ColorControl XY+CT mandatory, HS optional)
       - matter.js packages/model/src/standard/resources/color-control.resource.ts:41-47,58-64,97-104,139-154 @862ad75f (CurrentHue, CurrentSaturation, CurrentX, ColorTemperatureMireds)
-      - go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)
+      - go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.52.0 (LevelFromUnit, UnitFromLevel)
     clusters: &light_color
       # The row is the server's actuator (ports: row): go-fabric's OnOff server
       # runs the commands and asks the row to switch on or off.
@@ -42,8 +42,13 @@ rows:
           # An unknown state is no level, unless the state carries one.
           - {attribute: CurrentLevel, from: state, enum: {unknown: null}}
           - {attribute: CurrentLevel, from: state.brightness, per: extra.brightness_scale, scale: 254, min: 1, max: 254}
+        # A level command that ends at the minimum switches the light off, and
+        # the level it reached is told after the Off: with its ON it would
+        # switch the light on again (unless_switched_off, the coupled colour
+        # temperature's lines too).
         commands: &light_level_cmds
           - change: [CurrentLevel]
+            unless_switched_off: true
             json:
               state: {const: "ON"}
               brightness: {field: CurrentLevel, scale: 0.003937007874015748, times: extra.brightness_scale}
@@ -81,6 +86,7 @@ rows:
             change: [ColorTemperatureMireds]
             if: {field: ColorMode, in: [ColorModeColorTemperatureMireds]}
             unless: [ColorMode]
+            unless_switched_off: true
             when: {extra: {color_temp_kelvin: {true: false}}}
             json:
               state: {const: "ON"}
@@ -89,6 +95,7 @@ rows:
             change: [ColorTemperatureMireds]
             if: {field: ColorMode, in: [ColorModeColorTemperatureMireds]}
             unless: [ColorMode]
+            unless_switched_off: true
             when: {extra: {color_temp_kelvin: {true: true}}}
             json:
               state: {const: "ON"}
@@ -126,7 +133,7 @@ rows:
       - "home-assistant/core homeassistant/components/mqtt/light/schema_json.py:153-161 @2026.12.2 (a limit from mireds, else kelvin, else the default)"
       - "home-assistant/core homeassistant/components/light/entity.py:85-86,167-175 @2026.12.2 (the class defaults; the limits stated only with color_temp)"
       - matter.js packages/model/src/standard/elements/extended-color-light.element.ts:28-53 @862ad75f (ColorControl XY+CT mandatory, HS optional)
-      - go-fabric cluster/spec/colorcontrol/colorconversion.go:125-178 @v0.47.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)
+      - go-fabric cluster/spec/colorcontrol/colorconversion.go:125-178 @v0.52.0 (RGBToXY, XYToRGB, matter.js ColorConversionUtils.ts)
       - "home-assistant/core homeassistant/components/light/helper.py:253-276,279-300 @2026.12.2 (light.turn_on emulates color_temp_kelvin on a light without color_temp: rgbww through color_temperature_to_rgbww with the light's kelvin limits, else, where it supports colour, through color_temperature_to_hs, then hs to rgb, rgbw or rgbww)"
       - home-assistant/core homeassistant/components/light/services.py:49 @2026.12.2 (the turn_on service runs process_turn_on_params)
       - "home-assistant-matter-hub packages/backend/src/matter/behaviors/color-control-server.ts:428-465 @664575a (MoveToColorTemperature sends the target in kelvin with no check of the light's colour modes)"
@@ -200,6 +207,7 @@ rows:
           - change: [ColorTemperatureMireds]
             if: {field: ColorMode, in: [ColorModeColorTemperatureMireds]}
             unless: [ColorMode]
+            unless_switched_off: true
             when: {extra: {color_temp_kelvin: {true: false}}}
             json:
               state: {const: "ON"}
@@ -207,6 +215,7 @@ rows:
           - change: [ColorTemperatureMireds]
             if: {field: ColorMode, in: [ColorModeColorTemperatureMireds]}
             unless: [ColorMode]
+            unless_switched_off: true
             when: {extra: {color_temp_kelvin: {true: true}}}
             json:
               state: {const: "ON"}
@@ -219,7 +228,7 @@ rows:
     verdict: mappable
     cites:
       - matter.js packages/model/src/standard/elements/dimmable-light.element.ts:28-39 @862ad75f (OnOff LT, LevelControl LT+OO, CurrentLevel 1 to 254)
-      - go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.47.0 (LevelFromUnit, UnitFromLevel)
+      - go-fabric cluster/spec/levelcontrol/values.go:29-46 @v0.52.0 (LevelFromUnit, UnitFromLevel)
     clusters:
       - cluster: OnOff
         ports: row

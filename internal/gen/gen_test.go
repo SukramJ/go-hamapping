@@ -326,6 +326,22 @@ func TestGenerateStateIf(t *testing.T) {
 	}
 }
 
+// TestGenerateUnlessSwitchedOff: the change line asks whether a level command
+// switched the device off before it hands the change out.
+func TestGenerateUnlessSwitchedOff(t *testing.T) {
+	src := strings.Replace(base, "          - change: [LockState]\n", "          - change: [LockState]\n            unless_switched_off: true\n", 1)
+	if src == base {
+		t.Fatal("the base row has no change line")
+	}
+	out, err := GenerateFiles([]rowfile.File{parse(t, src)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(out), "&& !b.switchedOff(ctx) {") {
+		t.Errorf("no test of switchedOff:\n%s", out)
+	}
+}
+
 func TestGenerateEnumNull(t *testing.T) {
 	src := strings.Replace(base, "enum: {locked: LockStateLocked}}", "enum: {locked: LockStateLocked, jammed: null}}", 1)
 	out, err := GenerateFiles([]rowfile.File{parse(t, src)})

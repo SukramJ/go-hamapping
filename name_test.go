@@ -37,7 +37,7 @@ func renamedEntity(name string) *renamed {
 // label as given, without the device name; a long one is cut to 32 bytes.
 func TestNameVerbatim(t *testing.T) {
 	opts := hamapping.Options{Name: userName}
-	p, _ := hamapping.Map(testDevice, []model.Entity{renamedEntity("Coffee machine")}, opts)
+	p, _ := mapped(t, testDevice, []model.Entity{renamedEntity("Coffee machine")}, opts)
 	if got := p.Endpoints[0].Options.Name; got != "Coffee machine" {
 		t.Errorf("label %q; want the verbatim name %q", got, "Coffee machine")
 	}
@@ -47,9 +47,9 @@ func TestNameVerbatim(t *testing.T) {
 		// the cut snaps back to byte 31, as device.ComposeNodeLabel cuts.
 		strings.Repeat("x", 31) + "ä" + "yyy",
 	} {
-		p, _ = hamapping.Map(testDevice, []model.Entity{renamedEntity(long)}, opts)
+		p, _ = mapped(t, testDevice, []model.Entity{renamedEntity(long)}, opts)
 		got := p.Endpoints[0].Options.Name
-		if want := device.ComposeNodeLabel(long, ""); got != want {
+		if want := device.ComposeNodeLabel(testVersion, long, ""); got != want {
 			t.Errorf("label %q; want %q, the name cut as ComposeNodeLabel cuts", got, want)
 		}
 		if len(got) > 32 || !utf8.ValidString(got) || !strings.HasPrefix(long, got) {
@@ -62,7 +62,7 @@ func TestNameVerbatim(t *testing.T) {
 // name or verbatim false, the label is composed as before.
 func TestNameDefaultUnchanged(t *testing.T) {
 	ents := func() []model.Entity { return []model.Entity{renamedEntity("Coffee machine")} }
-	plain, _ := hamapping.Map(testDevice, ents())
+	plain, _ := mapped(t, testDevice, ents())
 	want := plain.Endpoints[0].Options.Name
 	if want == "Coffee machine" || want == "" {
 		t.Fatalf("default label %q; want the composed one", want)
@@ -72,7 +72,7 @@ func TestNameDefaultUnchanged(t *testing.T) {
 		"empty":        func(model.Entity) (string, bool) { return "", true },
 		"not verbatim": func(model.Entity) (string, bool) { return "Coffee machine", false },
 	} {
-		p, _ := hamapping.Map(testDevice, ents(), hamapping.Options{Name: fn})
+		p, _ := mapped(t, testDevice, ents(), hamapping.Options{Name: fn})
 		if got := p.Endpoints[0].Options.Name; got != want {
 			t.Errorf("%s: label %q; want the default %q", name, got, want)
 		}
@@ -89,7 +89,7 @@ func TestNameIsCleaned(t *testing.T) {
 		{"Lamp\u0085x", "Lampx"},
 		{strings.Repeat("\xff", 20), strings.Repeat("�", 1)},
 	} {
-		p, _ := hamapping.Map(testDevice, []model.Entity{renamedEntity(c.in)}, hamapping.Options{Name: userName})
+		p, _ := mapped(t, testDevice, []model.Entity{renamedEntity(c.in)}, hamapping.Options{Name: userName})
 		got := p.Endpoints[0].Options.Name
 		if !utf8.ValidString(got) || len(got) > 32 || !strings.HasPrefix(got, c.want) {
 			t.Errorf("%q: label %q (%d bytes); want valid UTF-8 of at most 32 bytes starting %q", c.in, got, len(got), c.want)

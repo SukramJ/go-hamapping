@@ -292,7 +292,7 @@ func TestDiagnosticCommandSectionRiderAndPart(t *testing.T) {
 // and counted once, from the served plan.
 func TestDiagnosticCompositionStalePlan(t *testing.T) {
 	r, n := diagRig(t)
-	again, _ := hamapping.Map(testDevice, []model.Entity{
+	again, _ := mapped(t, testDevice, []model.Entity{
 		entity(diagLamp, hacatalog.PlatformLight, model.Description{Name: model.L(diagLabel), Extra: map[string]any{"supported_color_modes": []string{"onoff"}}}),
 	})
 	t.Cleanup(again.Close)
@@ -330,7 +330,7 @@ func TestDiagnosticCompositionCap(t *testing.T) {
 	for i := range 20 {
 		es = append(es, entity(fmt.Sprintf("text.t_%03d", 19-i), hacatalog.PlatformText, model.Description{}))
 	}
-	p, _ := hamapping.Map(testDevice, es)
+	p, _ := mapped(t, testDevice, es)
 	t.Cleanup(p.Close)
 	src := hamapping.DiagnosticSection(diagreport.KindComposition, func() []*hamapping.Plan { return []*hamapping.Plan{p} })
 	secs := src(context.Background(), &diagreport.Report{Kind: diagreport.KindComposition})

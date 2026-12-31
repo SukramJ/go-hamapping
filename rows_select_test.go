@@ -37,7 +37,7 @@ func TestSelect(t *testing.T) {
 		Name: model.L("Program"), Options: &model.Enum{Codes: []string{"eco", "normal", "intensive"}},
 	})
 	r := serve(t, e)
-	wantType(t, r, "sel", device.ModeSelectType(), contract.EligibilityMappable)
+	wantType(t, r, "sel", device.ModeSelectType(testVersion), contract.EligibilityMappable)
 	r.apply("sel", value("normal"))
 	st, _ := modeselectdef.StateFrom(r.values("sel", modeselectdef.ClusterID))
 	if st.CurrentMode != 1 || len(st.SupportedModes) != 3 || st.SupportedModes[2].Label != "intensive" ||
@@ -58,7 +58,7 @@ func TestSelect(t *testing.T) {
 }
 
 func TestSelectWithoutOptions(t *testing.T) {
-	_, v := hamapping.Map(testDevice, []model.Entity{entity("sel", hacatalog.PlatformSelect, model.Description{})})
+	_, v := mapped(t, testDevice, []model.Entity{entity("sel", hacatalog.PlatformSelect, model.Description{})})
 	if v[0].State != contract.EligibilityUnmappable || v[0].Reason != "a select without options has no modes" {
 		t.Fatalf("verdict %+v", v[0])
 	}
@@ -73,12 +73,12 @@ func options(n int, prefix string) []string {
 }
 
 // TestSelectModeLimit: SupportedModes holds at most 255 entries (go-fabric
-// cluster/spec/modeselect/definition_gen.go:265 @v0.47.0): 255 options build,
+// cluster/spec/modeselect/definition_gen.go:277 @v0.52.0): 255 options build,
 // 256 are unmappable with a reason. What Map calls mappable builds.
 func TestSelectModeLimit(t *testing.T) {
 	for _, n := range []int{255, 256} {
 		e := entity("sel", hacatalog.PlatformSelect, model.Description{Options: &model.Enum{Codes: options(n, "o")}})
-		p, v := hamapping.Map(testDevice, []model.Entity{e})
+		p, v := mapped(t, testDevice, []model.Entity{e})
 		_, err := p.Build(context.Background())
 		p.Close()
 		switch {

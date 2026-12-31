@@ -6,6 +6,47 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.21.0] - 2026-12-31
+
+### Changed
+
+- **Breaking:** `Map` takes the surface policies of the host's node first and
+  returns an error: `Map(policies, dev, entities, opts...) (*Plan, []Verdict,
+  error)`, with `policies` a go-fabric `surface.Policies`
+  (`node.SurfacePolicies`). They name the Matter version, which the module does
+  not choose: a row's device type is the one of that version, and `Plan.Build`
+  gives every device, a part included, the policies (`device.Options.Surface`).
+  Policies go-fabric does not accept are the only error, go-fabric's own —
+  `surface.ErrNoVersion`, `surface.ErrUnsupportedVersion`,
+  `surface.ErrLevelAboveVersion` — and then there is no plan and no verdict.
+  An entity whose device type the version does not have is Unmappable, with a
+  reason that names the version. Migration: `plan, verdicts, err :=
+  hamapping.Map(policies, dev, entities, opts)` with the value the host gives
+  `node.Config.Surface`, `node.SurfacePolicies{Version: node.Matter16}`.
+- go-fabric `v0.47.0` → `v0.52.0`; a host moves to `v0.52.0` or later with it
+  and names its Matter version. Every go-fabric citation is pinned at
+  `v0.52.0`.
+- A specification level in the policies (`Policies.Level`) that does not know
+  an entity's device type is not in the verdict: `Plan.Build` returns a
+  `*BuildError` with `surface.ErrWithheld`, whose `Owner` is the entity to
+  leave out.
+- The row format has `unless_switched_off` for a `change` line
+  (`docs/rows.md`).
+
+### Fixed
+
+- A light that a level command switches off (MoveToLevelWithOnOff to the
+  minimum, a step or a move down to it) stays off where the colour temperature
+  is coupled to the level: the colour temperature was handed out after the OFF
+  with `state: ON`. The brightness of the minimum is no longer handed out
+  before the OFF.
+
+### What a host must do
+
+- Name the Matter version once and hand the same policies to its node and to
+  `Map`; the node refuses a device of other policies.
+- Handle the error of `Map`.
+
 ## [0.20.0] - 2026-12-30
 
 ### Changed

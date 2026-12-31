@@ -6,9 +6,11 @@ package hamapping_test
 import (
 	"strings"
 	"testing"
+	"time"
 
 	"thingfabric.dev/go-fabric/cluster/spec"
 	levelcontroldef "thingfabric.dev/go-fabric/cluster/spec/levelcontrol"
+	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
 	"thingfabric.dev/go-fabric/datatype"
 )
 
@@ -81,5 +83,50 @@ func TestLevelWithOnOffSameLevelDeliversOn(t *testing.T) {
 	got := r.handedOut()
 	if len(got) == 0 || !strings.Contains(got[len(got)-1], `"state":"ON"`) {
 		t.Fatalf("same-level MoveToLevelWithOnOff handed out %q, want ON", got)
+	}
+}
+
+// Off is the last command of a light a level command switches off, whatever
+// moved with the level: over a transition, with the colour temperature coupled
+// to the level, and where an Off ends a running transition. A brightness or a
+// colour temperature handed out after it, which says ON, would switch the light
+// on again.
+func TestSwitchOffIsTheLastCommand(t *testing.T) {
+	couple := levelcontroldef.OptionsCoupleColorTempToLevel
+	to := func(level uint8, tenths uint16) spec.Encodable {
+		return levelcontroldef.MoveToLevelWithOnOffRequest{Level: level, TransitionTime: spec.ValueOf(tenths), OptionsMask: couple, OptionsOverride: couple}
+	}
+	for _, c := range []struct {
+		name, mode string
+		tenths     uint16
+		offAfter   time.Duration
+	}{
+		{"at once", "color_temp", 0, 0},
+		{"over a transition", "color_temp", 20, 0},
+		{"a dimmable light over a transition", "brightness", 20, 0},
+		{"Off during the transition", "color_temp", 100, 3 * time.Second},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := serve(t, light(c.mode))
+			r.apply("light", on(map[string]any{"state": "ON", "brightness": 200, "color_temp": 300}))
+			r.handedOut()
+			if c.offAfter > 0 {
+				r.invoke("light", levelcontroldef.ClusterID, levelcontroldef.CmdMoveToLevelWithOnOff, to(20, c.tenths))
+				if err := r.site.Advance(r.ctx, c.offAfter); err != nil {
+					t.Fatal(err)
+				}
+				r.invoke("light", onoffdef.ClusterID, onoffdef.CmdOff, nil)
+			} else {
+				r.invoke("light", levelcontroldef.ClusterID, levelcontroldef.CmdMoveToLevelWithOnOff, to(0, c.tenths))
+			}
+			if err := r.site.Advance(r.ctx, 15*time.Second); err != nil {
+				t.Fatal(err)
+			}
+			got := r.handedOut()
+			t.Logf("%q", got)
+			if len(got) == 0 || got[len(got)-1] != ` {"state":"OFF"}` {
+				t.Errorf("last command of %q, want OFF", got)
+			}
+		})
 	}
 }

@@ -26,6 +26,8 @@ import (
 
 	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/schema"
+	"thingfabric.dev/go-fabric/surface"
 
 	"sukramj.dev/go-hamapping/internal/rowfile"
 )
@@ -184,9 +186,24 @@ func Generate(dir string) ([]byte, error) {
 	return GenerateFiles(files)
 }
 
+// tableVersion is the Matter version the rows are written against: the
+// generator reads the device types, the clusters and their bounds there. It
+// decides nothing about a host, whose version is Map's; that the table is
+// the same at every version go-fabric serves is a test's.
+const tableVersion = surface.Matter16
+
 // GenerateFiles returns rows_gen.go for files.
 func GenerateFiles(files []rowfile.File) ([]byte, error) {
-	g := &gen{imports: map[string]string{}}
+	return generateAt(tableVersion, files)
+}
+
+// generateAt is GenerateFiles read at Matter version v.
+func generateAt(v surface.Version, files []rowfile.File) ([]byte, error) {
+	p, err := v.Profile()
+	if err != nil {
+		return nil, fmt.Errorf("gen: %w", err)
+	}
+	g := &gen{imports: map[string]string{}, version: p, defs: defsAt(p)}
 	var body bytes.Buffer
 	body.WriteString("var rows = []rowSpec{\n")
 	for _, f := range files {
@@ -265,6 +282,9 @@ func portions(files []rowfile.File) []string {
 }
 
 type gen struct {
+	// version is the Matter version read, defs its cluster packages.
+	version *schema.VersionProfile
+	defs    map[string]def
 	imports map[string]string
 	std     map[string]bool
 	// datatype is set when the emitted code names a go-fabric datatype
@@ -372,7 +392,7 @@ func (g *gen) useStd(p string) {
 
 // specPkg is go-fabric's cluster/spec, the package of spec.Nullable, the
 // type of a nullable attribute's Patch field (go-fabric
-// cluster/spec/codec.go:333-336 @v0.47.0).
+// cluster/spec/codec.go:366-369 @v0.52.0).
 const specPkg = "thingfabric.dev/go-fabric/cluster/spec"
 
 // useSpec imports cluster/spec into the generated file.
@@ -402,9 +422,9 @@ func nullableStruct(t reflect.Type) (reflect.Type, bool) {
 	return f.Type, true
 }
 
-// deviceType returns the go-fabric device type named name.
-func deviceType(name string) (*device.Type, bool) {
-	for _, t := range device.Types() {
+// deviceType returns the go-fabric device type named name in p's version.
+func deviceType(p *schema.VersionProfile, name string) (*device.Type, bool) {
+	for _, t := range device.Types(p) {
 		if t.Name == name {
 			return t, true
 		}
@@ -419,7 +439,7 @@ func allowed(t *device.Type, id datatype.ClusterID) bool {
 	if _, ok := t.Server(id); ok {
 		return true
 	}
-	r, ok := device.BridgedNodeType().Server(id)
+	r, ok := device.BridgedNodeType(t.Version).Server(id)
 	return ok && r.Conformance == device.ConditionBridgedPowerSourceInfo
 }
 
@@ -449,11 +469,11 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 		w.WriteString("},\n")
 		return nil
 	}
-	t, ok := deviceType(r.Type)
+	t, ok := deviceType(g.version, r.Type)
 	if !ok {
 		return fmt.Errorf("device type %q: go-fabric's device package has none", r.Type)
 	}
-	fmt.Fprintf(w, "Type: device.%sType(),\n", t.Name)
+	fmt.Fprintf(w, "Type: device.%sType,\n", t.Name)
 	if r.Ride != "" {
 		fmt.Fprintf(w, "Ride: %q,\n", r.Ride)
 	}
@@ -500,14 +520,14 @@ func (g *gen) row(w *bytes.Buffer, f *rowfile.File, r *rowfile.Row) error {
 	if len(r.Parts) > 0 {
 		w.WriteString("Parts: []partSpec{\n")
 		for _, p := range r.Parts {
-			pt, ok := deviceType(p.Type)
+			pt, ok := deviceType(g.version, p.Type)
 			if !ok {
 				return fmt.Errorf("part %q: go-fabric's device package has none", p.Type)
 			}
 			if err := partConstant(p); err != nil {
 				return fmt.Errorf("part %s: %w", p.Type, err)
 			}
-			fmt.Fprintf(w, "{Type: device.%sType(),\n", pt.Name)
+			fmt.Fprintf(w, "{Type: device.%sType,\n", pt.Name)
 			if err := g.clusters(w, pt, p.Clusters); err != nil {
 				return fmt.Errorf("part %s: %w", p.Type, err)
 			}
@@ -541,7 +561,7 @@ func (g *gen) clusters(w *bytes.Buffer, t *device.Type, cs []rowfile.Cluster) er
 	w.WriteString("Clusters: []clusterSpec{\n")
 	for i := range cs {
 		c := &cs[i]
-		d, ok := defs[c.Cluster]
+		d, ok := g.defs[c.Cluster]
 		if !ok {
 			return fmt.Errorf("cluster %q: no <cluster>def package listed in internal/gen", c.Cluster)
 		}
@@ -1899,6 +1919,9 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			cond += " && !slices.Contains(c.Attributes, " + d.alias + ".Attr" + a + ")"
 			g.useStd("slices")
 		}
+		if cmd.UnlessSwitchedOff {
+			cond += " && !b.switchedOff(ctx)"
+		}
 		hook := "changed"
 		if cmd.Writes {
 			hook = "changedOrWritten"
@@ -1963,9 +1986,9 @@ var rowPortNone = []string{"DoorLock", "OnOff"}
 // entry keeps its whole Initial (DoorLock, OnOff). FanControl: the kit's server
 // takes FanModeSequence, SpeedMax, RockSupport and WindSupport from the
 // declaration's Initial
-// (go-fabric device/defaults_ports.go:85-113 @v0.47.0), and refuses a
+// (go-fabric device/defaults_ports.go:90-119 @v0.52.0), and refuses a
 // value of the source's attributes there with specserver.ErrNotHeld
-// (go-fabric cluster/fan/fancontrol_server.go:668-688 @v0.47.0).
+// (go-fabric cluster/fan/fancontrol_server.go:680-700 @v0.52.0).
 var rowPortConfig = map[string][]string{
 	"FanControl": {"FanModeSequence", "SpeedMax", "RockSupport", "WindSupport"},
 }

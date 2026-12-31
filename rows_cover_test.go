@@ -37,7 +37,7 @@ func TestCoverMappableBuilds(t *testing.T) {
 	bad := 0
 	for _, class := range coverClasses {
 		for f := range 256 {
-			p, v := hamapping.Map(testDevice, []model.Entity{cover(class, f)})
+			p, v := mapped(t, testDevice, []model.Entity{cover(class, f)})
 			if v[0].State == contract.EligibilityUnmappable {
 				t.Errorf("class %q features %d: unmappable: %s", class, f, v[0].Reason)
 				continue
@@ -95,7 +95,7 @@ func TestCoverTypeByTilt(t *testing.T) {
 		for _, class := range coverClasses {
 			t.Run(fmt.Sprintf("%s/%d", class, f), func(t *testing.T) {
 				r := serve(t, cover(class, f))
-				wantType(t, r, "cover", device.WindowCoveringType(), r.verdict("cover").State)
+				wantType(t, r, "cover", device.WindowCoveringType(testVersion), r.verdict("cover").State)
 				st, _ := windowcoveringdef.StateFrom(r.values("cover", windowcoveringdef.ClusterID))
 				if w := want[class]; st.Type != w.typ || st.EndProductType != w.end {
 					t.Fatalf("Type %v EndProductType %v, want %v %v", st.Type, st.EndProductType, w.typ, w.end)
@@ -549,7 +549,7 @@ func (r *rig) refusedLift(pct uint16) {
 // or without SET_POSITION.
 func TestCoverPositionAwareLiftAlways(t *testing.T) {
 	for _, f := range []int{0, 3, 4, 15, 48, 240, 255} {
-		p, _ := hamapping.Map(testDevice, []model.Entity{cover("shutter", f)})
+		p, _ := mapped(t, testDevice, []model.Entity{cover("shutter", f)})
 		found := false
 		for _, d := range p.Endpoints[0].Declarations {
 			if wd, ok := d.(windowcoveringdef.Declare); ok {
@@ -637,7 +637,7 @@ func (r *rig) refusedTilt(pct uint16) {
 // is refused with FAILURE and hands out nothing.
 func TestCoverPositionAwareTiltWithTilt(t *testing.T) {
 	for f, want := range map[int]bool{0: false, 15: false, 16: true, 32: true, 48: true, 51: true, 128: true, 240: true, 255: true} {
-		p, _ := hamapping.Map(testDevice, []model.Entity{cover("blind", f)})
+		p, _ := mapped(t, testDevice, []model.Entity{cover("blind", f)})
 		for _, d := range p.Endpoints[0].Declarations {
 			if wd, ok := d.(windowcoveringdef.Declare); ok && (wd.Features&windowcoveringdef.FeaturePositionAwareTilt != 0) != want {
 				t.Errorf("features %d: Features 0x%X, PositionAwareTilt want %v", f, uint32(wd.Features), want)
@@ -659,7 +659,7 @@ func TestCoverPositionAwareTiltWithTilt(t *testing.T) {
 // TestCoverTiltLostIsUnknownAfterReplan: a cover that loses
 // SET_TILT_POSITION (240 → 112) is re-planned at the same endpoint key,
 // where go-fabric restores the nonvolatile CurrentPositionTiltPercent100ths
-// the node stored for it (node/nonvolatile.go:578-583 @v0.47.0). The row
+// the node stored for it (node/nonvolatile.go:581-586 @v0.52.0). The row
 // states the tilt position null without SET_TILT_POSITION, so the stored
 // 2000 is not served (go-hamapping #44 against v0.13.0).
 func TestCoverTiltLostIsUnknownAfterReplan(t *testing.T) {
@@ -671,7 +671,7 @@ func TestCoverTiltLostIsUnknownAfterReplan(t *testing.T) {
 	}
 	before := r.ep("cover")
 
-	plan, _ := hamapping.Map(testDevice, []model.Entity{cover("blind", 112)})
+	plan, _ := mapped(t, testDevice, []model.Entity{cover("blind", 112)})
 	t.Cleanup(plan.Close)
 	devs, err := plan.Build(r.ctx)
 	if err != nil {

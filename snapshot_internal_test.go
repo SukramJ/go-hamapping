@@ -13,6 +13,9 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/contract"
+	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/schema"
+	"thingfabric.dev/go-fabric/surface"
 )
 
 // snLight is a light whose effect list and color modes list have n
@@ -49,7 +52,7 @@ func snCover(key string, n int) model.Entity {
 // a short and a long list.
 func TestApplyCostIsIndependentOfListLength(t *testing.T) {
 	bytesPerApply := func(n int) float64 {
-		p, vs := Map(fzDevice, []model.Entity{snCover("l", n)})
+		p, vs := mapped16(t, fzDevice, []model.Entity{snCover("l", n)})
 		if len(vs) != 1 || vs[0].State == contract.EligibilityUnmappable {
 			t.Fatalf("n=%d: %+v", n, vs)
 		}
@@ -79,7 +82,7 @@ func TestApplyCostIsIndependentOfListLength(t *testing.T) {
 // TestMapRefuses: a list longer than maxListEntries, a duplicate key, and
 // peer text in a reason is quoted.
 func TestMapRefuses(t *testing.T) {
-	_, vs := Map(fzDevice, []model.Entity{snLight("long", maxListEntries+1)})
+	_, vs := mapped16(t, fzDevice, []model.Entity{snLight("long", maxListEntries+1)})
 	if vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("long list: %+v", vs[0])
 	}
@@ -89,16 +92,16 @@ func TestMapRefuses(t *testing.T) {
 	}
 	wide := snLight("wide", 2).(*model.Basic)
 	wide.Description.Extra["nested"] = map[string]any{"m": big}
-	_, vs = Map(fzDevice, []model.Entity{wide})
+	_, vs = mapped16(t, fzDevice, []model.Entity{wide})
 	if vs[0].State != contract.EligibilityUnmappable || !strings.Contains(vs[0].Reason, "more than 1024") {
 		t.Fatalf("large map: %+v", vs[0])
 	}
-	_, vs = Map(fzDevice, []model.Entity{snLight("a", 2), snLight("a", 2)})
+	_, vs = mapped16(t, fzDevice, []model.Entity{snLight("a", 2), snLight("a", 2)})
 	if vs[0].State == contract.EligibilityUnmappable || vs[1].State != contract.EligibilityUnmappable || !strings.Contains(vs[1].Reason, `duplicate key "a"`) {
 		t.Fatalf("duplicate key: %+v", vs)
 	}
 	forged := "x\nERROR forged"
-	_, vs = Map(fzDevice, []model.Entity{
+	_, vs = mapped16(t, fzDevice, []model.Entity{
 		&model.Basic{EntityKey: "s", EntityPlatform: hacatalog.PlatformSensor, Description: model.Description{DeviceClass: model.DeviceClass(forged)}},
 		&model.Basic{EntityKey: "b", EntityPlatform: hacatalog.Platform("no\rplatform"), Description: model.Description{}},
 	})
@@ -111,7 +114,7 @@ func TestMapRefuses(t *testing.T) {
 
 // TestCloseDropsTheCallbacks: after Close, a command reaches no callback.
 func TestCloseDropsTheCallbacks(t *testing.T) {
-	p, _ := Map(fzDevice, []model.Entity{snLight("l", 2)})
+	p, _ := mapped16(t, fzDevice, []model.Entity{snLight("l", 2)})
 	called := 0
 	p.OnChange(func(context.Context, model.Command) { called++ })
 	p.OnDiscard(func(context.Context, Discard) { called++ })
@@ -127,7 +130,7 @@ func TestCloseDropsTheCallbacks(t *testing.T) {
 // error when the command reaches no one, instead of success; each of LockDoor
 // and UnlockDoor emits the row's handle command.
 func TestLockPortReportsAnUndeliveredCommand(t *testing.T) {
-	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
+	p, vs := mapped16(t, fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
 	if vs[0].State == contract.EligibilityUnmappable {
 		t.Fatalf("lock: %+v", vs[0])
 	}
@@ -169,7 +172,7 @@ func TestAboveInt64(t *testing.T) {
 func TestCallbacksReceiveTheContext(t *testing.T) {
 	type key struct{}
 	ctx := context.WithValue(t.Context(), key{}, "request")
-	p, vs := Map(fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
+	p, vs := mapped16(t, fzDevice, []model.Entity{&model.Basic{EntityKey: "lk", EntityPlatform: hacatalog.PlatformLock, Description: model.Description{Name: model.L("Door")}}})
 	if vs[0].State == contract.EligibilityUnmappable {
 		t.Fatalf("lock: %+v", vs[0])
 	}
@@ -184,5 +187,35 @@ func TestCallbacksReceiveTheContext(t *testing.T) {
 	p.deliverDiscard(ctx, Discard{})
 	if len(got) != 2 || got[0] != "request" || got[1] != "request" {
 		t.Fatalf("the callbacks' context values: %v, want [request request]", got)
+	}
+}
+
+// mapped16 is [Map] under a plain Matter 1.6.
+func mapped16(tb testing.TB, dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []Verdict) {
+	tb.Helper()
+	p, v, err := Map(surface.Policies{Version: surface.Matter16}, dev, entities, opts...)
+	if err != nil {
+		tb.Fatal(err)
+	}
+	return p, v
+}
+
+// TestRowWithoutATypeAtTheVersion: a row whose device type, or a part's, the
+// host's Matter version does not have is no mapping, and the verdict names the
+// version.
+func TestRowWithoutATypeAtTheVersion(t *testing.T) {
+	p, err := newPlan(surface.Policies{Version: surface.Matter16}, fzDevice, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	none := func(*schema.VersionProfile) *device.Type { return nil }
+	for _, r := range []rowSpec{
+		{ID: "light/none", Type: none, State: contract.EligibilityMappable},
+		{ID: "light/none", Type: device.OnOffLightType, Parts: []partSpec{{Type: none}}, State: contract.EligibilityMappable},
+	} {
+		v := verdict(p.version, snLight("l", 1), &r)
+		if v.State != contract.EligibilityUnmappable || v.DeviceType != 0 || v.Reason != "Matter 1.6 has no device type for row light/none" {
+			t.Errorf("verdict %+v", v)
+		}
 	}
 }

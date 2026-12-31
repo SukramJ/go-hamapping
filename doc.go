@@ -5,7 +5,8 @@
 // it (model.Device, model.Entity, model.State, model.Command), onto
 // go-fabric's device kit, and back.
 //
-// [Map] plans a device's entities: per entity a [Verdict] (eligibility's
+// [Map] plans a device's entities under the surface policies of the host's
+// node, which name the Matter version: per entity a [Verdict] (eligibility's
 // Mappable, Partial or Unmappable with a reason) and, for a mapped one, an
 // [Endpoint] with the device type and the typed cluster declarations of
 // its row. [Plan.Build] constructs the kit devices a go-fabric node's
@@ -18,9 +19,9 @@
 // fails when the two differ. docs/rows.md describes the row format and
 // lists every row.
 //
-// The package imports go-fabric's device, contract, eligibility and the
-// generated <cluster>def packages (cluster/spec/<name>) only; a test in
-// internal/arch holds that.
+// The package imports the packages of go-fabric's facade and the generated
+// <cluster>def packages (cluster/spec/<name>) only; a test in internal/arch
+// holds the list.
 package hamapping
 
 //go:generate go run ./internal/gen/cmd

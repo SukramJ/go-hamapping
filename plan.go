@@ -17,6 +17,8 @@ import (
 	bdbidef "thingfabric.dev/go-fabric/cluster/spec/bridgeddevicebasicinformation"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
+	"thingfabric.dev/go-fabric/schema"
+	"thingfabric.dev/go-fabric/surface"
 )
 
 // ErrNotBuilt is the error of a [Patch] applied before [Plan.Build].
@@ -81,8 +83,8 @@ type Endpoint struct {
 	Row string
 	// Type is the device type.
 	Type *device.Type
-	// Options are the device's options: its stable key, name, vendor and
-	// addresses.
+	// Options are the device's options: its stable key, name, vendor, the
+	// device it is a function of and the surface policies given to Map.
 	Options device.Options
 	// Declarations are the cluster declarations of the row, and of the
 	// rows that ride on this endpoint.
@@ -126,6 +128,10 @@ type Plan struct {
 	Device    *model.Device
 	Endpoints []Endpoint
 
+	// policies are the host's, handed to every device; version is the
+	// profile of the Matter version they name.
+	policies surface.Policies
+	version  *schema.VersionProfile
 	opts     Options
 	bindings map[string]*binding
 	// verdicts are Map's verdicts, as Map returned them: the diagnostic
@@ -201,8 +207,21 @@ type Options struct {
 // entity with the smallest stable key among those whose row does not
 // ride, and a primary's Riders are in the same order. opts is at most one
 // [Options]; a later one's non-nil fields override an earlier one's.
-func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []Verdict) {
-	p := &Plan{Device: dev, opts: mergeOptions(opts), bindings: map[string]*binding{}, devices: map[string]*device.Device{}}
+//
+// policies are the surface policies of the node that serves the plan, the
+// same value as its node.Config.Surface: they name the Matter version the
+// device types are read and every device is built at, and [Plan.Build] hands
+// them to each device (device.Options.Surface). The mapping chooses no version
+// of its own. Policies go-fabric does not accept (surface.Policies.Validate)
+// are the only error, go-fabric's own: errors.Is finds surface.ErrNoVersion
+// for policies without a version, surface.ErrUnsupportedVersion for a version
+// go-fabric does not serve and surface.ErrLevelAboveVersion for a level of a
+// later version.
+func Map(policies surface.Policies, dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []Verdict, error) {
+	p, err := newPlan(policies, dev, mergeOptions(opts))
+	if err != nil {
+		return nil, nil, err
+	}
 	verdicts := make([]Verdict, 0, len(entities))
 	type pending struct {
 		b *binding
@@ -216,7 +235,7 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 		}
 		e, tooLong := snap(orig)
 		row := find(e)
-		v := verdict(e, row)
+		v := verdict(p.version, e, row)
 		switch {
 		case seen[e.Key()]:
 			v = Verdict{Key: e.Key(), Row: v.Row}
@@ -281,7 +300,23 @@ func Map(dev *model.Device, entities []model.Entity, opts ...Options) (*Plan, []
 		verdicts[r.v].DeviceType = primary.Type.ID
 	}
 	p.verdicts = slices.Clone(verdicts)
-	return p, verdicts
+	return p, verdicts, nil
+}
+
+// newPlan is a plan of dev without entities, at the Matter version policies
+// name.
+func newPlan(policies surface.Policies, dev *model.Device, opts Options) (*Plan, error) {
+	if err := policies.Validate(); err != nil {
+		return nil, fmt.Errorf("hamapping: surface policies: %w", err)
+	}
+	version, err := policies.Version.Profile()
+	if err != nil {
+		return nil, fmt.Errorf("hamapping: surface policies: %w", err)
+	}
+	return &Plan{
+		Device: dev, policies: policies, version: version, opts: opts,
+		bindings: map[string]*binding{}, devices: map[string]*device.Device{},
+	}, nil
 }
 
 // mergeOptions is the [Options] Map and [StableKey] take from opts: a
@@ -339,8 +374,8 @@ func find(e model.Entity) *rowSpec {
 	return nil
 }
 
-// verdict is the verdict of row on e.
-func verdict(e model.Entity, row *rowSpec) Verdict {
+// verdict is the verdict of row on e at Matter version p.
+func verdict(p *schema.VersionProfile, e model.Entity, row *rowSpec) Verdict {
 	v := Verdict{Key: e.Key()}
 	if row == nil {
 		v.State = contract.EligibilityUnmappable
@@ -354,6 +389,12 @@ func verdict(e model.Entity, row *rowSpec) Verdict {
 	reason := strings.ReplaceAll(row.Reason, "{device_class}", quoted(string(e.Desc().DeviceClass)))
 	if row.Type == nil || row.State == contract.EligibilityUnmappable {
 		v.State, v.Reason = contract.EligibilityUnmappable, reason
+		return v
+	}
+	typ := row.Type(p)
+	if typ == nil || slices.ContainsFunc(row.Parts, func(part partSpec) bool { return part.Type(p) == nil }) {
+		v.State = contract.EligibilityUnmappable
+		v.Reason = fmt.Sprintf("Matter %s has no device type for row %s", p.Line(), row.ID)
 		return v
 	}
 	if missing := unconvertible(e, row); missing != "" {
@@ -377,7 +418,7 @@ func verdict(e model.Entity, row *rowSpec) Verdict {
 	if len(caveats) > 0 {
 		v.State, v.Reason = contract.EligibilityPartial, strings.Join(caveats, "; ")
 	}
-	v.DeviceType = row.Type.ID
+	v.DeviceType = typ.ID
 	for i := range row.Clusters {
 		v.Clusters = append(v.Clusters, row.Clusters[i].ID)
 	}
@@ -415,7 +456,7 @@ func (p *Plan) endpoint(b *binding) Endpoint {
 	// leave the binding's own untouched.
 	b.decls = slices.Clip(append(declarations(b), p.bridgedInfo()...))
 	return Endpoint{
-		Key: b.key, Row: b.row.ID, Type: b.row.Type,
+		Key: b.key, Row: b.row.ID, Type: b.row.Type(p.version),
 		Options:      p.options(e),
 		Declarations: b.decls,
 		Features:     features(e),
@@ -443,23 +484,23 @@ func declarations(b *binding) []device.Declaration {
 // maxVendor is the bound of Options.Vendor in bytes: go-fabric serves it
 // as BridgedDeviceBasicInformation VendorName, "max 32" UTF-8 bytes, and
 // refuses a longer one since v0.23.0 instead of cutting it
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:260-266 @v0.47.0,
-// go-fabric device/bridged_basic_information.go:96-105 @v0.47.0,
-// go-fabric endpoint/spec.go:58-62 @v0.47.0).
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:306-312 @v0.52.0,
+// go-fabric device/bridged_basic_information.go:97-106 @v0.52.0,
+// go-fabric endpoint/spec.go:59-63 @v0.52.0).
 const maxVendor = 32
 
 // maxSerial is the bound of BridgedDeviceBasicInformation SerialNumber in
 // bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:372-378 @v0.47.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:418-424 @v0.52.0),
 // counted in UTF-8 bytes (go-fabric cluster/specserver/write.go:311 and
-// cluster/spec/bounds.go:49-51 @v0.47.0);
+// cluster/spec/bounds.go:49-51 @v0.52.0);
 // go-fabric refuses a longer stated value instead of cutting it
-// (go-fabric device/bridged_basic_information.go:69-94 @v0.47.0).
+// (go-fabric device/bridged_basic_information.go:70-95 @v0.52.0).
 const maxSerial = 32
 
 // maxProductName is the bound of BridgedDeviceBasicInformation
 // ProductName in bytes, "max 32"
-// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:275-281 @v0.47.0),
+// (go-fabric cluster/spec/bridgeddevicebasicinformation/definition_gen.go:321-327 @v0.52.0),
 // counted as SerialNumber is; go-fabric refuses a longer stated value
 // instead of cutting it, as it refuses a SerialNumber.
 const maxProductName = 32
@@ -468,7 +509,7 @@ const maxProductName = 32
 // bridged endpoint's BridgedDeviceBasicInformation: go-fabric serves
 // VendorName, VendorID, ProductName, ProductID, ProductLabel and
 // SerialNumber only when the host states them, and derives none
-// (go-fabric endpoint/spec.go:63-78 @v0.47.0).
+// (go-fabric endpoint/spec.go:64-79 @v0.52.0).
 //
 //   - SerialNumber is the device's serial_number, cut to 32 bytes between
 //     two characters (issue #37). Every endpoint of the device states the
@@ -548,7 +589,7 @@ func (p *Plan) options(e model.Entity) device.Options {
 	case name == "":
 		name = devName
 	case devName != "" && !strings.HasPrefix(name, devName):
-		name = device.ComposeNodeLabel(devName, name)
+		name = device.ComposeNodeLabel(p.version, devName, name)
 	}
 	// The device key groups the endpoints (and their parts) of one Home
 	// Assistant device; it never reaches the wire. Without a device the
@@ -559,8 +600,9 @@ func (p *Plan) options(e model.Entity) device.Options {
 		devKey = device.KeyOf(ownDevice(stable))
 	}
 	return device.Options{
-		StableKey: device.StringKey(stable), Name: device.ComposeNodeLabel(clean(name), ""),
+		StableKey: device.StringKey(stable), Name: device.ComposeNodeLabel(p.version, clean(name), ""),
 		Vendor: cut(vendor, maxVendor), DeviceKey: devKey,
+		Surface: p.policies,
 	}
 }
 
@@ -624,9 +666,9 @@ func (p *Plan) refused() {
 // are safe to discard: device.New starts no goroutine — the device's
 // queue starts when a node runs it — and subscribes only the host ports
 // a declared CommodityTariff TimeSource holds, which no row declares
-// (go-fabric device/device.go:177-208,212-304 @v0.47.0;
-// go-fabric device/lifecycle.go:142-156 @v0.47.0;
-// go-fabric device/defaults_declared.go:340 @v0.47.0).
+// (go-fabric device/device.go:186-225,254-345 @v0.52.0;
+// go-fabric device/lifecycle.go:143-157 @v0.52.0;
+// go-fabric device/defaults_declared.go:349 @v0.52.0).
 func (p *Plan) owner(ctx context.Context, ep *Endpoint) string {
 	if len(ep.Riders) == 0 {
 		return ep.Key
@@ -662,12 +704,13 @@ func (p *Plan) parts(ctx context.Context, d *device.Device, ep *Endpoint) error 
 		}
 		opts := ep.Options
 		opts.StableKey = device.StringKey(fmt.Sprintf("%v#%d", ep.Options.StableKey, i+1))
-		pd, err := device.New(ctx, part.Type, opts, decls...)
+		typ := part.Type(p.version)
+		pd, err := device.New(ctx, typ, opts, decls...)
 		if err == nil {
 			err = d.AddPart(pd)
 		}
 		if err != nil {
-			return &BuildError{Key: ep.Key, Row: ep.Row, Part: part.Type.Name, Riders: slices.Clone(ep.Riders), Owner: ep.Key, Err: err}
+			return &BuildError{Key: ep.Key, Row: ep.Row, Part: typ.Name, Riders: slices.Clone(ep.Riders), Owner: ep.Key, Err: err}
 		}
 	}
 	return nil

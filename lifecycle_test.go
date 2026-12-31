@@ -22,7 +22,7 @@ import (
 
 // Close is final for Build too.
 func TestBuildAfterCloseRefused(t *testing.T) {
-	p, _ := hamapping.Map(testDevice, []model.Entity{light("onoff")})
+	p, _ := mapped(t, testDevice, []model.Entity{light("onoff")})
 	p.Close()
 	if devs, err := p.Build(context.Background()); err == nil {
 		t.Fatalf("Build after Close: %d devices, nil error", len(devs))
@@ -31,7 +31,7 @@ func TestBuildAfterCloseRefused(t *testing.T) {
 
 // Apply before Build, Close twice, Apply after Close, Build after Build.
 func TestPlanOrderingHolds(t *testing.T) {
-	p, _ := hamapping.Map(testDevice, []model.Entity{light("onoff")})
+	p, _ := mapped(t, testDevice, []model.Entity{light("onoff")})
 	ps := p.Apply(context.Background(), "light", on(map[string]any{"state": "ON"}))
 	if len(ps) != 1 || !errors.Is(ps[0].Err, hamapping.ErrNotBuilt) {
 		t.Fatalf("Apply before Build: %+v", ps)
