@@ -306,7 +306,7 @@ func TestSensorPressure(t *testing.T) {
 }
 
 // TestSensorPressureUnits: every pressure unit of the catalog (go-ha-catalog
-// data/sensor.json:579-592 at v0.6.2) is served as MeasuredValue in 0.1 kPa (=
+// data/sensor.json:579-592 at v0.6.3) is served as MeasuredValue in 0.1 kPa (=
 // 1 hPa; matter.js pressure-measurement.resource.ts:24-27 at 862ad75f) by Home
 // Assistant's own factors: Pa per unit, the inverse of PressureConverter's
 // _UNIT_CONVERSION (core homeassistant/util/unit_conversion.py:40,44,82-84,

@@ -33,7 +33,7 @@ served is an addition, not a change of value. Issue #37.
 ## A bridged endpoint's ProductName is the device's model
 
 Home Assistant's device `model`, else its `model_id`
-(go-hamqtt `model/device.go:188-195` at v0.46.0), is stated as the
+(go-hamqtt `model/device.go:188-195` at v0.47.0), is stated as the
 BridgedDeviceBasicInformation ProductName of every endpoint the device's
 entities become, cut to 32 bytes; a device with neither states none.
 Since v0.37.0 go-fabric serves VendorName, VendorID, ProductName,
@@ -77,7 +77,7 @@ already show for a matter-hub switch. Row `switch/plug`.
 ## A moisture sensor is a SoilSensor
 
 A Home Assistant `sensor` of device class `moisture` (unit `%`,
-go-ha-catalog `data/sensor.json:521-523` @v0.6.2) becomes a SoilSensor with
+go-ha-catalog `data/sensor.json:521-523` @v0.6.3) becomes a SoilSensor with
 SoilMeasurement's `SoilMoistureMeasuredValue` in percent (matter.js
 `packages/model/src/standard/elements/soil-sensor.element.ts:20`,
 `packages/model/src/standard/resources/soil-measurement.resource.ts:36-37`
@@ -299,7 +299,7 @@ at `2026.12.2`); without them it resolves them from `tilt_start_angle` /
 `tilt_end_angle`, else to open 100 and closed `[0]` (`[100]` when open is 0)
 (`homeassistant/components/cover/entity.py:220-282` at `2026.12.2`); MQTT
 declares all four (`data/mqtt.json:1838-1846, 1914-1918, 2043-2047,
-2068-2072` at `v0.6.2`). Matter's tilt has one axis, 0 % open and 100 %
+2068-2072` at `v0.6.3`). Matter's tilt has one axis, 0 % open and 100 %
 closed
 (`packages/model/src/standard/resources/window-covering-cluster.resource.ts:121-124,
 147-157, 180-190` at `862ad75f`); the row maps a position onto it as the
@@ -316,7 +316,7 @@ one of the closed positions
 (`homeassistant/components/cover/entity.py:190-208` at `2026.12.2`). The
 default ends give 100 − position, as before. The fold loses which closed end
 a two-sided tilt is at. MQTT's legacy `tilt_opened_value` /
-`tilt_closed_value` (`data/mqtt.json:2028-2032, 2058-2062` at `v0.6.2`) are
+`tilt_closed_value` (`data/mqtt.json:2028-2032, 2058-2062` at `v0.6.3`) are
 not read: a cover configured with them is folded with the default ends,
 although Home Assistant derives its open and closed positions from them
 (`homeassistant/components/mqtt/cover.py:458-477` at `2026.12.2`), so opened

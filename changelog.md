@@ -6,8 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.22.0] - 2027-01-01
+
 ### Changed
 
+- go-hamqtt `v0.46.0` → `v0.47.0` and go-ha-catalog `v0.6.2` → `v0.6.3`. The
+  catalog's snapshot is Home Assistant 2026.12.4 with the same vocabulary;
+  every citation of the two modules is pinned at the new versions.
 - A `select` whose state names no option (`unknown`, an option it does not list)
   keeps its last mode, as `docs/by_design.md` says; it was served as the first
   option.
