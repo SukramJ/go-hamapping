@@ -50,9 +50,11 @@ func TestSelect(t *testing.T) {
 	if statusOf(err) != 0x85 {
 		t.Fatalf("ChangeToMode 3: %v, want INVALID_COMMAND", err)
 	}
-	r.apply("sel", value("unknown"))
-	if st, _ := modeselectdef.StateFrom(r.values("sel", modeselectdef.ClusterID)); st.CurrentMode != 0 {
-		t.Fatalf("CurrentMode %d for a state outside the options, want 0", st.CurrentMode)
+	for _, s := range []string{"unknown", "not an option"} {
+		r.apply("sel", value(s))
+		if st, _ := modeselectdef.StateFrom(r.values("sel", modeselectdef.ClusterID)); st.CurrentMode != 1 {
+			t.Fatalf("CurrentMode %d for the state %q, want the last option's, 1", st.CurrentMode, s)
+		}
 	}
 	r.noMore()
 }

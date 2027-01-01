@@ -287,12 +287,18 @@ func modeLabels(l []string) []string {
 	return out
 }
 
-// optionsModeSelectApply sets CurrentMode to the index of the current
-// option, 0 when the state names none of the list.
+// optionsModeSelectApply sets CurrentMode to the index of the current option.
+// A state that names none of the list (unknown, an option the entity does not
+// state) leaves the last one: CurrentMode cannot be null, and the first option
+// would be one Home Assistant never reported.
 func (b *binding) optionsModeSelectApply(p *modeselectdef.Patch, st *model.State, ci int) int {
 	o := b.row.Clusters[ci].Options
 	cur, _ := b.optionCurrent(st, o)
-	mode := uint8(max(slices.Index(optionList(b.entity, o), cur), 0)) //nolint:gosec // an index below maxModes
+	i := slices.Index(optionList(b.entity, o), cur)
+	if i < 0 {
+		return 0
+	}
+	mode := uint8(i) //nolint:gosec // an index below maxModes
 	p.CurrentMode = &mode
 	return 1
 }

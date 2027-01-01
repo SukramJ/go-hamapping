@@ -1,0 +1,303 @@
+automation.plain: row automation/plug, key test:dev1/automation.plain
+  type 0x010A
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+button.plain: row button/plug, key test:dev1/button.plain
+  type 0x010A
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+event.plain: row event/generic_switch, key test:dev1/event.plain
+  type 0x000F
+    0x003B features 0x6
+scene.plain: row scene/plug, key test:dev1/scene.plain
+  type 0x010A
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+script.plain: row script/plug, key test:dev1/script.plain
+  type 0x010A
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+select.plain: row select/mode_select, key test:dev1/select.plain
+  type 0x0027
+    0x0050 commands 00
+valve.plain: row valve/water_valve, key test:dev1/valve.plain
+  type 0x0042
+    0x0081 commands 00 01
+water_heater.plain: row water_heater/thermostat, key test:dev1/water_heater.plain
+  type 0x0301
+    0x0201 features 0x1 commands 00
+binary_sensor.class_door: row binary_sensor/contact, key test:dev1/binary_sensor.class_door
+  type 0x0015
+    0x0045 features 0x1
+binary_sensor.class_window: row binary_sensor/contact, key test:dev1/binary_sensor.class_window
+  type 0x0015
+    0x0045 features 0x1
+binary_sensor.class_opening: row binary_sensor/contact, key test:dev1/binary_sensor.class_opening
+  type 0x0015
+    0x0045 features 0x1
+binary_sensor.class_garage_door: row binary_sensor/contact, key test:dev1/binary_sensor.class_garage_door
+  type 0x0015
+    0x0045 features 0x1
+binary_sensor.class_motion: row binary_sensor/motion, key test:dev1/binary_sensor.class_motion
+  type 0x0107
+    0x0406 features 0x2
+binary_sensor.class_occupancy: row binary_sensor/occupancy, key test:dev1/binary_sensor.class_occupancy
+  type 0x0107
+    0x0406 features 0x1
+binary_sensor.class_presence: row binary_sensor/occupancy, key test:dev1/binary_sensor.class_presence
+  type 0x0107
+    0x0406 features 0x1
+binary_sensor.class_moisture: row binary_sensor/water_leak, key test:dev1/binary_sensor.class_moisture
+  type 0x0043
+    0x0045 features 0x1
+binary_sensor.class_cold: row binary_sensor/water_freeze, key test:dev1/binary_sensor.class_cold
+  type 0x0041
+    0x0045 features 0x1
+binary_sensor.class_smoke: row binary_sensor/smoke, key test:dev1/binary_sensor.class_smoke
+  type 0x0076
+    0x005C features 0x1
+    type 0x0011
+      0x002F features 0x2
+binary_sensor.class_carbon_monoxide: row binary_sensor/carbon_monoxide, key test:dev1/binary_sensor.class_carbon_monoxide
+  type 0x0076
+    0x005C features 0x2
+    type 0x0011
+      0x002F features 0x2
+binary_sensor.class_: row binary_sensor/generic, key test:dev1/binary_sensor.class_
+  type 0x0015
+    0x0045 features 0x1
+sensor.temperature: row sensor/temperature, key test:dev1/sensor.temperature
+  type 0x0302
+    0x0402
+sensor.humidity: row sensor/humidity, key test:dev1/sensor.humidity
+  type 0x0307
+    0x0405
+sensor.pressure: row sensor/pressure, key test:dev1/sensor.pressure
+  type 0x0305
+    0x0403
+sensor.atmospheric_pressure: row sensor/pressure, key test:dev1/sensor.atmospheric_pressure
+  type 0x0305
+    0x0403
+sensor.illuminance: row sensor/illuminance, key test:dev1/sensor.illuminance
+  type 0x0106
+    0x0400
+sensor.carbon_dioxide: row sensor/carbon_dioxide, key test:dev1/sensor.carbon_dioxide
+  type 0x002C
+sensor.carbon_monoxide: row sensor/carbon_monoxide, key test:dev1/sensor.carbon_monoxide
+  type 0x002C
+    0x005B
+    0x040C features 0x1
+sensor.pm1: row sensor/pm1, key test:dev1/sensor.pm1
+  type 0x002C
+    0x005B
+    0x042C features 0x1
+sensor.pm25: row sensor/pm25, key test:dev1/sensor.pm25
+  type 0x002C
+sensor.pm10: row sensor/pm10, key test:dev1/sensor.pm10
+  type 0x002C
+sensor.volatile_organic_compounds: row sensor/volatile_organic_compounds, key test:dev1/sensor.volatile_organic_compounds
+  type 0x002C
+    0x005B
+    0x042E features 0x1
+sensor.volatile_organic_compounds_parts: row sensor/volatile_organic_compounds_parts, key test:dev1/sensor.volatile_organic_compounds_parts
+  type 0x002C
+    0x005B
+    0x042E features 0x1
+sensor.nitrogen_dioxide: row sensor/nitrogen_dioxide, key test:dev1/sensor.nitrogen_dioxide
+  type 0x002C
+    0x005B
+    0x0413 features 0x1
+sensor.ozone: row sensor/ozone, key test:dev1/sensor.ozone
+  type 0x002C
+    0x005B
+    0x0415 features 0x1
+sensor.radon: row sensor/radon, key test:dev1/sensor.radon
+  type 0x002C
+    0x005B
+    0x042F features 0x1
+sensor.power: row sensor/power, key test:dev1/sensor.power
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.voltage: row sensor/voltage, key test:dev1/sensor.voltage
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.current: row sensor/current, key test:dev1/sensor.current
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.apparent_power: row sensor/apparent_power, key test:dev1/sensor.apparent_power
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.reactive_power: row sensor/reactive_power, key test:dev1/sensor.reactive_power
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.frequency: row sensor/frequency, key test:dev1/sensor.frequency
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.power_factor: row sensor/power_factor, key test:dev1/sensor.power_factor
+  type 0x0510
+    0x0090 features 0x2
+    0x009C features 0x1
+sensor.energy: row sensor/energy, key test:dev1/sensor.energy
+  type 0x0510
+    0x0091 features 0x5
+    0x009C features 0x1
+sensor.volume_flow_rate: row sensor/volume_flow_rate, key test:dev1/sensor.volume_flow_rate
+  type 0x0306
+    0x0404
+sensor.moisture: row sensor/moisture, key test:dev1/sensor.moisture
+  type 0x0045
+    0x0430
+sensor.battery: row sensor/battery, key test:dev1/sensor.battery
+  type 0x0011
+    0x002F features 0x2
+switch.switch: row switch/plug, key test:dev1/switch.switch
+  type 0x010A
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+switch.outlet: row switch/plug, key test:dev1/switch.outlet
+  type 0x010A
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+camera.stream: row camera/camera, key test:dev1/camera.stream
+  type 0x0142
+    0x0551 features 0x7 commands 00 02 03 06 07 0A 0B 0C
+    0x0553 commands 00 02 04 05 06
+camera.stream_onoff: row camera/camera, key test:dev1/camera.stream_onoff
+  type 0x0142
+    0x0551 features 0x7 commands 00 02 03 06 07 0A 0B 0C
+    0x0553 commands 00 02 04 05 06
+lock.plain: row lock/door_lock, key test:dev1/lock.plain
+  type 0x000A
+    0x0101 commands 00 01 03
+lock.open: row lock/door_lock, key test:dev1/lock.open
+  type 0x000A
+    0x0101 commands 00 01 03
+valve.position: row valve/water_valve, key test:dev1/valve.position
+  type 0x0042
+    0x0081 commands 00 01
+light.onoff: row light/onoff, key test:dev1/light.onoff
+  type 0x0100
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+light.brightness: row light/dimmable, key test:dev1/light.brightness
+  type 0x0101
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+light.white: row light/dimmable, key test:dev1/light.white
+  type 0x0101
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+light.color_temp: row light/color_temperature, key test:dev1/light.color_temp
+  type 0x010C
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x10 commands 0A 47 4B 4C
+light.hs: row light/extended_color, key test:dev1/light.hs
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x19 commands 00 01 02 03 04 05 06 07 08 09 0A 47 4B 4C
+light.xy: row light/extended_color, key test:dev1/light.xy
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x18 commands 07 08 09 0A 47 4B 4C
+light.rgb: row light/rgb, key test:dev1/light.rgb
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x19 commands 00 01 02 03 04 05 06 07 08 09 0A 47 4B 4C
+light.rgbw: row light/rgb, key test:dev1/light.rgbw
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x19 commands 00 01 02 03 04 05 06 07 08 09 0A 47 4B 4C
+light.rgbww: row light/rgb, key test:dev1/light.rgbww
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x19 commands 00 01 02 03 04 05 06 07 08 09 0A 47 4B 4C
+light.color_temp,hs: row light/extended_color, key test:dev1/light.color_temp,hs
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x19 commands 00 01 02 03 04 05 06 07 08 09 0A 47 4B 4C
+light.color_temp,rgb: row light/rgb, key test:dev1/light.color_temp,rgb
+  type 0x010D
+    0x0006 features 0x1 commands 00 01 02 40 41 42
+    0x0008 features 0x3 commands 00 01 02 03 04 05 06 07
+    0x0300 features 0x19 commands 00 01 02 03 04 05 06 07 08 09 0A 47 4B 4C
+cover.lift: row cover/window_covering, key test:dev1/cover.lift
+  type 0x0202
+    0x0102 features 0x5 commands 00 01 02 05
+cover.lift_open_close: row cover/window_covering, key test:dev1/cover.lift_open_close
+  type 0x0202
+    0x0102 features 0x5 commands 00 01 02 05
+cover.lift_tilt: row cover/window_covering, key test:dev1/cover.lift_tilt
+  type 0x0202
+    0x0102 features 0x17 commands 00 01 02 05 08
+cover.tilt: row cover/window_covering, key test:dev1/cover.tilt
+  type 0x0202
+    0x0102 features 0x17 commands 00 01 02 05 08
+cover.garage: row cover/window_covering, key test:dev1/cover.garage
+  type 0x0202
+    0x0102 features 0x5 commands 00 01 02 05
+cover.unclassed: row cover/window_covering, key test:dev1/cover.unclassed
+  type 0x0202
+    0x0102 features 0x5 commands 00 01 02 05
+fan.onoff: row fan/fan, key test:dev1/fan.onoff
+  type 0x002B
+    0x0202
+fan.speed: row fan/fan, key test:dev1/fan.speed
+  type 0x002B
+    0x0202
+fan.full: row fan/fan, key test:dev1/fan.full
+  type 0x002B
+    0x0202 features 0x26
+climate.heat: row climate/thermostat, key test:dev1/climate.heat
+  type 0x0301
+    0x0201 features 0x1 commands 00
+climate.cool: row climate/thermostat, key test:dev1/climate.cool
+  type 0x0301
+    0x0201 features 0x2 commands 00
+climate.auto: row climate/thermostat, key test:dev1/climate.auto
+  type 0x0301
+    0x0201 features 0x23 commands 00
+climate.air_conditioner: row climate/air_conditioner, key test:dev1/climate.air_conditioner
+  type 0x0072
+    0x0006 features 0x2 commands 00 01 02
+    0x0201 features 0x2 commands 00
+    0x0202 features 0x2
+    0x0405
+media_player.tv: row media_player/video_player, key test:dev1/media_player.tv
+  type 0x0028
+    0x0006 commands 00 01 02
+    0x0506 commands 00 01 02
+    0x0509 commands 00
+media_player.TURN_ON,TURN_OFF,VOLUME_SET: row media_player/speaker, key test:dev1/media_player.TURN_ON,TURN_OFF,VOLUME_SET
+  type 0x0022
+    0x0006 commands 00 01 02
+    0x0008 commands 00 01 02 03 04 05 06 07
+media_player.TURN_ON,TURN_OFF: row media_player/speaker_fixed_volume, key test:dev1/media_player.TURN_ON,TURN_OFF
+  type 0x0022
+    0x0006 commands 00 01 02
+    0x0008 commands 00 01 02 03 04 05 06 07
+media_player.VOLUME_MUTE,VOLUME_SET: row media_player/speaker_mute, key test:dev1/media_player.VOLUME_MUTE,VOLUME_SET
+  type 0x0022
+    0x0006 commands 00 01 02
+    0x0008 commands 00 01 02 03 04 05 06 07
+media_player.VOLUME_MUTE: row media_player/speaker_mute_fixed_volume, key test:dev1/media_player.VOLUME_MUTE
+  type 0x0022
+    0x0006 commands 00 01 02
+    0x0008 commands 00 01 02 03 04 05 06 07
+media_player.VOLUME_SET: row media_player/speaker_volume, key test:dev1/media_player.VOLUME_SET
+  type 0x0022
+    0x0006 commands 00 01 02
+    0x0008 commands 00 01 02 03 04 05 06 07
+vacuum.start: row vacuum/robotic_vacuum_cleaner, key test:dev1/vacuum.start
+  type 0x0074
+    0x0054 commands 00
+    0x0061 commands 03
+vacuum.full: row vacuum/robotic_vacuum_cleaner, key test:dev1/vacuum.full
+  type 0x0074
+    0x0054 commands 00
+    0x0061 commands 00 03 80

@@ -330,7 +330,9 @@ in order, each mode the option's 0-based index, as home-assistant-matter-hub
 numbers them (`packages/backend/src/matter/behaviors/mode-select-server.ts:
 10-16` at `664575a`): the options carry no number of their own, and the same
 numbering keeps a controller's scene stored against one bridge valid on the
-other. Row `select/mode_select`.
+other. Row `select/mode_select`. The price: when an integration sorts or extends
+its options, a stored mode means another option, and the scene has to be stored
+again.
 
 ## Camera: a nominal stream declaration
 
@@ -545,3 +547,21 @@ since Home Assistant takes a brightness only with a turn-on, so they are not
 handed out for a light that is off with its level at the minimum
 (`unless_switched_off`, [rows.md](rows.md#the-format)): the Off is the last
 command. Rows `switch/plug`, `light/*`.
+
+## A timed command ends with the plan
+
+The timers of `UnlockWithTimeout` and `OnWithTimedOff` run in go-fabric's servers
+(`cluster/lock/doorlock_server.go:953-987` at v0.52.0) and end with them: when a
+host maps a device again, and when the process ends. Nobody locks the door then.
+A valve's timed Open is refused for this very reason (see "A valve's Open with a
+duration"). A lock keeps the command, since the relock only fails to come when one
+of the two happens inside the timeout; go-fabric owns the timer and is where it
+could be kept. Decided by the owner on 2027-01-01.
+
+## A button press older than the last one is none
+
+An event entity's state is the time of the press. A time that is not after the
+last one seen is a replay after a reconnect, not a press (`events.go`, `notLater`).
+Two presses are lost by it: the first one of an entity that never fired before,
+which gives the baseline, and those after Home Assistant's clock was set back,
+until the clock passes the last time seen or the entity was unavailable once.

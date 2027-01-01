@@ -4,10 +4,12 @@
 package hamapping_test
 
 import (
+	"strings"
 	"testing"
 
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
+	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/device"
 
 	hamapping "sukramj.dev/go-hamapping"
@@ -101,5 +103,16 @@ func TestExportedStableKeyIsMapsKey(t *testing.T) {
 	}
 	if got := hamapping.StableKey(nil, registry("switch.plug", "0f3c")); got != "switch.plug" {
 		t.Errorf("StableKey without a device %q; want the Key", got)
+	}
+}
+
+// Two entities with one identity would share one endpoint number: the second
+// gets a verdict that says so.
+func TestSharedIdentityIsNoMapping(t *testing.T) {
+	opts := hamapping.Options{StableKey: func(model.Entity) string { return "same" }}
+	p, v := mapped(t, testDevice, []model.Entity{registry("switch.a", ""), registry("switch.b", "")}, opts)
+	if len(p.Endpoints) != 1 || v[0].State != contract.EligibilityMappable || v[1].State != contract.EligibilityUnmappable ||
+		!strings.Contains(v[1].Reason, "switch.a") {
+		t.Errorf("%d endpoints, verdicts %+v", len(p.Endpoints), v)
 	}
 }

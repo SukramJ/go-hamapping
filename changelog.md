@@ -6,6 +6,29 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- A `select` whose state names no option (`unknown`, an option it does not list)
+  keeps its last mode, as `docs/by_design.md` says; it was served as the first
+  option.
+- Two entities for which `Options.StableKey` returns the same identity: the
+  second is Unmappable, with a reason that names the first. go-fabric refused its
+  endpoint before, after a verdict that called it mappable.
+
+### Added
+
+- README, "Upgrades and the way back", and the order of `Plan.Apply` around
+  serving the devices. `docs/by_design.md`: what ends a timed unlock, and which
+  button presses are none.
+- `testdata/shape.txt` holds what fixed entities become (device type, clusters,
+  features, commands), so a release that changes one shows it in review.
+
+### What a host must do
+
+- Apply the known states to the devices of a new plan before the node serves
+  them, and once more after. Until the first state a replaced device reports
+  initial values: a closed window as open.
+
 ## [0.21.0] - 2026-12-31
 
 ### Changed
