@@ -40,6 +40,8 @@ notices.
   cluster or reaches below go-fabric's facade: each package's non-test
   imports are on its own allow-list in `internal/arch` (the root takes
   of go-fabric only `device`, `contract`, `schema`, `eligibility`, `datatype`,
+  `surface` (the policies `Map` takes from the host, the Matter version among
+  them), `diagreport` (the section types of the diagnostic reports),
   `cluster/spec` (`spec.Nullable`, a nullable Patch field's type since go-fabric
   v0.38.0) and the `<cluster>def` packages), and a directory without an entry fails. No
   Matter or Home Assistant fact of
