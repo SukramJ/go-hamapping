@@ -12,6 +12,7 @@ import (
 	hacatalog "sukramj.dev/go-ha-catalog"
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
+	booleanstatedef "thingfabric.dev/go-fabric/cluster/spec/booleanstate"
 	windowcoveringdef "thingfabric.dev/go-fabric/cluster/spec/windowcovering"
 	"thingfabric.dev/go-fabric/contract"
 	"thingfabric.dev/go-fabric/datatype"
@@ -690,5 +691,39 @@ func TestCoverTiltLostIsUnknownAfterReplan(t *testing.T) {
 	if st.CurrentPositionTiltPercent100ths != nil || st.TargetPositionTiltPercent100ths != nil {
 		t.Fatalf("tilt position %v %v after losing SET_TILT_POSITION, want unknown",
 			deref(st.CurrentPositionTiltPercent100ths), deref(st.TargetPositionTiltPercent100ths))
+	}
+}
+
+// TestReplacedDeviceServesItsStateAtOnce: states applied between Build and
+// Replace are what a controller reads, without a gap of initial values (a closed
+// contact read as open).
+func TestReplacedDeviceServesItsStateAtOnce(t *testing.T) {
+	closed := func(r *rig) bool {
+		st, _ := booleanstatedef.StateFrom(r.values("door", booleanstatedef.ClusterID))
+		return st.StateValue
+	}
+	r := serve(t, binary("door", "door"))
+	r.apply("door", value("off"))
+	if !closed(r) {
+		t.Fatal("the contact is not closed")
+	}
+	plan, _ := mapped(t, testDevice, []model.Entity{binary("door", "door")})
+	t.Cleanup(plan.Close)
+	devs, err := plan.Build(r.ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range plan.Apply(r.ctx, "door", value("off")) {
+		if p.Err != nil {
+			t.Errorf("Apply before the device is served: %v", p.Err)
+		}
+	}
+	if err := r.pair.Device.Node().Aggregator().Replace(r.ctx, plan.Endpoints[0].Options.StableKey, devs[0]); err != nil {
+		t.Fatal(err)
+	}
+	r.plan.Close()
+	r.plan = plan
+	if !closed(r) || !r.reachable("door") {
+		t.Error("the replaced contact does not serve the state applied before")
 	}
 }

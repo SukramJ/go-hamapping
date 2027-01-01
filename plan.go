@@ -168,6 +168,10 @@ type Options struct {
 	// Key stays the address of everything else: the verdict, the
 	// endpoint's Key, [Plan.Apply] and [Plan.DeviceFor].
 	//
+	// The device's UID is part of the key, so it has to survive as well: an
+	// entity without a device must not get one made from its Key, and an
+	// entity that moves to another device gets a new endpoint number.
+	//
 	// go-hamqtt's model has no entity identity besides Key (model.Entity:
 	// go-hamqtt model/entity.go:27-40 @v0.46.0), so the source supplies it
 	// here.
@@ -228,7 +232,7 @@ func Map(policies surface.Policies, dev *model.Device, entities []model.Entity, 
 		v int
 	}
 	var riders []pending
-	seen := map[string]bool{}
+	seen, identities := map[string]bool{}, map[string]string{}
 	for _, orig := range entities {
 		if orig == nil || orig.Desc() == nil {
 			continue
@@ -245,11 +249,22 @@ func Map(policies surface.Policies, dev *model.Device, entities []model.Entity, 
 			v.State, v.Reason = contract.EligibilityUnmappable, tooLong
 		}
 		seen[e.Key()] = true
+		stable := stableKey(dev, e, p.opts)
+		if v.State != contract.EligibilityUnmappable {
+			// go-fabric would refuse the second endpoint of one stable key only
+			// when the host adds it, after a verdict that called it mappable.
+			if first, taken := identities[stable]; taken {
+				v = Verdict{Key: e.Key(), Row: v.Row}
+				v.State, v.Reason = contract.EligibilityUnmappable, fmt.Sprintf("the identity of %s: Options.StableKey returns the same for both", quoted(first))
+			} else {
+				identities[stable] = e.Key()
+			}
+		}
 		verdicts = append(verdicts, v)
 		if v.State == contract.EligibilityUnmappable {
 			continue
 		}
-		b := &binding{plan: p, row: row, entity: e, orig: orig, key: e.Key(), stable: stableKey(dev, e, p.opts)}
+		b := &binding{plan: p, row: row, entity: e, orig: orig, key: e.Key(), stable: stable}
 		b.verbatim, b.ownStable = p.verbatim(orig), p.ownStable(orig)
 		if row.Ride == rideOnPrimary {
 			p.bindings[b.key] = b
@@ -611,6 +626,11 @@ func (p *Plan) options(e model.Entity) device.Options {
 // fails: an endpoint go-fabric refuses ends the build with a
 // [*BuildError], and the refused plan serves nothing ([Plan.DeviceFor]
 // answers nil) — map again.
+//
+// The devices hold initial values until [Plan.Apply], and report themselves
+// reachable. Apply the states already known before a node serves the devices,
+// above all when they replace those of an older plan: otherwise a controller
+// reads a closed window as open until the first state.
 func (p *Plan) Build(ctx context.Context) ([]*device.Device, error) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -748,6 +768,11 @@ func (p *Plan) DeviceFor(key string) *device.Device {
 // for one key are ordered by the caller, the last one's state is what the
 // device serves. A riding entity's availability does not move
 // its primary's reachability.
+//
+// Apply needs a built plan, not a served one. A host applies the states it
+// knows before it gives the devices to its node, and once more after: the node
+// restores the nonvolatile values it stored (a level, a position) over the
+// first ones.
 func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 	p.mu.Lock()
 	b, ok := p.bindings[key]

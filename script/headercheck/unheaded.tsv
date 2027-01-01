@@ -15,3 +15,4 @@ script/coverfloor/floors.txt	-	a list a check reads
 script/headercheck/*.tsv	-	a list a check reads
 testdata/fuzz/	-	an input of a fuzz target
 testdata/exported.txt	-	a list a test writes
+testdata/shape.txt	-	a list a test writes

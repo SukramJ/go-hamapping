@@ -89,13 +89,26 @@ if err != nil {
 	return err
 }
 plan.OnChange(func(ctx context.Context, c model.Command) { commands <- c }) // to the daemon's model.Commander, before the devices are served
+plan.Apply(ctx, lamp.Key(), state) // the state already known, before a controller can read the device
 for _, d := range devices {
 	if err := n.Aggregator().Add(ctx, d); err != nil { // n: the daemon's *node.Node
 		return err
 	}
 }
-plan.Apply(ctx, lamp.Key(), state) // each state the daemon reads
+plan.Apply(ctx, lamp.Key(), state) // again, then each state the daemon reads
 ```
+
+The order counts. A device starts reachable with initial values, and one that
+replaces another under the same key (`Aggregator().Replace`, after a new name or
+firmware version) announces them: a closed window reads as open until the first
+state. So the states go to the new devices first. They go there once more after
+the devices are added, because the node restores the values it stored for an
+endpoint, such as a level.
+
+A new plan also ends what runs in the old devices: the relock of an
+`UnlockWithTimeout` and the switch-off of an `OnWithTimedOff` do not come, and
+neither do they after a restart of the daemon. A lock then stays unlocked until
+someone locks it.
 
 The daemon names the Matter version, once, in the policies it gives its node
 and `Map`; the module chooses none. `Map` refuses policies without a version, or
@@ -114,6 +127,10 @@ plan, _, err := hamapping.Map(policies, dev, entities, hamapping.Options{
 })
 ```
 
+The device's own identifiers are part of that identity. An entity without a
+device must not get one made from its entity id, or the rename changes the
+endpoint after all.
+
 A command handler compares `model.Command.Method` with the generated
 constants (`hamapping.MethodSetPosition`, …), not with literals.
 
@@ -128,6 +145,22 @@ plan, _, err := hamapping.Map(policies, dev, entities, hamapping.Options{
 	Ports: func(e model.Entity) any { return relays[e.Key()] }, // nil: no ports
 })
 ```
+
+## Upgrades and the way back
+
+An update from every release is supported, and releases may be skipped. The form
+of an endpoint's key has been the same since v0.2.0, so paired devices keep their
+endpoint numbers. What a host has to do is in the [changelog](changelog.md) of
+each release on the way, under "What a host must do". This module stores
+nothing; the numbers are in the store of the host's node. Go back to an older
+release only with a copy of that store made before the update.
+
+An endpoint keeps its number when its function changes. This happens when
+
+- an entity with a smaller key comes to a device, or the smallest one goes: the
+  battery of the device moves to another of its endpoints;
+- a `select` states its options in another order: a mode a controller's scene
+  stored now means another option.
 
 ## Configuration
 

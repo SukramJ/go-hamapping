@@ -97,7 +97,7 @@ points, the documentation does not state it yet and this decision counts.
 | `Close` inside a callback | allowed; final for the plan | `Close` |
 | A callback that waits | it must be short: the next command of the endpoint waits for it | `OnChange`, `changelog.md`, 0.20.0 |
 | An old press comes again after a reconnect | no second press | `events.go` |
-| The same device types and features after an upgrade | not stated | |
+| The same device types and features after an upgrade | not promised; a change is reviewed | `testdata/shape.txt` |
 
 ## Growth
 
@@ -121,6 +121,7 @@ points, the documentation does not state it yet and this decision counts.
 | `test` job: `TestPlanOrderingHolds`, `TestCloseInsideOnChange`, `TestBuildAfterCloseRefused`, `TestClosedPlanStaysClosed` | wrong order of calls, `Close` in a callback | a callback that waits for long |
 | `test` job: `TestUnknownIsUnreachable`, `TestUnknownStaysReachable` | the state `unknown` | |
 | `test` job: `TestExportedSurface` | a changed Go API is seen in review | changed rows, device types or clusters |
+| `test` job: `TestServedShapeIsReviewed` | device types, clusters, features and commands of fixed entities | attributes and values |
 | `fuzz-smoke` job | bad descriptions and states | long runs |
 | `lint`, `security`, `coverage`, `build` jobs | generated rows, known vulnerabilities, licences | behaviour over time |
 
@@ -129,6 +130,9 @@ points, the documentation does not state it yet and this decision counts.
 | Limit | Where it is recorded |
 | --- | --- |
 | The mode of a select is the place of the option in the list | `docs/by_design.md` |
+| A battery moves to another endpoint when an entity with a smaller key comes | `README.md`, "Upgrades and the way back" |
+| A timed unlock or switch-on ends with the plan or the process; the timer is go-fabric's | `docs/by_design.md` |
+| The first press of a new event entity, and presses after a clock set back, are lost | `docs/by_design.md` |
 | An unknown state is null where Matter allows it; an unknown binary sensor is unreachable | `docs/by_design.md` |
 | Serial number and product name come from the Home Assistant device | `docs/by_design.md` |
 
@@ -139,5 +143,5 @@ stop, F long runs, G locks and callbacks, I notice and repair, K Matter.
 
 | # | Slice (event, process) | Files | Catalogue topics | Last audit |
 | --- | --- | --- | --- | --- |
-| 1 | A paired bridge gets a release with other rows or keys, or its entities change; the host's process | `plan.go`, `options.go`, `snapshot.go`, `rows/`, `rows_gen.go` | A, I, K | |
-| 2 | States are missing, the host maps again or closes a plan, callbacks wait; the host's process | `plan.go`, `binding.go`, `events.go`, `ports.go`, `rowports.go`, `measure.go` | D, F, G | |
+| 1 | A paired bridge gets a release with other rows or keys, or its entities change; the host's process | `plan.go`, `options.go`, `snapshot.go`, `rows/`, `rows_gen.go` | A, I, K | 2027-01-01, on 190cb87 |
+| 2 | States are missing, the host maps again or closes a plan, callbacks wait; the host's process | `plan.go`, `binding.go`, `events.go`, `ports.go`, `rowports.go`, `measure.go` | D, F, G | 2027-01-01, on 190cb87 |
