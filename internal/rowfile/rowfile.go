@@ -977,10 +977,10 @@ func (v *Value) check(command bool) error {
 func finite(x float64) bool { return !math.IsNaN(x) && !math.IsInf(x, 0) }
 
 // catalogPlatform reports whether p is a platform the catalog knows: an
-// MQTT platform (go-ha-catalog gen_vocab.go:11-46,54 @v0.6.2, Platform.Valid), or a Home
-// Assistant domain of its icon table (hacatalog.go:319-325 @v0.6.2,
+// MQTT platform (go-ha-catalog gen_vocab.go:11-46,54 @v0.6.3, Platform.Valid), or a Home
+// Assistant domain of its icon table (hacatalog.go:319-325 @v0.6.3,
 // LoadIcons, keyed by domain; data/icons.json:32 automation, :542
-// media_player, :787 script @v0.6.2 — domains without an MQTT platform).
+// media_player, :787 script @v0.6.3 — domains without an MQTT platform).
 func catalogPlatform(p string) bool {
 	if hacatalog.Platform(p).Valid() {
 		return true

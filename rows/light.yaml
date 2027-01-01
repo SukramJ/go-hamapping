@@ -6,8 +6,8 @@
 # tried in order; the first whose predicate holds decides.
 platform: light
 cites:
-  - go-ha-catalog data/mqtt.json:4223-4455 @v0.6.2 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)
-  - go-ha-catalog gen_vocab.go:913-926 @v0.6.2 (ColorMode vocabulary)
+  - go-ha-catalog data/mqtt.json:4223-4455 @v0.6.3 (light, JSON schema variant; brightness_scale default 255 :4257, color_temp_kelvin default false :4262, supported_color_modes :4418)
+  - go-ha-catalog gen_vocab.go:913-926 @v0.6.3 (ColorMode vocabulary)
   - "home-assistant/core homeassistant/components/light/entity.py:329-350 @2026.12.2 (brightness is None unless the light is on)"
   - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
   - "go-fabric cluster/onoff/server.go:55-77,633-654,679-683,704-708 @v0.52.0 (Sink: asked for every on and off, one to the value held included, before it is stored; an error refuses the command)"

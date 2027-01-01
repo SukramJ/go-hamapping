@@ -6,8 +6,8 @@
 # a device class of the catalog has no row.
 platform: binary_sensor
 cites:
-  - go-ha-catalog data/mqtt.json:931-1087 @v0.6.2 (binary_sensor schema; payload_on/payload_off :1051-1060)
-  - go-ha-catalog data/device_classes.json:2-32 @v0.6.2 (binary_sensor device classes)
+  - go-ha-catalog data/mqtt.json:931-1087 @v0.6.3 (binary_sensor schema; payload_on/payload_off :1051-1060)
+  - go-ha-catalog data/device_classes.json:2-32 @v0.6.3 (binary_sensor device classes)
   - "home-assistant/core homeassistant/helpers/entity.py:1106-1111 @2026.12.2 (a state of None is written as unknown)"
 rows:
   - id: contact

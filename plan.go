@@ -173,7 +173,7 @@ type Options struct {
 	// entity that moves to another device gets a new endpoint number.
 	//
 	// go-hamqtt's model has no entity identity besides Key (model.Entity:
-	// go-hamqtt model/entity.go:27-40 @v0.46.0), so the source supplies it
+	// go-hamqtt model/entity.go:27-40 @v0.47.0), so the source supplies it
 	// here.
 	StableKey func(model.Entity) string
 
