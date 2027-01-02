@@ -51,6 +51,7 @@ func TestConsumerRefusesACommand(t *testing.T) {
 		{"a plain error", errAway, contract.StatusFailure},
 		{"a status", contract.StatusError{Status: contract.StatusBusy}, contract.StatusBusy},
 		{"a wrapped status", fmt.Errorf("x: %w", contract.StatusError{Status: contract.StatusBusy}), contract.StatusBusy},
+		{"a pointer to a status", &contract.StatusError{Status: contract.StatusBusy}, contract.StatusBusy},
 		{"a refusal that says success", contract.StatusError{Status: contract.StatusSuccess}, contract.StatusFailure},
 	} {
 		t.Run(c.name, func(t *testing.T) {
@@ -136,6 +137,47 @@ func TestConsumerRefusesAChange(t *testing.T) {
 	secs := sectionsOf(rep)
 	if len(secs) != 1 || attr(secs[0], "refusal.1.kind") != "consumer-refused" || attr(secs[0], "refusal.1.command") != "CurrentLevel" {
 		t.Errorf("sections %+v", secs)
+	}
+}
+
+// TestConsumerRefusesWhatALevelBrings: the Off of a level command "with On/Off"
+// and the colour temperature coupled to a level are asked for, so their refusal
+// answers the level command; the level has moved already, and the next Apply
+// puts it back.
+func TestConsumerRefusesWhatALevelBrings(t *testing.T) {
+	couple := levelcontroldef.OptionsCoupleColorTempToLevel
+	now := spec.ValueOf[uint16](0)
+	for _, c := range []struct {
+		name, mode string
+		cmd        datatype.CommandID
+		req        spec.Encodable
+	}{
+		{"the Off at the minimum", "brightness", levelcontroldef.CmdMoveToLevelWithOnOff, levelcontroldef.MoveToLevelWithOnOffRequest{Level: 0, TransitionTime: now}},
+		{"a coupled colour temperature", "color_temp", levelcontroldef.CmdMoveToLevel, levelcontroldef.MoveToLevelRequest{Level: 40, TransitionTime: now, OptionsMask: couple, OptionsOverride: couple}},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			r := serve(t, light(c.mode))
+			home := on(map[string]any{"state": "ON", "brightness": 200, "color_temp": 300})
+			r.apply("light", home)
+			level := func() uint8 {
+				st, _ := levelcontroldef.StateFrom(r.values("light", levelcontroldef.ClusterID))
+				return *st.CurrentLevel
+			}
+			held := level()
+			r.refuseWith(errAway)
+			r.refused("light", levelcontroldef.ClusterID, c.cmd, c.req, contract.StatusFailure)
+			if level() == held {
+				t.Errorf("level %d as before: the documentation says it has moved", held)
+			}
+			st, _ := onoffdef.StateFrom(r.values("light", onoffdef.ClusterID))
+			if !st.OnOff {
+				t.Error("off, though the consumer refused")
+			}
+			r.apply("light", home)
+			if got := level(); got != held {
+				t.Errorf("level %d after Apply, want %d", got, held)
+			}
+		})
 	}
 }
 

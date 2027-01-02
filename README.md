@@ -200,7 +200,9 @@ module bounds and converts it, and does not trust it.
 - An error from `OnChange` refuses the command: the controller hears the
   status of its `contract.StatusError`, `FAILURE` without one, and the device
   keeps its state. Return it for what the daemon cannot carry out. It cannot
-  refuse a level, which the server has run already.
+  refuse a level, which the server has run already; a level command that also
+  switches the light off or moves a coupled colour temperature answers the
+  refusal of that part, and the level stays moved until the next `Apply`.
 - A level is handed out as the value the server holds when it reports the
   change: a state applied in between replaces it. Keep the callback short;
   while it runs, the endpoint's next command may wait, or its value change.

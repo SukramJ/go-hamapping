@@ -858,8 +858,10 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // success. The exceptions, for fn's refusal too, are a light's or a speaker's
 // level and a setpoint that moves because a controller wrote a setpoint limit:
 // the server has already run them, so they are answered success, reach no one,
-// and the device keeps the controller's value until the next Apply. Set it
-// before the devices are served (before the node adds them).
+// and the device keeps the controller's value until the next Apply. A level
+// command that also switches the light off, or moves a colour temperature
+// coupled to the level, answers the refusal of that part with the level moved.
+// Set fn before the devices are served (before the node adds them).
 //
 // Those two hand out the value the server holds when it reports the
 // change: an Apply of the same attribute between the command and that report

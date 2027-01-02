@@ -210,9 +210,10 @@ rows:
             raw: *coolpoint
           # In Auto with TARGET_TEMPERATURE_RANGE a setpoint write or a
           # SetpointRaiseLower is one temperature_range with the pair the server holds after its
-          # deadband adjustment: from the change notification, which a
-          # write reaches too (writes), not from the write veto, whose pair
-          # is the one before the adjustment. A write request with both
+          # deadband adjustment: from the Sink, which the server asks with
+          # the written setpoint and the companion it computed before it
+          # stores them, not from the write veto, whose pair is the one
+          # before the adjustment. A write request with both
           # setpoints is two such commands, the last with both written
           # values: go-fabric has no hook per write request.
           - change: [OccupiedHeatingSetpoint, OccupiedCoolingSetpoint]

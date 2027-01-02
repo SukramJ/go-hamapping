@@ -126,8 +126,8 @@ func (s *lockSource) UnboltDoor(ctx context.Context) error { return s.invoke(ctx
 
 // invoke emits the row's handle command named as the lock command; a command
 // the row does not name, that reaches no one or that the consumer refuses,
-// fails the operation (the server answers FAILURE and emits
-// LockOperationError).
+// fails the operation (the server answers the error's status, FAILURE without
+// one, and emits LockOperationError).
 func (s *lockSource) invoke(ctx context.Context, name string) error {
 	err := s.b.act(ctx, s.ci, name)
 	switch {
@@ -211,7 +211,9 @@ func limitWritten(c contract.Change) bool {
 // colorWriter is ColorControl's port, colorcontroldef.Declare.ColorWriter: ask
 // hands out the row's change lines for the colour the server is about to hold.
 // The server does not call it when a command converts the current colour into
-// another mode. An error refuses the change and nothing is stored.
+// another mode. An error refuses the change and nothing is stored. What moved is
+// read from the colour mode, which every colour command of the features the rows
+// select sets; EnhancedHue and ColorLoop would need more.
 type colorWriter struct {
 	b   *binding
 	ask func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error

@@ -537,7 +537,7 @@ every other case it is not handed out: the entity is in that state, and a
 controller that repeats its commands would load the entity's radio for nothing.
 A colour and a setpoint are handed out the same way, before the server holds
 them: go-fabric's ColorControl server asks its `ColorWriter`
-(`cluster/light/colorcontrol_transitions.go:188-202` at v0.52.0) and its
+(`cluster/light/colorcontrol_transitions.go:188-200` at v0.52.0) and its
 Thermostat server its `Sink` (`cluster/thermo/thermostat_server.go:325-353` at
 v0.52.0), and a refusal of the daemon's answers the command and stores nothing.
 A level stays a change line, with the limits [`Plan.OnChange`](../plan.go)

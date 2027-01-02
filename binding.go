@@ -293,7 +293,9 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 // OnOff is false and its CurrentLevel at the minimum, where a command "with
 // On/Off" ends. go-fabric asks the OnOff sink for the Off inside the level
 // command and tells what moved with the level once the command is done
-// (go-fabric cluster/levelcontrol/transitions.go:62-96 @v0.52.0).
+// (go-fabric cluster/levelcontrol/transitions.go:62-96 @v0.52.0). The
+// ColorWriter is asked for a colour temperature coupled to the level after that
+// Off too (:843-864).
 func (b *binding) switchedOff(ctx context.Context) bool {
 	onOff, err := device.ServerOf[onoffdef.Server](b.target)
 	if err != nil {
@@ -441,6 +443,9 @@ func (h *handOut) consent(status contract.Status, what string) error {
 // err: the status err carries, FAILURE without one.
 func (b *binding) refusedBy(ci int, err error, what string) error {
 	se, ok := errors.AsType[contract.StatusError](err)
+	if p, isPtr := errors.AsType[*contract.StatusError](err); !ok && isPtr && p != nil {
+		se, ok = *p, true
+	}
 	if !ok || se.Status == contract.StatusSuccess {
 		se = contract.StatusError{Status: contract.StatusFailure, Message: err.Error()}
 	}
