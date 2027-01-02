@@ -1706,7 +1706,10 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			fdecl = "f := " + fn + "\n"
 		}
 		fmt.Fprintf(w, "d.Handle%s = func(ctx context.Context, req %s) (resp %s, err error) {\n%s%s", h, req, resp, get, fdecl)
-		w.WriteString("failed, sent := false, false\n")
+		hands := !allRefuse(cmds)
+		if hands {
+			w.WriteString("hand := b.hand(ci)\n")
+		}
 		if otherwise != "" {
 			w.WriteString("handled := false\n")
 		}
@@ -1725,13 +1728,16 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			if c.Commands[i].Refuse != "" {
 				continue
 			}
-			fmt.Fprintf(w, "if %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}%s\n}\n", conds[j], i, mark)
+			fmt.Fprintf(w, "if %s {\nhand.emit(ctx, %d, f)%s\n}\n", conds[j], i, mark)
 		}
 		if otherwise != "" {
 			fmt.Fprintf(w, "if !handled {\nresp = %s\n}\n", otherwise)
 		}
-		fmt.Fprintf(w, "if failed && !sent && err == nil {\nerr = b.undelivered(ci, contract.StatusInvalidCommand, %q)\n}\n", h)
-		w.WriteString("return resp, err\n}\n")
+		if hands {
+			fmt.Fprintf(w, "return resp, hand.answer(contract.StatusInvalidCommand, %q)\n}\n", h)
+		} else {
+			w.WriteString("return resp, err\n}\n")
+		}
 		if guard != "" {
 			// Not the entity's: refused where go-fabric serves the command; where
 			// the selected features leave it off the cluster, go-fabric answers
@@ -1828,7 +1834,7 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		cmd := cmds[j]
 		if cmd.Refuse == "" && !began {
 			began = true
-			fmt.Fprintf(w, "f := %s\nfailed, sent := false, false\n", fn)
+			fmt.Fprintf(w, "f := %s\nhand := b.hand(ci)\n", fn)
 		}
 		var ids []string
 		for _, a := range cmd.Write {
@@ -1846,12 +1852,13 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif err := b.refuse(ci, %d); err != nil {\nreturn err\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
 			continue
 		}
-		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
+		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nhand.emit(ctx, %d, f)\n}\n", strings.Join(ids, ", "), cond, idx[j])
 	}
 	if hands {
-		w.WriteString("if failed && !sent {\nreturn b.undelivered(ci, contract.StatusConstraintError, \"write\")\n}\n")
+		w.WriteString("return hand.answer(contract.StatusConstraintError, \"write\")\n}\n")
+	} else {
+		w.WriteString("return nil\n}\n")
 	}
-	w.WriteString("return nil\n}\n")
 	return nil
 }
 
@@ -1927,7 +1934,7 @@ func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			hook = "changedOrWritten"
 		}
 		test := fmt.Sprintf("%s(c, %s)", hook, strings.Join(ids, ", "))
-		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ctx, ci, %d, f)\n}\n", test, cond, idx[j])
+		fmt.Fprintf(&body, "if %s && %s {\nb.report(ctx, ci, %d, f)\n}\n", test, cond, idx[j])
 	}
 	get := ""
 	if strings.Contains(fn, "st.") || strings.Contains(body.String(), "st.") {

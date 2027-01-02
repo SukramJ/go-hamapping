@@ -99,6 +99,10 @@ const (
 	refusalNotDelivered = "not-delivered"
 	// refusalNoConsumer: no consumer function was set (Plan.OnChange).
 	refusalNoConsumer = "no-consumer"
+	// refusalByConsumer: the consumer's function refused it (Plan.OnChange).
+	// For a change the server had made already the command is the attributes
+	// and the status SUCCESS, which the controller heard.
+	refusalByConsumer = "consumer-refused"
 	// refusalOutOfRange: a ChangeToMode named a mode the select does not
 	// list.
 	refusalOutOfRange = "out-of-range"

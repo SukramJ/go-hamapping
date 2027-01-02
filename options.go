@@ -55,9 +55,9 @@ func (b *binding) optionCurrent(st *model.State, o *optionListSpec) (string, boo
 	return s, ok && isString
 }
 
-// send delivers a choice to the entity's method and reports whether it
-// reached the consumer.
-func (b *binding) send(ctx context.Context, method, payload string) bool {
+// send delivers a choice to the entity's method, with [binding.emit]'s
+// errors.
+func (b *binding) send(ctx context.Context, method, payload string) error {
 	return b.plan.deliver(ctx, model.Command{Entity: b.orig, Method: method, Payload: []byte(payload)})
 }
 
@@ -253,8 +253,8 @@ func (b *binding) optionsModeSelect(d *modeselectdef.Declare, ci int) {
 			b.note(refusal{cluster: b.row.Clusters[ci].Name, command: "ChangeToMode", status: contract.StatusInvalidCommand, kind: refusalOutOfRange})
 			return struct{}{}, contract.StatusError{Status: contract.StatusInvalidCommand, Message: fmt.Sprintf("mode %d of %d", req.NewMode, len(l))}
 		}
-		if !b.send(ctx, o.Method, l[req.NewMode]) {
-			return struct{}{}, b.undelivered(ci, contract.StatusInvalidCommand, "ChangeToMode")
+		if err := b.send(ctx, o.Method, l[req.NewMode]); err != nil {
+			return struct{}{}, b.unhanded(ci, err, contract.StatusInvalidCommand, "ChangeToMode")
 		}
 		return struct{}{}, nil
 	}

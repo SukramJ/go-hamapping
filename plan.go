@@ -140,7 +140,7 @@ type Plan struct {
 	devices  map[string]*device.Device
 
 	mu        sync.Mutex
-	fn        func(context.Context, model.Command)
+	fn        func(context.Context, model.Command) error
 	discardFn func(context.Context, Discard)
 	unsub     []func()
 	built     bool
@@ -841,18 +841,26 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // the command role and slot (or the named method) and the payload in the
 // entity's command form. fn runs inline, in the controller's request (the
 // command handler, the write veto, the change a command made), so it must
-// not block: hand the command to the daemon's own queue. ctx is the
+// not block: hand the command to the daemon's own queue, and return nil for
+// one it took. ctx is the
 // context go-fabric handed that callback (go-fabric issue 811), so the
 // host's values and a span reach the daemon's work through it. After
 // [Plan.Close] it sets nothing.
+//
+// An error refuses the command: the controller hears the status of the
+// [contract.StatusError] it carries, FAILURE without one, nothing more of the
+// request is handed out, and the device keeps its state. That is the answer for
+// a command the daemon knows it cannot carry out, as while its entity's source
+// is away. A door lock answers FAILURE to any error and emits
+// LockOperationError, as for a bolt that does not move.
 //
 // While no function is set (before OnChange, after OnChange(nil) or after
 // Close), a command or write a row handles (a handle or write line) is
 // refused with an error status, never answered success. A command a row
 // delivers through a change line (a light's level and colour, a
-// thermostat's setpoints) cannot be refused — the server has already run
-// it — so it is answered success, reaches no one, and the device keeps
-// the controller's value until the next Apply. Set it before the devices
+// thermostat's setpoints) cannot be refused, by fn neither — the server has
+// already run it — so it is answered success, reaches no one, and the device
+// keeps the controller's value until the next Apply. Set it before the devices
 // are served (before the node adds them).
 //
 // A change line hands out the value the server holds when it reports the
@@ -860,7 +868,7 @@ func (p *Plan) Apply(ctx context.Context, key string, st model.State) []Patch {
 // replaces the value handed out, so a slow fn widens the time in which it can.
 // A command to the value the server holds already is no change and hands out
 // nothing. On and Off are the command's own (docs/by_design.md).
-func (p *Plan) OnChange(fn func(ctx context.Context, c model.Command)) {
+func (p *Plan) OnChange(fn func(ctx context.Context, c model.Command) error) {
 	p.mu.Lock()
 	if !p.closed {
 		p.fn = fn
@@ -868,16 +876,16 @@ func (p *Plan) OnChange(fn func(ctx context.Context, c model.Command)) {
 	p.mu.Unlock()
 }
 
-// deliver hands c to the OnChange function; false when none is set.
-func (p *Plan) deliver(ctx context.Context, c model.Command) bool {
+// deliver hands c to the OnChange function and returns its error;
+// errUndelivered when none is set.
+func (p *Plan) deliver(ctx context.Context, c model.Command) error {
 	p.mu.Lock()
 	fn := p.fn
 	p.mu.Unlock()
 	if fn == nil {
-		return false
+		return errUndelivered
 	}
-	fn(ctx, c)
-	return true
+	return fn(ctx, c)
 }
 
 // OnDiscard sets the function a discarded command ([Discard]) reaches the

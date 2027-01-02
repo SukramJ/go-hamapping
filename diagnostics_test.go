@@ -39,13 +39,21 @@ const (
 // device, with the mapping's sections registered on the node.
 func diagRig(t *testing.T) (*rig, *node.Node) {
 	t.Helper()
-	r := serve(t,
+	return diagRigWith(
+		t,
 		entity(diagLamp, hacatalog.PlatformLight, model.Description{Name: model.L(diagLabel), Extra: map[string]any{"supported_color_modes": []string{"onoff"}}}),
 		entity(diagScene, hacatalog.PlatformScene, model.Description{Name: model.L("Good night")}),
 		entity(diagText, hacatalog.PlatformText, model.Description{Name: model.L("Memo")}),
 		// OPEN_TILT alone (16): DownOrClose is refused (TestCoverTiltOneEndAlone).
 		entity(diagBlind, hacatalog.PlatformCover, model.Description{Name: model.L(diagBlindN), DeviceClass: "blind", Extra: map[string]any{"supported_features": 16}}),
 	)
+}
+
+// diagRigWith serves entities with the mapping's sections registered on the
+// node.
+func diagRigWith(t *testing.T, entities ...model.Entity) (*rig, *node.Node) {
+	t.Helper()
+	r := serve(t, entities...)
 	n := r.pair.Device.Node()
 	plans := func() []*hamapping.Plan { return []*hamapping.Plan{r.plan} }
 	for _, k := range hamapping.DiagnosticKinds() {

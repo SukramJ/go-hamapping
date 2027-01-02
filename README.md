@@ -88,7 +88,13 @@ devices, err := plan.Build(ctx)
 if err != nil {
 	return err
 }
-plan.OnChange(func(ctx context.Context, c model.Command) { commands <- c }) // to the daemon's model.Commander, before the devices are served
+plan.OnChange(func(ctx context.Context, c model.Command) error { // before the devices are served
+	if !connected() {
+		return errNotConnected // the controller hears FAILURE
+	}
+	commands <- c // to the daemon's model.Commander
+	return nil
+})
 plan.Apply(ctx, lamp.Key(), state) // the state already known, before a controller can read the device
 for _, d := range devices {
 	if err := n.Aggregator().Add(ctx, d); err != nil { // n: the daemon's *node.Node
@@ -192,6 +198,10 @@ module bounds and converts it, and does not trust it.
   `handle` or `write` line hands on is refused while no `OnChange` is set
   and after `Close`; one a change line delivers (a light's level or colour, a
   setpoint write) is answered with success and reaches no one.
+- An error from `OnChange` refuses the command: the controller hears the
+  status of its `contract.StatusError`, `FAILURE` without one, and the device
+  keeps its state. Return it for what the daemon cannot carry out. It cannot
+  refuse what a change line delivers: the server has run it already.
 - A change line hands out the value the server holds when it reports the
   change: a state applied in between replaces it. Keep the callback short;
   while it runs, the endpoint's next command may wait, or its value change.

@@ -5,6 +5,7 @@ package hamapping
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"sync"
 
@@ -120,25 +121,31 @@ func (s *lockSource) UnlockDoor(ctx context.Context) error { return s.invoke(ctx
 func (s *lockSource) UnboltDoor(ctx context.Context) error { return s.invoke(ctx, "UnboltDoor") }
 
 // invoke emits the row's handle command named as the lock command; a command
-// the row does not name, or that reaches no one, fails the operation (the
-// server answers FAILURE and emits LockOperationError).
+// the row does not name, that reaches no one or that the consumer refuses,
+// fails the operation (the server answers FAILURE and emits
+// LockOperationError).
 func (s *lockSource) invoke(ctx context.Context, name string) error {
-	if !s.b.act(ctx, s.ci, name) {
+	err := s.b.act(ctx, s.ci, name)
+	switch {
+	case err == nil:
+		return nil
+	case !errors.Is(err, errUndelivered):
+		return s.b.refusedBy(s.ci, err, name)
+	default:
 		return fmt.Errorf("hamapping: %s: %s was not delivered (the row has no such command, it does not apply, or no OnChange is set)", quoted(s.b.key), name)
 	}
-	return nil
 }
 
 // act emits cluster ci's handle command name, a row port's action, with no
-// fields, and reports whether it reached the consumer.
-func (b *binding) act(ctx context.Context, ci int, name string) bool {
+// fields, with [binding.emit]'s errors.
+func (b *binding) act(ctx context.Context, ci int, name string) error {
 	cmds := b.row.Clusters[ci].Commands
 	for k := range cmds {
 		if cmds[k].Kind == "handle" && len(cmds[k].On) == 1 && cmds[k].On[0] == name {
 			return b.emit(ctx, ci, k, func(string) (any, bool) { return nil, false })
 		}
 	}
-	return false
+	return errUndelivered
 }
 
 // onOffSink is OnOff's row port, onoffdef.Declare.Sink (go-fabric
@@ -213,8 +220,8 @@ func (s *onOffSink) forget() {
 }
 
 // SetOnOff implements onoffdef.Sink: the row's On or Off handle command is
-// emitted; one that reaches no one refuses the command, and the server keeps
-// its state. A value the server serves already is no command, unless the
+// emitted; one that reaches no one or that the consumer refuses is refused,
+// and the server keeps its state. A value the server serves already is no command, unless the
 // entity's state is not known, or has not confirmed the opposite command before
 // it: that one may still be on its way.
 func (s *onOffSink) SetOnOff(ctx context.Context, on bool) error {
@@ -235,13 +242,14 @@ func (s *onOffSink) SetOnOff(ctx context.Context, on bool) error {
 	if on {
 		name = "On"
 	}
-	if s.b.act(ctx, s.ci, name) {
+	err = s.b.act(ctx, s.ci, name)
+	if err == nil {
 		return nil
 	}
 	s.mu.Lock()
 	s.asked = before
 	s.mu.Unlock()
-	return s.b.undelivered(s.ci, contract.StatusInvalidCommand, name)
+	return s.b.unhanded(s.ci, err, contract.StatusInvalidCommand, name)
 }
 
 // fanSource is FanControl's row port, fancontroldef.Declare.StateSource

@@ -234,9 +234,12 @@ accepts, handled or discarded, so none falls to the server unheard
 take is refused, never answered with a silent success: a command whose `when`
 excludes the entity, whose payload cannot be rendered, or that reaches no
 `Plan.OnChange` makes the write veto answer `CONSTRAINT_ERROR` and the
-handler `INVALID_COMMAND` when no other command of it was handed out. A
-`change` line is the exception: the kit's server has already run the command
-or taken the write (`writes: true`), so with no `OnChange` set, or after
+handler `INVALID_COMMAND` when no other command of it was handed out. One that
+`Plan.OnChange`'s function refuses with an error answers the status of its
+`contract.StatusError`, `FAILURE` without one, and no further command of the
+request is handed out. A `change` line is the exception: the kit's server has
+already run the command or taken the write (`writes: true`), so with no
+`OnChange` set, when its function refuses, or after
 `Close`, it is answered with success and reaches no one — a host sets
 `OnChange` before its devices are served. A handler none of whose commands'
 `when` holds is installed as a refusal with `INVALID_COMMAND` where the
