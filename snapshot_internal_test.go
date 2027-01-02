@@ -116,7 +116,7 @@ func TestMapRefuses(t *testing.T) {
 func TestCloseDropsTheCallbacks(t *testing.T) {
 	p, _ := mapped16(t, fzDevice, []model.Entity{snLight("l", 2)})
 	called := 0
-	p.OnChange(func(context.Context, model.Command) { called++ })
+	p.OnChange(func(context.Context, model.Command) error { called++; return nil })
 	p.OnDiscard(func(context.Context, Discard) { called++ })
 	p.Close()
 	p.deliver(t.Context(), model.Command{})
@@ -141,7 +141,7 @@ func TestLockPortReportsAnUndeliveredCommand(t *testing.T) {
 		t.Fatal("LockDoor without OnChange: nil, want an error")
 	}
 	var got []string
-	p.OnChange(func(_ context.Context, c model.Command) { got = append(got, c.Method) })
+	p.OnChange(func(_ context.Context, c model.Command) error { got = append(got, c.Method); return nil })
 	if err := s.LockDoor(context.Background()); err != nil || len(got) != 1 {
 		t.Fatalf("LockDoor: %v, %v", err, got)
 	}
@@ -179,7 +179,7 @@ func TestCallbacksReceiveTheContext(t *testing.T) {
 	b := p.bindings["lk"]
 	ci := slices.IndexFunc(b.row.Clusters, func(c clusterSpec) bool { return c.Name == "DoorLock" })
 	var got []any
-	p.OnChange(func(ctx context.Context, _ model.Command) { got = append(got, ctx.Value(key{})) })
+	p.OnChange(func(ctx context.Context, _ model.Command) error { got = append(got, ctx.Value(key{})); return nil })
 	p.OnDiscard(func(ctx context.Context, _ Discard) { got = append(got, ctx.Value(key{})) })
 	if err := (&lockSource{b: b, ci: ci}).LockDoor(ctx); err != nil {
 		t.Fatal(err)

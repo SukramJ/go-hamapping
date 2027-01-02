@@ -6,6 +6,25 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2027-01-02
+
+### Changed
+
+- **Breaking:** `Plan.OnChange` takes a function that returns an error. An error
+  refuses the command or write: the controller hears the status of its
+  `contract.StatusError`, `FAILURE` without one, and the device keeps its state.
+  Migration: return nil for a command that was taken. A light's or speaker's
+  level cannot be refused.
+- A colour and a setpoint are handed out before the server stores them
+  (go-fabric's `ColorWriter` and `Sink`), so they can be refused as well. While
+  no `OnChange` is set, and after `Close`, they are refused instead of answered
+  with success. A level command that moves a coupled colour temperature hands
+  out the colour temperature before the level.
+
+### Added
+
+- The diagnostic record names a command the host refused (`consumer-refused`).
+
 ## [0.22.0] - 2027-01-01
 
 ### Changed

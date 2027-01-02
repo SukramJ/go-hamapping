@@ -17,9 +17,9 @@ Twin of [`go-ha2fabric`](https://github.com/thingfabric/go-ha2fabric); both are 
 setup (pure Go, `CGO_ENABLED=0`, Apache-2.0 with a contributor licence
 agreement, the same guards in CI).
 
-> **Status: v0.22.0 (go-fabric v0.52.0, `thingfabric.dev/go-fabric`;
+> **Status: v0.23.0 (go-fabric v0.52.0, `thingfabric.dev/go-fabric`;
 > go-hamqtt v0.47.0; go-ha-catalog v0.6.3). What changed and what a host
-> must do: [`changelog.md`](changelog.md), `[0.22.0]`, `[0.21.0]`, `[0.20.0]`, `[0.19.0]`, `[0.18.0]`, `[0.17.0]`, `[0.16.0]`, `[0.15.3]`, `[0.15.2]`, `[0.15.1]`, `[0.15.0]`, `[0.14.0]`, `[0.13.1]`, `[0.13.0]`, `[0.12.1]`, `[0.12.0]`, `[0.11.2]`, `[0.11.1]` and `[0.11.0]`.**
+> must do: [`changelog.md`](changelog.md), `[0.23.0]`, `[0.22.0]`, `[0.21.0]`, `[0.20.0]`, `[0.19.0]`, `[0.18.0]`, `[0.17.0]`, `[0.16.0]`, `[0.15.3]`, `[0.15.2]`, `[0.15.1]`, `[0.15.0]`, `[0.14.0]`, `[0.13.1]`, `[0.13.0]`, `[0.12.1]`, `[0.12.0]`, `[0.11.2]`, `[0.11.1]` and `[0.11.0]`.**
 > The design is in [`CONCEPT.md`](CONCEPT.md), the row format and the
 > generated table of every row in [`docs/rows.md`](docs/rows.md).
 
@@ -88,7 +88,13 @@ devices, err := plan.Build(ctx)
 if err != nil {
 	return err
 }
-plan.OnChange(func(ctx context.Context, c model.Command) { commands <- c }) // to the daemon's model.Commander, before the devices are served
+plan.OnChange(func(ctx context.Context, c model.Command) error { // before the devices are served
+	if !connected() {
+		return errNotConnected // the controller hears FAILURE
+	}
+	commands <- c // to the daemon's model.Commander
+	return nil
+})
 plan.Apply(ctx, lamp.Key(), state) // the state already known, before a controller can read the device
 for _, d := range devices {
 	if err := n.Aggregator().Add(ctx, d); err != nil { // n: the daemon's *node.Node
@@ -188,11 +194,16 @@ module bounds and converts it, and does not trust it.
   write veto, the change hook, the lock port): the values of the host's
   `HandlerContext` and a span reach the daemon's own work through it.
 - Attribute lists (options, modes and the like) are bounded at `Map`.
-- Set `OnChange` before the devices are served. A command or write a
-  `handle` or `write` line hands on is refused while no `OnChange` is set
-  and after `Close`; one a change line delivers (a light's level or colour, a
-  setpoint write) is answered with success and reaches no one.
-- A change line hands out the value the server holds when it reports the
+- Set `OnChange` before the devices are served. A command or write is refused
+  while no `OnChange` is set and after `Close`; a light's or a speaker's level
+  is answered with success and reaches no one.
+- An error from `OnChange` refuses the command: the controller hears the
+  status of its `contract.StatusError`, `FAILURE` without one, and the device
+  keeps its state. Return it for what the daemon cannot carry out. It cannot
+  refuse a level, which the server has run already; a level command that also
+  switches the light off or moves a coupled colour temperature answers the
+  refusal of that part, and the level stays moved until the next `Apply`.
+- A level is handed out as the value the server holds when it reports the
   change: a state applied in between replaces it. Keep the callback short;
   while it runs, the endpoint's next command may wait, or its value change.
 

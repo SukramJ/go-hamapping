@@ -1040,7 +1040,7 @@ func (g *gen) cluster(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			return err
 		}
 	}
-	if slices.ContainsFunc(c.Commands, func(cmd rowfile.Command) bool { return len(cmd.Change) > 0 }) {
+	if slices.ContainsFunc(c.Commands, func(cmd rowfile.Command) bool { return len(cmd.Change) > 0 }) && watches(d) {
 		if err := g.watch(w, c, d); err != nil {
 			return err
 		}
@@ -1429,6 +1429,9 @@ func (g *gen) declare(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	if err := g.onWrite(&body, c, d); err != nil {
 		return err
 	}
+	if err := g.asked(&body, c, d); err != nil {
+		return err
+	}
 	if c.Options != nil {
 		m, ok := materializers[d.name]
 		if !ok {
@@ -1706,7 +1709,10 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			fdecl = "f := " + fn + "\n"
 		}
 		fmt.Fprintf(w, "d.Handle%s = func(ctx context.Context, req %s) (resp %s, err error) {\n%s%s", h, req, resp, get, fdecl)
-		w.WriteString("failed, sent := false, false\n")
+		hands := !allRefuse(cmds)
+		if hands {
+			w.WriteString("hand := b.hand(ci)\n")
+		}
 		if otherwise != "" {
 			w.WriteString("handled := false\n")
 		}
@@ -1725,13 +1731,16 @@ func (g *gen) handlers(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			if c.Commands[i].Refuse != "" {
 				continue
 			}
-			fmt.Fprintf(w, "if %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}%s\n}\n", conds[j], i, mark)
+			fmt.Fprintf(w, "if %s {\nhand.emit(ctx, %d, f)%s\n}\n", conds[j], i, mark)
 		}
 		if otherwise != "" {
 			fmt.Fprintf(w, "if !handled {\nresp = %s\n}\n", otherwise)
 		}
-		fmt.Fprintf(w, "if failed && !sent && err == nil {\nerr = b.undelivered(ci, contract.StatusInvalidCommand, %q)\n}\n", h)
-		w.WriteString("return resp, err\n}\n")
+		if hands {
+			fmt.Fprintf(w, "return resp, hand.answer(contract.StatusInvalidCommand, %q)\n}\n", h)
+		} else {
+			w.WriteString("return resp, err\n}\n")
+		}
 		if guard != "" {
 			// Not the entity's: refused where go-fabric serves the command; where
 			// the selected features leave it off the cluster, go-fabric answers
@@ -1828,7 +1837,7 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 		cmd := cmds[j]
 		if cmd.Refuse == "" && !began {
 			began = true
-			fmt.Fprintf(w, "f := %s\nfailed, sent := false, false\n", fn)
+			fmt.Fprintf(w, "f := %s\nhand := b.hand(ci)\n", fn)
 		}
 		var ids []string
 		for _, a := range cmd.Write {
@@ -1846,12 +1855,13 @@ func (g *gen) onWrite(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 			fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif err := b.refuse(ci, %d); err != nil {\nreturn err\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
 			continue
 		}
-		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nif b.emit(ctx, ci, %d, f) {\nsent = true\n} else {\nfailed = true\n}\n}\n", strings.Join(ids, ", "), cond, idx[j])
+		fmt.Fprintf(w, "if slices.Contains([]datatype.AttributeID{%s}, attrID) && %s {\nhand.emit(ctx, %d, f)\n}\n", strings.Join(ids, ", "), cond, idx[j])
 	}
 	if hands {
-		w.WriteString("if failed && !sent {\nreturn b.undelivered(ci, contract.StatusConstraintError, \"write\")\n}\n")
+		w.WriteString("return hand.answer(contract.StatusConstraintError, \"write\")\n}\n")
+	} else {
+		w.WriteString("return nil\n}\n")
 	}
-	w.WriteString("return nil\n}\n")
 	return nil
 }
 
@@ -1885,49 +1895,126 @@ func (g *gen) apply(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
 	return nil
 }
 
-func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
-	g.useStd("context")
-	var cmds []*rowfile.Command
-	var idx []int
+// changePort is the kit's port that is asked before a cluster's server stores a
+// change of a controller's: the change lines of these clusters are handed out
+// in it, where the consumer can refuse them, and not once the change is made.
+type changePort struct {
+	// field is the declaration's, set to b.<make>(ask) (rowports.go).
+	field, make string
+	// what names the change and status answers one that reached no one, in
+	// [binding.undelivered]'s terms.
+	what, status string
+	// past is the condition of the changes that do not pass the port, for which
+	// the change hook stays; "" when there are none.
+	past string
+}
+
+// changePorts are the clusters with such a port at go-fabric's version in
+// go.mod. LevelControl has none beside a server of the kit's own.
+var changePorts = map[string]changePort{
+	"ColorControl": {field: "ColorWriter", make: "colorWriter", what: "colour", status: "InvalidCommand"},
+	"Thermostat":   {field: "Sink", make: "setpointSink", what: "setpoint", status: "ConstraintError", past: "limitWritten(c)"},
+}
+
+// changeLines are c's change lines and their indexes.
+func changeLines(c *rowfile.Cluster) (cmds []*rowfile.Command, idx []int) {
 	for i := range c.Commands {
 		if len(c.Commands[i].Change) > 0 {
 			cmds = append(cmds, &c.Commands[i])
 			idx = append(idx, i)
 		}
 	}
+	return cmds, idx
+}
+
+// asked writes the port of a cluster whose change lines are handed out before
+// the change is made (changePorts).
+func (g *gen) asked(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
+	port, ok := changePorts[d.name]
+	cmds, idx := changeLines(c)
+	if !ok || len(cmds) == 0 {
+		return nil
+	}
+	if _, ok := d.declare.FieldByName(port.field); !ok {
+		return fmt.Errorf("change: %s declares no %s", d.name, port.field)
+	}
+	fn, err := fieldsFn(d, cmds, "st")
+	if err != nil {
+		return err
+	}
+	g.useStd("context")
+	g.datatype = true
+	fmt.Fprintf(w, "d.%s = b.%s(func(ctx context.Context, st %s.State, moved []datatype.AttributeID) error {\nf := %s\nhand := b.hand(ci)\n", port.field, port.make, d.alias, fn)
+	for j, cmd := range cmds {
+		cond, err := g.changeCond(cmd, d, "moved")
+		if err != nil {
+			return err
+		}
+		fmt.Fprintf(w, "if movedIn(moved, %s) && %s {\nhand.emit(ctx, %d, f)\n}\n", attrList(d, cmd.Change), cond, idx[j])
+	}
+	fmt.Fprintf(w, "return hand.consent(contract.Status%s, %q)\n})\n", port.status, port.what)
+	return nil
+}
+
+// attrList is the attribute ids of names as arguments.
+func attrList(d def, names []string) string {
+	ids := make([]string, len(names))
+	for i, a := range names {
+		ids[i] = d.alias + ".Attr" + a
+	}
+	return strings.Join(ids, ", ")
+}
+
+// changeCond is the condition of a change line beside its attributes; moved is
+// the expression of the attributes that changed with them.
+func (g *gen) changeCond(cmd *rowfile.Command, d def, moved string) (string, error) {
+	for _, a := range slices.Concat(cmd.Change, cmd.Unless) {
+		if _, _, err := field(d, a); err != nil {
+			return "", err
+		}
+	}
+	cond, err := g.cond(d, cmd, "st")
+	if err != nil {
+		return "", err
+	}
+	for _, a := range cmd.Unless {
+		cond += " && !slices.Contains(" + moved + ", " + d.alias + ".Attr" + a + ")"
+		g.useStd("slices")
+	}
+	if cmd.UnlessSwitchedOff {
+		cond += " && !b.switchedOff(ctx)"
+	}
+	return cond, nil
+}
+
+// watches reports whether the change hook hands out change lines of cluster d.
+func watches(d def) bool {
+	port, ok := changePorts[d.name]
+	return !ok || port.past != ""
+}
+
+func (g *gen) watch(w *bytes.Buffer, c *rowfile.Cluster, d def) error {
+	g.useStd("context")
+	cmds, idx := changeLines(c)
 	fn, err := fieldsFn(d, cmds, "st")
 	if err != nil {
 		return err
 	}
 	var body bytes.Buffer
 	for j, cmd := range cmds {
-		var ids []string
-		for _, a := range cmd.Change {
-			if _, _, err := field(d, a); err != nil {
-				return err
-			}
-			ids = append(ids, d.alias+".Attr"+a)
-		}
-		cond, err := g.cond(d, cmd, "st")
+		cond, err := g.changeCond(cmd, d, "c.Attributes")
 		if err != nil {
 			return err
 		}
-		for _, a := range cmd.Unless {
-			if _, _, err := field(d, a); err != nil {
-				return err
-			}
-			cond += " && !slices.Contains(c.Attributes, " + d.alias + ".Attr" + a + ")"
-			g.useStd("slices")
-		}
-		if cmd.UnlessSwitchedOff {
-			cond += " && !b.switchedOff(ctx)"
+		if past := changePorts[d.name].past; past != "" {
+			cond = past + " && " + cond
 		}
 		hook := "changed"
 		if cmd.Writes {
 			hook = "changedOrWritten"
 		}
-		test := fmt.Sprintf("%s(c, %s)", hook, strings.Join(ids, ", "))
-		fmt.Fprintf(&body, "if %s && %s {\nb.emit(ctx, ci, %d, f)\n}\n", test, cond, idx[j])
+		test := fmt.Sprintf("%s(c, %s)", hook, attrList(d, cmd.Change))
+		fmt.Fprintf(&body, "if %s && %s {\nb.report(ctx, ci, %d, f)\n}\n", test, cond, idx[j])
 	}
 	get := ""
 	if strings.Contains(fn, "st.") || strings.Contains(body.String(), "st.") {

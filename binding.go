@@ -6,6 +6,7 @@ package hamapping
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math"
 	"reflect"
@@ -292,7 +293,9 @@ func changed(c contract.Change, ids ...datatype.AttributeID) bool {
 // OnOff is false and its CurrentLevel at the minimum, where a command "with
 // On/Off" ends. go-fabric asks the OnOff sink for the Off inside the level
 // command and tells what moved with the level once the command is done
-// (go-fabric cluster/levelcontrol/transitions.go:62-96 @v0.52.0).
+// (go-fabric cluster/levelcontrol/transitions.go:62-96 @v0.52.0). The
+// ColorWriter is asked for a colour temperature coupled to the level after that
+// Off too (:843-864).
 func (b *binding) switchedOff(ctx context.Context) bool {
 	onOff, err := device.ServerOf[onoffdef.Server](b.target)
 	if err != nil {
@@ -338,18 +341,18 @@ func touched(c contract.Change, ids []datatype.AttributeID) bool {
 }
 
 // emit delivers command k of cluster ci, its payload rendered from the
-// fields f reads. It reports whether the command reached the consumer: it
-// does not when the command does not apply to the entity, a value has no
-// payload (an enum value the row does not map), or no [Plan.OnChange]
-// function is set.
-func (b *binding) emit(ctx context.Context, ci, k int, f func(name string) (any, bool)) bool {
+// fields f reads. errUndelivered says that it reached no one: the command does
+// not apply to the entity, a value has no payload (an enum value the row does
+// not map), or no [Plan.OnChange] function is set. Any other error is that
+// function's: the consumer refused the command.
+func (b *binding) emit(ctx context.Context, ci, k int, f func(name string) (any, bool)) error {
 	cmd := &b.row.Clusters[ci].Commands[k]
 	if cmd.When != nil && !b.match(cmd.When) {
-		return false
+		return errUndelivered
 	}
 	payload, ok := b.render(cmd, f)
 	if !ok {
-		return false
+		return errUndelivered
 	}
 	mc := model.Command{Entity: b.orig, Method: cmd.Method, Payload: payload}
 	if cmd.Method == "" {
@@ -358,13 +361,104 @@ func (b *binding) emit(ctx context.Context, ci, k int, f func(name string) (any,
 			mc.Slot = bd.Slot
 		}
 	}
-	if !b.plan.deliver(ctx, mc) {
-		return false
+	if err := b.plan.deliver(ctx, mc); err != nil {
+		return err
 	}
 	if traceLine != nil {
 		traceLine(b.row.ID, ci, k)
 	}
-	return true
+	return nil
+}
+
+// errUndelivered is a command that reached no consumer.
+var errUndelivered = errors.New("hamapping: the command reached no one")
+
+// errNoConsumer is the errUndelivered of a plan without a [Plan.OnChange]
+// function.
+var errNoConsumer = fmt.Errorf("%w: no OnChange is set", errUndelivered)
+
+// report delivers command k of cluster ci for a change the server has made
+// already. The controller has its answer, so a consumer's refusal only goes
+// into the record.
+func (b *binding) report(ctx context.Context, ci, k int, f func(name string) (any, bool)) {
+	if err := b.emit(ctx, ci, k, f); err != nil && !errors.Is(err, errUndelivered) {
+		c := &b.row.Clusters[ci]
+		b.note(refusal{cluster: c.Name, command: strings.Join(c.Commands[k].On, ","), status: contract.StatusSuccess, kind: refusalByConsumer})
+	}
+}
+
+// handOut is one request of a controller on its way to the consumer: the
+// commands the row makes of it, and what became of them.
+type handOut struct {
+	b            *binding
+	ci           int
+	sent, failed bool
+	// unheard: no [Plan.OnChange] function was set.
+	unheard bool
+	refused error
+}
+
+func (b *binding) hand(ci int) *handOut { return &handOut{b: b, ci: ci} }
+
+// emit is [binding.emit]; after a refusal nothing more of the request is
+// handed out.
+func (h *handOut) emit(ctx context.Context, k int, f func(name string) (any, bool)) {
+	if h.refused != nil {
+		return
+	}
+	switch err := h.b.emit(ctx, h.ci, k, f); {
+	case err == nil:
+		h.sent = true
+	case errors.Is(err, errUndelivered):
+		h.failed = true
+		h.unheard = h.unheard || errors.Is(err, errNoConsumer)
+	default:
+		h.refused = err
+	}
+}
+
+// answer is the request's answer: the consumer's refusal, status when nothing
+// was delivered, else nil. what names the command or the write.
+func (h *handOut) answer(status contract.Status, what string) error {
+	switch {
+	case h.refused != nil:
+		return h.b.refusedBy(h.ci, h.refused, what)
+	case h.failed && !h.sent:
+		return h.b.undelivered(h.ci, status, what)
+	}
+	return nil
+}
+
+// consent is the answer to a change the server asks for before it makes it: an
+// error when the consumer refused it or none is set. A change that is no command
+// of the entity's (a setpoint of the mode it is not in) is the server's to hold.
+func (h *handOut) consent(status contract.Status, what string) error {
+	if h.refused == nil && !h.unheard {
+		return nil
+	}
+	return h.answer(status, what)
+}
+
+// refusedBy is the answer to a command or write the consumer refused with
+// err: the status err carries, FAILURE without one.
+func (b *binding) refusedBy(ci int, err error, what string) error {
+	se, ok := errors.AsType[contract.StatusError](err)
+	if p, isPtr := errors.AsType[*contract.StatusError](err); !ok && isPtr && p != nil {
+		se, ok = *p, true
+	}
+	if !ok || se.Status == contract.StatusSuccess {
+		se = contract.StatusError{Status: contract.StatusFailure, Message: err.Error()}
+	}
+	b.note(refusal{cluster: b.row.Clusters[ci].Name, command: what, status: se.Status, kind: refusalByConsumer})
+	return se
+}
+
+// unhanded is the answer to one command that emit did not hand out.
+func (b *binding) unhanded(ci int, err error, status contract.Status, what string) error {
+	if errors.Is(err, errUndelivered) {
+		return b.undelivered(ci, status, what)
+	}
+	return b.refusedBy(ci, err, what)
 }
 
 // traceLine sees each row line a test run exercises: command k of cluster
@@ -374,7 +468,7 @@ func (b *binding) emit(ctx context.Context, ci, k int, f func(name string) (any,
 var traceLine func(row string, ci, k int)
 
 // undelivered is the answer to a controller's command or write the row
-// could not hand on (emit reported false): the status, never a silent
+// could not hand on ([errUndelivered]): the status, never a silent
 // success.
 func (b *binding) undelivered(ci int, status contract.Status, what string) error {
 	kind := refusalNotDelivered

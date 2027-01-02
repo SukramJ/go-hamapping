@@ -129,63 +129,35 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					d.HandleOnWithTimedOff = func(ctx context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithTimedOff")
 					}
 					d.HandleOnWithRecallGlobalScene = func(ctx context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 					}
 					d.HandleOff = func(ctx context.Context, _ onoffdef.OffRequest) (resp struct{}, err error) {
 						b.discard(ctx, ci, 4)
@@ -675,63 +647,35 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					d.HandleOnWithTimedOff = func(ctx context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithTimedOff")
 					}
 					d.HandleOnWithRecallGlobalScene = func(ctx context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 					}
 					d.HandleOff = func(ctx context.Context, _ onoffdef.OffRequest) (resp struct{}, err error) {
 						b.discard(ctx, ci, 4)
@@ -859,48 +803,27 @@ var rows = []rowSpec{
 					d.Features |= onoffdef.FeatureDeadFrontBehavior
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleOff = func(ctx context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Off")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					return d
 				},
@@ -1060,61 +983,61 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff}, next.SystemMode) {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeHeat}, next.SystemMode) {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, next.SystemMode) {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeDry}, next.SystemMode) {
-							if b.emit(ctx, ci, 4, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 4, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeFanOnly}, next.SystemMode) {
-							if b.emit(ctx, ci, 5, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 5, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool, thermostatdef.SystemModeAuto, thermostatdef.SystemModeDry, thermostatdef.SystemModeFanOnly}, next.SystemMode) {
-							if b.emit(ctx, ci, 6, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 6, f)
 						}
-						if failed && !sent {
-							return b.undelivered(ci, contract.StatusConstraintError, "write")
-						}
-						return nil
+						return hand.answer(contract.StatusConstraintError, "write")
 					}
+					d.Sink = b.setpointSink(func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "OccupiedCoolingSetpoint":
+								return st.OccupiedCoolingSetpoint, true
+							case "OccupiedHeatingSetpoint":
+								return st.OccupiedHeatingSetpoint, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 7, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 8, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 9, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(moved, thermostatdef.AttrOccupiedCoolingSetpoint) {
+							hand.emit(ctx, 10, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 11, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 12, f)
+						}
+						return hand.consent(contract.StatusConstraintError, "setpoint")
+					})
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -1222,23 +1145,23 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ctx, ci, 7, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.report(ctx, ci, 7, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ctx, ci, 8, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.report(ctx, ci, 8, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ctx, ci, 9, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.report(ctx, ci, 9, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
-							b.emit(ctx, ci, 10, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
+							b.report(ctx, ci, 10, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ctx, ci, 11, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							b.report(ctx, ci, 11, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ctx, ci, 12, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							b.report(ctx, ci, 12, f)
 						}
 					})
 				},
@@ -1285,74 +1208,35 @@ var rows = []rowSpec{
 					b.rowPortsFanControl(&d, ci, start)
 					d.OnWrite = func(ctx context.Context, next fancontroldef.State, attrID datatype.AttributeID) error {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
-							if b.emit(ctx, ci, 4, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 4, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 5, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 5, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(1), uint8(2), uint8(3), uint8(4), uint8(5), uint8(6), uint8(7), uint8(8), uint8(9), uint8(10), uint8(11), uint8(12), uint8(13), uint8(14), uint8(15), uint8(16), uint8(17), uint8(18), uint8(19), uint8(20), uint8(21), uint8(22), uint8(23), uint8(24), uint8(25), uint8(26), uint8(27), uint8(28), uint8(29), uint8(30), uint8(31), uint8(32), uint8(33)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 6, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 6, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(34), uint8(35), uint8(36), uint8(37), uint8(38), uint8(39), uint8(40), uint8(41), uint8(42), uint8(43), uint8(44), uint8(45), uint8(46), uint8(47), uint8(48), uint8(49), uint8(50), uint8(51), uint8(52), uint8(53), uint8(54), uint8(55), uint8(56), uint8(57), uint8(58), uint8(59), uint8(60), uint8(61), uint8(62), uint8(63), uint8(64), uint8(65), uint8(66)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 7, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 7, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(67), uint8(68), uint8(69), uint8(70), uint8(71), uint8(72), uint8(73), uint8(74), uint8(75), uint8(76), uint8(77), uint8(78), uint8(79), uint8(80), uint8(81), uint8(82), uint8(83), uint8(84), uint8(85), uint8(86), uint8(87), uint8(88), uint8(89), uint8(90), uint8(91), uint8(92), uint8(93), uint8(94), uint8(95), uint8(96), uint8(97), uint8(98), uint8(99), uint8(100)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 8, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 8, f)
 						}
-						if failed && !sent {
-							return b.undelivered(ci, contract.StatusConstraintError, "write")
-						}
-						return nil
+						return hand.answer(contract.StatusConstraintError, "write")
 					}
 					return d
 				},
@@ -1581,61 +1465,61 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff}, next.SystemMode) {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeHeat}, next.SystemMode) {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, next.SystemMode) {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, next.SystemMode) {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeDry}, next.SystemMode) {
-							if b.emit(ctx, ci, 4, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 4, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeFanOnly}, next.SystemMode) {
-							if b.emit(ctx, ci, 5, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 5, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool, thermostatdef.SystemModeAuto, thermostatdef.SystemModeDry, thermostatdef.SystemModeFanOnly}, next.SystemMode) {
-							if b.emit(ctx, ci, 6, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 6, f)
 						}
-						if failed && !sent {
-							return b.undelivered(ci, contract.StatusConstraintError, "write")
-						}
-						return nil
+						return hand.answer(contract.StatusConstraintError, "write")
 					}
+					d.Sink = b.setpointSink(func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "OccupiedCoolingSetpoint":
+								return st.OccupiedCoolingSetpoint, true
+							case "OccupiedHeatingSetpoint":
+								return st.OccupiedHeatingSetpoint, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 7, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 8, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 9, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(moved, thermostatdef.AttrOccupiedCoolingSetpoint) {
+							hand.emit(ctx, 10, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 11, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 12, f)
+						}
+						return hand.consent(contract.StatusConstraintError, "setpoint")
+					})
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -1743,23 +1627,23 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ctx, ci, 7, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.report(ctx, ci, 7, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ctx, ci, 8, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.report(ctx, ci, 8, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
-							b.emit(ctx, ci, 9, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+							b.report(ctx, ci, 9, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
-							b.emit(ctx, ci, 10, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
+							b.report(ctx, ci, 10, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ctx, ci, 11, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							b.report(ctx, ci, 11, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
-							b.emit(ctx, ci, 12, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							b.report(ctx, ci, 12, f)
 						}
 					})
 				},
@@ -1973,7 +1857,7 @@ var rows = []rowSpec{
 					if b.match(when11) || b.match(when12) || b.match(when13) || b.match(when14) || b.match(when15) || b.match(when16) || b.match(when17) {
 						d.HandleUpOrOpen = func(ctx context.Context, req windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
 								if err := b.refuse(ci, 2); err != nil {
 									return resp, err
@@ -1990,37 +1874,18 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if b.emit(ctx, ci, 0, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 0, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 1, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 1, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 4, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 4, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 5, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 5, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "UpOrOpen")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "UpOrOpen")
 						}
 					} else {
 						d.HandleUpOrOpen = func(_ context.Context, _ windowcoveringdef.UpOrOpenRequest) (resp struct{}, err error) {
@@ -2030,7 +1895,7 @@ var rows = []rowSpec{
 					if b.match(when18) || b.match(when19) || b.match(when20) || b.match(when14) || b.match(when21) || b.match(when22) || b.match(when23) {
 						d.HandleDownOrClose = func(ctx context.Context, req windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
 								if err := b.refuse(ci, 9); err != nil {
 									return resp, err
@@ -2047,37 +1912,18 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if b.emit(ctx, ci, 7, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 7, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 8, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 8, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 11, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 11, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 12, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 12, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "DownOrClose")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "DownOrClose")
 						}
 					} else {
 						d.HandleDownOrClose = func(_ context.Context, _ windowcoveringdef.DownOrCloseRequest) (resp struct{}, err error) {
@@ -2087,25 +1933,14 @@ var rows = []rowSpec{
 					if b.match(when24) || b.match(when25) {
 						d.HandleStopMotion = func(ctx context.Context, req windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
-								if b.emit(ctx, ci, 14, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 14, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 15, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 15, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "StopMotion")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "StopMotion")
 						}
 					} else {
 						d.HandleStopMotion = func(_ context.Context, _ windowcoveringdef.StopMotionRequest) (resp struct{}, err error) {
@@ -2121,7 +1956,7 @@ var rows = []rowSpec{
 								}
 								return nil, false
 							}
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
 								if err := b.refuse(ci, 18); err != nil {
 									return resp, err
@@ -2168,86 +2003,39 @@ var rows = []rowSpec{
 								}
 							}
 							if true {
-								if b.emit(ctx, ci, 16, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 16, f)
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 17, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 17, f)
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 19, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 19, f)
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 25, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 25, f)
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 26, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 26, f)
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 27, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 27, f)
 							}
 							if !slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 28, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 28, f)
 							}
 							if !slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 29, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 29, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 30, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 30, f)
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 31, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 31, f)
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.LiftPercent100thsValue) {
-								if b.emit(ctx, ci, 33, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 33, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoToLiftPercentage")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "GoToLiftPercentage")
 						}
 					} else if slices.Contains([]uint32{0x5}, uint32(d.Features)&0x5) {
 						d.HandleGoToLiftPercentage = func(_ context.Context, _ windowcoveringdef.GoToLiftPercentageRequest) (resp struct{}, err error) {
@@ -2263,7 +2051,7 @@ var rows = []rowSpec{
 								}
 								return nil, false
 							}
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
 								if err := b.refuse(ci, 43); err != nil {
 									return resp, err
@@ -2280,65 +2068,30 @@ var rows = []rowSpec{
 								}
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 36, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 36, f)
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 37, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 37, f)
 							}
 							if !slices.Contains([]uint16{uint16(0), uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 38, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 38, f)
 							}
 							if !slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 39, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 39, f)
 							}
 							if !slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 40, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 40, f)
 							}
 							if true {
-								if b.emit(ctx, ci, 41, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 41, f)
 							}
 							if slices.Contains([]uint16{uint16(0)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 42, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 42, f)
 							}
 							if slices.Contains([]uint16{uint16(10000)}, req.TiltPercent100thsValue) {
-								if b.emit(ctx, ci, 44, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 44, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoToTiltPercentage")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "GoToTiltPercentage")
 						}
 					} else if slices.Contains([]uint32{0x12}, uint32(d.Features)&0x12) {
 						d.HandleGoToTiltPercentage = func(_ context.Context, _ windowcoveringdef.GoToTiltPercentageRequest) (resp struct{}, err error) {
@@ -2607,116 +2360,53 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && !slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrPercentSetting}, attrID) && next.PercentSetting != nil && !slices.Contains([]uint8{uint8(0)}, *next.PercentSetting) {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeOff}, next.FanMode) {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
-							if b.emit(ctx, ci, 4, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 4, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeLow}, next.FanMode) {
-							if b.emit(ctx, ci, 5, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 5, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
-							if b.emit(ctx, ci, 6, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 6, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeMedium}, next.FanMode) {
-							if b.emit(ctx, ci, 7, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 7, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
-							if b.emit(ctx, ci, 8, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 8, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
-							if b.emit(ctx, ci, 9, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 9, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeHigh}, next.FanMode) {
-							if b.emit(ctx, ci, 10, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 10, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrFanMode}, attrID) && slices.Contains([]fancontroldef.FanModeEnum{fancontroldef.FanModeAuto}, next.FanMode) {
-							if b.emit(ctx, ci, 11, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 11, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(0)}, next.RockSetting) {
-							if b.emit(ctx, ci, 12, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 12, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrRockSetting}, attrID) && slices.Contains([]fancontroldef.RockBitmap{fancontroldef.RockBitmap(1)}, next.RockSetting) {
-							if b.emit(ctx, ci, 13, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 13, f)
 						}
 						if slices.Contains([]datatype.AttributeID{fancontroldef.AttrAirflowDirection}, attrID) && true {
-							if b.emit(ctx, ci, 14, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 14, f)
 						}
-						if failed && !sent {
-							return b.undelivered(ci, contract.StatusConstraintError, "write")
-						}
-						return nil
+						return hand.answer(contract.StatusConstraintError, "write")
 					}
 					return d
 				},
@@ -3196,7 +2886,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -3246,6 +2936,40 @@ var rows = []rowSpec{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					d.ColorWriter = b.colorWriter(func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
+							case "CurrentHue":
+								return st.CurrentHue, true
+							case "CurrentSaturation":
+								return st.CurrentSaturation, true
+							case "CurrentX":
+								return st.CurrentX, true
+							case "CurrentY":
+								return st.CurrentY, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 0, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 1, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 2, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 3, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 4, f)
+						}
+						return hand.consent(contract.StatusInvalidCommand, "colour")
+					})
 					colorTempLimitsInOrder(&d)
 					return d
 				},
@@ -3331,44 +3055,6 @@ var rows = []rowSpec{
 						return p, err
 					}
 					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(colorcontroldef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st colorcontroldef.State
-						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "ColorTemperatureMireds":
-								return st.ColorTemperatureMireds, true
-							case "CurrentHue":
-								return st.CurrentHue, true
-							case "CurrentSaturation":
-								return st.CurrentSaturation, true
-							case "CurrentX":
-								return st.CurrentX, true
-							case "CurrentY":
-								return st.CurrentY, true
-							}
-							return nil, false
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 1, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.emit(ctx, ci, 2, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.emit(ctx, ci, 3, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.emit(ctx, ci, 4, f)
-						}
-					})
 				},
 			},
 		},
@@ -3467,7 +3153,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -3514,6 +3200,37 @@ var rows = []rowSpec{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					d.ColorWriter = b.colorWriter(func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
+							case "CurrentHue":
+								return st.CurrentHue, true
+							case "CurrentSaturation":
+								return st.CurrentSaturation, true
+							case "CurrentX":
+								return st.CurrentX, true
+							case "CurrentY":
+								return st.CurrentY, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 0, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 1, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 2, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 3, f)
+						}
+						return hand.consent(contract.StatusInvalidCommand, "colour")
+					})
 					colorTempLimitsInOrder(&d)
 					return d
 				},
@@ -3587,41 +3304,6 @@ var rows = []rowSpec{
 						return p, err
 					}
 					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(colorcontroldef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st colorcontroldef.State
-						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "ColorTemperatureMireds":
-								return st.ColorTemperatureMireds, true
-							case "CurrentHue":
-								return st.CurrentHue, true
-							case "CurrentSaturation":
-								return st.CurrentSaturation, true
-							case "CurrentX":
-								return st.CurrentX, true
-							case "CurrentY":
-								return st.CurrentY, true
-							}
-							return nil, false
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 1, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.emit(ctx, ci, 2, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.emit(ctx, ci, 3, f)
-						}
-					})
 				},
 			},
 		},
@@ -3719,7 +3401,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -3756,6 +3438,23 @@ var rows = []rowSpec{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					d.ColorWriter = b.colorWriter(func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 0, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 1, f)
+						}
+						return hand.consent(contract.StatusInvalidCommand, "colour")
+					})
 					colorTempLimitsInOrder(&d)
 					return d
 				},
@@ -3785,27 +3484,6 @@ var rows = []rowSpec{
 						return p, err
 					}
 					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(colorcontroldef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st colorcontroldef.State
-						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "ColorTemperatureMireds":
-								return st.ColorTemperatureMireds, true
-							}
-							return nil, false
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 1, f)
-						}
-					})
 				},
 			},
 		},
@@ -3903,7 +3581,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true && !b.switchedOff(ctx) {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -4039,18 +3717,11 @@ var rows = []rowSpec{
 					if b.match(when64) {
 						d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
-								if b.emit(ctx, ci, 0, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 0, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "On")
 						}
 					} else if slices.Contains([]uint32{0x0}, uint32(d.Features)&0x4) {
 						d.HandleOn = func(_ context.Context, _ onoffdef.OnRequest) (resp struct{}, err error) {
@@ -4060,18 +3731,11 @@ var rows = []rowSpec{
 					if b.match(when64) {
 						d.HandleOff = func(ctx context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
-								if b.emit(ctx, ci, 1, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 1, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "Off")
 						}
 					} else {
 						d.HandleOff = func(_ context.Context, _ onoffdef.OffRequest) (resp struct{}, err error) {
@@ -4081,18 +3745,11 @@ var rows = []rowSpec{
 					if b.match(when64) {
 						d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
-								if b.emit(ctx, ci, 2, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 2, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 						}
 					} else if slices.Contains([]uint32{0x0}, uint32(d.Features)&0x4) {
 						d.HandleToggle = func(_ context.Context, _ onoffdef.ToggleRequest) (resp struct{}, err error) {
@@ -4159,23 +3816,16 @@ var rows = []rowSpec{
 					if b.match(when65) || b.match(when66) {
 						d.HandlePlay = func(ctx context.Context, req mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
 								if err := b.refuse(ci, 1); err != nil {
 									return resp, err
 								}
 							}
 							if true {
-								if b.emit(ctx, ci, 0, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 0, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "Play")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "Play")
 						}
 					} else {
 						d.HandlePlay = func(_ context.Context, _ mediaplaybackdef.PlayRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
@@ -4185,23 +3835,16 @@ var rows = []rowSpec{
 					if b.match(when67) || b.match(when68) {
 						d.HandlePause = func(ctx context.Context, req mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
 								if err := b.refuse(ci, 3); err != nil {
 									return resp, err
 								}
 							}
 							if true {
-								if b.emit(ctx, ci, 2, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 2, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "Pause")
 						}
 					} else {
 						d.HandlePause = func(_ context.Context, _ mediaplaybackdef.PauseRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
@@ -4211,23 +3854,16 @@ var rows = []rowSpec{
 					if b.match(when24) || b.match(when69) {
 						d.HandleStop = func(ctx context.Context, req mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
 								if err := b.refuse(ci, 5); err != nil {
 									return resp, err
 								}
 							}
 							if true {
-								if b.emit(ctx, ci, 4, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 4, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "Stop")
 						}
 					} else {
 						d.HandleStop = func(_ context.Context, _ mediaplaybackdef.StopRequest) (resp mediaplaybackdef.PlaybackResponse, err error) {
@@ -4294,7 +3930,7 @@ var rows = []rowSpec{
 								}
 								return nil, false
 							}
-							failed, sent := false, false
+							hand := b.hand(ci)
 							handled := false
 							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
 								if err := b.refuse(ci, 1); err != nil {
@@ -4321,36 +3957,21 @@ var rows = []rowSpec{
 								handled = true
 							}
 							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodePower}, req.KeyCode) {
-								if b.emit(ctx, ci, 0, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 0, f)
 								handled = true
 							}
 							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeVolumeUp, keypadinputdef.CecKeyCodeVolumeDown}, req.KeyCode) {
-								if b.emit(ctx, ci, 3, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 3, f)
 								handled = true
 							}
 							if slices.Contains([]keypadinputdef.CecKeyCodeEnum{keypadinputdef.CecKeyCodeMute}, req.KeyCode) {
-								if b.emit(ctx, ci, 5, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 5, f)
 								handled = true
 							}
 							if !handled {
 								resp = keypadinputdef.SendKeyResponse{Status: keypadinputdef.StatusUnsupportedKey}
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "SendKey")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "SendKey")
 						}
 					} else {
 						d.HandleSendKey = func(_ context.Context, _ keypadinputdef.SendKeyRequest) (resp keypadinputdef.SendKeyResponse, err error) {
@@ -4383,48 +4004,27 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleOff = func(ctx context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Off")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					return d
 				},
@@ -4519,7 +4119,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -4547,48 +4147,27 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleOff = func(ctx context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Off")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					return d
 				},
@@ -4648,98 +4227,66 @@ var rows = []rowSpec{
 					var d levelcontroldef.Declare
 					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					d.HandleMoveToLevel = func(ctx context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 0); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevel")
-						}
 						return resp, err
 					}
 					d.HandleMove = func(ctx context.Context, req levelcontroldef.MoveRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 1); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Move")
-						}
 						return resp, err
 					}
 					d.HandleStep = func(ctx context.Context, req levelcontroldef.StepRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 2); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Step")
-						}
 						return resp, err
 					}
 					d.HandleStop = func(ctx context.Context, req levelcontroldef.StopRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 3); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
-						}
 						return resp, err
 					}
 					d.HandleMoveToLevelWithOnOff = func(ctx context.Context, req levelcontroldef.MoveToLevelWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 4); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevelWithOnOff")
-						}
 						return resp, err
 					}
 					d.HandleMoveWithOnOff = func(ctx context.Context, req levelcontroldef.MoveWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 5); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveWithOnOff")
-						}
 						return resp, err
 					}
 					d.HandleStepWithOnOff = func(ctx context.Context, req levelcontroldef.StepWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 6); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "StepWithOnOff")
-						}
 						return resp, err
 					}
 					d.HandleStopWithOnOff = func(ctx context.Context, req levelcontroldef.StopWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 7); err != nil {
 								return resp, err
 							}
-						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "StopWithOnOff")
 						}
 						return resp, err
 					}
@@ -4798,33 +4345,19 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleOff = func(ctx context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Off")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						var st onoffdef.State
@@ -4832,25 +4365,14 @@ var rows = []rowSpec{
 							st = s.Get(ctx)
 						}
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]bool{true}, st.OnOff) {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
 						if slices.Contains([]bool{false}, st.OnOff) {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					return d
 				},
@@ -4932,7 +4454,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -4962,33 +4484,19 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleOff = func(ctx context.Context, req onoffdef.OffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Off")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Off")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						var st onoffdef.State
@@ -4996,25 +4504,14 @@ var rows = []rowSpec{
 							st = s.Get(ctx)
 						}
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]bool{true}, st.OnOff) {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
 						if slices.Contains([]bool{false}, st.OnOff) {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					return d
 				},
@@ -5061,98 +4558,66 @@ var rows = []rowSpec{
 					var d levelcontroldef.Declare
 					d.Initial.CurrentLevel = new(spec.NullOf[uint8]())
 					d.HandleMoveToLevel = func(ctx context.Context, req levelcontroldef.MoveToLevelRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 0); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevel")
-						}
 						return resp, err
 					}
 					d.HandleMove = func(ctx context.Context, req levelcontroldef.MoveRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 1); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Move")
-						}
 						return resp, err
 					}
 					d.HandleStep = func(ctx context.Context, req levelcontroldef.StepRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 2); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Step")
-						}
 						return resp, err
 					}
 					d.HandleStop = func(ctx context.Context, req levelcontroldef.StopRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 3); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Stop")
-						}
 						return resp, err
 					}
 					d.HandleMoveToLevelWithOnOff = func(ctx context.Context, req levelcontroldef.MoveToLevelWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 4); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveToLevelWithOnOff")
-						}
 						return resp, err
 					}
 					d.HandleMoveWithOnOff = func(ctx context.Context, req levelcontroldef.MoveWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 5); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "MoveWithOnOff")
-						}
 						return resp, err
 					}
 					d.HandleStepWithOnOff = func(ctx context.Context, req levelcontroldef.StepWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 6); err != nil {
 								return resp, err
 							}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "StepWithOnOff")
-						}
 						return resp, err
 					}
 					d.HandleStopWithOnOff = func(ctx context.Context, req levelcontroldef.StopWithOnOffRequest) (resp struct{}, err error) {
-						failed, sent := false, false
 						if true {
 							if err := b.refuse(ci, 7); err != nil {
 								return resp, err
 							}
-						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "StopWithOnOff")
 						}
 						return resp, err
 					}
@@ -5298,7 +4763,7 @@ var rows = []rowSpec{
 							return nil, false
 						}
 						if changed(c, levelcontroldef.AttrCurrentLevel) && true {
-							b.emit(ctx, ci, 0, f)
+							b.report(ctx, ci, 0, f)
 						}
 					})
 				},
@@ -5343,63 +4808,35 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					d.HandleOnWithTimedOff = func(ctx context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithTimedOff")
 					}
 					d.HandleOnWithRecallGlobalScene = func(ctx context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 					}
 					d.HandleOff = func(ctx context.Context, _ onoffdef.OffRequest) (resp struct{}, err error) {
 						b.discard(ctx, ci, 4)
@@ -5452,63 +4889,35 @@ var rows = []rowSpec{
 					var d onoffdef.Declare
 					d.HandleOn = func(ctx context.Context, req onoffdef.OnRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "On")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "On")
 					}
 					d.HandleToggle = func(ctx context.Context, req onoffdef.ToggleRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Toggle")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Toggle")
 					}
 					d.HandleOnWithTimedOff = func(ctx context.Context, req onoffdef.OnWithTimedOffRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 2, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 2, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithTimedOff")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithTimedOff")
 					}
 					d.HandleOnWithRecallGlobalScene = func(ctx context.Context, req onoffdef.OnWithRecallGlobalSceneRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "OnWithRecallGlobalScene")
 					}
 					d.HandleOff = func(ctx context.Context, _ onoffdef.OffRequest) (resp struct{}, err error) {
 						b.discard(ctx, ci, 4)
@@ -6917,23 +6326,16 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						failed, sent := false, false
+						hand := b.hand(ci)
 						handled := false
 						if slices.Contains([]uint8{uint8(0), uint8(1)}, req.NewMode) {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 							handled = true
 						}
 						if !handled {
 							resp = rvcrunmodedef.ChangeToModeResponse{Status: rvcrunmodedef.ModeChangeStatusUnsupportedMode}
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "ChangeToMode")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "ChangeToMode")
 					}
 					return d
 				},
@@ -6993,50 +6395,29 @@ var rows = []rowSpec{
 					if b.match(when67) {
 						d.HandlePause = func(ctx context.Context, req rvcoperationalstatedef.PauseRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
-								if b.emit(ctx, ci, 0, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 0, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "Pause")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "Pause")
 						}
 					}
 					d.HandleResume = func(ctx context.Context, req rvcoperationalstatedef.ResumeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Resume")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Resume")
 					}
 					if b.match(when79) {
 						d.HandleGoHome = func(ctx context.Context, req rvcoperationalstatedef.GoHomeRequest) (resp rvcoperationalstatedef.OperationalCommandResponse, err error) {
 							f := func(string) (any, bool) { return nil, false }
-							failed, sent := false, false
+							hand := b.hand(ci)
 							if true {
-								if b.emit(ctx, ci, 2, f) {
-									sent = true
-								} else {
-									failed = true
-								}
+								hand.emit(ctx, 2, f)
 							}
-							if failed && !sent && err == nil {
-								err = b.undelivered(ci, contract.StatusInvalidCommand, "GoHome")
-							}
-							return resp, err
+							return resp, hand.answer(contract.StatusInvalidCommand, "GoHome")
 						}
 					}
 					return d
@@ -7119,7 +6500,7 @@ var rows = []rowSpec{
 							st = s.Get(ctx)
 						}
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if req.TargetLevel != nil {
 							if err := b.refuse(ci, 1); err != nil {
 								return resp, err
@@ -7131,31 +6512,17 @@ var rows = []rowSpec{
 							}
 						}
 						if true {
-							if b.emit(ctx, ci, 3, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 3, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Open")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Open")
 					}
 					d.HandleClose = func(ctx context.Context, req valveconfigurationandcontroldef.CloseRequest) (resp struct{}, err error) {
 						f := func(string) (any, bool) { return nil, false }
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if true {
-							if b.emit(ctx, ci, 4, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 4, f)
 						}
-						if failed && !sent && err == nil {
-							err = b.undelivered(ci, contract.StatusInvalidCommand, "Close")
-						}
-						return resp, err
+						return resp, hand.answer(contract.StatusInvalidCommand, "Close")
 					}
 					d.OnWrite = func(ctx context.Context, next valveconfigurationandcontroldef.State, attrID datatype.AttributeID) error {
 						if slices.Contains([]datatype.AttributeID{valveconfigurationandcontroldef.AttrDefaultOpenDuration}, attrID) && (next.DefaultOpenDuration != nil) {
@@ -7270,26 +6637,29 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						failed, sent := false, false
+						hand := b.hand(ci)
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat}, next.SystemMode) {
-							if b.emit(ctx, ci, 0, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 0, f)
 						}
 						if slices.Contains([]datatype.AttributeID{thermostatdef.AttrSystemMode}, attrID) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeOff, thermostatdef.SystemModeHeat}, next.SystemMode) {
-							if b.emit(ctx, ci, 1, f) {
-								sent = true
-							} else {
-								failed = true
-							}
+							hand.emit(ctx, 1, f)
 						}
-						if failed && !sent {
-							return b.undelivered(ci, contract.StatusConstraintError, "write")
-						}
-						return nil
+						return hand.answer(contract.StatusConstraintError, "write")
 					}
+					d.Sink = b.setpointSink(func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "OccupiedHeatingSetpoint":
+								return st.OccupiedHeatingSetpoint, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && true {
+							hand.emit(ctx, 2, f)
+						}
+						return hand.consent(contract.StatusConstraintError, "setpoint")
+					})
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -7357,8 +6727,8 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && true {
-							b.emit(ctx, ci, 2, f)
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && true {
+							b.report(ctx, ci, 2, f)
 						}
 					})
 				},

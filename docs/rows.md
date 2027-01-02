@@ -189,15 +189,21 @@ write veto (`Declare.OnWrite`), which accepts the write and hands it out.
 light's MoveToLevel, MoveToColor), from the server's state when it reports the
 change — a state applied in between is what it hands out, and a command to the
 value the server holds already is no change;
+The `change` lines of a ColorControl and of a Thermostat are handed out before
+the server makes the change, through the port it asks first (`ColorWriter`,
+`Sink`), so the daemon can refuse them; those of a LevelControl after it, from
+the change notification, as is a setpoint that a written setpoint limit moves.
 `unless: [Attr]` skips a change that also touches one of these attributes
 (the light's colour-mode switch, which converts the current colour before the
 controller's target is set). `unless_switched_off: true` skips a change of a
 device a level command has switched off, whose OnOff is false and whose
-CurrentLevel is at the minimum: the kit's server tells the level, and the
-colour temperature coupled to it, after the Off went out, and a payload that
+CurrentLevel is at the minimum: the kit's server tells the level after the Off
+went out, and asks the `ColorWriter` for the colour temperature coupled to it
+after it asked the OnOff sink for the Off (go-fabric
+`cluster/levelcontrol/transitions.go:843-864` at v0.52.0), and a payload that
 says ON would switch the light on again. `writes: true` makes a `change` also catch a
-controller's write of its attributes that the server admitted, from the
-server's state after the write — after the server's own adjustments, which
+controller's write of its attributes that the server admitted, with the
+state the server holds after the write — after its own adjustments, which
 the write veto does not see (the thermostat's deadband moving the other
 setpoint) — once per admitted write that moved one of them, a write of a
 setpoint limit that moves a setpoint included: go-fabric has no hook per
@@ -234,11 +240,18 @@ accepts, handled or discarded, so none falls to the server unheard
 take is refused, never answered with a silent success: a command whose `when`
 excludes the entity, whose payload cannot be rendered, or that reaches no
 `Plan.OnChange` makes the write veto answer `CONSTRAINT_ERROR` and the
-handler `INVALID_COMMAND` when no other command of it was handed out. A
-`change` line is the exception: the kit's server has already run the command
-or taken the write (`writes: true`), so with no `OnChange` set, or after
+handler `INVALID_COMMAND` when no other command of it was handed out. One that
+`Plan.OnChange`'s function refuses with an error answers the status of its
+`contract.StatusError`, `FAILURE` without one, and no further command of the
+request is handed out. The `change` lines of a LevelControl are the exception:
+the kit's server has already run the command, so with no
+`OnChange` set, when its function refuses, or after
 `Close`, it is answered with success and reaches no one — a host sets
-`OnChange` before its devices are served. A handler none of whose commands'
+`OnChange` before its devices are served. A level command that also switches the
+light off, or moves a colour temperature coupled to the level, is answered with
+the refusal of that part, and the level stays moved until the next `Apply`. A
+SetpointRaiseLower that reaches no one answers `CONSTRAINT_ERROR`, as a write
+does: the Sink is asked the same way for both. A handler none of whose commands'
 `when` holds is installed as a refusal with `INVALID_COMMAND` where the
 command is mandatory (its conformance read against the declared features),
 and an optional command, or one the selected features leave off the cluster,

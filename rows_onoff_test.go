@@ -54,13 +54,14 @@ func TestOnOffKeepsItsValue(t *testing.T) {
 			r.apply("e", value("off"))
 			entered, release := make(chan struct{}), make(chan struct{})
 			first := true
-			r.plan.OnChange(func(_ context.Context, cmd model.Command) {
+			r.plan.OnChange(func(_ context.Context, cmd model.Command) error {
 				if first { // the calls come one after another
 					first = false
 					close(entered)
 					<-release
 				}
 				r.cmds <- cmd
+				return nil
 			})
 			// Past the wire: a session's commands wait for the callback.
 			srv := r.plan.DeviceFor("e").Server(onoffdef.ClusterID)

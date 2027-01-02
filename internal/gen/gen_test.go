@@ -453,7 +453,7 @@ rows:
 		return string(out)
 	}
 	s := gen(valve)
-	if refused, sent := strings.Index(s, "b.refuse(ci, 1)"), strings.Index(s, "b.emit(ctx, ci, 0, f)"); refused < 0 || sent < refused {
+	if refused, sent := strings.Index(s, "b.refuse(ci, 1)"), strings.Index(s, "hand.emit(ctx, 0, f)"); refused < 0 || sent < refused {
 		t.Errorf("the refusal at %d, the command at %d:\n%s", refused, sent, s)
 	}
 	i, j := strings.Index(valve, "          - write"), strings.LastIndex(valve, "          - write")
@@ -501,7 +501,7 @@ rows:
 			t.Errorf("no %q:\n%s", want, s)
 		}
 	}
-	if refused, sent := strings.Index(s, "b.refuse(ci, 2)"), strings.Index(s, "b.emit(ctx, ci, 0, f)"); refused < 0 || sent < refused {
+	if refused, sent := strings.Index(s, "b.refuse(ci, 2)"), strings.Index(s, "hand.emit(ctx, 0, f)"); refused < 0 || sent < refused {
 		t.Errorf("the refusal at %d, the command at %d", refused, sent)
 	}
 	for name, edit := range map[string][2]string{

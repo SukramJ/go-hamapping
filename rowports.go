@@ -5,15 +5,20 @@ package hamapping
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"slices"
 	"sync"
 
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
+	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
 	fancontroldef "thingfabric.dev/go-fabric/cluster/spec/fancontrol"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
+	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/contract"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
 )
 
@@ -120,25 +125,128 @@ func (s *lockSource) UnlockDoor(ctx context.Context) error { return s.invoke(ctx
 func (s *lockSource) UnboltDoor(ctx context.Context) error { return s.invoke(ctx, "UnboltDoor") }
 
 // invoke emits the row's handle command named as the lock command; a command
-// the row does not name, or that reaches no one, fails the operation (the
-// server answers FAILURE and emits LockOperationError).
+// the row does not name, that reaches no one or that the consumer refuses,
+// fails the operation (the server answers the error's status, FAILURE without
+// one, and emits LockOperationError).
 func (s *lockSource) invoke(ctx context.Context, name string) error {
-	if !s.b.act(ctx, s.ci, name) {
+	err := s.b.act(ctx, s.ci, name)
+	switch {
+	case err == nil:
+		return nil
+	case !errors.Is(err, errUndelivered):
+		return s.b.refusedBy(s.ci, err, name)
+	default:
 		return fmt.Errorf("hamapping: %s: %s was not delivered (the row has no such command, it does not apply, or no OnChange is set)", quoted(s.b.key), name)
 	}
-	return nil
 }
 
 // act emits cluster ci's handle command name, a row port's action, with no
-// fields, and reports whether it reached the consumer.
-func (b *binding) act(ctx context.Context, ci int, name string) bool {
+// fields, with [binding.emit]'s errors.
+func (b *binding) act(ctx context.Context, ci int, name string) error {
 	cmds := b.row.Clusters[ci].Commands
 	for k := range cmds {
 		if cmds[k].Kind == "handle" && len(cmds[k].On) == 1 && cmds[k].On[0] == name {
 			return b.emit(ctx, ci, k, func(string) (any, bool) { return nil, false })
 		}
 	}
-	return false
+	return errUndelivered
+}
+
+// movedIn reports whether one of ids is among moved.
+func movedIn(moved []datatype.AttributeID, ids ...datatype.AttributeID) bool {
+	return slices.ContainsFunc(ids, func(id datatype.AttributeID) bool { return slices.Contains(moved, id) })
+}
+
+// setpointSink is the thermostat's port, thermostatdef.Declare.Sink: ask hands
+// out the row's change lines for a setpoint a controller moved, st being the
+// state the server will hold with it. An error refuses the write or the command
+// and nothing is stored. A SystemMode is handed out by the write veto before.
+type setpointSink struct {
+	b   *binding
+	ask func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error
+}
+
+func (b *binding) setpointSink(ask func(context.Context, thermostatdef.State, []datatype.AttributeID) error) *setpointSink {
+	return &setpointSink{b: b, ask: ask}
+}
+
+// SetSetpoint implements thermostatdef.Sink.
+func (s *setpointSink) SetSetpoint(ctx context.Context, id datatype.AttributeID, value int16, companions []thermostatdef.SetpointChange) error {
+	srv, err := device.ServerOf[thermostatdef.Server](s.b.target)
+	if err != nil {
+		return err
+	}
+	st := srv.Get(ctx)
+	changes := append([]thermostatdef.SetpointChange{{AttrID: id, Value: value}}, companions...)
+	moved := make([]datatype.AttributeID, len(changes))
+	for i, c := range changes {
+		moved[i] = c.AttrID
+		switch c.AttrID {
+		case thermostatdef.AttrOccupiedHeatingSetpoint:
+			st.OccupiedHeatingSetpoint = c.Value
+		case thermostatdef.AttrOccupiedCoolingSetpoint:
+			st.OccupiedCoolingSetpoint = c.Value
+		}
+	}
+	return s.ask(ctx, st, moved)
+}
+
+// SetSystemMode implements thermostatdef.Sink.
+func (*setpointSink) SetSystemMode(context.Context, thermostatdef.SystemModeEnum) error { return nil }
+
+// SetTemperatureSetpointHold implements thermostatdef.Sink; no row serves the
+// hold.
+func (*setpointSink) SetTemperatureSetpointHold(context.Context, thermostatdef.TemperatureSetpointHoldEnum) error {
+	return nil
+}
+
+// limitWritten reports whether c is a write of a setpoint limit, which moves a
+// setpoint without asking the Sink (go-fabric
+// cluster/thermo/thermostat_server.go:295-297 @v0.52.0).
+func limitWritten(c contract.Change) bool {
+	return movedIn(c.Attributes, thermostatdef.AttrMinHeatSetpointLimit, thermostatdef.AttrMaxHeatSetpointLimit,
+		thermostatdef.AttrMinCoolSetpointLimit, thermostatdef.AttrMaxCoolSetpointLimit)
+}
+
+// colorWriter is ColorControl's port, colorcontroldef.Declare.ColorWriter: ask
+// hands out the row's change lines for the colour the server is about to hold.
+// The server does not call it when a command converts the current colour into
+// another mode. An error refuses the change and nothing is stored. What moved is
+// read from the colour mode, which every colour command of the features the rows
+// select sets; EnhancedHue and ColorLoop would need more.
+type colorWriter struct {
+	b   *binding
+	ask func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error
+}
+
+func (b *binding) colorWriter(ask func(context.Context, colorcontroldef.State, []datatype.AttributeID) error) *colorWriter {
+	return &colorWriter{b: b, ask: ask}
+}
+
+// SetColor implements colorcontroldef.ColorWriter.
+func (w *colorWriter) SetColor(ctx context.Context, c colorcontroldef.Color) error {
+	srv, err := device.ServerOf[colorcontroldef.Server](w.b.target)
+	if err != nil {
+		return err
+	}
+	st := srv.Get(ctx)
+	st.EnhancedColorMode = c.Mode
+	st.CurrentX, st.CurrentY = c.X, c.Y
+	st.CurrentHue, st.CurrentSaturation = c.Hue, c.Saturation
+	st.ColorTemperatureMireds = c.ColorTemperatureMireds
+	var moved []datatype.AttributeID
+	switch c.Mode {
+	case colorcontroldef.EnhancedColorModeCurrentXAndCurrentY:
+		st.ColorMode = colorcontroldef.ColorModeCurrentXAndCurrentY
+		moved = []datatype.AttributeID{colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY}
+	case colorcontroldef.EnhancedColorModeColorTemperatureMireds:
+		st.ColorMode = colorcontroldef.ColorModeColorTemperatureMireds
+		moved = []datatype.AttributeID{colorcontroldef.AttrColorTemperatureMireds}
+	default:
+		st.ColorMode = colorcontroldef.ColorModeCurrentHueAndCurrentSaturation
+		moved = []datatype.AttributeID{colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation}
+	}
+	return w.ask(ctx, st, moved)
 }
 
 // onOffSink is OnOff's row port, onoffdef.Declare.Sink (go-fabric
@@ -213,8 +321,8 @@ func (s *onOffSink) forget() {
 }
 
 // SetOnOff implements onoffdef.Sink: the row's On or Off handle command is
-// emitted; one that reaches no one refuses the command, and the server keeps
-// its state. A value the server serves already is no command, unless the
+// emitted; one that reaches no one or that the consumer refuses is refused,
+// and the server keeps its state. A value the server serves already is no command, unless the
 // entity's state is not known, or has not confirmed the opposite command before
 // it: that one may still be on its way.
 func (s *onOffSink) SetOnOff(ctx context.Context, on bool) error {
@@ -235,13 +343,14 @@ func (s *onOffSink) SetOnOff(ctx context.Context, on bool) error {
 	if on {
 		name = "On"
 	}
-	if s.b.act(ctx, s.ci, name) {
+	err = s.b.act(ctx, s.ci, name)
+	if err == nil {
 		return nil
 	}
 	s.mu.Lock()
 	s.asked = before
 	s.mu.Unlock()
-	return s.b.undelivered(s.ci, contract.StatusInvalidCommand, name)
+	return s.b.unhanded(s.ci, err, contract.StatusInvalidCommand, name)
 }
 
 // fanSource is FanControl's row port, fancontroldef.Declare.StateSource
