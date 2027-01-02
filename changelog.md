@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.23.0] - 2027-01-02
+
 ### Changed
 
 - **Breaking:** `Plan.OnChange` takes a function that returns an error. An error
