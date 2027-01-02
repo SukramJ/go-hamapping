@@ -7,14 +7,18 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 
 	"sukramj.dev/go-hamqtt/model"
 	"thingfabric.dev/go-fabric/cluster/spec"
+	colorcontroldef "thingfabric.dev/go-fabric/cluster/spec/colorcontrol"
 	doorlockdef "thingfabric.dev/go-fabric/cluster/spec/doorlock"
 	fancontroldef "thingfabric.dev/go-fabric/cluster/spec/fancontrol"
 	onoffdef "thingfabric.dev/go-fabric/cluster/spec/onoff"
+	thermostatdef "thingfabric.dev/go-fabric/cluster/spec/thermostat"
 	"thingfabric.dev/go-fabric/contract"
+	"thingfabric.dev/go-fabric/datatype"
 	"thingfabric.dev/go-fabric/device"
 )
 
@@ -146,6 +150,101 @@ func (b *binding) act(ctx context.Context, ci int, name string) error {
 		}
 	}
 	return errUndelivered
+}
+
+// movedIn reports whether one of ids is among moved.
+func movedIn(moved []datatype.AttributeID, ids ...datatype.AttributeID) bool {
+	return slices.ContainsFunc(ids, func(id datatype.AttributeID) bool { return slices.Contains(moved, id) })
+}
+
+// setpointSink is the thermostat's port, thermostatdef.Declare.Sink: ask hands
+// out the row's change lines for a setpoint a controller moved, st being the
+// state the server will hold with it. An error refuses the write or the command
+// and nothing is stored. A SystemMode is handed out by the write veto before.
+type setpointSink struct {
+	b   *binding
+	ask func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error
+}
+
+func (b *binding) setpointSink(ask func(context.Context, thermostatdef.State, []datatype.AttributeID) error) *setpointSink {
+	return &setpointSink{b: b, ask: ask}
+}
+
+// SetSetpoint implements thermostatdef.Sink.
+func (s *setpointSink) SetSetpoint(ctx context.Context, id datatype.AttributeID, value int16, companions []thermostatdef.SetpointChange) error {
+	srv, err := device.ServerOf[thermostatdef.Server](s.b.target)
+	if err != nil {
+		return err
+	}
+	st := srv.Get(ctx)
+	changes := append([]thermostatdef.SetpointChange{{AttrID: id, Value: value}}, companions...)
+	moved := make([]datatype.AttributeID, len(changes))
+	for i, c := range changes {
+		moved[i] = c.AttrID
+		switch c.AttrID {
+		case thermostatdef.AttrOccupiedHeatingSetpoint:
+			st.OccupiedHeatingSetpoint = c.Value
+		case thermostatdef.AttrOccupiedCoolingSetpoint:
+			st.OccupiedCoolingSetpoint = c.Value
+		}
+	}
+	return s.ask(ctx, st, moved)
+}
+
+// SetSystemMode implements thermostatdef.Sink.
+func (*setpointSink) SetSystemMode(context.Context, thermostatdef.SystemModeEnum) error { return nil }
+
+// SetTemperatureSetpointHold implements thermostatdef.Sink; no row serves the
+// hold.
+func (*setpointSink) SetTemperatureSetpointHold(context.Context, thermostatdef.TemperatureSetpointHoldEnum) error {
+	return nil
+}
+
+// limitWritten reports whether c is a write of a setpoint limit, which moves a
+// setpoint without asking the Sink (go-fabric
+// cluster/thermo/thermostat_server.go:295-297 @v0.52.0).
+func limitWritten(c contract.Change) bool {
+	return movedIn(c.Attributes, thermostatdef.AttrMinHeatSetpointLimit, thermostatdef.AttrMaxHeatSetpointLimit,
+		thermostatdef.AttrMinCoolSetpointLimit, thermostatdef.AttrMaxCoolSetpointLimit)
+}
+
+// colorWriter is ColorControl's port, colorcontroldef.Declare.ColorWriter: ask
+// hands out the row's change lines for the colour the server is about to hold.
+// The server does not call it when a command converts the current colour into
+// another mode. An error refuses the change and nothing is stored.
+type colorWriter struct {
+	b   *binding
+	ask func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error
+}
+
+func (b *binding) colorWriter(ask func(context.Context, colorcontroldef.State, []datatype.AttributeID) error) *colorWriter {
+	return &colorWriter{b: b, ask: ask}
+}
+
+// SetColor implements colorcontroldef.ColorWriter.
+func (w *colorWriter) SetColor(ctx context.Context, c colorcontroldef.Color) error {
+	srv, err := device.ServerOf[colorcontroldef.Server](w.b.target)
+	if err != nil {
+		return err
+	}
+	st := srv.Get(ctx)
+	st.EnhancedColorMode = c.Mode
+	st.CurrentX, st.CurrentY = c.X, c.Y
+	st.CurrentHue, st.CurrentSaturation = c.Hue, c.Saturation
+	st.ColorTemperatureMireds = c.ColorTemperatureMireds
+	var moved []datatype.AttributeID
+	switch c.Mode {
+	case colorcontroldef.EnhancedColorModeCurrentXAndCurrentY:
+		st.ColorMode = colorcontroldef.ColorModeCurrentXAndCurrentY
+		moved = []datatype.AttributeID{colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY}
+	case colorcontroldef.EnhancedColorModeColorTemperatureMireds:
+		st.ColorMode = colorcontroldef.ColorModeColorTemperatureMireds
+		moved = []datatype.AttributeID{colorcontroldef.AttrColorTemperatureMireds}
+	default:
+		st.ColorMode = colorcontroldef.ColorModeCurrentHueAndCurrentSaturation
+		moved = []datatype.AttributeID{colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation}
+	}
+	return w.ask(ctx, st, moved)
 }
 
 // onOffSink is OnOff's row port, onoffdef.Declare.Sink (go-fabric

@@ -1007,6 +1007,37 @@ var rows = []rowSpec{
 						}
 						return hand.answer(contract.StatusConstraintError, "write")
 					}
+					d.Sink = b.setpointSink(func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "OccupiedCoolingSetpoint":
+								return st.OccupiedCoolingSetpoint, true
+							case "OccupiedHeatingSetpoint":
+								return st.OccupiedHeatingSetpoint, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 7, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 8, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 9, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(moved, thermostatdef.AttrOccupiedCoolingSetpoint) {
+							hand.emit(ctx, 10, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 11, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 12, f)
+						}
+						return hand.consent(contract.StatusConstraintError, "setpoint")
+					})
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -1114,22 +1145,22 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.report(ctx, ci, 7, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.report(ctx, ci, 8, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.report(ctx, ci, 9, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
 							b.report(ctx, ci, 10, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
 							b.report(ctx, ci, 11, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
 							b.report(ctx, ci, 12, f)
 						}
 					})
@@ -1458,6 +1489,37 @@ var rows = []rowSpec{
 						}
 						return hand.answer(contract.StatusConstraintError, "write")
 					}
+					d.Sink = b.setpointSink(func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "OccupiedCoolingSetpoint":
+								return st.OccupiedCoolingSetpoint, true
+							case "OccupiedHeatingSetpoint":
+								return st.OccupiedHeatingSetpoint, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 7, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 8, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+							hand.emit(ctx, 9, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(moved, thermostatdef.AttrOccupiedCoolingSetpoint) {
+							hand.emit(ctx, 10, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 11, f)
+						}
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+							hand.emit(ctx, 12, f)
+						}
+						return hand.consent(contract.StatusConstraintError, "setpoint")
+					})
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -1565,22 +1627,22 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.report(ctx, ci, 7, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.report(ctx, ci, 8, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && !slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto, thermostatdef.SystemModeHeat, thermostatdef.SystemModeCool}, st.SystemMode) {
 							b.report(ctx, ci, 9, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) && !slices.Contains(c.Attributes, thermostatdef.AttrOccupiedCoolingSetpoint) {
 							b.report(ctx, ci, 10, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
 							b.report(ctx, ci, 11, f)
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint, thermostatdef.AttrOccupiedCoolingSetpoint) && limitWritten(c) && slices.Contains([]thermostatdef.SystemModeEnum{thermostatdef.SystemModeAuto}, st.SystemMode) {
 							b.report(ctx, ci, 12, f)
 						}
 					})
@@ -2874,6 +2936,40 @@ var rows = []rowSpec{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					d.ColorWriter = b.colorWriter(func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
+							case "CurrentHue":
+								return st.CurrentHue, true
+							case "CurrentSaturation":
+								return st.CurrentSaturation, true
+							case "CurrentX":
+								return st.CurrentX, true
+							case "CurrentY":
+								return st.CurrentY, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 0, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 1, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 2, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 3, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 4, f)
+						}
+						return hand.consent(contract.StatusInvalidCommand, "colour")
+					})
 					colorTempLimitsInOrder(&d)
 					return d
 				},
@@ -2959,44 +3055,6 @@ var rows = []rowSpec{
 						return p, err
 					}
 					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(colorcontroldef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st colorcontroldef.State
-						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "ColorTemperatureMireds":
-								return st.ColorTemperatureMireds, true
-							case "CurrentHue":
-								return st.CurrentHue, true
-							case "CurrentSaturation":
-								return st.CurrentSaturation, true
-							case "CurrentX":
-								return st.CurrentX, true
-							case "CurrentY":
-								return st.CurrentY, true
-							}
-							return nil, false
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.report(ctx, ci, 0, f)
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.report(ctx, ci, 1, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.report(ctx, ci, 2, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.report(ctx, ci, 3, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.report(ctx, ci, 4, f)
-						}
-					})
 				},
 			},
 		},
@@ -3142,6 +3200,37 @@ var rows = []rowSpec{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					d.ColorWriter = b.colorWriter(func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
+							case "CurrentHue":
+								return st.CurrentHue, true
+							case "CurrentSaturation":
+								return st.CurrentSaturation, true
+							case "CurrentX":
+								return st.CurrentX, true
+							case "CurrentY":
+								return st.CurrentY, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 0, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 1, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 2, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) {
+							hand.emit(ctx, 3, f)
+						}
+						return hand.consent(contract.StatusInvalidCommand, "colour")
+					})
 					colorTempLimitsInOrder(&d)
 					return d
 				},
@@ -3215,41 +3304,6 @@ var rows = []rowSpec{
 						return p, err
 					}
 					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(colorcontroldef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st colorcontroldef.State
-						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "ColorTemperatureMireds":
-								return st.ColorTemperatureMireds, true
-							case "CurrentHue":
-								return st.CurrentHue, true
-							case "CurrentSaturation":
-								return st.CurrentSaturation, true
-							case "CurrentX":
-								return st.CurrentX, true
-							case "CurrentY":
-								return st.CurrentY, true
-							}
-							return nil, false
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.report(ctx, ci, 0, f)
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.report(ctx, ci, 1, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentX, colorcontroldef.AttrCurrentY) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentXAndCurrentY}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.report(ctx, ci, 2, f)
-						}
-						if changed(c, colorcontroldef.AttrCurrentHue, colorcontroldef.AttrCurrentSaturation) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeCurrentHueAndCurrentSaturation}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) {
-							b.report(ctx, ci, 3, f)
-						}
-					})
 				},
 			},
 		},
@@ -3384,6 +3438,23 @@ var rows = []rowSpec{
 					if v, ok := b.number(nil, ci, 3); ok {
 						d.Initial.ColorTempPhysicalMaxMireds = new(clamp[uint16](v, 0, 65279))
 					}
+					d.ColorWriter = b.colorWriter(func(ctx context.Context, st colorcontroldef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "ColorTemperatureMireds":
+								return st.ColorTemperatureMireds, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 0, f)
+						}
+						if movedIn(moved, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(moved, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
+							hand.emit(ctx, 1, f)
+						}
+						return hand.consent(contract.StatusInvalidCommand, "colour")
+					})
 					colorTempLimitsInOrder(&d)
 					return d
 				},
@@ -3413,27 +3484,6 @@ var rows = []rowSpec{
 						return p, err
 					}
 					return p, s.Set(ctx, p)
-				},
-				watch: func(b *binding, ci int) func() {
-					return b.target.OnChanged(colorcontroldef.ClusterID, func(ctx context.Context, c contract.Change) {
-						var st colorcontroldef.State
-						if s, err := device.ServerOf[colorcontroldef.Server](b.target); err == nil {
-							st = s.Get(ctx)
-						}
-						f := func(name string) (any, bool) {
-							switch name {
-							case "ColorTemperatureMireds":
-								return st.ColorTemperatureMireds, true
-							}
-							return nil, false
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.report(ctx, ci, 0, f)
-						}
-						if changed(c, colorcontroldef.AttrColorTemperatureMireds) && slices.Contains([]colorcontroldef.ColorModeEnum{colorcontroldef.ColorModeColorTemperatureMireds}, st.ColorMode) && !slices.Contains(c.Attributes, colorcontroldef.AttrColorMode) && !b.switchedOff(ctx) {
-							b.report(ctx, ci, 1, f)
-						}
-					})
 				},
 			},
 		},
@@ -6596,6 +6646,20 @@ var rows = []rowSpec{
 						}
 						return hand.answer(contract.StatusConstraintError, "write")
 					}
+					d.Sink = b.setpointSink(func(ctx context.Context, st thermostatdef.State, moved []datatype.AttributeID) error {
+						f := func(name string) (any, bool) {
+							switch name {
+							case "OccupiedHeatingSetpoint":
+								return st.OccupiedHeatingSetpoint, true
+							}
+							return nil, false
+						}
+						hand := b.hand(ci)
+						if movedIn(moved, thermostatdef.AttrOccupiedHeatingSetpoint) && true {
+							hand.emit(ctx, 2, f)
+						}
+						return hand.consent(contract.StatusConstraintError, "setpoint")
+					})
 					return d
 				},
 				apply: func(ctx context.Context, b *binding, ci int, st model.State) (any, error) {
@@ -6663,7 +6727,7 @@ var rows = []rowSpec{
 							}
 							return nil, false
 						}
-						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && true {
+						if changedOrWritten(c, thermostatdef.AttrOccupiedHeatingSetpoint) && limitWritten(c) && true {
 							b.report(ctx, ci, 2, f)
 						}
 					})

@@ -535,9 +535,17 @@ served is then only the last or the initial one; and while no state has
 confirmed the opposite command before it, which may still be on its way. In
 every other case it is not handed out: the entity is in that state, and a
 controller that repeats its commands would load the entity's radio for nothing.
-A level, a colour and a setpoint stay change lines, with the limits
-[`Plan.OnChange`](../plan.go) names: such a line hands out the value the server
-holds when the change is told.
+A colour and a setpoint are handed out the same way, before the server holds
+them: go-fabric's ColorControl server asks its `ColorWriter`
+(`cluster/light/colorcontrol_transitions.go:188-202` at v0.52.0) and its
+Thermostat server its `Sink` (`cluster/thermo/thermostat_server.go:325-353` at
+v0.52.0), and a refusal of the daemon's answers the command and stores nothing.
+A level stays a change line, with the limits [`Plan.OnChange`](../plan.go)
+names: the LevelControl server the kit holds asks no port, so the line hands out
+the value the server holds when the change is told, and the daemon cannot refuse
+it. So is a setpoint that moves because a controller wrote a setpoint limit: the
+server does not ask the Sink for it
+(`cluster/thermo/thermostat_server.go:295-297` at v0.52.0).
 
 A level command that ends at the minimum (MoveToLevelWithOnOff 0) switches a
 light off. go-fabric asks the Sink for the Off inside the command and tells the

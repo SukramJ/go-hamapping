@@ -371,6 +371,10 @@ func (b *binding) emit(ctx context.Context, ci, k int, f func(name string) (any,
 // errUndelivered is a command that reached no consumer.
 var errUndelivered = errors.New("hamapping: the command reached no one")
 
+// errNoConsumer is the errUndelivered of a plan without a [Plan.OnChange]
+// function.
+var errNoConsumer = fmt.Errorf("%w: no OnChange is set", errUndelivered)
+
 // report delivers command k of cluster ci for a change the server has made
 // already. The controller has its answer, so a consumer's refusal only goes
 // into the record.
@@ -387,7 +391,9 @@ type handOut struct {
 	b            *binding
 	ci           int
 	sent, failed bool
-	refused      error
+	// unheard: no [Plan.OnChange] function was set.
+	unheard bool
+	refused error
 }
 
 func (b *binding) hand(ci int) *handOut { return &handOut{b: b, ci: ci} }
@@ -403,6 +409,7 @@ func (h *handOut) emit(ctx context.Context, k int, f func(name string) (any, boo
 		h.sent = true
 	case errors.Is(err, errUndelivered):
 		h.failed = true
+		h.unheard = h.unheard || errors.Is(err, errNoConsumer)
 	default:
 		h.refused = err
 	}
@@ -418,6 +425,16 @@ func (h *handOut) answer(status contract.Status, what string) error {
 		return h.b.undelivered(h.ci, status, what)
 	}
 	return nil
+}
+
+// consent is the answer to a change the server asks for before it makes it: an
+// error when the consumer refused it or none is set. A change that is no command
+// of the entity's (a setpoint of the mode it is not in) is the server's to hold.
+func (h *handOut) consent(status contract.Status, what string) error {
+	if h.refused == nil && !h.unheard {
+		return nil
+	}
+	return h.answer(status, what)
 }
 
 // refusedBy is the answer to a command or write the consumer refused with

@@ -194,15 +194,14 @@ module bounds and converts it, and does not trust it.
   write veto, the change hook, the lock port): the values of the host's
   `HandlerContext` and a span reach the daemon's own work through it.
 - Attribute lists (options, modes and the like) are bounded at `Map`.
-- Set `OnChange` before the devices are served. A command or write a
-  `handle` or `write` line hands on is refused while no `OnChange` is set
-  and after `Close`; one a change line delivers (a light's level or colour, a
-  setpoint write) is answered with success and reaches no one.
+- Set `OnChange` before the devices are served. A command or write is refused
+  while no `OnChange` is set and after `Close`; a light's or a speaker's level
+  is answered with success and reaches no one.
 - An error from `OnChange` refuses the command: the controller hears the
   status of its `contract.StatusError`, `FAILURE` without one, and the device
   keeps its state. Return it for what the daemon cannot carry out. It cannot
-  refuse what a change line delivers: the server has run it already.
-- A change line hands out the value the server holds when it reports the
+  refuse a level, which the server has run already.
+- A level is handed out as the value the server holds when it reports the
   change: a state applied in between replaces it. Keep the callback short;
   while it runs, the endpoint's next command may wait, or its value change.
 
