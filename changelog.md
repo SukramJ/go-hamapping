@@ -13,8 +13,7 @@ All notable changes to this project are documented here. The format follows
 - **Breaking:** `Plan.OnChange` takes a function that returns an error. An error
   refuses the command or write: the controller hears the status of its
   `contract.StatusError`, `FAILURE` without one, and the device keeps its state.
-  Migration: return nil for a command that was taken. A light's or speaker's
-  level cannot be refused.
+  A light's or speaker's level cannot be refused.
 - A colour and a setpoint are handed out before the server stores them
   (go-fabric's `ColorWriter` and `Sink`), so they can be refused as well. While
   no `OnChange` is set, and after `Close`, they are refused instead of answered
@@ -24,6 +23,15 @@ All notable changes to this project are documented here. The format follows
 ### Added
 
 - The diagnostic record names a command the host refused (`consumer-refused`).
+
+### What a host must do
+
+- Give the function of `Plan.OnChange` an error result: return nil for a command
+  the daemon took, an error for one it cannot carry out, as while the entity's
+  source is away. Without a use for it, `return nil` keeps the behaviour of
+  0.22.0.
+- Set `OnChange` before the devices are served, as before: without it a colour
+  and a setpoint are refused now too.
 
 ## [0.22.0] - 2027-01-01
 
